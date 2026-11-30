@@ -8,7 +8,8 @@
    hsK.stop(). turn is seconds per revolution; tilt is the ring's angle in
    degrees (negative: rising to the left). pm picks the phone ring: 'deep'
    (a deep ring with depth of field) or 'vertical' (a tall, narrow orbit).
-   cs scales every card (0.75 by default; 1 is the earlier, larger size). Reduced motion or still: the ring stands still, no video. */
+   Desktop is locked: full-size cards, -12 degrees, 40 seconds a turn.
+   cs scales the phone cards only (0.75 by default). Reduced motion or still: the ring stands still, no video. */
 (function () {
   'use strict';
   var wrap = document.querySelector('.hs-k');
@@ -28,7 +29,7 @@
   function geo() {
     var W = wrap.clientWidth, H = wrap.clientHeight, P = 1800;
     var g = geoAt(W, H, P);
-    g.cw *= cs; g.cb = Math.round(g.cb * cs);
+    if (phoneMq.matches) { g.cw *= cs; g.cb = Math.round(g.cb * cs); }
     return g;
   }
   function geoAt(W, H, P) {
