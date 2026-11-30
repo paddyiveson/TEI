@@ -623,7 +623,7 @@ function track(ev,o){
 }
 function result(){if(ans[0]==='n')return 'net';if(ans[1]==='n')return 'save';if(ans[2]==='n')return 'order';return 'plan';}
 function dots(total,lit,label,first){var d='';for(var i=0;i<total;i++)d+='<i class="'+(first&&i===0?'done':(i<lit?'on':''))+'"></i>';return '<div class="qdots">'+d+'<span>'+label+'</span></div>';}
-function focusFirst(){var f=qz.querySelector('.opts button,a.btn,button');if(f)f.focus();}
+function focusFirst(){var s=$('sheet');if(s)s.scrollTop=0;var f=qz.querySelector('.opts button,a.btn,button');if(f)f.focus({preventScroll:true});}
 
 /* "Your picture": plain sentences from whatever they answered. Skipped answers are left out. */
 function picture(){
@@ -748,6 +748,16 @@ document.querySelectorAll('.js-check').forEach(function(b){b.addEventListener('c
 document.querySelectorAll('.js-chip').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();openSheet(b.getAttribute('data-chip'));});});
 $('shx').addEventListener('click',closeSheet);$('scrim').addEventListener('click',closeSheet);
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&body.classList.contains('sheet-on'))closeSheet();});
+/* Keep Tab inside the open sheet, so keyboard focus never wanders into the page behind it. */
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Tab'||!body.classList.contains('sheet-on'))return;
+  var sh=$('sheet'),f=[].filter.call(sh.querySelectorAll('button,a[href],input'),function(el){return !el.disabled&&el.offsetParent!==null;});
+  if(!f.length)return;
+  var first=f[0],last=f[f.length-1],a=document.activeElement;
+  if(!sh.contains(a)){e.preventDefault();first.focus();}
+  else if(e.shiftKey&&a===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&a===last){e.preventDefault();first.focus();}
+});
 
 /* ---------- reveal on view (the resting state shows within 7s regardless) ---------- */
 (function watch(){
