@@ -31,7 +31,8 @@
     });
   }
 
-  // H: the five points on an arc below the coach, and a line to each.
+  // H (and K on phones): the six parts on an arc below "Your plan", and a
+  // line to each.
   function placeOrbit() {
     var w = orbit.clientWidth, h = orbit.clientHeight, phone = w < 600;
     var R = Math.min(w / 2 - (phone ? 42 : 70), 330), r = h - (phone ? 92 : 104);
@@ -42,12 +43,14 @@
     svg.setAttribute('class', 'hs-lines');
     svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
-    [162, 126, 90, 54, 18].forEach(function (deg, i) {
+    var n = pts.length, from = 166, to = 14;
+    pts.forEach(function (pt, i) {
+      var deg = from - i * (from - to) / (n - 1);
       var a = deg * Math.PI / 180, x = R * Math.cos(a), y = r * Math.sin(a);
-      pts[i].style.setProperty('--x', x.toFixed(1) + 'px');
-      pts[i].style.setProperty('--y', y.toFixed(1) + 'px');
+      pt.style.setProperty('--x', x.toFixed(1) + 'px');
+      pt.style.setProperty('--y', y.toFixed(1) + 'px');
       var p = document.createElementNS(ns, 'path');
-      p.setAttribute('d', 'M' + cx + ' ' + (cy + 40) + ' Q' + (cx + x * 0.2) + ' ' + (cy + y * 0.75) + ' ' + (cx + x * 0.82) + ' ' + (cy + y * 0.82 - 10));
+      p.setAttribute('d', 'M' + cx + ' ' + (cy + 64) + ' Q' + (cx + x * 0.2) + ' ' + (cy + y * 0.75) + ' ' + (cx + x * 0.82) + ' ' + (cy + y * 0.82 - 10));
       p.style.setProperty('--i', i);
       svg.appendChild(p);
     });
@@ -72,9 +75,13 @@
   function play() {
     clear();
     LAYOUTS.forEach(function (m) { body.classList.toggle('ly-' + m, state.m === m); });
-    if (state.m === 'h') placeOrbit();
+    // K on phones uses the orbit, with K's heading and subheading.
+    var kp = state.m === 'k' && window.matchMedia('(max-width: 860px)').matches;
+    body.classList.toggle('ly-kp', kp);
+    if (kp) { body.classList.remove('ly-k'); body.classList.add('ly-h'); }
+    if (state.m === 'h' || kp) placeOrbit();
     var still = state.still || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (state.m === 'k' && window.hsK) window.hsK.play({ sp: state.sp, still: still }, HEAD);
+    if (state.m === 'k' && !kp && window.hsK) window.hsK.play({ sp: state.sp, still: still }, HEAD);
     if (still) return;
     measureFan(tiles);
     void six.offsetWidth;
@@ -84,7 +91,7 @@
     goT = setTimeout(function () {
       body.classList.remove('hs-pre');
       if (state.m === 'a') body.classList.add('mm-hero-a');
-      else body.classList.add('hm-' + state.m);
+      else body.classList.add('hm-' + (kp ? 'h' : state.m));
       [six, orbit].forEach(function (el) { el.classList.add('mm-go'); });
       slow();
     }, HEAD * 1000 * state.sp);
