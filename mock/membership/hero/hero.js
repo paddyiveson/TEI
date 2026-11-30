@@ -11,7 +11,7 @@
   var six = document.querySelector('.mm-six');
   var tiles = Array.prototype.slice.call(six.querySelectorAll('.mm-tile'));
   var q = new URLSearchParams(location.search);
-  var state = { m: q.get('m') || 'a', sp: Number(q.get('sp')) || 1, still: q.has('still'), po: q.get('po') || 'tilt' };
+  var state = { m: q.get('m') || 'a', sp: Number(q.get('sp')) || 1, still: q.has('still') };
   var MOTIONS = ['a', 'c', 'd', 'h', 'k'];
   var LAYOUTS = ['h', 'k'];
   var HEAD = 0.95; // seconds of headline before the option's own motion
@@ -73,23 +73,21 @@
   }
 
   // K on phones: "Your plan" at the centre and the five parts travelling
-  // round it on a track: a tilted ellipse (po 'tilt', the default) or a
-  // circle (po 'circle'). One turn in 40 seconds, as on desktop; a touch
-  // slows it to a crawl for a few seconds. Reduced motion or still: the
-  // parts stand where they are. Each part still links to its section.
+  // round it on a circular track. One turn in 40 seconds, as on desktop; a
+  // touch slows it to a crawl for a few seconds. Reduced motion or still:
+  // the parts stand where they are. Each part still links to its section.
   var rev = { raf: 0 };
-  function revolve(mode, still, delay) {
+  function revolve(still, delay) {
     cancelAnimationFrame(rev.raf);
     var core = orbit.querySelector('.hs-core');
     var old = orbit.querySelector('.hs-lines');
     if (old) old.remove();
-    var w = orbit.clientWidth, tilt = mode === 'circle' ? 0 : -10 * Math.PI / 180;
-    var avail = parseFloat(getComputedStyle(orbit).getPropertyValue('--hs-room')) || 300;
-    var rx = mode === 'circle' ? Math.min(118, w * 0.3) : Math.min(150, w * 0.385);
-    var ry = mode === 'circle' ? rx : Math.min(92, rx * 0.62);
-    var Hh = Math.round(2 * ry * (mode === 'circle' ? 1 : 1.12) + 70);
+    var w = orbit.clientWidth, tilt = 0;
+    var rx = Math.min(118, w * 0.3), ry = rx;
+    // The box covers the labels that hang below the bottom of the track.
+    var Hh = Math.round(2 * ry + 84);
     orbit.style.height = Hh + 'px';
-    var cx = w / 2, cy = Hh / 2;
+    var cx = w / 2, cy = ry + 30;
     core.style.top = cy + 'px';
     var ns = 'http://www.w3.org/2000/svg';
     var svg = document.createElementNS(ns, 'svg');
@@ -104,7 +102,7 @@
     if (tilt) track.setAttribute('transform', 'rotate(' + (tilt * 180 / Math.PI) + ' ' + cx + ' ' + cy + ')');
     svg.appendChild(track);
     orbit.insertBefore(svg, orbit.firstChild);
-    var n = pts.length, base = mode === 'circle' ? 0 : 0.35, vel = 1, last = 0, t0 = performance.now() + (still ? -10000 : (delay || 0) * 1000);
+    var n = pts.length, base = 0, vel = 1, last = 0, t0 = performance.now() + (still ? -10000 : (delay || 0) * 1000);
     var ease = function (x) { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); };
     function place(now) {
       var dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
@@ -161,7 +159,7 @@
     if (state.m === 'h') placeOrbit();
     var still = state.still || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (state.m === 'k' && !kp && window.hsK) window.hsK.play({ sp: state.sp, still: still }, HEAD);
-    if (kp) revolve(state.po, still, HEAD + 0.1);
+    if (kp) revolve(still, HEAD + 0.1);
     if (still) return;
     measureFan(tiles);
     void six.offsetWidth;
@@ -181,7 +179,6 @@
     if (e.origin !== location.origin || !e.data || !e.data.hero) return;
     var h = e.data.hero;
     if (h.m) state.m = h.m;
-    if (h.po) state.po = h.po;
     if (h.sp) state.sp = Number(h.sp);
     state.still = !!h.still;
     play();

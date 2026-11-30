@@ -91,13 +91,6 @@ body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); f
 <button type="button" class="hl-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Replay</button>
 <p class="hl-key">Or press R</p>
 
-<div class="hl-g">
-<h2 id="hl-po-h">Phone orbit (K)</h2>
-<div class="hl-seg" role="group" aria-labelledby="hl-po-h" data-k="po">
-<button type="button" data-v="tilt" aria-pressed="true">Tilted</button><button type="button" data-v="circle" aria-pressed="false">Circle</button>
-</div>
-</div>
-
 <div class="hl-g hl-g-dev">
 <h2 id="hl-dev-h">Show</h2>
 <div class="hl-seg" role="group" aria-labelledby="hl-dev-h" data-k="dev">
@@ -134,11 +127,11 @@ body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); f
     c: ['C, Fan out from the coach', 'After the headline, Coaching settles first and the other five fan out from it into the row.', 'A coach beside you, and everything else comes from that.', 'About 2.5 seconds, once.', 'The same fan, into two rows of three.'],
     d: ['D, Rise', 'After the headline, the tiles rise in a short stagger. The calmest of the tile options.', 'The words lead; the offer follows.', 'About 2 seconds, once.', 'The same, two rows of three.'],
     h: ['H, Orbit', 'After the headline, Your plan appears as one mark and the six parts fan out into an arc below it, joined by fine lines.', 'Everything a member gets revolves around the plan.', 'About 2.5 seconds, once.', 'A tighter arc; the same fan.'],
-    k: ['K, Ring', 'Heading: \u201cA plan that revolves around you.\u201d Subheading: \u201cBuilt with your coach and updated as your life changes.\u201d After the headline, twelve cards, each one clear detail of membership, deal out and orbit the heading on a tilted ring; some play their own footage. Hover a card to slow the ring to a crawl, lift it and see its caption; click to go to its section.', 'The plan, and everything in membership, built around the member.', 'Entrance about 3 seconds; then a continuous orbit, 40 seconds a turn.', 'The Orbit, with the same heading and subheading: Your plan at the centre and the six parts fanned around it, each a link. See the tiers and prices underneath.']
+    k: ['K, Ring', 'Heading: \u201cA plan that revolves around you.\u201d Subheading: \u201cBuilt with your coach and updated as your life changes.\u201d After the headline, twelve cards, each one clear detail of membership, deal out and orbit the heading on a tilted ring; some play their own footage. Hover a card to slow the ring to a crawl, lift it and see its caption; click to go to its section.', 'The plan, and everything in membership, built around the member.', 'Entrance about 3 seconds; then a continuous orbit, 40 seconds a turn.', 'The same heading and subheading. Your plan at the centre; the five parts travel round it on a circular track, and a touch slows them. Each part goes to its section. See the tiers and prices underneath.']
   };
 
   var shell = document.querySelector('.hl');
-  var state = { m: 'a', still: false, po: 'tilt' };
+  var state = { m: 'a', still: false };
   var frames = Array.prototype.slice.call(document.querySelectorAll('.hl-frame'));
   var stage = document.querySelector('.hl-stage');
 
@@ -162,7 +155,7 @@ body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); f
   function send() {
     frames.forEach(function (f) {
       var w = f.querySelector('iframe').contentWindow;
-      if (w) w.postMessage({ hero: { m: state.m, still: state.still, po: state.po } }, location.origin);
+      if (w) w.postMessage({ hero: { m: state.m, still: state.still } }, location.origin);
     });
   }
   function about() {
@@ -172,7 +165,7 @@ body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); f
     document.querySelector('.hl-about-s').textContent = i[2];
     document.querySelector('.hl-about-l').textContent = i[3];
     document.querySelector('.hl-about-p').textContent = i[4];
-    document.querySelector('.hl-open').href = 'stage.html?m=' + state.m + (state.m === 'k' ? '&po=' + state.po : '');
+    document.querySelector('.hl-open').href = 'stage.html?m=' + state.m;
   }
 
   var moBtns = document.querySelectorAll('.hl-mo button');
@@ -192,7 +185,6 @@ body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); f
       var v = b.getAttribute('data-v');
       if (k === 'dev') { shell.setAttribute('data-dev', v); fit(); return; }
       if (k === 'still') state.still = v === '1';
-      if (k === 'po') state.po = v;
       about(); send();
     });
   });
