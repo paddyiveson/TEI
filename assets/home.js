@@ -758,7 +758,14 @@ function wireResult(x){
       .then(function(){btn.disabled=false;});});
 }
 var lastFocus=null;
-function openSheet(c){lastFocus=document.activeElement;startQuiz(c);body.classList.add('sheet-on');$('sheet').setAttribute('aria-hidden','false');$('sheet').removeAttribute('inert');setTimeout(focusFirst,350);}
+/* On desktop the card grows from the chip that opened it. */
+function growFrom(el){
+  var sh=$('sheet');
+  if(!el||!window.matchMedia('(min-width:861px)').matches){sh.style.transformOrigin='';return;}
+  var r=el.getBoundingClientRect(),W=sh.offsetWidth,H=sh.offsetHeight;
+  sh.style.transformOrigin=Math.round(r.left+r.width/2-(innerWidth-W)/2)+'px '+Math.round(r.top+r.height/2-(innerHeight-H)/2)+'px';
+}
+function openSheet(c){lastFocus=document.activeElement;growFrom(lastFocus&&lastFocus.classList&&lastFocus.classList.contains('js-chip')?lastFocus:null);startQuiz(c);body.classList.add('sheet-on');$('sheet').setAttribute('aria-hidden','false');$('sheet').removeAttribute('inert');setTimeout(focusFirst,350);}
 function closeSheet(){if(started){track('close',{step:curStep});started=false;}body.classList.remove('sheet-on');$('sheet').setAttribute('aria-hidden','true');$('sheet').setAttribute('inert','');if(lastFocus)lastFocus.focus();}
 $('sheet').setAttribute('inert','');
 document.querySelectorAll('.js-check').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();openSheet(null);});});
