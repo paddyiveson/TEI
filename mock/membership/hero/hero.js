@@ -1,8 +1,8 @@
-/* Hero lab stage (mock only). Plays one hero option: ?m= a, c, d, h, i, j
-   or k (h to k swap the tile row for another layout), ?sp= speed (1 is
+/* Hero lab stage (mock only). Plays one hero option: ?m= a, c, d, h or k
+   (h and k swap the tile row for another layout), ?sp= speed (1 is
    real time, 2 is half speed), ?still for the end state. The lab page
    drives it with postMessage({ hero: { m, sp, still } }), which also
-   replays (soft: true only changes K's ?pn= phone cards, 12 or 10). Every option opens the same way: the headline arrives line by
+   replays. Every option opens the same way: the headline arrives line by
    line (body.hm-head), then the option's own motion plays. Reduced motion
    always shows the end state. */
 (function () {
@@ -11,19 +11,17 @@
   var six = document.querySelector('.mm-six');
   var tiles = Array.prototype.slice.call(six.querySelectorAll('.mm-tile'));
   var q = new URLSearchParams(location.search);
-  var state = { m: q.get('m') || 'a', sp: Number(q.get('sp')) || 1, still: q.has('still'), pn: Number(q.get('pn')) || 12 };
-  var MOTIONS = ['a', 'c', 'd', 'h', 'i', 'j', 'k'];
-  var LAYOUTS = ['h', 'i', 'j', 'k'];
+  var state = { m: q.get('m') || 'a', sp: Number(q.get('sp')) || 1, still: q.has('still') };
+  var MOTIONS = ['a', 'c', 'd', 'h', 'k'];
+  var LAYOUTS = ['h', 'k'];
   var HEAD = 0.95; // seconds of headline before the option's own motion
-  var orbit = document.querySelector('.hs-orbit'), hand = document.querySelector('.hs-hand'), words = document.querySelector('.hs-words');
+  var orbit = document.querySelector('.hs-orbit');
   var pts = Array.prototype.slice.call(orbit.querySelectorAll('.hs-pt'));
-  var wordLinks = Array.prototype.slice.call(words.querySelectorAll('a'));
   var goT = 0;
   tiles.forEach(function (t, i) { t.style.setProperty('--i', i); });
   pts.forEach(function (p, i) { p.style.setProperty('--i', i); });
-  wordLinks.forEach(function (a, i) { a.style.setProperty('--i', Math.max(0, i - 1)); });
 
-  // C and J: each item's offset from the first (Coaching), in the end layout.
+  // C: each tile's offset from the first (Coaching), in the end layout.
   function measureFan(list) {
     var o = list[0].getBoundingClientRect();
     list.forEach(function (t) {
@@ -59,7 +57,7 @@
 
   function clear() {
     clearTimeout(goT);
-    [six, orbit, hand, words].forEach(function (el) { el.classList.remove('mm-go'); });
+    [six, orbit].forEach(function (el) { el.classList.remove('mm-go'); });
     MOTIONS.forEach(function (m) { body.classList.remove('hm-' + m); });
     body.classList.remove('mm-hero-a', 'hm-head', 'hs-pre');
     if (window.hsK) window.hsK.stop();
@@ -76,9 +74,9 @@
     LAYOUTS.forEach(function (m) { body.classList.toggle('ly-' + m, state.m === m); });
     if (state.m === 'h') placeOrbit();
     var still = state.still || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (state.m === 'k' && window.hsK) window.hsK.play({ sp: state.sp, still: still, pn: state.pn }, HEAD);
+    if (state.m === 'k' && window.hsK) window.hsK.play({ sp: state.sp, still: still }, HEAD);
     if (still) return;
-    if (state.m === 'j') measureFan(wordLinks); else measureFan(tiles);
+    measureFan(tiles);
     void six.offsetWidth;
     // The headline plays first; the parts wait, hidden, then play.
     body.classList.add('hm-head', 'hs-pre');
@@ -87,7 +85,7 @@
       body.classList.remove('hs-pre');
       if (state.m === 'a') body.classList.add('mm-hero-a');
       else body.classList.add('hm-' + state.m);
-      [six, orbit, hand, words].forEach(function (el) { el.classList.add('mm-go'); });
+      [six, orbit].forEach(function (el) { el.classList.add('mm-go'); });
       slow();
     }, HEAD * 1000 * state.sp);
   }
@@ -95,9 +93,6 @@
   window.addEventListener('message', function (e) {
     if (e.origin !== location.origin || !e.data || !e.data.hero) return;
     var h = e.data.hero;
-    if (h.pn) state.pn = Number(h.pn);
-    // K's phone card count changes in place, without replaying.
-    if (h.soft) { if (window.hsK) window.hsK.set({ pn: state.pn }); return; }
     if (h.m) state.m = h.m;
     if (h.sp) state.sp = Number(h.sp);
     state.still = !!h.still;

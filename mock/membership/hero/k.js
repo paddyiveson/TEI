@@ -2,11 +2,11 @@
    (k.css). Desktop (locked): twelve full-size cards, -12 degrees, 40
    seconds a turn; hover slows the ring to a crawl, lifts the card and
    shows its caption under the heading; a click goes to its section.
-   Phones: a wide spin that runs off the screen's edges, larger cards
-   (pn: 12 by default, or 10) that overlap as they pass; a swipe turns
+   Phones: the same twelve cards, larger, on a wide spin that runs off
+   the screen's edges, overlapping as they pass; a swipe turns
    it, a touch slows it to a crawl; tapping the front card goes to its
    section, tapping another brings it to the front. hero.js calls
-   hsK.play(state, delay) with state { sp, still, pn } and hsK.stop().
+   hsK.play(state, delay) with state { sp, still } and hsK.stop().
    Reduced motion or still: the ring stands still, no video. */
 (function () {
   'use strict';
@@ -17,9 +17,9 @@
   var TAU = Math.PI * 2, CRAWL = 0.08;
   var phoneMq = window.matchMedia('(max-width: 860px)');
   var raf = 0, last = 0, t0 = 0, base = 0, vel = 1, hov = -1, sp = 1, still = false, live = false;
-  var turn = 40, tilt = -12, pn = 12, drag = null, slowUntil = 0, seek = null, mx = 0, my = 0;
+  var turn = 40, tilt = -12, drag = null, slowUntil = 0, seek = null, mx = 0, my = 0;
   var ease = function (x) { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); };
-  var cards = function () { return phoneMq.matches ? all.filter(function (c) { return pn === 12 || c.hasAttribute('data-ph') || c.hasAttribute('data-ph10'); }) : all; };
+  var cards = function () { return all; };
 
   // Ring geometry for this screen. cw is a card's width where it crosses
   // the sides of the ring; cb is the size it is drawn at (the largest it
@@ -50,7 +50,6 @@
       base += d * Math.min(1, dt * 6);
       if (Math.abs(d) < 0.002) seek = null;
     } else if (!still && !drag) base += dt * vel * TAU / turn;
-    all.forEach(function (c) { c.classList.toggle('is-off', list.indexOf(c) < 0); });
     var a = tilt * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), frontI = -1, frontCo = -2;
     list.forEach(function (c, i) {
       var th = base + i * TAU / n, si = Math.sin(th), co = Math.cos(th);
@@ -130,7 +129,7 @@
   window.hsK = {
     play: function (state, delay) {
       cancelAnimationFrame(raf);
-      sp = state.sp || 1; still = !!state.still; pn = state.pn || 12;
+      sp = state.sp || 1; still = !!state.still;
       base = 0; vel = 1; hov = -1; drag = null; seek = null; last = 0; live = false; slowUntil = 0;
       cap.classList.remove('is-on');
       all.forEach(function (c) { c.classList.remove('is-hov'); });
@@ -139,10 +138,6 @@
       raf = requestAnimationFrame(frame);
     },
     // Speed and angle change without replaying the entrance.
-    set: function (state) {
-      if (state.pn) pn = state.pn;
-      kick();
-    },
     stop: function () {
       cancelAnimationFrame(raf);
       ring.querySelectorAll('video').forEach(function (v) { v.pause(); });

@@ -84,28 +84,12 @@ body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); f
 <h2 id="hl-mo2-h">Without the tiles</h2>
 <ul class="hl-mo" aria-labelledby="hl-mo2-h">
 <li><button type="button" data-m="h" aria-pressed="false"><b>H</b><span>Orbit<small>The coach at the centre</small></span></button></li>
-<li><button type="button" data-m="i" aria-pressed="false"><b>I</b><span>Hand of screens<small>Real glimpses, fanned</small></span></button></li>
-<li><button type="button" data-m="j" aria-pressed="false"><b>J</b><span>Words<small>Six names, fanned sideways</small></span></button></li>
 <li><button type="button" data-m="k" aria-pressed="false"><b>K</b><span>Ring<small>A plan that revolves around you</small></span></button></li>
 </ul>
 </div>
 
 <button type="button" class="hl-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Replay</button>
 <p class="hl-key">Or press R</p>
-
-<div class="hl-g">
-<h2 id="hl-sp-h">Speed</h2>
-<div class="hl-seg" role="group" aria-labelledby="hl-sp-h" data-k="sp">
-<button type="button" data-v="1" aria-pressed="true">Real time</button><button type="button" data-v="2" aria-pressed="false">Half</button><button type="button" data-v="4" aria-pressed="false">Quarter</button>
-</div>
-</div>
-
-<div class="hl-g hl-g-k">
-<h2 id="hl-pn-h">Phone cards (K)</h2>
-<div class="hl-seg" role="group" aria-labelledby="hl-pn-h" data-k="pn">
-<button type="button" data-v="12" aria-pressed="true">Twelve</button><button type="button" data-v="10" aria-pressed="false">Ten</button>
-</div>
-</div>
 
 <div class="hl-g hl-g-dev">
 <h2 id="hl-dev-h">Show</h2>
@@ -143,13 +127,11 @@ body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); f
     c: ['C, Fan out from the coach', 'After the headline, Coaching settles first and the other five fan out from it into the row.', 'A coach beside you, and everything else comes from that.', 'About 2.5 seconds, once.', 'The same fan, into two rows of three.'],
     d: ['D, Rise', 'After the headline, the tiles rise in a short stagger. The calmest of the tile options.', 'The words lead; the offer follows.', 'About 2 seconds, once.', 'The same, two rows of three.'],
     h: ['H, Orbit', 'After the headline, Coaching appears as one mark and the other five fan out into an arc below it, joined by fine lines.', 'Everything a member gets comes from the coach.', 'About 2.5 seconds, once.', 'A tighter arc; the same fan.'],
-    i: ['I, Hand of screens', 'After the headline, a session note rises and real glimpses of membership fan out from behind it, with a plain row of links underneath.', 'Show, not list: this is what you actually get.', 'About 2.5 seconds, once.', 'A smaller hand; the links in two rows of three.'],
-    j: ['J, Words', 'After the headline, the six names fan out sideways from Coaching into one editorial row.', 'Quiet and confident; the words carry it.', 'About 2.2 seconds, once.', 'Two rows of three words.'],
     k: ['K, Ring', 'New heading: \u201cA plan that revolves around you.\u201d Twelve cards, each one clear detail of membership, deal out and orbit the heading on a tilted ring; some play their own footage. Hover a card to slow the ring to a crawl, lift the card and see its caption; click to go to its section. Try the speed and angle below.', 'The plan, and everything in membership, built around the member.', 'Entrance about 3 seconds; then a continuous orbit.', 'The same orbit, smaller and tighter, with eight cards. Swipe to turn it; a touch slows it. Tap the front card to go to its section, or another card to bring it to the front.']
   };
 
   var shell = document.querySelector('.hl');
-  var state = { m: 'a', sp: 1, still: false, pn: 12 };
+  var state = { m: 'a', still: false };
   var frames = Array.prototype.slice.call(document.querySelectorAll('.hl-frame'));
   var stage = document.querySelector('.hl-stage');
 
@@ -170,10 +152,10 @@ body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); f
     });
   }
 
-  function send(soft) {
+  function send() {
     frames.forEach(function (f) {
       var w = f.querySelector('iframe').contentWindow;
-      if (w) w.postMessage({ hero: { m: state.m, sp: state.sp, still: state.still, pn: state.pn, soft: !!soft } }, location.origin);
+      if (w) w.postMessage({ hero: { m: state.m, still: state.still } }, location.origin);
     });
   }
   function about() {
@@ -183,7 +165,7 @@ body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); f
     document.querySelector('.hl-about-s').textContent = i[2];
     document.querySelector('.hl-about-l').textContent = i[3];
     document.querySelector('.hl-about-p').textContent = i[4];
-    document.querySelector('.hl-open').href = 'stage.html?m=' + state.m + (state.sp !== 1 ? '&sp=' + state.sp : '') + (state.m === 'k' ? '&pn=' + state.pn : '');
+    document.querySelector('.hl-open').href = 'stage.html?m=' + state.m;
   }
 
   var moBtns = document.querySelectorAll('.hl-mo button');
@@ -202,8 +184,6 @@ body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); f
       Array.prototype.forEach.call(seg.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
       var v = b.getAttribute('data-v');
       if (k === 'dev') { shell.setAttribute('data-dev', v); fit(); return; }
-      if (k === 'pn') { state.pn = Number(v); about(); send(true); return; }
-      if (k === 'sp') state.sp = Number(v);
       if (k === 'still') state.still = v === '1';
       about(); send();
     });
