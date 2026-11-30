@@ -12,7 +12,7 @@
   var six = document.querySelector('.mm-six');
   var tiles = Array.prototype.slice.call(six.querySelectorAll('.mm-tile'));
   var q = new URLSearchParams(location.search);
-  var state = { m: q.get('m') || 'a', sp: Number(q.get('sp')) || 1, still: q.has('still'), turn: Number(q.get('turn')) || 40, tilt: q.has('tilt') ? Number(q.get('tilt')) : -12 };
+  var state = { m: q.get('m') || 'a', sp: Number(q.get('sp')) || 1, still: q.has('still'), turn: Number(q.get('turn')) || 40, tilt: q.has('tilt') ? Number(q.get('tilt')) : -12, pm: q.get('pm') || 'deep', cs: Number(q.get('cs')) || 0.75 };
   var MOTIONS = ['a', 'c', 'd', 'h', 'i', 'j', 'k'];
   var LAYOUTS = ['h', 'i', 'j', 'k'];
   var HEAD = 0.95; // seconds of headline before the option's own motion
@@ -77,7 +77,7 @@
     LAYOUTS.forEach(function (m) { body.classList.toggle('ly-' + m, state.m === m); });
     if (state.m === 'h') placeOrbit();
     var still = state.still || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (state.m === 'k' && window.hsK) window.hsK.play({ sp: state.sp, still: still, turn: state.turn, tilt: state.tilt }, HEAD);
+    if (state.m === 'k' && window.hsK) window.hsK.play({ sp: state.sp, still: still, turn: state.turn, tilt: state.tilt, pm: state.pm, cs: state.cs }, HEAD);
     if (still) return;
     if (state.m === 'j') measureFan(wordLinks); else measureFan(tiles);
     void six.offsetWidth;
@@ -98,8 +98,10 @@
     var h = e.data.hero;
     if (h.turn) state.turn = Number(h.turn);
     if (h.tilt !== undefined) state.tilt = Number(h.tilt);
+    if (h.pm) state.pm = h.pm;
+    if (h.cs) state.cs = Number(h.cs);
     // K's speed and angle change in place, without replaying.
-    if (h.soft) { if (window.hsK) window.hsK.set({ turn: state.turn, tilt: state.tilt }); return; }
+    if (h.soft) { if (window.hsK) window.hsK.set({ turn: state.turn, tilt: state.tilt, pm: state.pm, cs: state.cs }); return; }
     if (h.m) state.m = h.m;
     if (h.sp) state.sp = Number(h.sp);
     state.still = !!h.still;
