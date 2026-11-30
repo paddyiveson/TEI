@@ -9,7 +9,8 @@
    degrees (negative: rising to the left). pm picks the phone ring: 'deep'
    (a deep ring with depth of field) or 'vertical' (a tall, narrow orbit).
    Desktop is locked: full-size cards, -12 degrees, 40 seconds a turn.
-   cs scales the phone cards only (0.75 by default). Reduced motion or still: the ring stands still, no video. */
+   On phones: pm picks the ring ('wide', the default; 'deep'; 'vertical'),
+   pn the number of cards (10 or 8) and cs scales the cards (1 by default). Reduced motion or still: the ring stands still, no video. */
 (function () {
   'use strict';
   var wrap = document.querySelector('.hs-k');
@@ -19,9 +20,9 @@
   var TAU = Math.PI * 2, CRAWL = 0.08;
   var phoneMq = window.matchMedia('(max-width: 860px)');
   var raf = 0, last = 0, t0 = 0, base = 0, vel = 1, hov = -1, sp = 1, still = false, live = false;
-  var turn = 40, tilt = -12, pm = 'deep', cs = 0.75, drag = null, slowUntil = 0, seek = null, mx = 0, my = 0;
+  var turn = 40, tilt = -12, pm = 'wide', cs = 1, pn = 10, drag = null, slowUntil = 0, seek = null, mx = 0, my = 0;
   var ease = function (x) { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); };
-  var cards = function () { return phoneMq.matches ? all.filter(function (c) { return c.hasAttribute('data-ph'); }) : all; };
+  var cards = function () { return phoneMq.matches ? all.filter(function (c) { return c.hasAttribute('data-ph') || (pn === 10 && c.hasAttribute('data-ph10')); }) : all; };
 
   // Ring geometry for this screen. cw is a card's width where it crosses
   // the sides of the ring; cb is the size it is drawn at (the largest it
@@ -33,15 +34,23 @@
     return g;
   }
   function geoAt(W, H, P) {
+    if (phoneMq.matches && pm === 'wide') {
+      // The phone default: small cards on a wide, tall spin that runs off
+      // the screen's edges, so the heading has a clear band of its own.
+      // Front about 96px, sides about 66px, back about 50px; cards may
+      // overlap and stack as they pass.
+      var cww = Math.max(54, Math.min(W * 0.17, H * 0.1, 70)), Rw = W * 0.44, Pw = Rw * 3.2;
+      return { cw: cww, Rx: Rw, Rz: Rw, T: Math.min(H * 0.25, 185), P: Pw, cb: Math.round(cww * Pw / (Pw - Rw)), dof: true, turnY: 22, fade: 2 };
+    }
     if (phoneMq.matches && pm === 'vertical') {
       // B: a tall, narrow orbit; up behind the heading, down in front.
-      var cwv = Math.max(76, Math.min(W * 0.25, H * 0.135, 100)), Pv = 420, Rzv = 170;
+      var cwv = Math.max(76, Math.min(W * 0.25, H * 0.135, 100)) * 0.75, Pv = 420, Rzv = 170;
       return { cw: cwv, Rx: W * 0.16, Rz: Rzv, T: Math.min(H * 0.17, 130), P: Pv, cb: Math.round(cwv * Pv / (Pv - Rzv)), dof: true, turnY: 10 };
     }
     if (phoneMq.matches) {
       // A and C: a deep ring. Strong perspective, so the front card is large
       // and readable and the back ones small, dim and soft behind the heading.
-      var cwp = Math.max(84, Math.min(W * 0.27, H * 0.15, 108)), Pp = 380, Rp = Math.min(W * 0.34, 150);
+      var cwp = Math.max(84, Math.min(W * 0.27, H * 0.15, 108)) * 0.75, Pp = 380, Rp = Math.min(W * 0.34, 150);
       return { cw: cwp, Rx: Rp, Rz: Rp, T: Math.min(H * 0.19, 150), P: Pp, cb: Math.round(cwp * Pp / (Pp - Rp)), dof: true, turnY: 24 };
     }
     var cw = Math.max(110, Math.min(H * 0.17, 150));
@@ -62,6 +71,7 @@
       base += d * Math.min(1, dt * 6);
       if (Math.abs(d) < 0.002) seek = null;
     } else if (!still && !drag) base += dt * vel * TAU / turn;
+    all.forEach(function (c) { c.classList.toggle('is-off', list.indexOf(c) < 0); });
     var a = tilt * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), frontI = -1, frontCo = -2;
     list.forEach(function (c, i) {
       var th = base + i * TAU / n, si = Math.sin(th), co = Math.cos(th);
@@ -71,7 +81,7 @@
       var x = (x0 * ca - y0 * sa) * e, y = (x0 * sa + y0 * ca) * e + (1 - e) * 40;
       var k = g.cw / g.cb * (c === list[hov] ? 1.08 : 1);
       // Phones fall away more steeply, so cards beside the heading stay faint.
-      var o = (g.dof ? 0.08 + 0.92 * Math.pow((co + 1) / 2, 2.6) : 0.14 + 0.86 * Math.pow((co + 1) / 2, 1.5)) * Math.min(1, e * 1.6);
+      var o = (g.fade ? 0.18 + 0.82 * Math.pow((co + 1) / 2, g.fade) : g.dof ? 0.08 + 0.92 * Math.pow((co + 1) / 2, 2.6) : 0.14 + 0.86 * Math.pow((co + 1) / 2, 1.5)) * Math.min(1, e * 1.6);
       c.style.transform = 'translate(-50%, -50%) translate(' + (mx * co * 10).toFixed(1) + 'px, ' + (my * co * 8).toFixed(1) + 'px) perspective(' + g.P + 'px) translate3d(' + x.toFixed(1) + 'px, ' + y.toFixed(1) + 'px, ' + (z * e).toFixed(1) + 'px) rotateZ(' + (tilt * 0.55).toFixed(1) + 'deg) rotateY(' + (-si * g.turnY).toFixed(1) + 'deg) scale(' + k.toFixed(4) + ')';
       c.style.opacity = c === list[hov] ? 1 : o.toFixed(3);
       // C: depth of field on phones; the further back, the softer.
@@ -141,7 +151,7 @@
   window.hsK = {
     play: function (state, delay) {
       cancelAnimationFrame(raf);
-      sp = state.sp || 1; still = !!state.still; pm = state.pm || 'deep'; cs = state.cs || 0.75; turn = state.turn || 40; tilt = state.tilt === undefined ? -12 : state.tilt;
+      sp = state.sp || 1; still = !!state.still; pm = state.pm || 'wide'; cs = state.cs || 1; pn = state.pn || 10; turn = state.turn || 40; tilt = state.tilt === undefined ? -12 : state.tilt;
       base = 0; vel = 1; hov = -1; drag = null; seek = null; last = 0; live = false; slowUntil = 0;
       cap.classList.remove('is-on');
       all.forEach(function (c) { c.classList.remove('is-hov'); });
@@ -155,6 +165,7 @@
       if (state.tilt !== undefined) tilt = state.tilt;
       if (state.pm) pm = state.pm;
       if (state.cs) cs = state.cs;
+      if (state.pn) pn = state.pn;
       kick();
     },
     stop: function () {

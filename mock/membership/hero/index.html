@@ -103,14 +103,21 @@ body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); f
 <div class="hl-g hl-g-k">
 <h2 id="hl-cs-h">Phone card size (K)</h2>
 <div class="hl-seg" role="group" aria-labelledby="hl-cs-h" data-k="cs">
-<button type="button" data-v="0.6" aria-pressed="false">Small</button><button type="button" data-v="0.75" aria-pressed="true">Medium</button><button type="button" data-v="0.9" aria-pressed="false">Large</button>
+<button type="button" data-v="0.85" aria-pressed="false">Smaller</button><button type="button" data-v="1" aria-pressed="true">Medium</button><button type="button" data-v="1.15" aria-pressed="false">Larger</button>
 </div>
 </div>
 
 <div class="hl-g hl-g-k">
 <h2 id="hl-pm-h">Phone ring (K)</h2>
 <div class="hl-seg" role="group" aria-labelledby="hl-pm-h" data-k="pm">
-<button type="button" data-v="deep" aria-pressed="true">Deep ring</button><button type="button" data-v="vertical" aria-pressed="false">Vertical</button>
+<button type="button" data-v="wide" aria-pressed="true">Wide spin</button><button type="button" data-v="deep" aria-pressed="false">Deep ring</button><button type="button" data-v="vertical" aria-pressed="false">Vertical</button>
+</div>
+</div>
+
+<div class="hl-g hl-g-k">
+<h2 id="hl-pn-h">Phone cards (K)</h2>
+<div class="hl-seg" role="group" aria-labelledby="hl-pn-h" data-k="pn">
+<button type="button" data-v="10" aria-pressed="true">Ten</button><button type="button" data-v="8" aria-pressed="false">Eight</button>
 </div>
 </div>
 
@@ -156,7 +163,7 @@ body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); f
   };
 
   var shell = document.querySelector('.hl');
-  var state = { m: 'a', sp: 1, still: false, turn: 40, tilt: -12, pm: 'deep', cs: 0.75 };
+  var state = { m: 'a', sp: 1, still: false, turn: 40, tilt: -12, pm: 'wide', cs: 1, pn: 10 };
   var frames = Array.prototype.slice.call(document.querySelectorAll('.hl-frame'));
   var stage = document.querySelector('.hl-stage');
 
@@ -180,7 +187,7 @@ body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); f
   function send(soft) {
     frames.forEach(function (f) {
       var w = f.querySelector('iframe').contentWindow;
-      if (w) w.postMessage({ hero: { m: state.m, sp: state.sp, still: state.still, turn: state.turn, tilt: state.tilt, pm: state.pm, cs: state.cs, soft: !!soft } }, location.origin);
+      if (w) w.postMessage({ hero: { m: state.m, sp: state.sp, still: state.still, turn: state.turn, tilt: state.tilt, pm: state.pm, cs: state.cs, pn: state.pn, soft: !!soft } }, location.origin);
     });
   }
   function about() {
@@ -190,7 +197,7 @@ body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); f
     document.querySelector('.hl-about-s').textContent = i[2];
     document.querySelector('.hl-about-l').textContent = i[3];
     document.querySelector('.hl-about-p').textContent = i[4];
-    document.querySelector('.hl-open').href = 'stage.html?m=' + state.m + (state.sp !== 1 ? '&sp=' + state.sp : '') + (state.m === 'k' ? '&turn=' + state.turn + '&tilt=' + state.tilt + '&pm=' + state.pm + '&cs=' + state.cs : '');
+    document.querySelector('.hl-open').href = 'stage.html?m=' + state.m + (state.sp !== 1 ? '&sp=' + state.sp : '') + (state.m === 'k' ? '&turn=' + state.turn + '&tilt=' + state.tilt + '&pm=' + state.pm + '&cs=' + state.cs + '&pn=' + state.pn : '');
   }
 
   var moBtns = document.querySelectorAll('.hl-mo button');
@@ -209,7 +216,7 @@ body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); f
       Array.prototype.forEach.call(seg.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
       var v = b.getAttribute('data-v');
       if (k === 'dev') { shell.setAttribute('data-dev', v); fit(); return; }
-      if (k === 'turn' || k === 'tilt' || k === 'cs') { state[k] = Number(v); about(); send(true); return; }
+      if (k === 'turn' || k === 'tilt' || k === 'cs' || k === 'pn') { state[k] = Number(v); about(); send(true); return; }
       if (k === 'pm') { state.pm = v; about(); send(true); return; }
       if (k === 'sp') state.sp = Number(v);
       if (k === 'still') state.still = v === '1';
