@@ -529,8 +529,8 @@
         if (ans.indexOf(null) > -1) return;
         var yes = ans.filter(Boolean).length;
         res.innerHTML = yes >= 2
-          ? '<p><b>Membership is built for this.</b> Start with a call.</p><a class="mm-lnk" href="/book" target="_blank" rel="noopener noreferrer">Book a call</a>'
-          : '<p><b>Start with our free guides and tools first.</b></p><a class="mm-lnk" href="/guides.html">Guides &amp; Tools</a>';
+          ? '<p><b>Membership is built for this.</b> <span class="mm-dt-only">Start with a call, or send us a message first.</span></p><span class="mm-qc-go"><a class="mm-lnk" href="/book" target="_blank" rel="noopener noreferrer">Book a call</a><a class="mm-lnk" href="https://wa.me/447843868245" target="_blank" rel="noopener noreferrer"><span class="mm-dt-only">Message us on </span>WhatsApp</a></span>'
+          : '<p><b>Start with our free guides and tools first.</b> <span class="mm-dt-only">Questions? Send us a message.</span></p><span class="mm-qc-go"><a class="mm-lnk" href="/guides.html">Guides &amp; Tools</a><a class="mm-lnk" href="https://wa.me/447843868245" target="_blank" rel="noopener noreferrer"><span class="mm-dt-only">Message us on </span>WhatsApp</a></span>';
       });
     });
   }
