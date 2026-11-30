@@ -12,7 +12,7 @@
   var six = document.querySelector('.mm-six');
   var tiles = Array.prototype.slice.call(six.querySelectorAll('.mm-tile'));
   var q = new URLSearchParams(location.search);
-  var state = { m: q.get('m') || 'a', sp: Number(q.get('sp')) || 1, still: q.has('still'), turn: Number(q.get('turn')) || 40, tilt: q.has('tilt') ? Number(q.get('tilt')) : 12 };
+  var state = { m: q.get('m') || 'a', sp: Number(q.get('sp')) || 1, still: q.has('still'), turn: Number(q.get('turn')) || 40, tilt: q.has('tilt') ? Number(q.get('tilt')) : -12 };
   var MOTIONS = ['a', 'c', 'd', 'h', 'i', 'j', 'k'];
   var LAYOUTS = ['h', 'i', 'j', 'k'];
   var HEAD = 0.95; // seconds of headline before the option's own motion

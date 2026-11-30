@@ -6,7 +6,7 @@
    section, tapping another brings it to the front. hero.js calls
    hsK.play(state, delay) with state { sp, still, turn, tilt } and
    hsK.stop(). turn is seconds per revolution; tilt is the ring's angle in
-   degrees. Reduced motion or still: the ring stands still, no video. */
+   degrees (negative: rising to the left). Reduced motion or still: the ring stands still, no video. */
 (function () {
   'use strict';
   var wrap = document.querySelector('.hs-k');
@@ -16,7 +16,7 @@
   var TAU = Math.PI * 2, CRAWL = 0.08;
   var phoneMq = window.matchMedia('(max-width: 860px)');
   var raf = 0, last = 0, t0 = 0, base = 0, vel = 1, hov = -1, sp = 1, still = false, live = false;
-  var turn = 40, tilt = 12, drag = null, slowUntil = 0, seek = null, mx = 0, my = 0;
+  var turn = 40, tilt = -12, drag = null, slowUntil = 0, seek = null, mx = 0, my = 0;
   var ease = function (x) { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); };
   var cards = function () { return phoneMq.matches ? all.filter(function (c) { return c.hasAttribute('data-ph'); }) : all; };
 
@@ -124,7 +124,7 @@
   window.hsK = {
     play: function (state, delay) {
       cancelAnimationFrame(raf);
-      sp = state.sp || 1; still = !!state.still; turn = state.turn || 40; tilt = state.tilt === undefined ? 12 : state.tilt;
+      sp = state.sp || 1; still = !!state.still; turn = state.turn || 40; tilt = state.tilt === undefined ? -12 : state.tilt;
       base = 0; vel = 1; hov = -1; drag = null; seek = null; last = 0; live = false; slowUntil = 0;
       cap.classList.remove('is-on');
       all.forEach(function (c) { c.classList.remove('is-hov'); });
