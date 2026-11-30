@@ -33,29 +33,26 @@
 
   // H (and K on phones): the six parts on an arc below "Your plan", and a
   // line to each.
-  // H (and K on phones): the first Orbit's line flow, restored. The parts
-  // sit on a shallow arc (162 to 18 degrees) under "Your plan", and every
-  // line starts from one point just under the ring and sweeps out to its
-  // part in a single gentle curve. Six parts, spread evenly on that arc.
+  // H (and K on phones): the first Orbit. Five parts on a shallow arc
+  // (162 to 18 degrees) under "Your plan"; Guides & Tools at the bottom
+  // centre. Every line starts from one point just under the label: the
+  // middle one runs straight down, the others curve out from it.
   function placeOrbit() {
     var w = orbit.clientWidth, h = orbit.clientHeight, phone = w < 600;
     var R = Math.min(w / 2 - (phone ? 42 : 70), 330), r = h - (phone ? 92 : 104);
     var cx = w / 2, cy = 36, ns = 'http://www.w3.org/2000/svg';
     var old = orbit.querySelector('.hs-lines');
     if (old) old.remove();
-    var box = orbit.getBoundingClientRect(), ring = orbit.querySelector('.hs-ring').getBoundingClientRect();
-    // The lines start behind the ring, so they emerge from under "Your plan".
-    var oy = ring.top + ring.height / 2 - box.top;
+    var box = orbit.getBoundingClientRect(), label = orbit.querySelector('.hs-core > span:last-child').getBoundingClientRect();
+    var oy = label.bottom - box.top + 4;
     var svg = document.createElementNS(ns, 'svg');
     svg.setAttribute('class', 'hs-lines');
     svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
-    var n = pts.length;
-    pts.forEach(function (pt, i) {
-      var deg = 162 - i * 144 / (n - 1);
+    [162, 126, 90, 54, 18].forEach(function (deg, i) {
       var a = deg * Math.PI / 180, x = R * Math.cos(a), y = r * Math.sin(a);
-      pt.style.setProperty('--x', x.toFixed(1) + 'px');
-      pt.style.setProperty('--y', y.toFixed(1) + 'px');
+      pts[i].style.setProperty('--x', x.toFixed(1) + 'px');
+      pts[i].style.setProperty('--y', y.toFixed(1) + 'px');
       var p = document.createElementNS(ns, 'path');
       var ex = cx + x * 0.82, ey = cy + y * 0.82 - 10;
       p.setAttribute('d', 'M' + cx + ' ' + oy.toFixed(1) + ' Q' + (cx + x * 0.2).toFixed(1) + ' ' + (cy + y * 0.75).toFixed(1) + ' ' + ex.toFixed(1) + ' ' + ey.toFixed(1));
