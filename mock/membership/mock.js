@@ -37,32 +37,22 @@
     if (j !== null) { e.preventDefault(); go(j, true); }
   }
 
-  /* ---- Review bar. ?shot hides it; ?hero=b, ?view=member and ?notes=off
+  /* ---- Review bar. ?shot hides it; ?view=member and ?notes=off
      set the state from the link. ?rec is the chat recording. ---- */
   if (q.has('shot')) doc.classList.add('mm-shot');
   if (q.has('rec')) doc.classList.add('mm-rec', 'mm-shot');
-  var state = { hero: 'a', coach: 'out', view: 'visitor', notes: 'on' };
-  ['hero', 'coach', 'view', 'notes'].forEach(function (k) { if (q.get(k)) state[k] = q.get(k); });
-  var six = $('.mm-six');
-  function playHero() {
-    if (!six) return;
-    six.classList.remove('mm-go');
-    void six.offsetWidth;
-    six.classList.add('mm-go');
-  }
+  var state = { coach: 'out', view: 'visitor', notes: 'on' };
+  ['coach', 'view', 'notes'].forEach(function (k) { if (q.get(k)) state[k] = q.get(k); });
   var opener = $('.mm-rv-open');
-  function apply(replay) {
-    body.classList.toggle('mm-hero-a', state.hero === 'a');
-    body.classList.toggle('mm-hero-b', state.hero === 'b');
+  function apply() {
     body.classList.toggle('mm-coach-year', state.coach === 'year');
     body.classList.toggle('mm-member', state.view === 'member');
     body.classList.toggle('mm-notes', state.notes === 'on');
     each($$('.mm-seg'), function (seg) {
       each($$('button', seg), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-v') === state[seg.getAttribute('data-k')] ? 'true' : 'false'); });
     });
-    if (opener) $('i', opener).textContent = 'Hero ' + state.hero.toUpperCase() + ' · ' + (state.view === 'member' ? 'Member' : 'Visitor');
+    if (opener) $('i', opener).textContent = state.view === 'member' ? 'Member' : 'Visitor';
     setNoteLinks();
-    if (replay) playHero();
   }
   each($$('.mm-seg'), function (seg) {
     var k = seg.getAttribute('data-k');
@@ -70,8 +60,7 @@
       var b = e.target.closest('button');
       if (!b) return;
       state[k] = b.getAttribute('data-v');
-      apply(k === 'hero');
-      if (k === 'hero') window.scrollTo({ top: 0 });
+      apply();
       if (k === 'coach') { var c = $('#coaching'); if (c) c.scrollIntoView({ block: 'start' }); }
     });
   });
@@ -94,8 +83,7 @@
   }
   apply(false);
 
-  /* ---- 01 Hero. ---- */
-  if (!still) playHero();
+  /* ---- 01 Hero: hero-k.js (the ring on desktop, the orbit on phones). ---- */
 
   /* ---- 02 Coaching: the three outputs arrive in turn. ---- */
   var arts = $('.mm-arts');

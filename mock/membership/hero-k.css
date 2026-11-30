@@ -1,0 +1,92 @@
+/* 01 Hero (membership mock): "A plan that revolves around you."
+   Desktop: twelve cards, each one clear detail of membership, orbit the
+   heading on a tilted ring (hero-k.js); hover slows the ring to a crawl and
+   shows a caption; a card goes to its section. Phones: "Your plan" at the
+   centre with the five parts travelling round it on a circular track; a
+   touch slows it; each part goes to its section; the tiers link below.
+   Both open the same way: the headline line by line, then the motion.
+   Built in the hero lab (/mock/membership/hero/), option K. Reduced motion:
+   everything stands still. Invented figures and names throughout. */
+.hs-k { position: relative; z-index: 1; height: var(--mm-avail); min-height: 540px; overflow: hidden; overflow: clip; }
+.hs-k-copy { position: absolute; left: 50%; top: 44%; z-index: 40; width: min(760px, 90vw); transform: translate(-50%, -50%); text-align: center; pointer-events: none; }
+.hs-k-h, .hk h1.hs-k-h { margin: 0; font-size: clamp(44px, min(4.8vw, 8vh), 74px); font-weight: 400; letter-spacing: -.035em; line-height: 1.03; text-shadow: 0 2px 24px rgba(7, 15, 29, .95), 0 0 60px rgba(7, 15, 29, .7); }
+.hs-k-h .g-accent { display: block; }
+/* The page's older hero rules for h1 do not apply to this heading. */
+.hk h1.hs-k-h { max-width: none; margin: 0; }
+.hs-k-sub { max-width: 42ch; margin: 18px auto 0; font-size: clamp(15.5px, 1.9vh, 18px); line-height: 1.5; color: var(--g-sub); text-wrap: balance; text-shadow: 0 1px 16px rgba(7, 15, 29, 1), 0 0 30px rgba(7, 15, 29, .9); }
+.hs-k-cap { min-height: 1.5em; margin: 12px auto 0; font-size: 15px; color: var(--g-champ); opacity: 0; transition: opacity .25s ease; text-shadow: 0 1px 14px rgba(7, 15, 29, 1); }
+.hs-k-cap.is-on { opacity: 1; }
+.hs-k-ring { --cb: 200px; position: absolute; inset: 0; -webkit-user-select: none; user-select: none; touch-action: pan-y; }
+.hs-kc { position: absolute; left: 50%; top: 44%; width: var(--cb); height: calc(var(--cb) * 1.25); overflow: hidden; border-radius: calc(var(--cb) * .08); background: #0D1829;
+  box-shadow: 0 0 0 1px rgba(232, 214, 168, .2), 0 30px 50px -22px rgba(0, 0, 0, .95);
+  font-size: calc(var(--cb) / 16); text-decoration: none; color: var(--g-ink); transition: box-shadow .25s ease; -webkit-tap-highlight-color: transparent; -webkit-user-drag: none; backface-visibility: hidden; }
+.hs-kc.is-hov { box-shadow: 0 0 0 2px var(--g-champ), 0 40px 60px -20px rgba(0, 0, 0, .95); }
+.hs-kc:focus-visible { outline: 2px solid var(--g-champ); outline-offset: 3px; }
+.hs-kc img, .hs-kc video { display: block; width: 100%; -webkit-user-drag: none; }
+.hs-kc > img, .hs-kc > video { height: 100%; object-fit: cover; object-position: 50% 0; }
+.hs-kc-l { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: .4em; padding: 1.7em .95em .8em; background: linear-gradient(rgba(7, 15, 29, 0), rgba(7, 15, 29, .94) 55%); font-size: 1em; font-weight: 500; transition: opacity .3s ease; }
+.hs-kc-l::after { content: ""; flex: none; width: .45em; height: .45em; border-top: .12em solid var(--g-champ); border-right: .12em solid var(--g-champ); transform: rotate(45deg); }
+/* Cards made in HTML: a session note, a next step, the plan and the Lab. */
+.hs-kc-paper { display: flex; flex-direction: column; height: 100%; padding: 1.2em 1.1em 0; box-sizing: border-box; text-align: left; }
+.hs-kc-note { background: linear-gradient(180deg, #F7F4ED, #EDE8DC); color: #13213A; }
+.hs-kc-note .hs-kc-l { background: linear-gradient(rgba(237, 232, 220, 0), #EDE8DC 55%); color: #13213A; }
+.hs-kc-k { margin-bottom: .8em; font-family: var(--tei-num); font-size: .78em; letter-spacing: .06em; text-transform: uppercase; color: var(--g-champ); }
+.hs-kc-note .hs-kc-k { color: #83661C; }
+.hs-kc-t { font-size: .8em; font-weight: 600; color: var(--g-muted); }
+.hs-kc-note .hs-kc-t { color: #4E5B70; }
+.hs-kc-d { margin: .1em 0 .7em; font-size: 1em; line-height: 1.32; }
+.hs-kc-big { margin: .3em 0 .5em; font-size: 1.3em; line-height: 1.25; font-weight: 500; }
+.hs-kc-chk { display: flex; align-items: center; gap: .6em; margin-top: auto; margin-bottom: 3.4em; padding-top: .8em; border-top: 1px solid var(--g-line-soft); font-size: .9em; color: var(--g-sub); }
+.hs-kc-chk i { width: 1.1em; height: 1.1em; border-radius: .3em; box-shadow: inset 0 0 0 .12em var(--g-champ); }
+.hs-kc-goal { display: grid; gap: .35em; margin: 0 0 .8em; font-size: .9em; }
+.hs-kc-goal b { font-weight: 500; color: var(--g-ink); }
+.hs-kc-goal span { color: var(--g-muted); font-size: .88em; }
+.hs-kc-goal i { display: block; height: .32em; border-radius: .16em; background: rgba(255, 255, 255, .08); }
+.hs-kc-goal i::before { content: ""; display: block; width: var(--v); height: 100%; border-radius: inherit; background: var(--g-champ); }
+.hs-kc-lab img { border-radius: .4em; margin: .2em 0 .9em; }
+.hs-kc-stats { display: grid; grid-template-columns: 1fr 1fr; gap: .6em; }
+.hs-kc-stats span { font-size: .78em; color: var(--g-muted); }
+.hs-kc-stats b { display: block; font-size: 1.9em; font-weight: 400; letter-spacing: -.03em; color: var(--g-ink); }
+
+
+/* The headline opens first, on both. */
+@keyframes hk-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes hk-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hk-core { from { opacity: 0; transform: translate(-50%, -38px) scale(.85); } to { opacity: 1; transform: translate(-50%, -38px); } }
+@media (prefers-reduced-motion: no-preference) {
+  html.mm-js body.hk-head .hk .hs-l1 { display: inline-block; animation: hk-rise .7s cubic-bezier(.16, 1, .3, 1) .05s both; }
+  html.mm-js body.hk-head .hk .hs-k-h .g-accent { animation: hk-rise .7s cubic-bezier(.16, 1, .3, 1) .4s both; }
+  html.mm-js body.hk-head .hk .hs-k-sub { animation: hk-fade .6s ease-out .75s both; }
+  html.mm-js body.hk-head .hk .hk-more { animation: hk-fade .5s ease-out 1.9s both; }
+  html.mm-js body.hk-head .hk .hs-core { animation: hk-core .6s cubic-bezier(.16, 1, .3, 1) .95s both; }
+}
+
+/* The phone orbit (shown on phones only). hero-k.js places the plan and
+   the parts and draws the track. */
+.hs-orbit, .hk-more { display: none; }
+.hs-orbit { position: relative; width: 100%; height: 316px; margin: 14px auto 0; }
+.hs-orbit svg.hs-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.hs-orbit .hs-track { fill: none; stroke: rgba(232, 214, 168, .3); stroke-width: 1; stroke-dasharray: 1; }
+.hs-core, .hs-pt { position: absolute; left: 50%; top: 50%; display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 44px; min-height: 44px; color: var(--g-ink); text-decoration: none; font-size: 13px; font-weight: 500; }
+.hs-core { z-index: 2; transform: translate(-50%, -38px); }
+.hs-ring { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: radial-gradient(circle at 50% 35%, rgba(232, 214, 168, .22), rgba(232, 214, 168, .06)); box-shadow: 0 0 0 1px rgba(232, 214, 168, .5), 0 0 40px rgba(232, 214, 168, .15); }
+.hs-ring svg { width: 22px; height: 22px; fill: none; stroke: var(--g-champ); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.hs-pt { padding: 6px; }
+.hs-pt svg { width: 18px; height: 18px; padding: 8px; border-radius: 50%; background: #0D1829; box-shadow: 0 0 0 1px rgba(232, 214, 168, .22); fill: none; stroke: var(--g-champ); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+/* Labels sit on a small dark plate, so the track never runs through them. */
+.hs-pt span, .hs-core > span:last-child { padding: 1px 7px; border-radius: 7px; background: rgba(9, 18, 33, .88); }
+.hs-pt:focus-visible, .hs-core:focus-visible { outline: 2px solid var(--g-champ); outline-offset: 2px; border-radius: 10px; }
+@media (hover: hover) { .hs-pt:hover span, .hs-core:hover span { color: var(--g-champ); } }
+.hk-more { margin: clamp(20px, 3.4svh, 30px) 0 0; text-align: center; font-size: 14px; }
+.hk-more a { display: inline-flex; align-items: center; min-height: 44px; color: var(--g-champ); text-decoration: underline; text-decoration-color: rgba(232, 214, 168, .4); text-underline-offset: 4px; }
+
+@media (max-width: 860px) {
+  /* Phones: the heading and subheading, the orbit, the tiers link, in one
+     centred column lifted a little so the spare room sits above. */
+  .hs-k { display: flex; flex-direction: column; justify-content: center; min-height: 0; padding: 6px 16px clamp(30px, 7svh, 64px); box-sizing: border-box; }
+  .hs-k-copy { position: relative; left: auto; top: auto; width: auto; max-width: 360px; margin: 0 auto; transform: none; }
+  .hk h1.hs-k-h { font-size: clamp(28px, 8.4vw, 34px); letter-spacing: -.03em; line-height: 1.06; }
+  .hs-k-sub { margin-top: 14px; font-size: 15.5px; }
+  .hs-k-cap, .hs-k-ring { display: none; }
+  .hs-orbit, .hk-more { display: block; }
+}
