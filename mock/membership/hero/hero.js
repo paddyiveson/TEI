@@ -2,8 +2,7 @@
    or k (h to k swap the tile row for another layout), ?sp= speed (1 is
    real time, 2 is half speed), ?still for the end state. The lab page
    drives it with postMessage({ hero: { m, sp, still } }), which also
-   replays (soft: true only changes K's ?turn= seconds a turn and ?tilt=
-   degrees). Every option opens the same way: the headline arrives line by
+   replays (soft: true only changes K's ?pn= phone cards, 12 or 10). Every option opens the same way: the headline arrives line by
    line (body.hm-head), then the option's own motion plays. Reduced motion
    always shows the end state. */
 (function () {
@@ -12,7 +11,7 @@
   var six = document.querySelector('.mm-six');
   var tiles = Array.prototype.slice.call(six.querySelectorAll('.mm-tile'));
   var q = new URLSearchParams(location.search);
-  var state = { m: q.get('m') || 'a', sp: Number(q.get('sp')) || 1, still: q.has('still'), turn: Number(q.get('turn')) || 40, tilt: q.has('tilt') ? Number(q.get('tilt')) : -12, pm: q.get('pm') || 'wide', cs: Number(q.get('cs')) || 1, pn: Number(q.get('pn')) || 10 };
+  var state = { m: q.get('m') || 'a', sp: Number(q.get('sp')) || 1, still: q.has('still'), pn: Number(q.get('pn')) || 12 };
   var MOTIONS = ['a', 'c', 'd', 'h', 'i', 'j', 'k'];
   var LAYOUTS = ['h', 'i', 'j', 'k'];
   var HEAD = 0.95; // seconds of headline before the option's own motion
@@ -77,7 +76,7 @@
     LAYOUTS.forEach(function (m) { body.classList.toggle('ly-' + m, state.m === m); });
     if (state.m === 'h') placeOrbit();
     var still = state.still || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (state.m === 'k' && window.hsK) window.hsK.play({ sp: state.sp, still: still, turn: state.turn, tilt: state.tilt, pm: state.pm, cs: state.cs, pn: state.pn }, HEAD);
+    if (state.m === 'k' && window.hsK) window.hsK.play({ sp: state.sp, still: still, pn: state.pn }, HEAD);
     if (still) return;
     if (state.m === 'j') measureFan(wordLinks); else measureFan(tiles);
     void six.offsetWidth;
@@ -96,13 +95,9 @@
   window.addEventListener('message', function (e) {
     if (e.origin !== location.origin || !e.data || !e.data.hero) return;
     var h = e.data.hero;
-    if (h.turn) state.turn = Number(h.turn);
-    if (h.tilt !== undefined) state.tilt = Number(h.tilt);
-    if (h.pm) state.pm = h.pm;
-    if (h.cs) state.cs = Number(h.cs);
     if (h.pn) state.pn = Number(h.pn);
-    // K's speed and angle change in place, without replaying.
-    if (h.soft) { if (window.hsK) window.hsK.set({ turn: state.turn, tilt: state.tilt, pm: state.pm, cs: state.cs, pn: state.pn }); return; }
+    // K's phone card count changes in place, without replaying.
+    if (h.soft) { if (window.hsK) window.hsK.set({ pn: state.pn }); return; }
     if (h.m) state.m = h.m;
     if (h.sp) state.sp = Number(h.sp);
     state.still = !!h.still;

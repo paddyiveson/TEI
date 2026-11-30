@@ -1,16 +1,13 @@
 /* K, Ring (hero lab, mock only). Cards orbit the heading on a tilted ring
-   (k.css). Desktop: twelve cards; hover slows the ring to a crawl, lifts
-   the card and shows its caption under the heading; a click goes to its
-   section. Phones: eight smaller cards on a tighter ring; a swipe turns
+   (k.css). Desktop (locked): twelve full-size cards, -12 degrees, 40
+   seconds a turn; hover slows the ring to a crawl, lifts the card and
+   shows its caption under the heading; a click goes to its section.
+   Phones: a wide spin that runs off the screen's edges, larger cards
+   (pn: 12 by default, or 10) that overlap as they pass; a swipe turns
    it, a touch slows it to a crawl; tapping the front card goes to its
    section, tapping another brings it to the front. hero.js calls
-   hsK.play(state, delay) with state { sp, still, turn, tilt } and
-   hsK.stop(). turn is seconds per revolution; tilt is the ring's angle in
-   degrees (negative: rising to the left). pm picks the phone ring: 'deep'
-   (a deep ring with depth of field) or 'vertical' (a tall, narrow orbit).
-   Desktop is locked: full-size cards, -12 degrees, 40 seconds a turn.
-   On phones: pm picks the ring ('wide', the default; 'deep'; 'vertical'),
-   pn the number of cards (10 or 8) and cs scales the cards (1 by default). Reduced motion or still: the ring stands still, no video. */
+   hsK.play(state, delay) with state { sp, still, pn } and hsK.stop().
+   Reduced motion or still: the ring stands still, no video. */
 (function () {
   'use strict';
   var wrap = document.querySelector('.hs-k');
@@ -20,42 +17,24 @@
   var TAU = Math.PI * 2, CRAWL = 0.08;
   var phoneMq = window.matchMedia('(max-width: 860px)');
   var raf = 0, last = 0, t0 = 0, base = 0, vel = 1, hov = -1, sp = 1, still = false, live = false;
-  var turn = 40, tilt = -12, pm = 'wide', cs = 1, pn = 10, drag = null, slowUntil = 0, seek = null, mx = 0, my = 0;
+  var turn = 40, tilt = -12, pn = 12, drag = null, slowUntil = 0, seek = null, mx = 0, my = 0;
   var ease = function (x) { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); };
-  var cards = function () { return phoneMq.matches ? all.filter(function (c) { return c.hasAttribute('data-ph') || (pn === 10 && c.hasAttribute('data-ph10')); }) : all; };
+  var cards = function () { return phoneMq.matches ? all.filter(function (c) { return pn === 12 || c.hasAttribute('data-ph') || c.hasAttribute('data-ph10'); }) : all; };
 
   // Ring geometry for this screen. cw is a card's width where it crosses
   // the sides of the ring; cb is the size it is drawn at (the largest it
   // is ever shown), so the scale applied is always 1 or less.
   function geo() {
-    var W = wrap.clientWidth, H = wrap.clientHeight, P = 1800;
-    var g = geoAt(W, H, P);
-    if (phoneMq.matches) { g.cw *= cs; g.cb = Math.round(g.cb * cs); }
-    return g;
-  }
-  function geoAt(W, H, P) {
-    if (phoneMq.matches && pm === 'wide') {
-      // The phone default: small cards on a wide, tall spin that runs off
-      // the screen's edges, so the heading has a clear band of its own.
-      // Front about 96px, sides about 66px, back about 50px; cards may
-      // overlap and stack as they pass.
-      var cww = Math.max(54, Math.min(W * 0.17, H * 0.1, 70)), Rw = W * 0.44, Pw = Rw * 3.2;
-      return { cw: cww, Rx: Rw, Rz: Rw, T: Math.min(H * 0.19, 150), P: Pw, cb: Math.round(cww * Pw / (Pw - Rw)), dof: true, turnY: 22, fade: 2 };
-    }
-    if (phoneMq.matches && pm === 'vertical') {
-      // B: a tall, narrow orbit; up behind the heading, down in front.
-      var cwv = Math.max(76, Math.min(W * 0.25, H * 0.135, 100)) * 0.75, Pv = 420, Rzv = 170;
-      return { cw: cwv, Rx: W * 0.16, Rz: Rzv, T: Math.min(H * 0.17, 130), P: Pv, cb: Math.round(cwv * Pv / (Pv - Rzv)), dof: true, turnY: 10 };
-    }
+    var W = wrap.clientWidth, H = wrap.clientHeight;
     if (phoneMq.matches) {
-      // A and C: a deep ring. Strong perspective, so the front card is large
-      // and readable and the back ones small, dim and soft behind the heading.
-      var cwp = Math.max(84, Math.min(W * 0.27, H * 0.15, 108)) * 0.75, Pp = 380, Rp = Math.min(W * 0.34, 150);
-      return { cw: cwp, Rx: Rp, Rz: Rp, T: Math.min(H * 0.19, 150), P: Pp, cb: Math.round(cwp * Pp / (Pp - Rp)), dof: true, turnY: 24 };
+      // A wide spin that runs off the screen's edges, at the height that
+      // leaves the heading a clear band; the front card is about 125px
+      // wide on a 390 phone, the back ones small, soft and dim.
+      var cw = Math.max(62, Math.min(W * 0.17, H * 0.1, 70)) * 1.15, Rp = W * 0.44, Pp = Rp * 3.2;
+      return { cw: cw, Rx: Rp, Rz: Rp, T: Math.min(H * 0.19, 150), P: Pp, cb: Math.round(cw * Pp / (Pp - Rp)), dof: true, turnY: 22, fade: 2 };
     }
-    var cw = Math.max(110, Math.min(H * 0.17, 150));
-    var R = Math.min(W * 0.31, 470);
-    return { cw: cw, Rx: R, Rz: R, T: H * 0.25, P: P, cb: Math.round(cw * P / (P - R) * 1.08), dof: false, turnY: 16 };
+    var P = 1800, cwd = Math.max(110, Math.min(H * 0.17, 150)), R = Math.min(W * 0.31, 470);
+    return { cw: cwd, Rx: R, Rz: R, T: H * 0.25, P: P, cb: Math.round(cwd * P / (P - R) * 1.08), dof: false, turnY: 16 };
   }
 
   function frame(now) {
@@ -151,7 +130,7 @@
   window.hsK = {
     play: function (state, delay) {
       cancelAnimationFrame(raf);
-      sp = state.sp || 1; still = !!state.still; pm = state.pm || 'wide'; cs = state.cs || 1; pn = state.pn || 10; turn = state.turn || 40; tilt = state.tilt === undefined ? -12 : state.tilt;
+      sp = state.sp || 1; still = !!state.still; pn = state.pn || 12;
       base = 0; vel = 1; hov = -1; drag = null; seek = null; last = 0; live = false; slowUntil = 0;
       cap.classList.remove('is-on');
       all.forEach(function (c) { c.classList.remove('is-hov'); });
@@ -161,10 +140,6 @@
     },
     // Speed and angle change without replaying the entrance.
     set: function (state) {
-      if (state.turn) turn = state.turn;
-      if (state.tilt !== undefined) tilt = state.tilt;
-      if (state.pm) pm = state.pm;
-      if (state.cs) cs = state.cs;
       if (state.pn) pn = state.pn;
       kick();
     },
