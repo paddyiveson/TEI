@@ -1,89 +1,78 @@
-/* K, Ring (hero lab, mock only). Desktop: twelve screens revolve around
-   the heading, one turn a minute; cards behind the heading dim; hover
-   pauses and lifts a card and shows its caption; a click goes to its
-   section. Phones: one card in front, its neighbours peeking; it turns
-   every few seconds and follows a swipe; the front card goes to its
-   section, a side card comes to the front. hero.js calls hsK.play(state)
-   and hsK.stop(). Reduced motion or ?still: a still ring, no video. */
+/* K, Ring (hero lab, mock only). Cards orbit the heading on a tilted ring
+   (k.css). Desktop: twelve cards; hover slows the ring to a crawl, lifts
+   the card and shows its caption under the heading; a click goes to its
+   section. Phones: eight smaller cards on a tighter ring; a swipe turns
+   it, a touch slows it to a crawl; tapping the front card goes to its
+   section, tapping another brings it to the front. hero.js calls
+   hsK.play(state, delay) with state { sp, still, turn, tilt } and
+   hsK.stop(). turn is seconds per revolution; tilt is the ring's angle in
+   degrees. Reduced motion or still: the ring stands still, no video. */
 (function () {
   'use strict';
   var wrap = document.querySelector('.hs-k');
   if (!wrap) return;
   var ring = wrap.querySelector('.hs-k-ring'), cap = wrap.querySelector('.hs-k-cap');
-  var dotsEl = wrap.querySelector('.hs-k-dots');
-  var cards = Array.prototype.slice.call(ring.querySelectorAll('.hs-kc'));
-  var N = cards.length, TAU = Math.PI * 2;
+  var all = Array.prototype.slice.call(ring.querySelectorAll('.hs-kc'));
+  var TAU = Math.PI * 2, CRAWL = 0.08;
   var phoneMq = window.matchMedia('(max-width: 860px)');
-  var raf = 0, last = 0, t0 = 0, base = 0, paused = false, hov = -1, sp = 1, still = false, live = false;
-  var front = 0, target = 0, autoT = 0, drag = null, mx = 0, my = 0;
-
-  dotsEl.innerHTML = cards.map(function () { return '<i></i>'; }).join('');
-  var dots = Array.prototype.slice.call(dotsEl.querySelectorAll('i'));
+  var raf = 0, last = 0, t0 = 0, base = 0, vel = 1, hov = -1, sp = 1, still = false, live = false;
+  var turn = 40, tilt = 12, drag = null, slowUntil = 0, seek = null, mx = 0, my = 0;
   var ease = function (x) { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); };
+  var cards = function () { return phoneMq.matches ? all.filter(function (c) { return c.hasAttribute('data-ph'); }) : all; };
 
-  function sizes() {
-    var W = wrap.clientWidth, H = wrap.clientHeight;
+  // Ring geometry for this screen. cw is a card's width where it crosses
+  // the sides of the ring; cb is the size it is drawn at (the largest it
+  // is ever shown), so the scale applied is always 1 or less.
+  function geo() {
+    var W = wrap.clientWidth, H = wrap.clientHeight, P = 1800;
     if (phoneMq.matches) {
-      var rh = ring.clientHeight;
-      var cw = Math.max(150, Math.min(W * 0.6, (rh - 40) / 1.5, 260));
-      return { W: W, H: H, cw: cw, step: cw * 0.78 };
+      var cwp = Math.max(64, Math.min(W * 0.2, H * 0.12, 92));
+      var Rp = Math.min(W * 0.37, 160);
+      return { cw: cwp, R: Rp, T: Math.min(H * 0.25, 190), P: 900, cb: Math.round(cwp * 900 / (900 - Rp)) };
     }
-    var cw2 = Math.max(110, Math.min(H * 0.17, 160));
-    return { W: W, H: H, cw: cw2, R: Math.min(W * 0.41, 640), T: H * 0.3 };
+    var cw = Math.max(110, Math.min(H * 0.17, 150));
+    var R = Math.min(W * 0.31, 470);
+    return { cw: cw, R: R, T: H * 0.25, P: P, cb: Math.round(cw * P / (P - R) * 1.08) };
   }
 
   function frame(now) {
     var dt = last ? Math.min(0.05, (now - last) / 1000) / sp : 0;
     last = now;
-    var t = (now - t0) / 1000 / sp, s = sizes();
-    ring.style.setProperty('--cw', s.cw + 'px');
-    if (!phoneMq.matches) desk(t, dt, s); else phone(t, dt, s);
-    if (!live && t > 2.2) goLive();
-    if (!still) raf = requestAnimationFrame(frame);
-  }
-
-  function desk(t, dt, s) {
-    if (!paused && !still) base += dt * TAU / 60;
-    cards.forEach(function (c, i) {
-      var th = base + i * TAU / N, si = Math.sin(th), co = Math.cos(th);
-      var e = still ? 1 : ease((t - 0.15 - i * 0.05) / 1.3);
-      var x = s.R * si * e, z = s.R * co * e, y = s.T * co * e + (1 - e) * 40;
-      var o = (0.16 + 0.84 * Math.pow((co + 1) / 2, 1.4)) * Math.min(1, e * 1.6);
-      var lift = i === hov ? 1.08 : 1;
-      c.style.transform = 'translate(-50%, -50%) translate(' + (mx * co * 10).toFixed(1) + 'px, ' + (my * co * 8).toFixed(1) + 'px) perspective(2400px) translate3d(' + x.toFixed(1) + 'px, ' + y.toFixed(1) + 'px, ' + z.toFixed(1) + 'px) rotateY(' + (-si * 16).toFixed(1) + 'deg) scale(' + lift + ')';
-      c.style.opacity = i === hov ? 1 : o.toFixed(3);
+    var t = (now - t0) / 1000 / sp, g = geo(), list = cards(), n = list.length;
+    ring.style.setProperty('--cb', g.cb + 'px');
+    // Speed: full, or a crawl while a card is hovered or the ring touched.
+    var want = (hov >= 0 || drag || now < slowUntil) ? CRAWL : 1;
+    vel += (want - vel) * Math.min(1, dt * 3);
+    if (seek !== null && !drag) {
+      var d = ((seek - base) % TAU + TAU + Math.PI) % TAU - Math.PI;
+      base += d * Math.min(1, dt * 6);
+      if (Math.abs(d) < 0.002) seek = null;
+    } else if (!still && !drag) base += dt * vel * TAU / turn;
+    var a = tilt * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), frontI = -1, frontCo = -2;
+    list.forEach(function (c, i) {
+      var th = base + i * TAU / n, si = Math.sin(th), co = Math.cos(th);
+      var e = still ? 1 : ease((t - 0.1 - i * 0.05) / 1.2);
+      // On the ring's own plane: x across, y down (the front lower), z out.
+      var x0 = g.R * si, y0 = g.T * co, z = g.R * co;
+      var x = (x0 * ca - y0 * sa) * e, y = (x0 * sa + y0 * ca) * e + (1 - e) * 40;
+      var k = g.cw / g.cb * (c === list[hov] ? 1.08 : 1);
+      var o = (0.14 + 0.86 * Math.pow((co + 1) / 2, 1.5)) * Math.min(1, e * 1.6);
+      c.style.transform = 'translate(-50%, -50%) translate(' + (mx * co * 10).toFixed(1) + 'px, ' + (my * co * 8).toFixed(1) + 'px) perspective(' + g.P + 'px) translate3d(' + x.toFixed(1) + 'px, ' + y.toFixed(1) + 'px, ' + (z * e).toFixed(1) + 'px) rotateZ(' + (tilt * 0.55).toFixed(1) + 'deg) rotateY(' + (-si * 16).toFixed(1) + 'deg) scale(' + k.toFixed(4) + ')';
+      c.style.opacity = c === list[hov] ? 1 : o.toFixed(3);
       c.style.zIndex = co > 0 ? 20 + Math.round(co * 10) : 1 + Math.round((co + 1) * 4);
       c.style.pointerEvents = co > -0.2 ? 'auto' : 'none';
       c.tabIndex = co > 0.3 ? 0 : -1;
+      if (co > frontCo) { frontCo = co; frontI = i; }
     });
+    list.forEach(function (c, i) { c.classList.toggle('is-front', i === frontI); });
+    if (!live && t > 2) goLive();
+    if (!still || seek !== null || hov >= 0) raf = requestAnimationFrame(frame);
   }
-
-  function phone(t, dt, s) {
-    if (!drag) {
-      if (!still && !paused && t > 2.4 && (t - autoT) > 3.6) { target += 1; autoT = t; }
-      front += (target - front) * Math.min(1, dt * 7 || 1);
-    }
-    var fi = ((Math.round(front) % N) + N) % N;
-    cards.forEach(function (c, i) {
-      var d = i - front; d = ((d % N) + N + N / 2) % N - N / 2;
-      var a = Math.min(Math.abs(d), 1.4);
-      var e = still ? 1 : ease((t - 0.25 - Math.min(Math.abs(d), 2) * 0.12) / 0.9);
-      var x = d * s.step, sc = 1 - 0.17 * Math.min(a, 1), o = Math.abs(d) > 1.6 ? 0 : 1 - 0.5 * Math.min(a, 1);
-      c.style.transform = 'translate(-50%, -50%) translate(' + x.toFixed(1) + 'px, ' + ((1 - e) * 60 + a * 10).toFixed(1) + 'px) rotateY(' + (-d * 10).toFixed(1) + 'deg) scale(' + sc.toFixed(3) + ')';
-      c.style.opacity = (o * e).toFixed(3);
-      c.style.zIndex = 30 - Math.round(Math.abs(d) * 10);
-      c.style.pointerEvents = Math.abs(d) < 1.3 ? 'auto' : 'none';
-      c.tabIndex = i === fi ? 0 : -1;
-      var lab = c.querySelector('.hs-kc-l');
-      if (lab) lab.style.opacity = Math.max(0, 1 - Math.abs(d) * 2.5).toFixed(2);
-    });
-    dots.forEach(function (d, j) { d.className = j === fi ? 'is-on' : ''; });
-  }
+  function kick() { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
 
   function goLive() {
     live = true;
     if (still) return;
-    wrap.classList.add('is-live');
     ring.querySelectorAll('video').forEach(function (v) {
       v.preload = 'auto';
       var p = v.play();
@@ -91,18 +80,21 @@
     });
   }
 
-  // Desktop: hover pauses and lifts; the caption shows under the heading.
-  cards.forEach(function (c, i) {
-    c.addEventListener('mouseenter', function () { if (phoneMq.matches) return; paused = true; hov = i; cap.textContent = c.getAttribute('data-cap'); cap.classList.add('is-on'); if (still) desk(9, 0, sizes()); });
-    c.addEventListener('mouseleave', function () { if (phoneMq.matches) return; paused = false; hov = -1; cap.classList.remove('is-on'); if (still) desk(9, 0, sizes()); });
-    c.addEventListener('focus', function () { if (phoneMq.matches) { target = front + (((i - front) % N) + N + N / 2) % N - N / 2; return; } paused = true; hov = i; cap.textContent = c.getAttribute('data-cap'); cap.classList.add('is-on'); });
-    c.addEventListener('blur', function () { if (phoneMq.matches) return; paused = false; hov = -1; cap.classList.remove('is-on'); });
-    // Phones: a side card comes to the front instead of going anywhere.
+  // The angle that brings card i of the current list to the front.
+  function frontAngle(i) { return -i * TAU / cards().length; }
+
+  all.forEach(function (c) {
+    function on() { var i = cards().indexOf(c); if (phoneMq.matches || i < 0) return; hov = i; c.classList.add('is-hov'); cap.textContent = c.getAttribute('data-cap'); cap.classList.add('is-on'); kick(); }
+    function off() { if (phoneMq.matches) return; hov = -1; c.classList.remove('is-hov'); cap.classList.remove('is-on'); kick(); }
+    c.addEventListener('mouseenter', on);
+    c.addEventListener('mouseleave', off);
+    c.addEventListener('focus', function () { if (phoneMq.matches) { seek = frontAngle(cards().indexOf(c)); kick(); return; } on(); });
+    c.addEventListener('blur', off);
+    // Phones: only the front card goes anywhere; another comes to the front.
     c.addEventListener('click', function (e) {
       if (!phoneMq.matches) return;
       if (drag && drag.moved) { e.preventDefault(); return; }
-      var d = ((i - front) % N + N + N / 2) % N - N / 2;
-      if (Math.abs(d) > 0.5) { e.preventDefault(); target = Math.round(front + d); paused = true; }
+      if (!c.classList.contains('is-front')) { e.preventDefault(); seek = frontAngle(cards().indexOf(c)); slowUntil = performance.now() + 4000; kick(); }
     });
   });
   window.addEventListener('mousemove', function (e) {
@@ -110,39 +102,46 @@
     mx = e.clientX / window.innerWidth - 0.5; my = e.clientY / window.innerHeight - 0.5;
   }, { passive: true });
 
-  // Phones: swipe through the cards; any touch stops the turning.
+  // Swipe: dragging across turns the ring; a touch slows it for a while.
   ring.addEventListener('dragstart', function (e) { e.preventDefault(); });
   ring.addEventListener('pointerdown', function (e) {
     if (!phoneMq.matches) return;
-    drag = { x: e.clientX, f: front, moved: false };
-    paused = true;
+    drag = { x: e.clientX, b: base, moved: false };
+    seek = null;
   });
   window.addEventListener('pointermove', function (e) {
     if (!drag) return;
     var dx = e.clientX - drag.x;
     if (Math.abs(dx) > 6) drag.moved = true;
-    front = drag.f - dx / sizes().step;
+    base = drag.b + dx / geo().R * 0.9;
   });
   window.addEventListener('pointerup', function () {
     if (!drag) return;
-    target = Math.round(front);
+    slowUntil = performance.now() + 3000;
     var d = drag; setTimeout(function () { if (drag === d) drag = null; }, 0);
   });
 
   window.hsK = {
     play: function (state, delay) {
       cancelAnimationFrame(raf);
-      sp = state.sp || 1; still = !!state.still;
-      base = 0; front = 0; target = 0; autoT = 0; hov = -1; paused = false; drag = null; last = 0; live = false;
-      wrap.classList.remove('is-live');
+      sp = state.sp || 1; still = !!state.still; turn = state.turn || 40; tilt = state.tilt === undefined ? 12 : state.tilt;
+      base = 0; vel = 1; hov = -1; drag = null; seek = null; last = 0; live = false; slowUntil = 0;
       cap.classList.remove('is-on');
+      all.forEach(function (c) { c.classList.remove('is-hov'); });
       ring.querySelectorAll('video').forEach(function (v) { v.pause(); v.currentTime = 0; });
       t0 = performance.now() + (still ? -10000 : (delay || 0) * sp * 1000);
       raf = requestAnimationFrame(frame);
+    },
+    // Speed and angle change without replaying the entrance.
+    set: function (state) {
+      if (state.turn) turn = state.turn;
+      if (state.tilt !== undefined) tilt = state.tilt;
+      kick();
     },
     stop: function () {
       cancelAnimationFrame(raf);
       ring.querySelectorAll('video').forEach(function (v) { v.pause(); });
     }
   };
+  window.addEventListener('resize', kick);
 })();

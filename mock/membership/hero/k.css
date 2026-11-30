@@ -1,66 +1,61 @@
-/* K, Ring (hero lab, mock only): "A plan that revolves around you." On
-   desktop twelve real screens revolve in a ring around the heading,
-   passing behind it (dimmed) and in front below it. Hover pauses and lifts
-   a card with a one-line caption; a click goes to its section. On phones
-   the heading sits alone and one screen is in front, its neighbours
-   peeking; it turns by itself and by swipe, and the front card's label
-   goes to its section. k.js runs both. Invented figures throughout. */
+/* K, Ring (hero lab, mock only): "A plan that revolves around you."
+   Twelve cards, each one clear detail of membership, orbit the heading on
+   a tilted ring (eight, smaller and tighter, on phones). Cards behind the
+   heading dim; the heading always sits on top. Hover or touch slows the
+   ring to a crawl; a card goes to its section. k.js runs it.
+   Sharpness: each card is drawn at its largest on-screen size (--cb) and
+   only ever scaled down (k.js sets the scale), never up. No will-change,
+   so the browser redraws at the size shown. Invented figures throughout. */
 .hs-k { display: none; }
 body.ly-k .mm-hero > .g-w { display: none; }
 body.ly-k .hs-k { display: block; }
-.hs-k { position: relative; z-index: 1; height: var(--mm-avail); min-height: 560px; overflow: hidden; overflow: clip; }
-.hs-k-copy { position: absolute; left: 50%; top: 42%; z-index: 40; width: min(820px, 90vw); transform: translate(-50%, -50%); text-align: center; pointer-events: none; }
-.hs-k-h { margin: 0; font-size: clamp(48px, min(5.4vw, 9vh), 84px); font-weight: 400; letter-spacing: -.035em; line-height: 1.02; text-shadow: 0 2px 30px rgba(7, 15, 29, .9); }
+.hs-k { position: relative; z-index: 1; height: var(--mm-avail); min-height: 540px; overflow: hidden; overflow: clip; }
+.hs-k-copy { position: absolute; left: 50%; top: 44%; z-index: 40; width: min(760px, 90vw); transform: translate(-50%, -50%); text-align: center; pointer-events: none; }
+.hs-k-h { margin: 0; font-size: clamp(44px, min(4.8vw, 8vh), 74px); font-weight: 400; letter-spacing: -.035em; line-height: 1.03; text-shadow: 0 2px 24px rgba(7, 15, 29, .95), 0 0 60px rgba(7, 15, 29, .7); }
 .hs-k-h .g-accent { display: block; }
-.hs-k-sub { max-width: 44ch; margin: 22px auto 0; font-size: clamp(16px, 2vh, 19px); line-height: 1.5; color: var(--g-sub); text-wrap: balance; text-shadow: 0 2px 20px rgba(7, 15, 29, .95); }
-.hs-k-cap { min-height: 1.5em; margin: 14px auto 0; font-size: 15px; color: var(--g-champ); opacity: 0; transition: opacity .25s ease; }
+.hs-k-sub { max-width: 42ch; margin: 18px auto 0; font-size: clamp(15.5px, 1.9vh, 18px); line-height: 1.5; color: var(--g-sub); text-wrap: balance; text-shadow: 0 1px 16px rgba(7, 15, 29, 1), 0 0 30px rgba(7, 15, 29, .9); }
+.hs-k-cap { min-height: 1.5em; margin: 12px auto 0; font-size: 15px; color: var(--g-champ); opacity: 0; transition: opacity .25s ease; text-shadow: 0 1px 14px rgba(7, 15, 29, 1); }
 .hs-k-cap.is-on { opacity: 1; }
-.hs-k-ring { --cw: 150px; position: absolute; inset: 0; -webkit-user-select: none; user-select: none; }
-.hs-kc, .hs-kc img { -webkit-user-drag: none; }
-.hs-kc { position: absolute; left: 50%; top: 42%; width: var(--cw); height: calc(var(--cw) * 1.5); overflow: hidden; border-radius: 16px; background: #0D1829;
-  box-shadow: 0 0 0 1px rgba(232, 214, 168, .18), 0 30px 50px -22px rgba(0, 0, 0, .95);
-  text-decoration: none; color: var(--g-ink); will-change: transform, opacity; transition: box-shadow .25s ease; -webkit-tap-highlight-color: transparent; }
-.hs-kc.is-hov { box-shadow: 0 0 0 1.5px var(--g-champ), 0 40px 60px -20px rgba(0, 0, 0, .95); }
+.hs-k-ring { --cb: 200px; position: absolute; inset: 0; -webkit-user-select: none; user-select: none; touch-action: pan-y; }
+.hs-kc { position: absolute; left: 50%; top: 44%; width: var(--cb); height: calc(var(--cb) * 1.25); overflow: hidden; border-radius: calc(var(--cb) * .08); background: #0D1829;
+  box-shadow: 0 0 0 1px rgba(232, 214, 168, .2), 0 30px 50px -22px rgba(0, 0, 0, .95);
+  font-size: calc(var(--cb) / 16); text-decoration: none; color: var(--g-ink); transition: box-shadow .25s ease; -webkit-tap-highlight-color: transparent; -webkit-user-drag: none; backface-visibility: hidden; }
+.hs-kc.is-hov { box-shadow: 0 0 0 2px var(--g-champ), 0 40px 60px -20px rgba(0, 0, 0, .95); }
 .hs-kc:focus-visible { outline: 2px solid var(--g-champ); outline-offset: 3px; }
-.hs-kc img, .hs-kc video { display: block; width: 100%; }
-.hs-kc video, .hs-kc .hs-kc-cover { height: 100%; object-fit: cover; object-position: 0 0; }
-.hs-kc-l { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 22px 12px 10px; background: linear-gradient(rgba(7, 15, 29, 0), rgba(7, 15, 29, .94) 55%); font-size: 12.5px; font-weight: 500; }
-.hs-kc-l::after { content: ""; flex: none; width: 6px; height: 6px; border-top: 1.5px solid var(--g-champ); border-right: 1.5px solid var(--g-champ); transform: rotate(45deg); }
-/* Long screens scroll slowly inside the card once the ring is live. */
-@keyframes hs-kscroll { from { transform: none; } to { transform: translateY(calc(-100% + var(--cw) * 1.5)); } }
-@media (prefers-reduced-motion: no-preference) {
-  .hs-k.is-live .hs-kc-scroll { animation: hs-kscroll 26s ease-in-out 1s infinite alternate; }
-}
-/* Cards made in HTML: a session note, a next step and the plan. */
-.hs-kc-paper { display: flex; flex-direction: column; height: 100%; padding: 16px 14px 0; box-sizing: border-box; text-align: left; }
+.hs-kc img, .hs-kc video { display: block; width: 100%; -webkit-user-drag: none; }
+.hs-kc > img, .hs-kc > video { height: 100%; object-fit: cover; object-position: 50% 0; }
+.hs-kc-l { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: .4em; padding: 1.7em .95em .8em; background: linear-gradient(rgba(7, 15, 29, 0), rgba(7, 15, 29, .94) 55%); font-size: 1em; font-weight: 500; transition: opacity .3s ease; }
+.hs-kc-l::after { content: ""; flex: none; width: .45em; height: .45em; border-top: .12em solid var(--g-champ); border-right: .12em solid var(--g-champ); transform: rotate(45deg); }
+/* Cards made in HTML: a session note, a next step, the plan and the Lab. */
+.hs-kc-paper { display: flex; flex-direction: column; height: 100%; padding: 1.2em 1.1em 0; box-sizing: border-box; text-align: left; }
 .hs-kc-note { background: linear-gradient(180deg, #F7F4ED, #EDE8DC); color: #13213A; }
 .hs-kc-note .hs-kc-l { background: linear-gradient(rgba(237, 232, 220, 0), #EDE8DC 55%); color: #13213A; }
-.hs-kc-k { margin-bottom: 10px; font-family: var(--tei-num); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--g-champ); }
+.hs-kc-k { margin-bottom: .8em; font-family: var(--tei-num); font-size: .78em; letter-spacing: .06em; text-transform: uppercase; color: var(--g-champ); }
 .hs-kc-note .hs-kc-k { color: #83661C; }
-.hs-kc-t { font-size: 10.5px; font-weight: 600; color: var(--g-muted); }
+.hs-kc-t { font-size: .8em; font-weight: 600; color: var(--g-muted); }
 .hs-kc-note .hs-kc-t { color: #4E5B70; }
-.hs-kc-d { margin: 1px 0 9px; font-size: 12.5px; line-height: 1.35; }
-.hs-kc-big { margin: 4px 0 6px; font-size: 16px; line-height: 1.3; font-weight: 500; }
-.hs-kc-chk { display: flex; align-items: center; gap: 8px; margin-top: auto; margin-bottom: 44px; padding-top: 10px; border-top: 1px solid var(--g-line-soft); font-size: 11.5px; color: var(--g-sub); }
-.hs-kc-chk i { width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--g-champ); }
-.hs-kc-goal { display: grid; gap: 5px; margin: 0 0 12px; font-size: 11.5px; }
+.hs-kc-d { margin: .1em 0 .7em; font-size: 1em; line-height: 1.32; }
+.hs-kc-big { margin: .3em 0 .5em; font-size: 1.3em; line-height: 1.25; font-weight: 500; }
+.hs-kc-chk { display: flex; align-items: center; gap: .6em; margin-top: auto; margin-bottom: 3.4em; padding-top: .8em; border-top: 1px solid var(--g-line-soft); font-size: .9em; color: var(--g-sub); }
+.hs-kc-chk i { width: 1.1em; height: 1.1em; border-radius: .3em; box-shadow: inset 0 0 0 .12em var(--g-champ); }
+.hs-kc-goal { display: grid; gap: .35em; margin: 0 0 .8em; font-size: .9em; }
 .hs-kc-goal b { font-weight: 500; color: var(--g-ink); }
-.hs-kc-goal span { color: var(--g-muted); font-size: 10.5px; }
-.hs-kc-goal i { display: block; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .08); }
+.hs-kc-goal span { color: var(--g-muted); font-size: .88em; }
+.hs-kc-goal i { display: block; height: .32em; border-radius: .16em; background: rgba(255, 255, 255, .08); }
 .hs-kc-goal i::before { content: ""; display: block; width: var(--v); height: 100%; border-radius: inherit; background: var(--g-champ); }
+.hs-kc-lab img { border-radius: .4em; margin: .2em 0 .9em; }
+.hs-kc-stats { display: grid; grid-template-columns: 1fr 1fr; gap: .6em; }
+.hs-kc-stats span { font-size: .78em; color: var(--g-muted); }
+.hs-kc-stats b { display: block; font-size: 1.9em; font-weight: 400; letter-spacing: -.03em; color: var(--g-ink); }
 
 @media (max-width: 860px) {
-  .hs-k { display: none; flex-direction: column; min-height: 0; }
-  body.ly-k .hs-k { display: flex; }
-  .hs-k-copy { position: relative; left: auto; top: auto; width: auto; padding: 22px 16px 0; transform: none; }
-  .hs-k-h { font-size: clamp(34px, 10vw, 42px); }
+  .hs-k { min-height: 0; }
+  .hs-k-copy { top: 47%; width: min(340px, 88vw); }
+  .hs-k-h { font-size: clamp(27px, 8vw, 32px); }
   .hs-k-sub, .hs-k-cap { display: none; }
-  .hs-k-ring { position: relative; inset: auto; flex: 1; min-height: 0; touch-action: pan-y; }
-  .hs-kc { top: 47%; border-radius: 14px; }
-  .hs-kc-l { font-size: 13px; padding: 26px 12px 12px; min-height: 44px; box-sizing: border-box; }
-  .hs-k-dots { display: flex; justify-content: center; gap: 6px; margin: 0 0 18px; }
-  .hs-k-dots i { width: 5px; height: 5px; border-radius: 3px; background: rgba(232, 214, 168, .25); transition: width .3s ease, background-color .3s ease; }
-  .hs-k-dots i.is-on { width: 16px; background: var(--g-champ); }
+  .hs-kc { top: 47%; }
+  /* Phones: a card's label shows only while it is at the front. */
+  .hs-kc-l { opacity: 0; padding: 1.5em .8em .7em; font-size: 1.05em; }
+  .hs-kc.is-front .hs-kc-l { opacity: 1; }
+  .hs-kc:not([data-ph]) { display: none; }
 }
-.hs-k-dots { display: none; }
-@media (max-width: 860px) { body.ly-k .hs-k-dots { display: flex; } }

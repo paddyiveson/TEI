@@ -100,6 +100,20 @@ body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); f
 </div>
 </div>
 
+<div class="hl-g hl-g-k">
+<h2 id="hl-tn-h">Ring speed (K)</h2>
+<div class="hl-seg" role="group" aria-labelledby="hl-tn-h" data-k="turn">
+<button type="button" data-v="30" aria-pressed="false">30s a turn</button><button type="button" data-v="40" aria-pressed="true">40s</button><button type="button" data-v="50" aria-pressed="false">50s</button>
+</div>
+</div>
+
+<div class="hl-g hl-g-k">
+<h2 id="hl-tl-h">Ring angle (K)</h2>
+<div class="hl-seg" role="group" aria-labelledby="hl-tl-h" data-k="tilt">
+<button type="button" data-v="12" aria-pressed="true">Gentle, 12°</button><button type="button" data-v="20" aria-pressed="false">Strong, 20°</button>
+</div>
+</div>
+
 <div class="hl-g hl-g-dev">
 <h2 id="hl-dev-h">Show</h2>
 <div class="hl-seg" role="group" aria-labelledby="hl-dev-h" data-k="dev">
@@ -138,11 +152,11 @@ body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); f
     h: ['H, Orbit', 'After the headline, Coaching appears as one mark and the other five fan out into an arc below it, joined by fine lines.', 'Everything a member gets comes from the coach.', 'About 2.5 seconds, once.', 'A tighter arc; the same fan.'],
     i: ['I, Hand of screens', 'After the headline, a session note rises and real glimpses of membership fan out from behind it, with a plain row of links underneath.', 'Show, not list: this is what you actually get.', 'About 2.5 seconds, once.', 'A smaller hand; the links in two rows of three.'],
     j: ['J, Words', 'After the headline, the six names fan out sideways from Coaching into one editorial row.', 'Quiet and confident; the words carry it.', 'About 2.2 seconds, once.', 'Two rows of three words.'],
-    k: ['K, Ring', 'New heading: \u201cA plan that revolves around you.\u201d Twelve real screens of membership deal out and revolve around it, one turn a minute; some play their own footage. Hover a card to pause, lift it and see its caption; click to go to its section.', 'The plan, and everything in membership, built around the member.', 'Entrance about 3 seconds; then a slow, continuous turn.', 'Heading alone, no subheading. One screen in front, its neighbours peeking; it turns every few seconds and follows a swipe. Tap the front card\u2019s label to go to its section.']
+    k: ['K, Ring', 'New heading: \u201cA plan that revolves around you.\u201d Twelve cards, each one clear detail of membership, deal out and orbit the heading on a tilted ring; some play their own footage. Hover a card to slow the ring to a crawl, lift the card and see its caption; click to go to its section. Try the speed and angle below.', 'The plan, and everything in membership, built around the member.', 'Entrance about 3 seconds; then a continuous orbit.', 'The same orbit, smaller and tighter, with eight cards. Swipe to turn it; a touch slows it. Tap the front card to go to its section, or another card to bring it to the front.']
   };
 
   var shell = document.querySelector('.hl');
-  var state = { m: 'a', sp: 1, still: false };
+  var state = { m: 'a', sp: 1, still: false, turn: 40, tilt: 12 };
   var frames = Array.prototype.slice.call(document.querySelectorAll('.hl-frame'));
   var stage = document.querySelector('.hl-stage');
 
@@ -163,10 +177,10 @@ body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); f
     });
   }
 
-  function send() {
+  function send(soft) {
     frames.forEach(function (f) {
       var w = f.querySelector('iframe').contentWindow;
-      if (w) w.postMessage({ hero: { m: state.m, sp: state.sp, still: state.still } }, location.origin);
+      if (w) w.postMessage({ hero: { m: state.m, sp: state.sp, still: state.still, turn: state.turn, tilt: state.tilt, soft: !!soft } }, location.origin);
     });
   }
   function about() {
@@ -176,7 +190,7 @@ body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); f
     document.querySelector('.hl-about-s').textContent = i[2];
     document.querySelector('.hl-about-l').textContent = i[3];
     document.querySelector('.hl-about-p').textContent = i[4];
-    document.querySelector('.hl-open').href = 'stage.html?m=' + state.m + (state.sp !== 1 ? '&sp=' + state.sp : '');
+    document.querySelector('.hl-open').href = 'stage.html?m=' + state.m + (state.sp !== 1 ? '&sp=' + state.sp : '') + (state.m === 'k' ? '&turn=' + state.turn + '&tilt=' + state.tilt : '');
   }
 
   var moBtns = document.querySelectorAll('.hl-mo button');
@@ -195,12 +209,13 @@ body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); f
       Array.prototype.forEach.call(seg.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
       var v = b.getAttribute('data-v');
       if (k === 'dev') { shell.setAttribute('data-dev', v); fit(); return; }
+      if (k === 'turn' || k === 'tilt') { state[k] = Number(v); about(); send(true); return; }
       if (k === 'sp') state.sp = Number(v);
       if (k === 'still') state.still = v === '1';
       about(); send();
     });
   });
-  document.querySelector('.hl-play').addEventListener('click', send);
+  document.querySelector('.hl-play').addEventListener('click', function () { send(); });
   document.addEventListener('keydown', function (e) {
     if ((e.key === 'r' || e.key === 'R') && !e.metaKey && !e.ctrlKey && !/INPUT|TEXTAREA/.test(e.target.tagName)) send();
   });
