@@ -1,0 +1,73 @@
+/* Hero lab (mock only): the motion options for the membership hero, played
+   on stage.html. Each runs once, about two seconds, ease-out, no overshoot,
+   and ends on the same static hero. A and B are the page's own (mock.css,
+   via body.mm-hero-a and body.mm-hero-b); C to G live here, on body.hm-<x>.
+   Playback speed is set in hero.js through the Web Animations API. */
+:root { --mm-rv: 0px; }
+body.hs-stage { overflow-x: hidden; }
+.hs-amb { display: none; }
+.hs-thread { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 2; }
+.hs-thread path { fill: none; stroke: var(--g-champ); stroke-width: 1.2; stroke-linecap: round; }
+
+@keyframes hs-fan {
+  from { opacity: 0; transform: translate(var(--fx), var(--fy)) scale(.94); }
+  20% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+@keyframes hs-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes hs-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hs-draw { from { stroke-dashoffset: var(--len); } to { stroke-dashoffset: 0; } }
+@keyframes hs-out { to { opacity: 0; } }
+@keyframes hs-lit {
+  0% { border-color: rgba(232, 214, 168, .10); }
+  35% { border-color: rgba(232, 214, 168, .6); background-color: rgba(232, 214, 168, .08); }
+  100% { border-color: rgba(232, 214, 168, .10); background-color: rgba(255, 255, 255, .035); }
+}
+@keyframes hs-drift {
+  0% { transform: translate(-30%, -10%) scale(1); opacity: .55; }
+  50% { transform: translate(10%, 6%) scale(1.15); opacity: .8; }
+  100% { transform: translate(30%, -6%) scale(1); opacity: .55; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* C, Fan out from the coach: the six start stacked on Coaching, which
+     settles first; the rest fan out into the row from it. hero.js sets
+     --fx and --fy (each tile's offset from Coaching). */
+  body.hm-c .mm-six.mm-go > a, body.hm-g .mm-six.mm-go > a { position: relative; }
+  body.hm-c .mm-six.mm-go > a:nth-of-type(1) { z-index: 7; animation: hs-rise .6s cubic-bezier(.16, 1, .3, 1) .1s both; }
+  body.hm-c .mm-six.mm-go > a:not(:nth-of-type(1)) { animation: hs-fan 1s cubic-bezier(.16, 1, .3, 1) calc(.55s + var(--i) * 70ms) both; }
+
+  /* D, Headline first: the first line, then the accent line, the
+     paragraph, and the tiles rising in a short stagger. */
+  body.hm-d .hs-l1, body.hm-g .hs-l1 { display: inline-block; animation: hs-rise .7s cubic-bezier(.16, 1, .3, 1) .1s both; }
+  body.hm-d .mm-hero h1 .g-accent, body.hm-g .mm-hero h1 .g-accent { animation: hs-rise .7s cubic-bezier(.16, 1, .3, 1) .55s both; }
+  body.hm-d .mm-hero .g-dek, body.hm-g .mm-hero .g-dek { animation: hs-fade .6s ease-out 1s both; }
+  body.hm-d .mm-six.mm-go > a { animation: hs-rise .6s cubic-bezier(.16, 1, .3, 1) calc(1.15s + var(--i) * 60ms) both; }
+  body.hm-d .mm-hero-more, body.hm-g .mm-hero-more { animation: hs-fade .5s ease-out 1.7s both; }
+
+  /* G, Headline then fan out: D's headline, then C's fan. */
+  body.hm-g .mm-six.mm-go > a:nth-of-type(1) { z-index: 7; animation: hs-rise .6s cubic-bezier(.16, 1, .3, 1) 1.05s both; }
+  body.hm-g .mm-six.mm-go > a:not(:nth-of-type(1)) { animation: hs-fan 1s cubic-bezier(.16, 1, .3, 1) calc(1.4s + var(--i) * 70ms) both; }
+  body.hm-g .mm-hero-more { animation-delay: 2.2s; }
+
+  /* E, Thread from the coach: the row is in place; a fine line runs from
+     Coaching to each of the others in turn, lighting it, then fades. */
+  body.hm-e .mm-six.mm-go > a { animation: hs-fade .5s ease-out both; }
+  body.hm-e .mm-six.mm-go > a:not(:nth-of-type(1)) { animation: hs-fade .5s ease-out both, hs-lit .9s ease-out calc(.75s + var(--i) * 230ms) both; }
+  body.hm-e .mm-six.mm-go > a:nth-of-type(1) { animation: hs-fade .5s ease-out both, hs-lit 1.2s ease-out .3s both; }
+  body.hm-e .mm-six.mm-go .hs-thread path { stroke-dasharray: var(--len); animation: hs-draw .5s cubic-bezier(.4, 0, .2, 1) calc(.35s + var(--i) * 230ms) both; }
+  body.hm-e .mm-six.mm-go .hs-thread { animation: hs-out .6s ease-in 2.4s forwards; }
+
+  /* F, Ambient: no entrance; a soft glow drifts slowly behind the tiles. */
+  body.hm-f .hs-amb { display: block; position: absolute; left: 50%; top: 48%; width: min(900px, 120vw); height: 360px; margin-left: calc(min(900px, 120vw) / -2); border-radius: 50%; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(232, 214, 168, .13), rgba(232, 214, 168, 0)); filter: blur(10px);
+    animation: hs-drift 14s ease-in-out infinite alternate; }
+}
+@media (max-width: 860px) { body.hm-f .hs-amb { top: 58%; height: 300px; } }
+.mm-hero > .g-w { position: relative; z-index: 1; }
+/* C and G: while stacked, tiles are solid cards (a near match for the
+   glass tile on this ground), so labels never show through each other. */
+body.hm-c .mm-six.mm-go > a, body.hm-g .mm-six.mm-go > a { background-color: #0D1829; }
+@media (prefers-reduced-motion: no-preference) {
+  body.hm-f .hs-amb { background: radial-gradient(closest-side, rgba(232, 214, 168, .2), rgba(232, 214, 168, 0)); }
+}

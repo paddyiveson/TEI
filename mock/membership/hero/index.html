@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="theme-color" content="#070F1D">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Hero motion lab | Membership mock-up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #070F1D; --panel: #0D1B31; --line: rgba(232, 214, 168, .14); --line-soft: rgba(255, 255, 255, .08);
+  --ink: #F2F4F8; --sub: #B3BFD0; --muted: #8592A6; --champ: #E8D6A8; --champ-ink: #13213A;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.5; }
+.hl { display: grid; grid-template-columns: 340px minmax(0, 1fr); min-height: 100vh; }
+.hl-side { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; padding: 24px 22px 32px; border-right: 1px solid var(--line-soft); background: var(--panel); }
+.hl-side h1 { margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -.01em; }
+.hl-side > p { margin: 6px 0 0; font-size: 13.5px; color: var(--muted); }
+.hl-g { margin-top: 22px; }
+.hl-g h2 { margin: 0 0 8px; font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.hl-mo { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.hl-mo button { display: grid; grid-template-columns: 26px minmax(0, 1fr); align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line-soft); border-radius: 12px; background: rgba(255, 255, 255, .025); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.hl-mo button b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: rgba(232, 214, 168, .1); color: var(--champ); font-family: "Geist Mono", ui-monospace, monospace; font-size: 12.5px; font-weight: 500; }
+.hl-mo button span { font-size: 14.5px; font-weight: 500; }
+.hl-mo button small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+.hl-mo button[aria-pressed="true"] { border-color: var(--champ); background: rgba(232, 214, 168, .08); }
+.hl-mo button[aria-pressed="true"] b { background: var(--champ); color: var(--champ-ink); }
+@media (hover: hover) { .hl-mo button:hover { border-color: rgba(232, 214, 168, .4); } }
+.hl-seg { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, .04); }
+.hl-seg button { flex: 1; min-height: 40px; padding: 0 10px; border: 0; border-radius: 999px; background: none; color: var(--sub); font: inherit; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+.hl-seg button[aria-pressed="true"] { background: var(--champ); color: var(--champ-ink); }
+.hl-play { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin-top: 22px; border: 0; border-radius: 999px; background: var(--champ); color: var(--champ-ink); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.hl-play svg { width: 16px; height: 16px; fill: currentColor; }
+.hl-key { margin: 8px 0 0; text-align: center; font-size: 12px; color: var(--muted); }
+.hl-about { margin-top: 22px; padding: 16px; border-radius: 14px; border: 1px solid var(--line); background: rgba(7, 15, 29, .5); }
+.hl-about h3 { margin: 0; font-size: 15.5px; font-weight: 500; }
+.hl-about p { margin: 8px 0 0; font-size: 13.5px; color: var(--sub); }
+.hl-about dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; margin: 12px 0 0; font-size: 12.5px; }
+.hl-about dt { color: var(--muted); }
+.hl-about dd { margin: 0; color: var(--sub); }
+.hl-open { display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px; color: var(--champ); font-size: 13.5px; text-decoration: underline; text-underline-offset: 3px; }
+.hl-stage { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: 28px; padding: 28px; }
+.hl-dev { margin: 0; }
+.hl-dev figcaption { margin-bottom: 8px; font-family: "Geist Mono", ui-monospace, monospace; font-size: 11.5px; color: var(--muted); }
+.hl-frame { position: relative; overflow: hidden; border-radius: 12px; box-shadow: 0 0 0 1px var(--line-soft), 0 30px 60px -30px rgba(0, 0, 0, .9); background: #070F1D; }
+.hl-dev-p .hl-frame { border-radius: 36px; box-shadow: 0 0 0 8px #04060A, 0 0 0 9px #4A5363, 0 30px 60px -30px rgba(0, 0, 0, .9); margin: 9px; }
+.hl-frame iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #070F1D; }
+.hl[data-dev="desk"] .hl-dev-p, .hl[data-dev="phone"] .hl-dev-d { display: none; }
+@media (max-width: 860px) {
+  .hl { grid-template-columns: minmax(0, 1fr); }
+  .hl-side { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line-soft); padding: 20px 16px 24px; }
+  .hl-mo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .hl-mo button small { display: none; }
+  .hl-stage { padding: 20px 16px 32px; }
+  .hl-g-dev { display: none; }
+}
+:focus-visible { outline: 2px solid var(--champ); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<!-- Hero motion lab (mock only). Each option plays the membership hero on
+     its own (stage.html), at desktop and phone sizes side by side. Pick a
+     motion, replay it, slow it down, or see the end state. Not linked from
+     the site. -->
+<div class="hl" data-dev="both">
+<aside class="hl-side">
+<h1>Hero motion lab</h1>
+<p>Membership mock-up. The hero on its own, to compare motion options. Every option ends on the same hero.</p>
+
+<div class="hl-g">
+<h2 id="hl-mo-h">Motion</h2>
+<ul class="hl-mo" aria-labelledby="hl-mo-h">
+<li><button type="button" data-m="a" aria-pressed="true"><b>A</b><span>Gather<small>The page now</small></span></button></li>
+<li><button type="button" data-m="b" aria-pressed="false"><b>B</b><span>Path<small>A line lights each tile</small></span></button></li>
+<li><button type="button" data-m="c" aria-pressed="false"><b>C</b><span>Fan out<small>From the coach</small></span></button></li>
+<li><button type="button" data-m="d" aria-pressed="false"><b>D</b><span>Headline first<small>Calm, line by line</small></span></button></li>
+<li><button type="button" data-m="e" aria-pressed="false"><b>E</b><span>Thread<small>Coach to each part</small></span></button></li>
+<li><button type="button" data-m="f" aria-pressed="false"><b>F</b><span>Ambient<small>No entrance, a slow glow</small></span></button></li>
+<li><button type="button" data-m="g" aria-pressed="false"><b>G</b><span>Headline, then fan<small>D, then C</small></span></button></li>
+</ul>
+</div>
+
+<button type="button" class="hl-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Replay</button>
+<p class="hl-key">Or press R</p>
+
+<div class="hl-g">
+<h2 id="hl-sp-h">Speed</h2>
+<div class="hl-seg" role="group" aria-labelledby="hl-sp-h" data-k="sp">
+<button type="button" data-v="1" aria-pressed="true">Real time</button><button type="button" data-v="2" aria-pressed="false">Half</button><button type="button" data-v="4" aria-pressed="false">Quarter</button>
+</div>
+</div>
+
+<div class="hl-g hl-g-dev">
+<h2 id="hl-dev-h">Show</h2>
+<div class="hl-seg" role="group" aria-labelledby="hl-dev-h" data-k="dev">
+<button type="button" data-v="both" aria-pressed="true">Both</button><button type="button" data-v="desk" aria-pressed="false">Desktop</button><button type="button" data-v="phone" aria-pressed="false">Phone</button>
+</div>
+</div>
+
+<div class="hl-g">
+<h2 id="hl-st-h">State</h2>
+<div class="hl-seg" role="group" aria-labelledby="hl-st-h" data-k="still">
+<button type="button" data-v="0" aria-pressed="true">Motion</button><button type="button" data-v="1" aria-pressed="false">End state</button>
+</div>
+</div>
+
+<div class="hl-about" aria-live="polite">
+<h3 class="hl-about-t"></h3>
+<p class="hl-about-d"></p>
+<dl><dt>Says</dt><dd class="hl-about-s"></dd><dt>Length</dt><dd class="hl-about-l"></dd><dt>Phone</dt><dd class="hl-about-p"></dd></dl>
+<a class="hl-open" href="stage.html" target="_blank" rel="noopener">Open this option on its own</a>
+</div>
+</aside>
+
+<main class="hl-stage">
+<figure class="hl-dev hl-dev-d"><figcaption>Desktop, 1440 × 900</figcaption><div class="hl-frame" data-w="1440" data-h="900"><iframe title="Hero at desktop size" src="stage.html?m=a"></iframe></div></figure>
+<figure class="hl-dev hl-dev-p"><figcaption>Phone, 390 × 844</figcaption><div class="hl-frame" data-w="390" data-h="844"><iframe title="Hero at phone size" src="stage.html?m=a"></iframe></div></figure>
+</main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var INFO = {
+    a: ['A, Gather', 'The six tiles start scattered above the row and drift in to form it. The page uses this now.', 'Everything else, in one place.', 'About 2 seconds, once.', 'The tiles gather inside their own block.'],
+    b: ['B, Path', 'A gold line draws across the row and lights each tile as it passes, then fades.', 'One path through everything a member gets.', 'About 2 seconds, once.', 'The line draws across the first row, then the second.'],
+    c: ['C, Fan out from the coach', 'The six start stacked on Coaching, which settles first. The rest fan out from it into the row.', 'A coach beside you, and everything else comes from that.', 'About 2 seconds, once.', 'The same fan, into two rows of three.'],
+    d: ['D, Headline first', 'The first line arrives, then the accent line, the paragraph and the tiles in a short stagger.', 'The words lead; the offer follows. Calm and premium.', 'About 2 seconds, once.', 'The same, and the easiest to read.'],
+    e: ['E, Thread from the coach', 'The row is in place. A fine gold thread runs from Coaching to each tile in turn, lighting it, then fades.', 'One coach, connected to everything.', 'About 2.5 seconds, once.', 'Threads run along the top row and down to the second.'],
+    f: ['F, Ambient', 'No entrance. A soft glow drifts slowly behind the tiles, on a loop.', 'Nothing to watch; the hero simply feels alive.', 'A slow loop, about 14 seconds each way.', 'The same glow, lower behind the tiles.'],
+    g: ['G, Headline, then fan', 'D’s headline arrives line by line, then C’s fan out from Coaching.', 'The words, then the offer coming from the coach.', 'About 2.6 seconds, once.', 'The same, a little longer than C alone.']
+  };
+  var shell = document.querySelector('.hl');
+  var state = { m: 'a', sp: 1, still: false };
+  var frames = Array.prototype.slice.call(document.querySelectorAll('.hl-frame'));
+  var stage = document.querySelector('.hl-stage');
+
+  function fit() {
+    var wide = window.innerWidth > 860, both = shell.getAttribute('data-dev') === 'both';
+    var avW = stage.clientWidth - (wide ? 56 : 32), avH = window.innerHeight - 90;
+    frames.forEach(function (f) {
+      var w = Number(f.getAttribute('data-w')), h = Number(f.getAttribute('data-h')), phone = w < 500;
+      // Side by side on a wide screen; stacked, full width, on a narrow one.
+      var room = avW;
+      if (wide && both) room = phone ? Math.min(avW * 0.26, 300) : avW * 0.68;
+      if (!wide) room = phone ? Math.min(avW - 20, 330) : avW;
+      var s = wide ? Math.min(room / w, avH / h) : room / w;
+      var ifr = f.querySelector('iframe');
+      ifr.style.width = w + 'px'; ifr.style.height = h + 'px';
+      ifr.style.transform = 'scale(' + s + ')';
+      f.style.width = Math.round(w * s) + 'px'; f.style.height = Math.round(h * s) + 'px';
+    });
+  }
+
+  function send() {
+    frames.forEach(function (f) {
+      var w = f.querySelector('iframe').contentWindow;
+      if (w) w.postMessage({ hero: { m: state.m, sp: state.sp, still: state.still } }, location.origin);
+    });
+  }
+  function about() {
+    var i = INFO[state.m];
+    document.querySelector('.hl-about-t').textContent = i[0];
+    document.querySelector('.hl-about-d').textContent = i[1];
+    document.querySelector('.hl-about-s').textContent = i[2];
+    document.querySelector('.hl-about-l').textContent = i[3];
+    document.querySelector('.hl-about-p').textContent = i[4];
+    document.querySelector('.hl-open').href = 'stage.html?m=' + state.m + (state.sp !== 1 ? '&sp=' + state.sp : '');
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.hl-mo button'), function (b, i, all) {
+    b.addEventListener('click', function () {
+      state.m = b.getAttribute('data-m');
+      Array.prototype.forEach.call(all, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      about(); send();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('.hl-seg'), function (seg) {
+    var k = seg.getAttribute('data-k');
+    seg.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      Array.prototype.forEach.call(seg.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      var v = b.getAttribute('data-v');
+      if (k === 'dev') { shell.setAttribute('data-dev', v); fit(); return; }
+      if (k === 'sp') state.sp = Number(v);
+      if (k === 'still') state.still = v === '1';
+      about(); send();
+    });
+  });
+  document.querySelector('.hl-play').addEventListener('click', send);
+  document.addEventListener('keydown', function (e) {
+    if ((e.key === 'r' || e.key === 'R') && !e.metaKey && !e.ctrlKey && !/INPUT|TEXTAREA/.test(e.target.tagName)) send();
+  });
+  window.addEventListener('resize', fit);
+  about(); fit();
+})();
+</script>
+</body>
+</html>
