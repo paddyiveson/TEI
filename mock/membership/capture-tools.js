@@ -5,7 +5,8 @@
 
    Run from the repo root, with the repo served on :8080:
      node mock/membership/capture-tools.js
-   Writes mock/membership/img/lab-<stage>-{desk,phone}.jpg. Desktop is
+   Writes mock/membership/img/lab-<stage>-{desk,phone}.jpg, and for phones
+   lab-<stage>-phone-{top,bar}.png. Desktop is
    captured in a 1920px window, so the Lab spreads out and more of each
    stage fits the page's frame (Paddy, 22 Nov 2026). Reduced motion, so every chart is at its end state.
    The Lab works through the Equal weight preset so Compare, Implement and
@@ -41,6 +42,28 @@ async function swapNames(page) {
 async function shot(el, file) {
   await el.screenshot({ path: file, type: 'jpeg', quality: 82, animations: 'disabled' });
   console.log('saved', path.relative(ROOT, file));
+}
+
+// Phone: the wizard in three parts, so the page can frame it like the app.
+// The header (Close hidden) and the Back and Next bar are captured as they
+// sit; the stage itself is captured whole, with the panel let out to its
+// full height, and scrolls between them inside the phone frame.
+async function phoneParts(page, st) {
+  await page.evaluate(() => {
+    const c = [...document.querySelectorAll('.m-lab-head button')].find((x) => /Close/.test(x.textContent));
+    if (c) c.style.visibility = 'hidden';
+    document.getElementById('labStepperWrap').scrollTop = 0;
+  });
+  await page.waitForTimeout(300);
+  await (await page.$('#labStepperWrap .m-lab-head')).screenshot({ path: path.join(OUT, 'lab-' + st + '-phone-top.png'), animations: 'disabled' });
+  await (await page.$('#labStepperWrap .lab-stage-actions')).screenshot({ path: path.join(OUT, 'lab-' + st + '-phone-bar.png'), animations: 'disabled' });
+  const tag = await page.addStyleTag({ content: '#labStepperWrap{position:absolute!important;left:0!important;top:0!important;right:auto!important;bottom:auto!important;width:390px!important;height:auto!important;max-height:none!important;overflow:visible!important}' +
+    '#labStepperWrap .m-lab-head,#labStepperWrap .lab-stage-actions{display:none!important}' });
+  await page.waitForTimeout(300);
+  await shot(await page.$('#labStepperWrap'), path.join(OUT, 'lab-' + st + '-phone.jpg'));
+  await tag.evaluate((t) => t.remove());
+  await page.waitForTimeout(300);
+  console.log('saved lab-' + st + '-phone-{top,bar}.png');
 }
 
 async function run(browser, dev) {
@@ -80,7 +103,8 @@ async function run(browser, dev) {
     await page.evaluate(() => window.scrollTo(0, 0));
     await swapNames(page);
     const file = path.join(OUT, 'lab-' + st.toLowerCase() + '-' + dev + '.jpg');
-    if (!desk || st === 'Analyse') { await shot(await page.$(desk ? '#wlLab' : '#page-lab'), file); continue; }
+    if (!desk) { await phoneParts(page, st.toLowerCase()); continue; }
+    if (st === 'Analyse') { await shot(await page.$(desk ? '#wlLab' : '#page-lab'), file); continue; }
     const box = await page.evaluate(() => {
       const l = document.getElementById('wlLab').getBoundingClientRect();
       const tab = [...document.querySelectorAll('#wlLab button')].find((x) => /Analyse/.test(x.textContent));

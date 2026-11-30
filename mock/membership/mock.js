@@ -101,6 +101,29 @@
   var arts = $('.mm-arts');
   if (arts && !still) { arts.classList.add('mm-arm'); onView(arts, function () { arts.classList.add('mm-in'); }, 0.35); }
 
+  /* Phones: the three outputs as a stack, one card in front at a time.
+     It turns every few seconds while on screen; a tap turns it too.
+     Reduced motion: the stack stays still, notes in front. */
+  if (arts) {
+    var cards = $$('.mm-art', arts), front = 0, stackOn = false, stackT = null;
+    var dots = document.createElement('p');
+    dots.className = 'mm-stk-dots'; dots.setAttribute('aria-hidden', 'true');
+    dots.innerHTML = '<i></i><i></i><i></i>';
+    arts.parentNode.insertBefore(dots, arts.nextSibling);
+    var placeCards = function () {
+      each(cards, function (c, j) { c.setAttribute('data-p', String((j - front + cards.length) % cards.length)); });
+      each($$('i', dots), function (d, j) { d.className = j === front ? 'is-on' : ''; });
+    };
+    var turn = function () { front = (front + 1) % cards.length; placeCards(); };
+    var tick = function () {
+      clearTimeout(stackT);
+      if (stackOn && phone.matches && !still) stackT = setTimeout(function () { turn(); tick(); }, 3400);
+    };
+    placeCards();
+    arts.addEventListener('click', function () { if (phone.matches) { turn(); tick(); } });
+    watch(arts, function (on) { stackOn = on; tick(); }, 0.5);
+  }
+
   var year = $('.mm-year');
   if (year && !still) { year.classList.add('mm-arm'); onView(year, function () { year.classList.add('mm-in'); }, 0.35); }
 
@@ -343,6 +366,23 @@
       });
     });
   }
+  /* Terms, phones: the questions sit behind one button. */
+  var faqTg = $('.mm-faq-tg'), faq = $('#mm-faq');
+  if (faqTg && faq) faqTg.addEventListener('click', function () {
+    var open = faqTg.getAttribute('aria-expanded') !== 'true';
+    faqTg.setAttribute('aria-expanded', open ? 'true' : 'false');
+    faq.classList.toggle('is-open', open);
+  });
+  /* Phones: the close shares the last screen with the footer. */
+  var setFoot = function () {
+    var h = 0;
+    each($$('.tei-ftr, .tei-footer-min'), function (f) { h += f.offsetHeight; });
+    doc.style.setProperty('--mm-foot', h + 'px');
+  };
+  setFoot();
+  window.addEventListener('resize', setFoot);
+  window.addEventListener('load', setFoot);
+
   // Phones: every question starts closed, so the section fits one screen.
   if (phone.matches) each($$('.mm-faq details'), function (d) { d.open = false; });
   var notfit = $('.mm-notfit');
