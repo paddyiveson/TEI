@@ -33,36 +33,51 @@
 
   // H (and K on phones): the six parts on an arc below "Your plan", and a
   // line to each.
+  // H (and K on phones): the six parts on a shallow fan below "Your plan".
+  // One stem drops from the ring; each part's branch springs from the stem
+  // (the upper parts high on it, the lower ones low) and curves out to it.
   function placeOrbit() {
     var w = orbit.clientWidth, h = orbit.clientHeight, phone = w < 600;
-    var R = Math.min(w / 2 - (phone ? 40 : 70), 330), r = h - (phone ? 96 : 112);
+    var R = Math.min(w / 2 - (phone ? 36 : 70), 330), r = h - (phone ? 104 : 120);
     var ns = 'http://www.w3.org/2000/svg';
     var old = orbit.querySelector('.hs-lines');
     if (old) old.remove();
-    var n = pts.length, from = 170, to = 10;
+    var n = pts.length;
     pts.forEach(function (pt, i) {
-      var a = (from - i * (from - to) / (n - 1)) * Math.PI / 180;
+      var a = (165 - i * 150 / (n - 1)) * Math.PI / 180;
       pt.style.setProperty('--x', (R * Math.cos(a)).toFixed(1) + 'px');
-      pt.style.setProperty('--y', (r * Math.sin(a) + (phone ? 14 : 18)).toFixed(1) + 'px');
+      pt.style.setProperty('--y', (r * Math.sin(a) + (phone ? 12 : 16)).toFixed(1) + 'px');
     });
-    // Each spoke runs straight from the ring's edge towards its part and
-    // stops short of the part's icon, so nothing crowds the centre.
     var box = orbit.getBoundingClientRect(), ring = orbit.querySelector('.hs-ring').getBoundingClientRect();
-    var cx = ring.left + ring.width / 2 - box.left, cy = ring.top + ring.height / 2 - box.top, rr = ring.width / 2 + 6;
+    var cx = ring.left + ring.width / 2 - box.left, top = ring.bottom - box.top + 4;
+    var ends = pts.map(function (pt) {
+      var ic = pt.querySelector('svg').getBoundingClientRect();
+      return { x: ic.left + ic.width / 2 - box.left, y: ic.top + ic.height / 2 - box.top, r: ic.width / 2 + 6 };
+    });
+    var maxY = Math.max.apply(null, ends.map(function (e) { return e.y; }));
+    // Where each branch leaves the stem: higher for the parts that sit high.
+    var low = top + (maxY - top) * 0.45;
     var svg = document.createElementNS(ns, 'svg');
     svg.setAttribute('class', 'hs-lines');
     svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
-    pts.forEach(function (pt, i) {
-      var ic = pt.querySelector('svg').getBoundingClientRect();
-      var tx = ic.left + ic.width / 2 - box.left, ty = ic.top + ic.height / 2 - box.top;
-      var dx = tx - cx, dy = ty - cy, len = Math.sqrt(dx * dx + dy * dy), ux = dx / len, uy = dy / len;
-      var ti = ic.width / 2 + 6;
+    var stem = document.createElementNS(ns, 'path');
+    stem.setAttribute('class', 'hs-stem');
+    svg.appendChild(stem);
+    var deepest = top;
+    ends.forEach(function (e, i) {
+      var t = Math.max(0, Math.min(1, (e.y - top) / (maxY - top)));
+      var by = top + 6 + (low - top - 6) * t;
+      deepest = Math.max(deepest, by);
+      // From the stem, a soft S: it leaves heading down and arrives from above.
+      var side = e.x < cx ? -1 : 1, ex = e.x - side * e.r * 0.7, ey = e.y - e.r * 0.7;
       var p = document.createElementNS(ns, 'path');
-      p.setAttribute('d', 'M' + (cx + ux * rr).toFixed(1) + ' ' + (cy + uy * rr).toFixed(1) + ' L' + (tx - ux * ti).toFixed(1) + ' ' + (ty - uy * ti).toFixed(1));
+      var dy = Math.max(ey - by, 10);
+      p.setAttribute('d', 'M' + cx.toFixed(1) + ' ' + by.toFixed(1) + ' C' + cx.toFixed(1) + ' ' + (by + dy * 0.55).toFixed(1) + ' ' + ex.toFixed(1) + ' ' + (ey - dy * 0.55).toFixed(1) + ' ' + ex.toFixed(1) + ' ' + ey.toFixed(1));
       p.style.setProperty('--i', i);
       svg.appendChild(p);
     });
+    stem.setAttribute('d', 'M' + cx.toFixed(1) + ' ' + top.toFixed(1) + ' L' + cx.toFixed(1) + ' ' + deepest.toFixed(1));
     orbit.insertBefore(svg, orbit.firstChild);
     Array.prototype.forEach.call(svg.querySelectorAll('path'), function (p) { p.style.setProperty('--len', Math.ceil(p.getTotalLength()) + 1); });
   }
