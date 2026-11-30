@@ -248,20 +248,9 @@ body.sheet-on .sheet{transform:none}
 .opts button{text-align:left;border:1px solid var(--c-line);background:var(--c-tile-2);border-radius:14px;padding:12px 14px;min-height:48px;font-size:15px;cursor:pointer}
 @media (hover:hover){.opts button:hover{border-color:var(--c-gold)}}
 .qback{margin-top:16px;align-self:flex-start;border:0;background:transparent;color:var(--c-muted);font-size:13px;cursor:pointer;padding:6px 0}
-.res .stg{font-family:var(--tc-mono);font-size:10.5px;color:var(--c-gold);margin-top:18px}
-.res h3{margin-top:6px}
-.res p{margin:0;font-size:14.5px;line-height:1.55;color:var(--c-muted)}
-.go2{display:grid;gap:8px;margin-top:16px}
-.go2 a{display:flex;justify-content:space-between;align-items:center;text-decoration:none;border:1px solid var(--c-line);border-radius:14px;padding:12px 14px;background:var(--c-tile-2)}
-.go2 a.lead{border-color:var(--c-gold)}
-.go2 small{display:block;font-family:var(--tc-mono);font-size:10px;color:var(--c-muted)}
-.go2 b{font-weight:500;font-size:14.5px}
 .mailme{display:flex;gap:8px;margin-top:14px}
 .mailme input{flex:1;min-width:0;border:1px solid var(--c-line);background:var(--c-tile);border-radius:999px;padding:0 14px;min-height:44px;font-size:16px}
 .mailme .btn{min-height:44px;padding:0 16px;font-size:14px}
-.res-foot{display:flex;justify-content:space-between;gap:10px;margin-top:14px;font-size:13px}
-.res-foot a{color:var(--c-gold);text-decoration:none}
-.res-foot button{border:0;background:transparent;color:var(--c-muted);cursor:pointer;font-size:13px;padding:0}
 
 /* ================= v4 overrides ================= */
 .hp{background:var(--bg-hero)}
@@ -1198,95 +1187,119 @@ body.sheet-on .sheet{visibility:visible;transition:transform .38s cubic-bezier(.
   .mshow .also4 .also b{font-size:15px;margin-bottom:3px}
 }
 
-/* ================= Homepage chips and quiz (Stage 3) =================
-   The hero question and five chips, and the quiz sheet's progress, optional
-   "sharper read", result pair and "Your picture" card. Built from the signed-off
-   mock-up in /mock/home-quiz. The sheet itself is the existing panel above. */
+/* ================= Homepage chips and the quiz sheet =================
+   The hero question and five chips; the phone hero layout; and the quiz sheet:
+   no title, one container, hairline link rows, the action docked at the bottom,
+   and the orbit pinned to the corner. Built from the signed-off mock-ups in
+   /mock/home-quiz (revision 5 and the phone hero). */
+
 /* ---------- hero: the question and the five chips ---------- */
 .hero .ask{margin-top:34px;display:flex;flex-direction:column;align-items:center;max-width:860px}
 .hero .ask-q{font-size:17px;font-weight:400;color:var(--ink);margin:0 0 14px;letter-spacing:-.01em}
+.ask-q .q-p{display:none}
 .chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .chip{text-wrap:balance;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;font-size:15px;font-weight:400;line-height:1.2;color:var(--ink);background:rgba(255,255,255,.04);border:1px solid rgba(232,214,168,.26);cursor:pointer;text-align:left;transition:border-color .2s ease,background .2s ease,transform .12s ease}
-@media (hover:hover){.chip:hover,.chip.is-hover{border-color:var(--champ);background:rgba(232,214,168,.08)}}
-.chip:active,.chip.is-press{transform:scale(.98);background:rgba(232,214,168,.14)}
-.chip:focus-visible,.chip.is-focus{outline:2px solid var(--champ);outline-offset:2px}
+@media (hover:hover){.chip:hover{border-color:var(--champ);background:rgba(232,214,168,.08)}}
+.chip:active{transform:scale(.98);background:rgba(232,214,168,.14)}
+.chip:focus-visible{outline:2px solid var(--champ);outline-offset:2px}
+.chip:disabled{opacity:.45;cursor:default}
 .chip .l-p{display:none}
-.chip:disabled,.chip.is-off{opacity:.45;cursor:default}
 .hero .ask-n{font-size:12.5px;color:var(--muted);margin:14px 0 0}
 .hero .acts.under{margin-top:26px}
+
+/* ---------- hero on phones: the art keeps its room; "together." keeps its gap ---------- */
 @media (max-width:860px){
   .chip .l-d{display:none}
   .chip .l-p{display:inline}
-  .hero .ask{margin-top:22px;align-items:flex-start;width:100%}
-  .hero .ask-q{font-size:15.5px;margin-bottom:10px}
+  .ask-q .q-d{display:none}
+  .ask-q .q-p{display:inline}
+  /* the intro line stays for search and screen readers, but is not shown on phones */
+  .hero .dek{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+  .hero .ask-n{display:none}
+  .hero .acts.under{display:none}   /* the header already carries Book a call */
+  .hero{padding-top:22px;min-height:calc(100svh - 56px - var(--tei-mbar-total,76px))}
+  .hero .stage{min-height:120px}
+  .hero .ask{margin-top:46px;align-items:flex-start;width:100%}
+  .hero .acts.mem{margin-top:56px}   /* members: the intro line that sat under the word is hidden, so give the buttons air */
+  .hero .ask-q{font-size:15.5px;line-height:1.35;margin-bottom:12px}
   .chips{justify-content:flex-start;gap:8px}
-  .chip{font-size:13.5px;line-height:1.2;padding:0 14px}
-  .hero .ask-n{margin-top:10px}
-  .hero .acts.under{margin-top:18px}
+  .chip{font-size:13.5px;padding:0 14px}
+  .chip[data-chip="lost"]{order:5}
+}
+/* Short phones (under 700px tall): do not squeeze the art; let the pills run a little past the first screen. */
+@media (max-width:860px) and (max-height:700px){
+  .hero{min-height:0}
+  .hero .stage{min-height:250px}
 }
 
-/* ---------- sheet: progress, opening line, options ---------- */
+/* ---------- the sheet ---------- */
+.sheet{padding:0;overflow:hidden;background:radial-gradient(300px 190px at 18% 56px,rgba(232,214,168,.07),transparent 70%),#0B1729;border-left:1px solid rgba(232,214,168,.10)}
+.sheet>*{position:relative;z-index:1}
+.sheet .corner{position:absolute;z-index:0;top:-46px;right:-64px;width:300px;height:220px;pointer-events:none;overflow:visible;opacity:0;transition:opacity .4s ease;-webkit-mask-image:linear-gradient(to bottom,#000 38%,transparent 92%);mask-image:linear-gradient(to bottom,#000 38%,transparent 92%)}
+.sheet.show-art .corner{opacity:1}
+.sheet .corner ellipse{fill:none;stroke:rgba(232,214,168,.38);stroke-width:1.5;stroke-linecap:round;stroke-dasharray:.1 5.4}
+.sheet .corner ellipse.b{stroke:rgba(185,202,230,.34);stroke-dasharray:.1 6.6}
+.sheet .corner ellipse.c{stroke:rgba(232,214,168,.26);stroke-dasharray:.1 4.6}
+.sheet .corner .d{fill:rgba(232,214,168,.8)}
+.sheet .corner .bd{fill:rgba(185,202,230,.8)}
+/* the orbit settles once when a result appears */
+@keyframes artin{from{opacity:0}}
+.sheet.show-art .corner ellipse{animation:artin .9s ease-out backwards}
+.sheet.show-art .corner .d,.sheet.show-art .corner .bd{animation:artin .5s ease-out backwards;animation-delay:calc(var(--i,0)*120ms + 350ms)}
+
+.sheet .grab{margin:10px auto 0}
+.sheet .sh-top{display:flex;align-items:center;gap:12px;min-height:48px;padding:2px 10px 0 24px}
+.sheet .sh-top h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:0}
+.sheet .sh-top .qdots{flex:1;max-width:210px;margin:0}
+.sheet .tools{display:flex;align-items:center;margin-left:auto}
+.sheet .rw,.sheet .x{width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:var(--c-muted);cursor:pointer;font-size:22px;line-height:1}
+.sheet .rw[hidden]{display:none}
+.sheet .rw svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+@media (hover:hover){.sheet .rw:hover,.sheet .x:hover{color:var(--c-ink)}}
+.sheet .qwrap{margin-top:0;flex:1;min-height:0;display:flex;flex-direction:column}
+.sheet .scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 24px 14px}
+@media (max-width:860px){.sheet .scroll{padding:0 22px 14px}}
+
+/* progress */
 .qdots .gap{width:10px;flex:none}
 .qdots i.done{background:var(--c-gold);opacity:.55}
-.qintro{margin:16px 0 0;font-size:14.5px;line-height:1.55;color:var(--c-muted)}
+
+/* question screens */
+.sheet .q4 .qintro{margin:6px 0 0;font-size:14.5px;line-height:1.55;color:var(--c-muted)}
 .qintro .qtime{display:block;margin-top:6px;font-family:var(--tc-mono);font-size:10.5px;letter-spacing:.04em;color:var(--c-gold)}
-.qhint{margin:-6px 0 12px;font-size:13px;color:var(--c-muted)}
+.sheet .scroll h3.q{font-size:26px;line-height:1.15;font-weight:300;letter-spacing:-.03em;margin:20px 0 18px;text-wrap:balance}
+.qhint{margin:-8px 0 12px;font-size:13px;color:var(--c-muted)}
 .opts button.sel{border-color:var(--c-gold);background:var(--c-champ-tile);position:relative;padding-right:42px}
 .opts button.sel::after{content:"";position:absolute;right:16px;top:50%;width:6px;height:11px;margin-top:-8px;border:solid var(--c-gold);border-width:0 2px 2px 0;transform:rotate(45deg)}
 .qnav{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
-.qnav .qback{margin-top:0}
-.qnav .qskip{border:0;background:transparent;color:var(--c-muted);font-size:13px;cursor:pointer;padding:6px 0}
-.qcont{margin-top:14px;width:100%}
+.qnav .qback,.qnav .qskip{min-height:44px;display:inline-flex;align-items:center;margin:0;padding:0 4px;border:0;background:transparent;color:var(--c-muted);font-size:13px;cursor:pointer}
+.qcont{margin-top:14px;width:100%;min-height:48px}
+.qcont:disabled{opacity:.45;box-shadow:none;cursor:default}
 .qpriv{margin-top:16px}
 
-/* ---------- sheet: result ---------- */
-.res .told{margin:18px 0 0;font-size:14px;line-height:1.5;color:var(--c-muted)}
-.res .told+.stg{margin-top:12px}
-.res .xtra{margin-top:10px}
-.res .go2{margin-top:14px}
-.pair{margin-top:18px;display:grid;gap:10px}
-.pair .btn{width:100%;min-height:48px}
-.pair .btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.pair .pcap{text-wrap:pretty;margin:-2px 2px 0;font-size:12px;line-height:1.45;color:var(--c-muted)}
-.pair .alt{justify-self:start;font-size:14.5px;font-weight:500;color:var(--c-gold);text-decoration:none;padding:6px 0}
-.pair .alt:hover{text-decoration:underline}
-.sharp{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin-top:18px;padding:12px 14px;min-height:48px;text-align:left;border:1px solid var(--c-line-soft);border-radius:14px;background:transparent;cursor:pointer}
-.sharp b{font-weight:400;font-size:14px}
-.sharp small{display:block;margin-top:2px;font-size:12.5px;color:var(--c-muted)}
-.sharp span.go{font-size:13.5px;color:var(--c-gold);font-weight:500;white-space:nowrap}
-@media (hover:hover){.sharp:hover{border-color:var(--c-gold)}}
-.mailtoggle{border:0;background:transparent;padding:6px 0;color:var(--c-muted);font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.res .mailme{margin-top:6px}
-.res-foot{align-items:center;margin-top:10px}
-.res .notadv{margin-top:14px}
+/* results */
+.sheet h3.big{font-size:30px;line-height:1.1;font-weight:300;letter-spacing:-.035em;margin:10px 0 12px;max-width:15em;color:var(--c-ink);text-wrap:balance;outline:none}
+.sheet p.body{font-size:16px;line-height:1.58;font-weight:300;color:var(--c-muted);margin:0 0 10px;max-width:36ch;text-wrap:pretty}
+.sheet p.take{color:var(--c-ink);font-size:17px;line-height:1.5;text-indent:-.42em}
+.sheet .rows{margin-top:14px;border-top:1px solid var(--c-line-soft)}
+.sheet .rows a,.sheet .rows button{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;min-height:52px;padding:0 2px;text-align:left;font-size:16px;background:transparent;border:0;border-bottom:1px solid var(--c-line-soft);cursor:pointer;text-decoration:none;color:var(--c-ink)}
+.sheet .rows .t{display:block;font-size:16px;font-weight:500;color:var(--c-gold)}
+.sheet .rows .sub{display:block;margin-top:2px;font-size:13.5px;font-weight:300;color:var(--c-muted)}
+.sheet .rows svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--c-gold);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media (hover:hover){.sheet .rows a:hover,.sheet .rows button:hover{background:rgba(255,255,255,.025)}}
+.sheet .mini{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:4px;padding:0;border:0;background:transparent;font-size:13px;color:var(--c-muted);cursor:pointer}
+.sheet .mini svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+@media (hover:hover){.sheet .mini:hover{color:var(--c-ink)}}
+.sheet .mailme{margin-top:6px}
+.sheet .sent{margin:6px 0 0;font-size:13px;color:var(--c-muted)}
+.sheet .notadv{margin:0;font-size:11px}
 
-/* ---------- sheet: your picture ---------- */
-.pic{margin-top:16px;padding:16px;border:1px solid var(--c-line);border-radius:14px;background:var(--c-champ-tile)}
-.pic .pk{font-family:var(--tc-mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--c-gold)}
-.pic p{margin:8px 0 0;font-size:15px;line-height:1.55;color:var(--c-ink)}
-.pic p.begin{margin-top:12px;padding-top:12px;border-top:1px solid var(--c-line-soft)}
-.pic p.begin b{font-weight:500;color:var(--c-gold)}
-.res .fitnote{margin-top:12px;font-size:14px;line-height:1.55;color:var(--c-muted)}
-
-/* Very small phones (360px and under): the chips become a plain list, one a row. */
-@media (max-width:380px){
-  .chips{flex-direction:column;align-items:stretch}
-  .chip{width:100%}
-}
-
-/* Phones: the animation area above the headline gives up height first, so the question and
-   chips sit in the first screen. It still grows to fill any spare room on taller phones. */
-@media (max-width:860px){
-  .hero .stage{min-height:120px}
-}
-
-/* Tap targets in the sheet: at least 44px, whatever the state. */
-.sheet .x{width:44px;height:44px}
-.qnav .qback,.qnav .qskip{min-height:44px;display:inline-flex;align-items:center;padding:0 4px}
-.pair .alt{min-height:44px;display:inline-flex;align-items:center}
-.res-foot .mailtoggle,.res-foot #rt{min-height:44px;display:inline-flex;align-items:center}
-.qcont{min-height:48px}
-.qcont:disabled{opacity:.45;box-shadow:none;cursor:default}
-
-/* The sheet scrolls when a screen is taller than it (results are longer than the old quiz). */
-.sheet{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* the dock: the one action, always in reach */
+.sheet .dock{flex:none;padding:14px 24px calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--c-line-soft);background:rgba(11,23,41,.96)}
+@media (max-width:860px){.sheet .dock{padding-left:22px;padding-right:22px}}
+.sheet .dock .lead-in{margin:0 0 8px;font-size:14.5px;line-height:1.4;color:var(--c-muted)}
+.sheet .dock .btn{width:100%;min-height:50px;font-size:16px;box-shadow:none}
+.sheet .dock .btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sheet .dock .sub{margin:6px 0 0;text-align:center;font-size:13.5px;line-height:1.4;color:var(--c-muted)}
+.sheet .dock .alt3{display:flex;justify-content:center;align-items:center;gap:6px;min-height:44px;font-size:15px;color:var(--c-gold);text-decoration:none}
+.sheet .dock .alt3 svg{width:16px;height:16px;fill:none;stroke:var(--c-gold);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
