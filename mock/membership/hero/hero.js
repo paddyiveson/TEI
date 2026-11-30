@@ -35,7 +35,7 @@
   // line to each.
   function placeOrbit() {
     var w = orbit.clientWidth, h = orbit.clientHeight, phone = w < 600;
-    var R = Math.min(w / 2 - (phone ? 42 : 70), 330), r = h - (phone ? 92 : 104);
+    var R = Math.min(w / 2 - (phone ? 40 : 70), 330), r = h - (phone ? 86 : 104);
     var cx = w / 2, cy = 36, ns = 'http://www.w3.org/2000/svg';
     var old = orbit.querySelector('.hs-lines');
     if (old) old.remove();
@@ -43,7 +43,7 @@
     svg.setAttribute('class', 'hs-lines');
     svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
-    var n = pts.length, from = 166, to = 14;
+    var n = pts.length, from = 170, to = 10;
     pts.forEach(function (pt, i) {
       var deg = from - i * (from - to) / (n - 1);
       var a = deg * Math.PI / 180, x = R * Math.cos(a), y = r * Math.sin(a);
