@@ -35,22 +35,31 @@
   // line to each.
   function placeOrbit() {
     var w = orbit.clientWidth, h = orbit.clientHeight, phone = w < 600;
-    var R = Math.min(w / 2 - (phone ? 40 : 70), 330), r = h - (phone ? 86 : 104);
-    var cx = w / 2, cy = 36, ns = 'http://www.w3.org/2000/svg';
+    var R = Math.min(w / 2 - (phone ? 40 : 70), 330), r = h - (phone ? 96 : 112);
+    var ns = 'http://www.w3.org/2000/svg';
     var old = orbit.querySelector('.hs-lines');
     if (old) old.remove();
+    var n = pts.length, from = 170, to = 10;
+    pts.forEach(function (pt, i) {
+      var a = (from - i * (from - to) / (n - 1)) * Math.PI / 180;
+      pt.style.setProperty('--x', (R * Math.cos(a)).toFixed(1) + 'px');
+      pt.style.setProperty('--y', (r * Math.sin(a) + (phone ? 14 : 18)).toFixed(1) + 'px');
+    });
+    // Each spoke runs straight from the ring's edge towards its part and
+    // stops short of the part's icon, so nothing crowds the centre.
+    var box = orbit.getBoundingClientRect(), ring = orbit.querySelector('.hs-ring').getBoundingClientRect();
+    var cx = ring.left + ring.width / 2 - box.left, cy = ring.top + ring.height / 2 - box.top, rr = ring.width / 2 + 6;
     var svg = document.createElementNS(ns, 'svg');
     svg.setAttribute('class', 'hs-lines');
     svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
-    var n = pts.length, from = 170, to = 10;
     pts.forEach(function (pt, i) {
-      var deg = from - i * (from - to) / (n - 1);
-      var a = deg * Math.PI / 180, x = R * Math.cos(a), y = r * Math.sin(a);
-      pt.style.setProperty('--x', x.toFixed(1) + 'px');
-      pt.style.setProperty('--y', y.toFixed(1) + 'px');
+      var ic = pt.querySelector('svg').getBoundingClientRect();
+      var tx = ic.left + ic.width / 2 - box.left, ty = ic.top + ic.height / 2 - box.top;
+      var dx = tx - cx, dy = ty - cy, len = Math.sqrt(dx * dx + dy * dy), ux = dx / len, uy = dy / len;
+      var ti = ic.width / 2 + 6;
       var p = document.createElementNS(ns, 'path');
-      p.setAttribute('d', 'M' + cx + ' ' + (cy + 64) + ' Q' + (cx + x * 0.2) + ' ' + (cy + y * 0.75) + ' ' + (cx + x * 0.82) + ' ' + (cy + y * 0.82 - 10));
+      p.setAttribute('d', 'M' + (cx + ux * rr).toFixed(1) + ' ' + (cy + uy * rr).toFixed(1) + ' L' + (tx - ux * ti).toFixed(1) + ' ' + (ty - uy * ti).toFixed(1));
       p.style.setProperty('--i', i);
       svg.appendChild(p);
     });
