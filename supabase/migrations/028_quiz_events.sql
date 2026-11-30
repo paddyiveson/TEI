@@ -1,4 +1,5 @@
 -- 028: anonymous homepage quiz events.
+-- Applied to the TEI project (ztyqijiiayrengvxsqkw) on 30 November 2026.
 --
 -- One row per tap in the homepage chips and quiz sheet, so the funnel can be
 -- read: chip tapped, each answer, result shown, the optional "sharper read",
