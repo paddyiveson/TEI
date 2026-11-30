@@ -35,8 +35,8 @@
   // line to each.
   // H (and K on phones): the first Orbit. Five parts on a shallow arc
   // (162 to 18 degrees) under "Your plan"; Guides & Tools at the bottom
-  // centre. Every line starts from one point just under the label: the
-  // middle one runs straight down, the others curve out from it.
+  // centre. A short stem drops from just under the label; every line starts
+  // at its tip: the middle one runs straight down, the others curve out.
   function placeOrbit() {
     var w = orbit.clientWidth, h = orbit.clientHeight, phone = w < 600;
     var R = Math.min(w / 2 - (phone ? 42 : 70), 330), r = h - (phone ? 92 : 104);
@@ -44,18 +44,27 @@
     var old = orbit.querySelector('.hs-lines');
     if (old) old.remove();
     var box = orbit.getBoundingClientRect(), label = orbit.querySelector('.hs-core > span:last-child').getBoundingClientRect();
-    var oy = label.bottom - box.top + 4;
+    // A short stem from just under the label; every line starts at its tip.
+    var oy = label.bottom - box.top + 5, sy = oy + 14;
     var svg = document.createElementNS(ns, 'svg');
     svg.setAttribute('class', 'hs-lines');
     svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    var stem = document.createElementNS(ns, 'path');
+    stem.setAttribute('class', 'hs-stem');
+    stem.setAttribute('d', 'M' + cx + ' ' + oy.toFixed(1) + ' L' + cx + ' ' + sy.toFixed(1));
+    svg.appendChild(stem);
     [162, 126, 90, 54, 18].forEach(function (deg, i) {
       var a = deg * Math.PI / 180, x = R * Math.cos(a), y = r * Math.sin(a);
       pts[i].style.setProperty('--x', x.toFixed(1) + 'px');
       pts[i].style.setProperty('--y', y.toFixed(1) + 'px');
       var p = document.createElementNS(ns, 'path');
       var ex = cx + x * 0.82, ey = cy + y * 0.82 - 10;
-      p.setAttribute('d', 'M' + cx + ' ' + oy.toFixed(1) + ' Q' + (cx + x * 0.2).toFixed(1) + ' ' + (cy + y * 0.75).toFixed(1) + ' ' + ex.toFixed(1) + ' ' + ey.toFixed(1));
+      // Parts that sit higher than the stem's tip: run out first and rise
+      // only near the part, so no line crosses the label.
+      var qx = cx + x * 0.2, qy = cy + y * 0.75;
+      if (qy < sy + 6) { qx = cx + x * 0.62; qy = sy + 4; }
+      p.setAttribute('d', 'M' + cx + ' ' + sy.toFixed(1) + ' Q' + qx.toFixed(1) + ' ' + qy.toFixed(1) + ' ' + ex.toFixed(1) + ' ' + ey.toFixed(1));
       p.style.setProperty('--i', i);
       svg.appendChild(p);
     });
