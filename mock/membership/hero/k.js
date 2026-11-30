@@ -40,7 +40,7 @@
       // Front about 96px, sides about 66px, back about 50px; cards may
       // overlap and stack as they pass.
       var cww = Math.max(54, Math.min(W * 0.17, H * 0.1, 70)), Rw = W * 0.44, Pw = Rw * 3.2;
-      return { cw: cww, Rx: Rw, Rz: Rw, T: Math.min(H * 0.25, 185), P: Pw, cb: Math.round(cww * Pw / (Pw - Rw)), dof: true, turnY: 22, fade: 2 };
+      return { cw: cww, Rx: Rw, Rz: Rw, T: Math.min(H * 0.19, 150), P: Pw, cb: Math.round(cww * Pw / (Pw - Rw)), dof: true, turnY: 22, fade: 2 };
     }
     if (phoneMq.matches && pm === 'vertical') {
       // B: a tall, narrow orbit; up behind the heading, down in front.
