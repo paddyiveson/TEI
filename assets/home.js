@@ -351,6 +351,7 @@ var L={book:'/book',wa:'https://wa.me/447843868245',hub:'/hub/index.html',wos:'/
   guides:'/guides.html',membership:'/membership.html',about:'/about.html'};
 var LEADS_URL='https://ztyqijiiayrengvxsqkw.supabase.co/rest/v1/leads',LEADS_KEY='sb_publishable_-ufG5z9acIv49A_TSU0YiQ_D2XNDl92';
 
+var askEl=$('ask');if(askEl)askEl.hidden=false;
 /* ---------- visitor or member ---------- */
 var member=false,heroScene=null,echo=null;
 function setWho(m){
@@ -556,7 +557,13 @@ function tlRotate(m){
   go(0);
 }
 
-/* ---------- stage check ---------- */
+/* ---------- chips and the quiz sheet ----------
+   Five situation chips in the hero open this sheet. A chip counts as the first step, answers the
+   question it states (so it is not asked twice) and sets the opening line and the "You told us" line.
+   Everyone is still asked about emergency money: people often invest before the foundations are set.
+   After the result, an optional "sharper read" asks five more taps and builds a plain "Your picture" card.
+   Every result carries a Book a call and WhatsApp pair, framed by stage.
+   Taps are counted anonymously in public.quiz_events: no name, email, cookie or stored id. */
 var Q=[
   {q:'Do you have money set aside for emergencies?',o:[['Yes, at least three months of spending','y'],['Some, but not much','some'],['Not yet','n']]},
   {q:'Are you investing yet?',o:[['Yes, regularly','y'],['A little, now and then','some'],['Not yet','n']]},
@@ -568,42 +575,177 @@ var R={
   order:{stg:'Closest stage · 3, Growing with Confidence',h:'You are investing. Now put it in order.',p:'Which account, in which order, and what it is all for.',a:[['Guide','The Tax Wrapper Guide','lead',L.tax],['Coaching','Book a call','',L.book]]},
   plan:{stg:'Closest stage · 4, Investment Philosophy',h:'You have the pieces. A plan joins them up.',p:'One written plan, the reasoning behind each step, and someone checking it with you.',a:[['Coaching','Book a call','lead',L.book],['Guide','Our principles','',L.principles]]}
 };
-var qz=$('quiz'),ans=[],qi=0;
-function result(){if(ans[0]==='n')return 'net';if(ans[1]==='n')return 'save';if(ans[2]==='n')return 'order';return 'plan';}
-function renderQ(){
-  if(qi>=Q.length)return renderR();
-  var d=Q.map(function(_,i){return '<i class="'+(i<=qi?'on':'')+'"></i>';}).join('');
-  qz.innerHTML='<div class="qdots">'+d+'<span>Question '+(qi+1)+' of '+Q.length+'</span></div><h3>'+Q[qi].q+'</h3><div class="opts">'+
-    Q[qi].o.map(function(o){return '<button type="button" data-a="'+o[1]+'">'+o[0]+'</button>';}).join('')+'</div>'+
-    (qi>0?'<button class="qback" type="button">Back</button>':'<p class="illus" style="margin-top:16px">No sign-up needed. Your answers stay on this page.</p>');
-  qz.querySelectorAll('.opts button').forEach(function(b){b.addEventListener('click',function(){ans[qi]=b.getAttribute('data-a');qi++;renderQ();var f=qz.querySelector('button');if(f)f.focus();});});
-  var bk=qz.querySelector('.qback');if(bk)bk.addEventListener('click',function(){qi--;renderQ();});
+var CHIPS={
+  plan:{label:'I do not have a plan',intro:'Having no plan is a common place to start. A few taps will show where to begin.',told:'You told us you do not have a plan yet.'},
+  'new':{label:'I am new to investing',intro:'Everyone starts somewhere. A few taps will show where you are.',told:'You told us you are new to investing.'},
+  lost:{label:'I have lost track of old pensions and accounts',intro:'Old pensions and forgotten accounts are very common. A few taps will show where to begin.',told:'You told us some old pensions and accounts have slipped out of sight.'},
+  noplan:{label:'I invest, but not to a plan',intro:'Investing without a plan is common, and it is fixable. Two quick taps.',told:'You told us you invest, but not to a plan.',pre:{1:'y'}},
+  idle:{label:'My savings are just sitting there',intro:'Savings sitting still is a common starting point. A few taps will show your next step.',told:'You told us your savings are sitting still.'}
+};
+var NOCHIP_INTRO='Three quick taps will show where you are.';
+/* The optional "sharper read": five taps, every one skippable. */
+var OQ=[
+  {id:'purpose',q:'What is the money for?',o:[['A home','home'],['Retirement','ret'],['Freedom to choose','free'],['A bit of everything','all'],['Not sure yet','x']]},
+  {id:'horizon',q:'How long do you have to get there?',o:[['Under five years','u5'],['Five to fifteen years','m15'],['More than fifteen years','l15'],['No deadline','none']]},
+  {id:'have',q:'What do you already have?',hint:'Select all that apply.',multi:true,o:[['A workplace pension','pension'],['An ISA or Lifetime ISA','isa'],['Savings only','savings'],['Not much yet','little']]},
+  {id:'owe',q:'Do you owe anything, apart from a mortgage or a student loan?',o:[['None','none'],['A little, and it is under control','little'],['Some, and it is a worry','worry']]},
+  {id:'help',q:'What would help most?',o:[['Understanding how it all works','understand'],['A plan I can follow','plan'],['Someone to keep me on track','keep'],['Being told what to buy','buy']]}
+];
+var PIC={
+  purpose:{home:'saving for a home',ret:'planning for retirement',free:'working towards freedom to choose',all:'working towards a few goals at once'},
+  horizon:{u5:'under five years to get there',m15:'five to fifteen years to get there',l15:'more than fifteen years to get there',none:'no deadline'},
+  have:{pension:'a workplace pension',isa:'an ISA or Lifetime ISA',savings:'savings only'},
+  owe:{none:'You owe nothing, apart from any mortgage or student loan.',little:'A small amount is owed and it is under control.',worry:'Some debt is a worry.'},
+  help:{understand:'You would like to understand how it all works.',plan:'You would like a plan you can follow.',keep:'You would like someone to keep you on track.',buy:'You would like to be told what to buy.'}
+};
+var BEGIN={net:'the safety net',save:'putting your savings to work',order:'the order to put it all in',plan:'one plan that joins it all up'};
+/* The call and WhatsApp pair is on every result. Earlier stages lead with WhatsApp, later ones with the call. */
+var PAIR={
+  net:{first:'wa',wa:'Ask us a question'},
+  save:{first:'wa',wa:'Send us your question'},
+  order:{first:'book',book:'Talk it through',wa:'Or message us first on WhatsApp'},
+  plan:{first:'book',book:'Map it out together',wa:'Prefer to message first? WhatsApp us'}
+};
+var CAP_BOOK='A 30-minute discovery call for £30, taken off your first month if you join.',CAP_WA='Free to ask. No obligation.';
+var WAI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.8A8 8 0 1 1 8 19z"/></svg>';
+var EV_URL='https://ztyqijiiayrengvxsqkw.supabase.co/rest/v1/quiz_events';
+var VISIT=Math.random().toString(36).slice(2,10)+Date.now().toString(36); /* in memory only: no cookie, no storage */
+
+var qz=$('quiz'),chip=null,ans={},steps=[],si=0,oans={},oi=0,curStep='',started=false;
+function track(ev,o){
+  if(member)return;
+  try{
+    var p={visit:VISIT,event:ev,chip:chip||'none'};o=o||{};
+    if(o.step)p.step=String(o.step).slice(0,24);if(o.answer)p.answer=String(o.answer).slice(0,80);
+    if(o.stage)p.stage=o.stage;if(o.cta)p.cta=o.cta;
+    fetch(EV_URL,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','apikey':LEADS_KEY,'Authorization':'Bearer '+LEADS_KEY,'Prefer':'return=minimal'},body:JSON.stringify(p)}).catch(function(){});
+  }catch(e){}
 }
-/* Captions under Book a call and WhatsApp where both are offered together. */
-var CAP_BOOK='A 30-minute discovery call for \u00A330, taken off your first month if you join.',CAP_WA='Not ready for a call? Send us a question first. No charge, no obligation.';
+function result(){if(ans[0]==='n')return 'net';if(ans[1]==='n')return 'save';if(ans[2]==='n')return 'order';return 'plan';}
+function dots(total,lit,label,first){var d='';for(var i=0;i<total;i++)d+='<i class="'+(first&&i===0?'done':(i<lit?'on':''))+'"></i>';return '<div class="qdots">'+d+'<span>'+label+'</span></div>';}
+function focusFirst(){var f=qz.querySelector('.opts button,a.btn,button');if(f)f.focus();}
+
+/* "Your picture": plain sentences from whatever they answered. Skipped answers are left out. */
+function picture(){
+  var o=oans,L2=[],goal=PIC.purpose[o.purpose],hz=PIC.horizon[o.horizon];
+  if(goal&&hz)L2.push('You are '+goal+' and have '+hz+'.');else if(goal)L2.push('You are '+goal+'.');else if(hz)L2.push('You have '+hz+'.');
+  if(o.have){var h=o.have.split(','),named=h.filter(function(k){return PIC.have[k];}).map(function(k){return PIC.have[k];});
+    if(h.indexOf('little')>-1)L2.push('You are just getting started.');
+    else if(named.length)L2.push('You have '+(named.length>1?named.slice(0,-1).join(', ')+' and '+named[named.length-1]:named[0])+'.');}
+  if(PIC.owe[o.owe])L2.push(PIC.owe[o.owe]);
+  if(PIC.help[o.help])L2.push(PIC.help[o.help]);
+  var key=result(),begin=o.owe==='worry'?'the debt that is a worry, then the rest of the plan':BEGIN[key];
+  return {lines:L2,begin:begin};
+}
+/* The booking link carries a short note, so the coach can read the picture before the call. */
+function noteText(){
+  var t=['Homepage check.'];if(chip)t.push(CHIPS[chip].label+'.');
+  t.push('Closest stage: '+R[result()].stg.replace('Closest stage · ','')+'.');
+  var pc=picture();if(pc.lines.length)t.push(pc.lines.join(' '));
+  return t.join(' ').slice(0,900);
+}
+function bookUrl(){return L.book+'?notes='+encodeURIComponent(noteText());}
+function pairHtml(key){
+  var P=PAIR[key],bk=bookUrl(),ext=' target="_blank" rel="noopener"';
+  if(P.first==='wa')return '<div class="pair"><a class="btn champ" data-cta="whatsapp" href="'+L.wa+'"'+ext+'>'+WAI+P.wa+'</a><p class="pcap">'+CAP_WA+'</p><a class="alt" data-cta="book" href="'+bk+'"'+ext+'>Book a call</a><p class="pcap">'+CAP_BOOK+'</p></div>';
+  return '<div class="pair"><a class="btn champ" data-cta="book" href="'+bk+'"'+ext+'>'+P.book+'</a><p class="pcap">'+CAP_BOOK+'</p><a class="alt" data-cta="whatsapp" href="'+L.wa+'"'+ext+'>'+P.wa+'</a></div>';
+}
+function contentLink(key){
+  if(chip==='new'&&key!=='net')return ['Article','How the Stock Market Works',L.market];
+  if(chip==='lost'&&key!=='net')return ['Guide','The Tax Wrapper Guide',L.tax];
+  var a=R[key].a.filter(function(l){return l[3]!==L.book;})[0];return [a[0],a[1],a[3]];
+}
+function footHtml(){return '<div class="res-foot"><button class="mailtoggle" id="mt" type="button" aria-expanded="false" aria-controls="mm">Email me this result</button><button type="button" id="rt">Retake</button></div><p class="illus notadv">Education, not personal financial advice.</p>';}
+function mailHtml(){return '<form class="mailme" id="mm" novalidate hidden><label for="mm-e" style="position:absolute;left:-9999px">Email address</label><input id="mm-e" type="email" placeholder="Email me my result (optional)" autocomplete="email"><button class="btn o" type="submit">Send</button></form><p class="sent" id="mm-ok" hidden></p>';}
+
+function startQuiz(c){
+  chip=c&&CHIPS[c]?c:null;ans={};oans={};si=0;oi=0;started=true;
+  var pre=(chip&&CHIPS[chip].pre)||{};for(var k in pre)ans[k]=pre[k];
+  steps=[0,1,2].filter(function(i){return !(i in pre);});
+  track('open');renderQ();
+}
+function renderQ(){
+  if(si>=steps.length)return renderR();
+  var qi=steps[si],total=steps.length+1,lit=2+si;curStep='s'+(qi+1);
+  var first=si===0;
+  qz.innerHTML=dots(total,lit,lit+' of '+total)+
+    (first?'<p class="qintro">'+(chip?CHIPS[chip].intro:NOCHIP_INTRO)+'<span class="qtime">About a minute</span></p>':'')+
+    '<h3>'+Q[qi].q+'</h3><div class="opts">'+Q[qi].o.map(function(o){return '<button type="button" data-a="'+o[1]+'">'+o[0]+'</button>';}).join('')+'</div>'+
+    (first?'<p class="illus qpriv">No sign-up needed. We count taps anonymously, never names or emails.</p>':'<div class="qnav"><button class="qback" type="button">Back</button></div>');
+  qz.querySelectorAll('.opts button').forEach(function(b){b.addEventListener('click',function(){ans[qi]=b.getAttribute('data-a');track('answer',{step:'s'+(qi+1),answer:ans[qi]});si++;renderQ();});});
+  var bk=qz.querySelector('.qback');if(bk)bk.addEventListener('click',function(){si--;renderQ();});
+  focusFirst();
+}
 function renderR(){
-  var key=result(),x=R[key],hasBook=x.a.some(function(a){return a[3]===L.book;});
-  qz.innerHTML='<div class="qdots"><i class="on"></i><i class="on"></i><i class="on"></i><span>Your result</span></div><div class="res"><div class="stg">'+x.stg+'</div><h3>'+x.h+'</h3><p>'+x.p+'</p>'+
-    '<div class="go2">'+x.a.map(function(a){var bk=a[3]===L.book;return '<a href="'+a[3]+'" class="'+a[2]+'"'+(bk?' target="_blank" rel="noopener"':'')+'><span><small>'+a[0]+'</small><b>'+a[1]+'</b></span><span aria-hidden="true">→</span></a>'+(bk?'<p class="tei-opt-cap">'+CAP_BOOK+'</p>':'');}).join('')+'</div>'+
-    '<form class="mailme" id="mm" novalidate><label for="mm-e" style="position:absolute;left:-9999px">Email address</label><input id="mm-e" type="email" placeholder="Email me my result (optional)" autocomplete="email"><button class="btn o" type="submit">Send</button></form><p class="sent" id="mm-ok" hidden>Sent. Check your inbox.</p>'+
-    '<div class="res-foot"><div class="tei-opt"><a href="'+L.wa+'" target="_blank" rel="noopener">Rather talk first? WhatsApp us</a>'+(hasBook?'<p class="tei-opt-cap">'+CAP_WA+'</p>':'')+'</div><button type="button" id="rt">Retake</button></div></div>';
-  $('rt').addEventListener('click',function(){ans=[];qi=0;renderQ();});
-  /* "Email me my result" goes to leads, source stage-check, with the stage. */
-  $('mm').addEventListener('submit',function(e){e.preventDefault();var v=$('mm-e').value.trim(),ok=$('mm-ok'),btn=this.querySelector('button');
+  var key=result(),x=R[key],cl=contentLink(key),total=steps.length+1;curStep='result';
+  var xtra=key==='net'&&(ans[1]==='y'||ans[1]==='some'||chip==='new')?'<p class="xtra">Before adding more to investments, the safety net comes first. A lot of people start investing before the foundations are in place. We have all been there.</p>':'';
+  qz.innerHTML='<div class="res">'+dots(total,total,'Your result')+
+    (chip?'<p class="told">'+CHIPS[chip].told+'</p>':'')+
+    '<div class="stg">'+x.stg+'</div><h3>'+x.h+'</h3><p>'+x.p+'</p>'+xtra+
+    '<div class="go2"><a href="'+cl[2]+'" data-cta="guide" class="lead"><span><small>'+cl[0]+'</small><b>'+cl[1]+'</b></span><span aria-hidden="true">→</span></a></div>'+
+    pairHtml(key)+
+    '<button class="sharp" id="sharp" type="button"><span><b>Want a sharper read?</b><small>Five more taps, all optional.</small></span><span class="go">Sharpen →</span></button>'+
+    mailHtml()+footHtml()+'</div>';
+  track('result',{stage:key});wireResult(x);focusFirst();
+  $('sharp').addEventListener('click',function(){oi=0;track('optional_start');renderO();});
+}
+function renderO(){
+  var q=OQ[oi],sel=(oans[q.id]||'').split(',').filter(Boolean);curStep='o'+(oi+1);
+  qz.innerHTML=dots(6,oi+2,'Sharper read · '+(oi+2)+' of 6',true)+
+    '<h3>'+q.q+'</h3>'+(q.hint?'<p class="qhint">'+q.hint+'</p>':'')+
+    '<div class="opts">'+q.o.map(function(o){var on=sel.indexOf(o[1])>-1;return '<button type="button" data-a="'+o[1]+'"'+(q.multi?' aria-pressed="'+on+'"':'')+(on?' class="sel"':'')+'>'+o[0]+'</button>';}).join('')+'</div>'+
+    (q.multi?'<button class="btn champ qcont" id="qc" type="button"'+(sel.length?'':' disabled')+'>Continue</button>':'')+
+    '<div class="qnav"><button class="qback" type="button">Back</button><button class="qskip" type="button">Skip</button></div>';
+  function next(){oi++;if(oi>=OQ.length)renderP();else renderO();}
+  if(q.multi){
+    qz.querySelectorAll('.opts button').forEach(function(b){b.addEventListener('click',function(){
+      var v=b.getAttribute('data-a'),on=!b.classList.contains('sel');
+      if(on&&v==='little')qz.querySelectorAll('.opts button').forEach(function(o){o.classList.remove('sel');o.setAttribute('aria-pressed','false');});
+      if(on&&v!=='little'){var lt=qz.querySelector('.opts button[data-a="little"]');lt.classList.remove('sel');lt.setAttribute('aria-pressed','false');}
+      b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on?'true':'false');
+      var cur=[].map.call(qz.querySelectorAll('.opts button.sel'),function(o){return o.getAttribute('data-a');});
+      $('qc').disabled=!cur.length;});});
+    $('qc').addEventListener('click',function(){var cur=[].map.call(qz.querySelectorAll('.opts button.sel'),function(o){return o.getAttribute('data-a');});oans[q.id]=cur.join(',');track('answer',{step:curStep,answer:oans[q.id]});next();});
+  }else{
+    qz.querySelectorAll('.opts button').forEach(function(b){b.addEventListener('click',function(){oans[q.id]=b.getAttribute('data-a');track('answer',{step:curStep,answer:oans[q.id]});next();});});
+  }
+  qz.querySelector('.qskip').addEventListener('click',function(){delete oans[q.id];next();});
+  qz.querySelector('.qback').addEventListener('click',function(){if(oi>0){oi--;renderO();}else renderR();});
+  focusFirst();
+}
+function renderP(){
+  var key=result(),pc=picture();curStep='picture';
+  qz.innerHTML='<div class="res">'+dots(6,6,'Your picture',true)+
+    '<div class="pic"><div class="pk">Your picture</div>'+pc.lines.map(function(l){return '<p>'+l+'</p>';}).join('')+'<p class="begin"><b>Where we would begin:</b> '+pc.begin+'.</p></div>'+
+    (oans.help==='buy'?'<p class="fitnote">We do not tell people what to buy. We explain how it works so the decision stays with you. If that sounds useful, we would be glad to talk.</p>':'')+
+    pairHtml(key)+mailHtml()+footHtml()+'</div>';
+  track('picture',{stage:key});wireResult(R[key]);focusFirst();
+}
+/* Shared by the result and the picture: email link, retake, click counts. */
+function wireResult(x){
+  var mt=$('mt'),mm=$('mm');
+  mt.addEventListener('click',function(){var open=mm.hidden;mm.hidden=!open;mt.setAttribute('aria-expanded',open?'true':'false');mt.textContent=open?'Hide':'Email me this result';if(open)$('mm-e').focus();});
+  $('rt').addEventListener('click',function(){startQuiz(chip);});
+  qz.querySelectorAll('a[data-cta]').forEach(function(a){a.addEventListener('click',function(){track('cta',{cta:a.getAttribute('data-cta'),stage:result()});});});
+  /* "Email me my result" goes to leads, source stage-check, with the stage and, where known, the answers. */
+  mm.addEventListener('submit',function(e){e.preventDefault();var v=$('mm-e').value.trim(),ok=$('mm-ok'),btn=this.querySelector('button');
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){ok.textContent='Enter a valid email address.';ok.hidden=false;$('mm-e').focus();return;}
     btn.disabled=true;
-    fetch(LEADS_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':LEADS_KEY,'Authorization':'Bearer '+LEADS_KEY,'Prefer':'return=minimal'},
-      body:JSON.stringify({contact_method:'email',contact_value:v,source:'stage-check',stage:x.stg.replace('Closest stage · ','')})})
-      .then(function(r){if(!r.ok)throw new Error(r.status);ok.textContent='Sent. Check your inbox.';ok.hidden=false;$('mm').reset();})
+    var lbl=function(id,val){var q=OQ.filter(function(z){return z.id===id;})[0],hit=q&&q.o.filter(function(o){return o[1]===val;})[0];return hit?hit[0]:null;};
+    var body={contact_method:'email',contact_value:v,source:'stage-check',stage:x.stg.replace('Closest stage · ','')};
+    var goal=lbl('purpose',oans.purpose)||(chip?CHIPS[chip].label:null),when=lbl('horizon',oans.horizon),exp=ans[1]==='y'?'Investing regularly':ans[1]==='some'?'Investing a little':ans[1]==='n'?'Not investing yet':null;
+    if(goal)body.primary_goal=goal;if(when)body.timing=when;if(exp)body.experience_level=exp;
+    fetch(LEADS_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':LEADS_KEY,'Authorization':'Bearer '+LEADS_KEY,'Prefer':'return=minimal'},body:JSON.stringify(body)})
+      .then(function(r){if(!r.ok)throw new Error(r.status);ok.textContent='Sent. Check your inbox.';ok.hidden=false;track('email');$('mm').reset();})
       .catch(function(){ok.textContent='That did not go through. Please try again.';ok.hidden=false;})
       .then(function(){btn.disabled=false;});});
 }
-renderQ();
 var lastFocus=null;
-function openSheet(){lastFocus=document.activeElement;body.classList.add('sheet-on');$('sheet').setAttribute('aria-hidden','false');$('sheet').removeAttribute('inert');setTimeout(function(){var b=qz.querySelector('button');if(b)b.focus();},350);}
-function closeSheet(){body.classList.remove('sheet-on');$('sheet').setAttribute('aria-hidden','true');$('sheet').setAttribute('inert','');if(lastFocus)lastFocus.focus();}
+function openSheet(c){lastFocus=document.activeElement;startQuiz(c);body.classList.add('sheet-on');$('sheet').setAttribute('aria-hidden','false');$('sheet').removeAttribute('inert');setTimeout(focusFirst,350);}
+function closeSheet(){if(started){track('close',{step:curStep});started=false;}body.classList.remove('sheet-on');$('sheet').setAttribute('aria-hidden','true');$('sheet').setAttribute('inert','');if(lastFocus)lastFocus.focus();}
 $('sheet').setAttribute('inert','');
-document.querySelectorAll('.js-check').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();openSheet();});});
+document.querySelectorAll('.js-check').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();openSheet(null);});});
+document.querySelectorAll('.js-chip').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();openSheet(b.getAttribute('data-chip'));});});
 $('shx').addEventListener('click',closeSheet);$('scrim').addEventListener('click',closeSheet);
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&body.classList.contains('sheet-on'))closeSheet();});
 
