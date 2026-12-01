@@ -623,7 +623,7 @@ var PIECES={
   first10k:{tag:'Article',t:'Why your first £10,000 is so difficult',d:'The first £10,000 asks more of a saver than almost any stretch that follows it.',u:'/articles/your-first-10k.html',art:'first10k'},
   pvl:{tag:'Article',t:'Pension vs LISA: which should you use?',d:'A pension is easier to get money into. A Lifetime ISA is cheaper to get money out of.',u:'/articles/pension-vs-lisa.html',art:'pvl'},
   compound:{tag:'Article',t:'How wealth actually compounds',d:'Compounding works like a snowball rolling down a hill: the bigger it gets, the faster it grows.',u:'/articles/how-wealth-compounds.html',art:'compound'},
-  bestdays:{tag:'Article',t:'What if you missed the 10 best days?',d:'Most of a market’s long-run gain arrives on a handful of days, and they tend to land next to the worst ones.',u:'/articles/missing-the-best-days.html',art:'bestdays'}};
+  bestdays:{tag:'Article',t:'What if you missed the 10 best days?',d:'Most of the long-run gain in a market arrives on a handful of days, and they tend to land next to the worst ones.',u:'/articles/missing-the-best-days.html',art:'bestdays'}};
 function pieceHtml(k,big){var x=PIECES[k];
   return '<a class="lcard2 k'+(big?' lbig':'')+(x.g?' tcard':'')+'" href="'+x.u+'"><span class="lt">'+x.tag+'</span><b>'+x.t+'</b><span class="ld">'+x.d+'</span>'+(x.art?'<span class="lcv" aria-hidden="true">'+ART[x.art]+'</span>':'')+(x.list?'<ol class="lcl">'+x.list.map(function(i){return '<li>'+i+'</li>';}).join('')+'</ol>':'')+'<span class="go">'+(x.g?'Read the guide':'Read the article')+' &rarr;</span></a>';}
 var CHIPSHORT={plan:'no plan','new':'new to investing',lost:'lost track of old pensions',noplan:'investing without a plan',idle:'savings just sitting there'};
