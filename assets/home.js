@@ -620,14 +620,16 @@ function say(t){return '<p class="say">'+esc(t)+'</p>';}
 /* The dock: the bridge line, the gold button, then one row: "Sharpen my result" (until it has been done) and the other
    contact route. The footer carries the legal line and a small email link, whose form opens above the row. */
 function dockHtml(e,more){
-  var ext=' target="_blank" rel="noopener"',bk=bookUrl();
-  var wa='<a class="btn champ" data-cta="whatsapp" href="'+L.wa+'"'+ext+'>'+WAI+'Message us on WhatsApp</a><p class="sub">Free to ask. No obligation.</p>';
-  var call='<a class="btn champ" data-cta="book" href="'+bk+'"'+ext+'>Book a 30-minute call</a><p class="sub">£30, taken off your first month if you join.</p>';
-  var alt=e.lead==='wa'?'<a class="alt4" data-cta="book" href="'+bk+'"'+ext+'>'+(more?'Book a call, £30':'Book a 30-minute call, £30')+'</a>':'<a class="alt4" data-cta="whatsapp" href="'+L.wa+'"'+ext+'>'+WAI+(more?'WhatsApp':'Message us on WhatsApp')+'</a>';
+  var ext=' target="_blank" rel="noopener"',bk=bookUrl(),wa=e.lead==='wa';
   var n=P.sq.length,pips='<span class="pips" aria-hidden="true">'+new Array(n+1).join('<i></i>')+'</span>';
-  return '<div class="dock"><p class="lead-in">'+esc(e.b)+'</p>'+(e.lead==='wa'?wa:call)+
+  var gold=wa?'<a class="btn champ" data-cta="whatsapp" href="'+L.wa+'"'+ext+'>'+WAI+'Message us on WhatsApp</a>':'<a class="btn champ" data-cta="book" href="'+bk+'"'+ext+'>Book a 30-minute call</a>';
+  var sub=wa?'Free to ask. No obligation.':'£30, taken off your first month if you join.';
+  /* the other route: a quiet link beside Sharpen, or a calm outlined button when there is nothing left to sharpen */
+  var other=wa?'<a class="alt4'+(more?'':' sec')+'" data-cta="book" href="'+bk+'"'+ext+'>'+(more?'Book a call, £30':'Book a 30-minute call, £30')+'</a>':'<a class="alt4'+(more?'':' sec')+'" data-cta="whatsapp" href="'+L.wa+'"'+ext+'>'+WAI+(more?'WhatsApp':'Message us on WhatsApp')+'</a>';
+  return '<div class="dock"><p class="lead-in">'+esc(e.b)+'</p>'+
     '<form class="mailme" id="mm" novalidate hidden><label for="mm-e" style="position:absolute;left:-9999px">Email address</label><input id="mm-e" type="email" placeholder="Email me my result (optional)" autocomplete="email"><button class="btn o" type="submit">Send</button></form><p class="sent" id="mm-ok" hidden></p>'+
-    '<div class="two'+(more?'':' one')+'">'+(more?'<button class="btn o carry" id="sharp" type="button"><b>Sharpen my result</b><small>'+pips+n+' quick taps</small></button>':'')+alt+'</div>'+
+    '<div class="acts2">'+gold+'<p class="sub">'+sub+'</p>'+
+    (more?'<button class="btn o carry" id="sharp" type="button"><b>Sharpen my result</b><small>'+pips+n+' quick taps</small></button>':'')+other+'</div>'+
     '<p class="foot"><span>Education, not personal financial advice</span><button class="mail" id="mt" type="button" aria-expanded="false" aria-controls="mm">Email me this</button></p></div>';
 }
 
