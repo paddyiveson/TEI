@@ -410,6 +410,8 @@ function tzRender(anim){
   var y=function(v){return ((400-((v-min)/(max-min))*380)/400*100).toFixed(2);};
   $('g-dotn').style.top='calc('+y(m.now[32])+'% - 4px)';$('g-dot').style.top='calc('+y(m.wait[32])+'% - 4px)';
   $('tz-run').setAttribute('href',L.cow+'?monthly='+tz.m+'&wait='+tz.w);
+  /* the thumbnail on the page shows the same figure and curve */
+  var tt=$('tt-v');if(tt){tt.textContent=fmt(m.gap);$('tt-now').setAttribute('d','M'+pn.join(' L'));$('tt-line').setAttribute('d','M'+pw.join(' L'));$('tt-area').setAttribute('d','M'+pn.join(' L')+' L'+pw.slice().reverse().join(' L')+'Z');}
 }
 $('tz-m').addEventListener('input',function(e){tz.m=Number(e.target.value);tzRender(true);});
 document.querySelectorAll('.wait button').forEach(function(b){b.addEventListener('click',function(){tz.w=Number(b.getAttribute('data-w'));
@@ -748,7 +750,24 @@ function growFrom(el){
   sh.style.transformOrigin=Math.round(r.left+r.width/2-(innerWidth-W)/2)+'px '+Math.round(r.top+r.height/2-(innerHeight-H)/2)+'px';
 }
 function openSheet(c){lastFocus=document.activeElement;growFrom(lastFocus&&lastFocus.classList&&lastFocus.classList.contains('js-chip')?lastFocus:null);startQuiz(c);body.classList.add('sheet-on');$('sheet').setAttribute('aria-hidden','false');$('sheet').removeAttribute('inert');setTimeout(focusFirst,350);}
-function closeSheet(){clearTimeout(beatT);if(started){track('close',{step:curStep});started=false;}body.classList.remove('sheet-on');$('sheet').setAttribute('aria-hidden','true');$('sheet').setAttribute('inert','');if(lastFocus)lastFocus.focus();}
+function closeSheet(){clearTimeout(beatT);returnTool();if(started){track('close',{step:curStep});started=false;}body.classList.remove('sheet-on');$('sheet').setAttribute('aria-hidden','true');$('sheet').setAttribute('inert','');if(lastFocus)lastFocus.focus();}
+/* The mini tool opens in the same sheet as the quiz: a bottom sheet on phones, the centred card on desktop. The calculator's own markup
+   moves into the sheet and back again, so it keeps its listeners. */
+var toolMode=false,calcNode=$('teaser'),toolHold=$('toolhold'),calcActs=calcNode.querySelector('.acts');
+function openTool(){
+  lastFocus=document.activeElement;growFrom($('tthumb'));toolMode=true;started=false;
+  var scr=document.createElement('div');scr.className='scroll res toolwrap';scr.appendChild(calcNode);
+  var dk=document.createElement('div');dk.className='dock';dk.appendChild(calcActs);dk.insertAdjacentHTML('beforeend','<p class="sub">Your numbers carry across.</p>');
+  setHd('','',false);$('sheet').classList.add('show-art');$('rw').hidden=true;$('sh-h').textContent='Cost of Waiting';
+  qz.innerHTML='';qz.classList.remove('swap');qz.appendChild(scr);qz.appendChild(dk);void qz.offsetWidth;if(!reduce)qz.classList.add('swap');
+  tzRender(false);
+  body.classList.add('sheet-on');$('sheet').setAttribute('aria-hidden','false');$('sheet').removeAttribute('inert');setTimeout(focusFirst,350);
+}
+function returnTool(){
+  if(!toolMode)return;toolMode=false;
+  calcNode.appendChild(calcActs);toolHold.appendChild(calcNode);$('sh-h').textContent='Where are you now?';
+}
+$('tthumb').addEventListener('click',openTool);
 $('sheet').setAttribute('inert','');
 document.querySelectorAll('.js-check').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();openSheet(null);});});
 document.querySelectorAll('.js-chip').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();openSheet(b.getAttribute('data-chip'));});});
@@ -777,31 +796,79 @@ document.addEventListener('keydown',function(e){
   setTimeout(function(){els.forEach(function(e){e.classList.add('on');});},7000);
 })();
 
-/* ---------- The Hidden Cost video ---------- */
-var vfig=$('vid'),hcv=$('hcv'),hcs=$('hcs'),vprog=$('vprog'),vctl=$('vctl'),vStarted=false,vio=null;
+/* ---------- The Hidden Cost video: play, scrub, time, speed, full screen ---------- */
+var vfig=$('vid'),hcv=$('hcv'),hcs=$('hcs'),vprog=$('vprog'),vknob=$('vknob'),vscrub=$('vscrub'),vpp=$('vpp'),vtime=$('vtime'),vStarted=false,vio=null;
+function mmss(t){t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+(t%60<10?'0':'')+(t%60);}
+function vDur(){return hcv.duration&&isFinite(hcv.duration)?hcv.duration:26;}
+function vPaint(){
+  var u=vDur()?hcv.currentTime/vDur():0;vprog.style.width=(u*100)+'%';vknob.style.left=(u*100)+'%';
+  vtime.textContent=mmss(hcv.currentTime)+' / '+mmss(vDur());
+  vscrub.setAttribute('aria-valuenow',Math.round(hcv.currentTime));vscrub.setAttribute('aria-valuemax',Math.round(vDur()));
+}
+function vLabel(){var l=hcv.ended?'Replay':hcv.paused?'Play':'Pause';vpp.setAttribute('aria-label',l);$('vplay').setAttribute('aria-label',hcv.ended?'Replay the film':'Play the film');}
 function setCut(){
   var ph=isPhone(),src=ph?'/assets/video/hidden-cost-9x16.mp4':'/assets/video/hidden-cost-16x9.mp4',pst=ph?'/assets/video/hidden-cost-poster-9x16.webp':'/assets/video/hidden-cost-poster-16x9.webp';
   if(hcs.getAttribute('src')===src){watchVid();return;}
-  try{hcv.pause();}catch(e){}hcs.setAttribute('src',src);hcv.setAttribute('poster',pst);hcv.load();vStarted=false;vfig.classList.remove('playing');vprog.style.width='0';vctl.textContent='Play';vctl.setAttribute('aria-label','Play');
+  try{hcv.pause();}catch(e){}hcs.setAttribute('src',src);hcv.setAttribute('poster',pst);hcv.load();vStarted=false;vfig.classList.remove('playing','ended');vPaint();vLabel();
   watchVid();
 }
 function vPlay(){var p=hcv.play();if(p&&p.catch)p.catch(function(){});}
-hcv.addEventListener('play',function(){vfig.classList.add('playing');vctl.textContent='Pause';vctl.setAttribute('aria-label','Pause');});
-hcv.addEventListener('pause',function(){if(!hcv.ended){vctl.textContent='Play';vctl.setAttribute('aria-label','Play');}});
-hcv.addEventListener('ended',function(){vfig.classList.remove('playing');vctl.textContent='Replay';vctl.setAttribute('aria-label','Replay');lightTeaser();});
-hcv.addEventListener('timeupdate',function(){if(hcv.duration)vprog.style.width=(hcv.currentTime/hcv.duration*100)+'%';});
-$('vplay').addEventListener('click',function(){vStarted=true;vPlay();});
-vctl.addEventListener('click',function(){vStarted=true;if(hcv.ended){hcv.currentTime=0;vPlay();}else if(hcv.paused)vPlay();else hcv.pause();});
-hcv.addEventListener('click',function(){if(!hcv.paused)hcv.pause();});
+function vToggle(){vStarted=true;if(hcv.ended){hcv.currentTime=0;vPlay();}else if(hcv.paused)vPlay();else hcv.pause();}
+hcv.addEventListener('play',function(){vfig.classList.add('playing');vfig.classList.remove('ended');vLabel();});
+hcv.addEventListener('pause',function(){vLabel();});
+hcv.addEventListener('ended',function(){vfig.classList.remove('playing');vfig.classList.add('ended');vLabel();lightTeaser();});
+hcv.addEventListener('timeupdate',vPaint);hcv.addEventListener('loadedmetadata',vPaint);hcv.addEventListener('durationchange',vPaint);
+$('vplay').addEventListener('click',function(){vToggle();});
+vpp.addEventListener('click',vToggle);
+hcv.addEventListener('click',function(){vToggle();});
+/* the scrubber: click or drag to seek; arrow keys step two seconds */
+function vSeek(e){var r=vscrub.getBoundingClientRect(),u=clamp((e.clientX-r.left)/r.width);hcv.currentTime=u*vDur();vPaint();}
+var vdrag=false;
+vscrub.addEventListener('pointerdown',function(e){vdrag=true;vStarted=true;try{vscrub.setPointerCapture(e.pointerId);}catch(x){}vSeek(e);});
+vscrub.addEventListener('pointermove',function(e){if(vdrag)vSeek(e);});
+vscrub.addEventListener('pointerup',function(){vdrag=false;});
+vscrub.addEventListener('pointercancel',function(){vdrag=false;});
+vscrub.addEventListener('keydown',function(e){
+  var k=e.key,t=hcv.currentTime;
+  if(k==='ArrowRight'||k==='ArrowUp')t+=2;else if(k==='ArrowLeft'||k==='ArrowDown')t-=2;else if(k==='Home')t=0;else if(k==='End')t=vDur();else return;
+  e.preventDefault();vStarted=true;hcv.currentTime=Math.max(0,Math.min(vDur(),t));vPaint();
+});
+/* speed */
+var vsp=$('vsp'),vmenu=$('vmenu');
+function vMenu(open){vmenu.hidden=!open;vsp.setAttribute('aria-expanded',open?'true':'false');if(open){var on=vmenu.querySelector('[aria-checked="true"]');if(on)on.focus();}}
+vsp.addEventListener('click',function(e){e.stopPropagation();vMenu(vmenu.hidden);});
+vmenu.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(e){
+  e.stopPropagation();var sp=Number(b.getAttribute('data-s'));hcv.playbackRate=sp;hcv.defaultPlaybackRate=sp;vStarted=true;
+  vmenu.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-checked',x===b?'true':'false');});
+  vsp.innerHTML=(sp===1?'1':String(sp))+'&times;';vMenu(false);vsp.focus();});});
+document.addEventListener('click',function(){if(!vmenu.hidden)vMenu(false);});
+vmenu.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){e.stopPropagation();vMenu(false);vsp.focus();return;}
+  var items=[].slice.call(vmenu.querySelectorAll('button')),i=items.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'){e.preventDefault();items[(i+1)%items.length].focus();}
+  else if(e.key==='ArrowUp'){e.preventDefault();items[(i-1+items.length)%items.length].focus();}
+});
+/* full screen: the film's own box where the browser allows it, the native player on iPhone */
+$('vfs').addEventListener('click',function(){
+  var box=$('vbox');
+  if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return;}
+  if(box.requestFullscreen)box.requestFullscreen().catch(function(){});
+  else if(box.webkitRequestFullscreen)box.webkitRequestFullscreen();
+  else if(hcv.webkitEnterFullscreen)hcv.webkitEnterFullscreen();
+});
+/* it starts by itself when half in view and pauses when out of view, but never fights someone who has paused or scrubbed it */
+var vUser=false;
+['pointerdown','keydown'].forEach(function(ev){$('vbar').addEventListener(ev,function(){vUser=true;});});
 function watchVid(){
   if(vio)vio.disconnect();
   if(reduce||!('IntersectionObserver' in window))return; /* reduced motion: poster and the play button only */
   vio=new IntersectionObserver(function(es){es.forEach(function(e){
-    if(e.isIntersecting&&!vStarted){vStarted=true;vPlay();}
+    if(e.isIntersecting&&!vStarted&&!vUser){vStarted=true;vPlay();}
     else if(!e.isIntersecting&&!hcv.paused)hcv.pause();
   });},{threshold:.5});
   vio.observe(hcv);
 }
+vPaint();vLabel();
 
 /* ---------- phone scroll: hero fades and drifts up ---------- */
 window.addEventListener('scroll',function(){

@@ -1570,3 +1570,73 @@ body.sheet-on .sheet{visibility:visible;transition:transform .38s cubic-bezier(.
 @media (min-width:861px){.sheet .dock .lead-in{margin-bottom:16px}.sheet .dock .sub{margin-top:16px}}
 @media (min-width:861px) and (max-height:820px){.sheet .dock .lead-in{margin-bottom:14px}.sheet .dock .sub{margin-top:14px}}
 @media (max-width:860px) and (max-height:720px){.sheet .dock .lead-in{margin-bottom:10px}.sheet .dock .sub{margin-top:10px}}
+
+/* =================== Homepage flow, stage 1: the film with its controls, and the mini tool =================== */
+#wait .osl{max-width:60ch}
+#wait .vgrid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:0;align-items:stretch}
+#wait .vid{margin:0 44px 0 0}
+#wait .vcap{justify-content:flex-start}
+/* the controls: one quiet bar along the foot of the film */
+.vcb{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:4px;padding:30px 10px 6px;background:linear-gradient(to top,rgba(4,10,21,.82),rgba(4,10,21,0));transition:opacity .25s ease}
+.vb{width:44px;height:44px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--ink);cursor:pointer}
+.vb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.vb .i-play svg{fill:currentColor;stroke:none}
+.vb .i-pause{display:none}
+.vid.playing .vb .i-play{display:none}
+.vid.playing .vb .i-pause{display:inline-flex}
+@media (hover:hover){.vb:hover{background:rgba(247,244,237,.1)}}
+.vscrub{position:relative;flex:1;height:44px;display:flex;align-items:center;cursor:pointer;touch-action:none}
+.vscrub::before{content:"";position:absolute;left:0;right:0;height:4px;border-radius:2px;background:rgba(247,244,237,.28)}
+.vscrub i{position:absolute;left:0;height:4px;width:0;border-radius:2px;background:var(--champ)}
+.vscrub b{position:absolute;left:0;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--champ);box-shadow:0 0 0 4px rgba(232,214,168,.2);transition:transform .15s ease}
+.vscrub:focus-visible{outline:2px solid var(--champ);outline-offset:2px;border-radius:6px}
+@media (hover:hover){.vscrub:hover b{transform:scale(1.2)}}
+.vtime{font-size:12px;color:var(--ink);white-space:nowrap;padding:0 6px;font-family:var(--tc-mono)}
+.vspd{position:relative}
+.vb.vsp{width:auto;min-width:48px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:500;border:1px solid rgba(247,244,237,.3)}
+.vmenu{position:absolute;right:0;bottom:calc(100% + 6px);display:grid;min-width:96px;padding:6px;border-radius:14px;background:rgba(11,23,41,.97);border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.45);z-index:5}
+.vmenu[hidden]{display:none}
+.vmenu button{min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--ink);font-size:15px;text-align:left;padding:0 14px;cursor:pointer}
+.vmenu button[aria-checked="true"]{color:var(--champ);background:rgba(232,214,168,.1)}
+.vplay{width:76px;height:76px;margin:-38px 0 0 -38px}
+.vid.ended .vplay{opacity:1;pointer-events:auto}
+.vid.playing .vplay{opacity:0;pointer-events:none}
+/* the thumbnail that opens the mini tool */
+.tthumb{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:28px 30px;border-radius:22px;border:1px solid var(--line);background:var(--c-tile);color:var(--ink);cursor:pointer;transition:border-color .2s ease,transform .18s ease}
+@media (hover:hover){.tthumb:hover{border-color:rgba(232,214,168,.4);transform:translateY(-2px)}}
+.tthumb:active{transform:scale(.99)}
+.tthumb .tq{font-size:17px;color:var(--sub)}
+.tthumb .tv{font-size:64px;line-height:1.02;font-weight:300;letter-spacing:-.03em;color:var(--warm)}
+.tthumb .ts{font-size:14px;color:var(--sub)}
+.tthumb .tc{display:block;width:100%;flex:1;min-height:110px;margin:12px 0 8px}
+.tthumb .tc svg{display:block;width:100%;height:100%}
+.tthumb .tgo{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;margin-top:auto;border-radius:999px;font-size:16px;background:rgba(185,202,230,.14);border:1px solid rgba(185,202,230,.6)}
+.tthumb .tgo svg{width:16px;height:16px;fill:none;stroke:#B9CAE6;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* the calculator inside the sheet */
+.sheet .calc{border:0;padding:0;margin:0;display:block}
+.sheet .calc h3{font-size:28px;font-weight:300;letter-spacing:-.03em;margin:4px 0 12px}
+.sheet .calc .tres .v{font-size:52px}
+.sheet .calc .gchart{height:130px}
+.sheet .dock .acts{margin:0}
+.sheet .dock .acts>.btn.champ{width:fit-content;max-width:100%;padding:0 28px;min-height:48px;font-size:16px}
+@media (min-width:861px){
+  .sheet .calc h3{font-size:38px}
+  .sheet .calc .tres .v{font-size:64px}
+  .sheet .calc .gchart{height:160px}
+  .sheet .dock .acts>.btn.champ{min-height:52px;font-size:17px;padding:0 28px}
+}
+@media (max-width:860px){
+  #wait .vgrid{grid-template-columns:minmax(0,1fr);gap:18px}
+  #wait .vid{margin:0}
+  .tthumb{padding:22px}
+  .tthumb .tv{font-size:48px}
+  .tthumb .tc{height:84px}
+  .vtime{display:none}
+}
+@media (max-width:860px) and (max-height:720px){
+  .sheet .calc h3{font-size:24px;margin-bottom:8px}
+  .sheet .calc .tres .v{font-size:42px}
+  .sheet .calc .gchart{height:90px}
+  .sheet .dock .acts>.btn.champ{min-height:46px}
+}
+.toolhold[hidden]{display:none}
