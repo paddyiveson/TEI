@@ -402,10 +402,11 @@ function tzRender(anim){
   var m=model(tz.m,tz.w),A=12,now=m.now.slice(A),wt=m.wait.slice(A);
   tz.g=m.now.map(function(v,i){return v-m.wait[i];});
   $('tz-mv').textContent=fmt(tz.m);
+  var rg=$('tz-m');rg.style.setProperty('--p',((tz.m-rg.min)/(rg.max-rg.min)*100)+'%');
   countTo(tzv,m.gap,anim?700:0);
   $('tz-now').textContent=fmt(m.now[32]);$('tz-wait').textContent=fmt(m.wait[32]);$('tz-wl').textContent=tz.w===1?'Wait 1 year':'Wait 5 years';
   /* the picture is the cost itself: the gap between starting now and waiting, growing with age. The scale is fixed to the biggest gap the slider can make, so moving the slider visibly moves it. */
-  var top=model(1000,tz.w).gap*1.05,gp=tz.g.slice(A),y=function(v){return 400-(v/top)*380;};
+  var top=model(700,5).gap*1.05,gp=tz.g.slice(A),y=function(v){return Math.max(24,400-(v/top)*380);};
   var pn=gp.map(function(v,i){return (i/(gp.length-1)*1000).toFixed(1)+' '+y(v).toFixed(1);});
   $('g-now').setAttribute('d','M0 399 L1000 399');$('g-line').setAttribute('d','M'+pn.join(' L'));
   $('g-area').setAttribute('d','M'+pn.join(' L')+' L1000 400 L0 400Z');
@@ -770,6 +771,7 @@ function openTool(){
   setHd('','',false);$('sheet').classList.add('show-art');$('rw').hidden=true;$('sh-h').textContent='Cost of Waiting';
   qz.innerHTML='';qz.classList.remove('swap');qz.appendChild(scr);qz.appendChild(dk);void qz.offsetWidth;if(!reduce)qz.classList.add('swap');
   tzRender(false);
+  calcNode.classList.remove('hint');void calcNode.offsetWidth;if(!reduce)calcNode.classList.add('hint');
   body.classList.add('sheet-on');$('sheet').setAttribute('aria-hidden','false');$('sheet').removeAttribute('inert');setTimeout(focusFirst,350);
 }
 function returnTool(){
@@ -915,6 +917,7 @@ try{new ResizeObserver(queueMask).observe($('page'));}catch(e){}
     cur=(i+tabs.length)%tabs.length;
     tabs.forEach(function(t,k){var on=k===cur;t.setAttribute('aria-selected',on?'true':'false');t.tabIndex=on?0:-1;});
     panes.forEach(function(p,k){var on=k===cur;p.hidden=!on;p.classList.toggle('on',on);});
+    panes.forEach(function(p,k){p.querySelectorAll('video').forEach(function(v){if(k===cur&&!reduce){var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});}else{try{v.pause();}catch(e){}}});});
     if(user){still=true;show.classList.add('still');}
     schedule();
   }
@@ -930,7 +933,7 @@ try{new ResizeObserver(queueMask).observe($('page'));}catch(e){}
   });
   if(reduce)show.classList.add('still');
   if('IntersectionObserver' in window){
-    new IntersectionObserver(function(es){es.forEach(function(e){visible=e.isIntersecting;if(visible)schedule();else clearTimeout(timer);});},{threshold:.35}).observe(show);
+    new IntersectionObserver(function(es){es.forEach(function(e){visible=e.isIntersecting;if(visible){schedule();go(cur,false);}else{clearTimeout(timer);show.querySelectorAll('video').forEach(function(v){try{v.pause();}catch(x){}});}});},{threshold:.35}).observe(show);
   }
 })();
 

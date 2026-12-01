@@ -1969,3 +1969,173 @@ body.sheet-on .sheet{visibility:visible;transition:transform .38s cubic-bezier(.
   .tre{display:inline-flex;align-items:center}
   .tre .te-l{display:none}.tre .te-s{display:inline}
 }
+
+/* =================== round 3: the tool's slider, the tease on devices with video, who we are, one screen at a time =================== */
+/* the slider is the thing to touch, so it looks like it */
+.sheet .calc .crow{display:grid;grid-template-columns:1fr auto;grid-template-areas:"l v" "s s";gap:8px 12px;align-items:end;margin-top:14px;padding:14px 16px 10px;border:1px solid rgba(232,214,168,.3);border-radius:16px;background:rgba(232,214,168,.05)}
+.sheet .calc .crow label{grid-area:l;font-size:15px;color:var(--ink)}
+.sheet .calc .crow label small{display:block;margin-top:2px;font-size:12.5px;color:var(--champ);letter-spacing:.01em}
+.sheet .calc .crow b{grid-area:v;font-size:24px;font-weight:300}
+.sheet .calc .crow input{grid-area:s;width:100%;margin:0;height:34px;-webkit-appearance:none;appearance:none;background:transparent;cursor:grab}
+.sheet .calc .crow input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--champ) 0 var(--p,30%),rgba(247,244,237,.22) var(--p,30%))}
+.sheet .calc .crow input::-moz-range-track{height:6px;border-radius:3px;background:rgba(247,244,237,.22)}
+.sheet .calc .crow input::-moz-range-progress{height:6px;border-radius:3px;background:var(--champ)}
+.sheet .calc .crow input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;background:var(--champ);border:0;box-shadow:0 0 0 5px rgba(232,214,168,.22),0 2px 8px rgba(0,0,0,.4)}
+.sheet .calc .crow input::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:var(--champ);border:0;box-shadow:0 0 0 5px rgba(232,214,168,.22)}
+.sheet .calc.hint .crow input::-webkit-slider-thumb{animation:thumbpulse 1.3s ease-out 2 .6s}
+@keyframes thumbpulse{0%{box-shadow:0 0 0 5px rgba(232,214,168,.22)}60%{box-shadow:0 0 0 16px rgba(232,214,168,0)}100%{box-shadow:0 0 0 5px rgba(232,214,168,.22)}}
+@media (prefers-reduced-motion:reduce){.sheet .calc.hint .crow input::-webkit-slider-thumb{animation:none}}
+.sheet .calc .illus{margin-top:10px}
+/* the tease: video and slides on the screens */
+#inside .dscr video,#inside .dpscreen video{display:block;width:100%;height:100%;object-fit:cover;object-position:top center;background:#0B1729}
+#inside .dslide{position:relative;display:block;width:100%;height:100%}
+#inside .dslide img{position:absolute;inset:0;opacity:0;animation:dsl 10.5s infinite;animation-delay:calc(var(--i)*3.5s)}
+@keyframes dsl{0%{opacity:0}6%{opacity:1}33%{opacity:1}39%{opacity:0}100%{opacity:0}}
+#inside .dslide img:first-child{opacity:1}
+#inside .dpan{position:relative;display:block;width:100%;height:100%;background:radial-gradient(60% 80% at 50% 30%,#13284a,#0a1428);overflow:hidden}
+#inside .dpan img{position:absolute;left:0;top:50%;width:150%;height:auto;max-width:none;transform:translateY(-50%);animation:dpanx 14s ease-in-out infinite alternate}
+@keyframes dpanx{from{transform:translate(0,-50%)}to{transform:translate(-33%,-50%)}}
+#inside .dtop{object-position:top center}
+#inside .dph.big{--w:270px}
+#inside .dph.bare .dpscreen{border-radius:11%/5.2%}
+@media (prefers-reduced-motion:reduce){#inside .dslide img,#inside .dpan img{animation:none}}
+
+/* ---- who we are: no hard edge into it ---- */
+#tei.bnd.fx>.w::before,#tei.bnd.fx>.w::after{display:none}
+
+/* ---- desktop: learn on one screen; the questions and the close share the last screen ---- */
+@media (min-width:861px){
+  #learn.bnd.fx>.w{padding-top:44px;padding-bottom:40px}
+  #learn .oshead h2.h{font-size:46px;max-width:none}
+  #learn .oshead .osl{margin-top:8px;max-width:none;font-size:16px}
+  #learn .gw{margin-top:22px;gap:18px}
+  #learn .a-feat{padding:24px 28px}
+  #learn .a-feat h3{font-size:24px;margin-top:6px}
+  #learn .a-feat .bdc{flex:none;height:170px;min-height:0;margin-top:10px}
+  #learn .a-feat .bdleg b{font-size:24px}
+  #learn .a-feat .illus{padding-top:12px}
+  .lside{gap:18px}
+  .lside .lcard2{padding:20px 24px;gap:6px}
+  .lside .lcard2 b{font-size:22px}
+  .lside .lcard2 .ld{font-size:15px}
+  .lside .lcv{flex:none;height:80px;min-height:0;margin:6px 0 0}
+  .lmorec .lstack{display:none}
+  .lmorec .lbtn{min-height:48px;font-size:16px}
+  #faq.bnd.fx>.w{padding-top:44px;padding-bottom:20px}
+  .faqh h2.h{font-size:40px}
+  .fq summary{min-height:56px;font-size:19px;padding:8px 4px}
+  .fq p{padding-bottom:14px;font-size:16px}
+  #call.bnd.fx>.w{padding-top:36px;padding-bottom:28px}
+  #call .echo{width:96px;height:96px;margin-bottom:0}
+  #call h2.h{font-size:44px;margin-top:6px}
+  #call .lede{margin-top:8px}
+  #call .acts{margin-top:18px}
+  #call .ticks{margin-top:18px}
+  #call .nl{margin-top:20px}
+}
+
+/* ---- phones: each section is one screen ---- */
+@media (max-width:860px){
+  :root{--scr:calc(100svh - 60px - var(--tei-mbar-total,79px))}
+  /* tease: the five pills sit together, two short rows, no sideways scroll */
+  #inside.bnd.fx>.w{padding-top:30px;padding-bottom:24px}
+  #inside .oshead .osl{display:none}
+  #inside .oshead h2.h{font-size:30px}
+  #inside .dtabs{flex-wrap:wrap;justify-content:center;overflow:visible;margin:18px 0 14px;padding:0;gap:8px}
+  #inside .dtab{min-height:44px;padding:0 16px;font-size:15px}
+  #inside .dstage{min-height:0;padding:16px 6px 14px}
+  #inside .dsolo,#inside .dduo{min-height:300px}
+  #inside .dph.big{--w:170px}
+  #inside .dcap{font-size:15px;margin-top:12px}
+  #inside .dmore{margin-top:10px}
+  /* who we are: centred, roomy, one screen */
+  #tei.bnd.fx>.w{min-height:var(--scr);display:flex;align-items:center;justify-content:center;padding:44px 28px}
+  .whowe{text-align:center;gap:30px;justify-items:center}
+  .whowe .wtxt h2.h{font-size:32px;max-width:14ch;margin-inline:auto}
+  .whowe .wtxt .st{margin-inline:auto;font-size:17px}
+  .wcards li{grid-template-columns:1fr;justify-items:center;text-align:center;gap:10px;padding:18px 16px}
+  .wcards b{font-size:17px}
+  .wcards div{font-size:15px}
+  /* learn: one screen */
+  #learn.bnd.fx>.w{padding-top:28px;padding-bottom:20px}
+  #learn .oshead .osl{display:none}
+  #learn .oshead h2.h{font-size:28px}
+  #learn .gw{margin-top:16px;gap:10px}
+  #learn .a-feat{padding:16px}
+  #learn .a-feat p.dk-only,#learn .a-feat p.ph-only{display:none}
+  #learn .a-feat h3{font-size:19px;margin-top:6px}
+  #learn .a-feat .bdleg b{font-size:20px}
+  #learn .a-feat .bdc{height:96px;min-height:0;flex:none;margin-top:8px}
+  #learn .a-feat .illus{display:none}
+  #learn .a-feat .go{padding-top:6px}
+  .lside .lcard2:not(.lmorec){padding:14px 16px}
+  .lall{min-height:48px}
+  /* questions: one screen */
+  #faq.bnd.fx>.w{min-height:var(--scr);display:flex;align-items:center;padding:36px 20px}
+  .faqw{gap:18px;width:100%}
+  .faqh{text-align:center}
+  .faqh .osl{text-align:center;margin-inline:auto}
+  /* the close: calm, one screen, then the footer */
+  #call.bnd.fx>.w{min-height:var(--scr);display:flex;flex-direction:column;justify-content:center;padding:36px 24px 28px}
+  #call .echo{width:84px;height:84px;margin-bottom:6px}
+  #call h2.h{font-size:32px;line-height:1.08;margin-top:8px}
+  #call .lede{font-size:16px;margin-top:12px;max-width:30ch}
+  #call .acts{margin-top:22px;flex-direction:column;gap:6px;width:100%}
+  #call .acts .btn{width:100%;max-width:320px}
+  #call .ticks{margin-top:18px;gap:6px;font-size:13.5px}
+  #call .ticks li:nth-child(3){display:none}
+  #call .nl{margin-top:22px;padding-top:18px}
+  #call .nl p{font-size:14px}
+}
+@media (min-width:861px){
+  #faq.bnd.fx>.w{padding-top:34px;padding-bottom:10px}
+  .fq summary{min-height:50px;font-size:18px}
+  #call.bnd.fx>.w{padding-top:26px;padding-bottom:22px}
+  #call .echo{width:76px;height:76px}
+  #call h2.h{font-size:40px}
+  #call .ticks{margin-top:14px}
+  #call .nl{margin-top:14px;padding-top:14px}
+}
+@media (max-width:860px){
+  #tei.bnd.fx>.w{padding:28px 24px}
+  .whowe{gap:22px}
+  .whowe .wtxt h2.h{font-size:28px;max-width:16ch}
+  .whowe .wtxt .st{font-size:16px;margin-top:12px}
+  .whowe .wtxt .lnk{margin-top:12px}
+  .wcards{gap:10px}
+  .wcards li{padding:12px 14px;gap:4px}
+  .wcards .ic{display:none}
+  .wcards b{font-size:16px;margin-bottom:2px}
+  .wcards div{font-size:14px;line-height:1.4}
+  #learn.bnd.fx>.w{padding-top:22px;padding-bottom:14px}
+  #learn .gw{margin-top:12px;gap:8px}
+  #learn .a-feat{padding:14px}
+  #learn .a-feat .bdc{height:70px}
+  #learn .a-feat .bdleg{margin-top:4px}
+  .lside .lcard2:not(.lmorec){padding:12px 14px}
+  .lside .lcard2:not(.lmorec) .go{padding-top:2px}
+  .lall{min-height:44px}
+  #faq.bnd.fx>.w{padding:26px 20px}
+  .fq summary{min-height:54px;font-size:17px}
+}
+#inside .dpscreen img.dtop{object-position:left top}
+@media (max-width:860px){
+  #call .ticks{flex-direction:column;align-items:center;gap:2px;font-size:13.5px;color:var(--muted)}
+  #call .ticks li::before{display:none}
+  #call .ticks li{display:block}
+  #call .nl form{display:flex;gap:8px;width:100%;max-width:340px}
+  #call .nl input{flex:1;min-width:0}
+  #call .nl .btn{flex:none;padding:0 18px}
+}
+@media (max-width:860px) and (max-height:720px){
+  .sheet .calc .crow{padding:10px 14px 6px;margin-top:8px}
+  .sheet .calc .crow b{font-size:20px}
+  .sheet .calc .crow label small{display:none}
+  .sheet .calc .crow input{height:28px}
+  .sheet .calc .gchart{height:70px}
+  .sheet .calc .illus{display:none}
+}
+@media (min-width:861px) and (max-height:820px){
+  .sheet .calc .crow{padding:10px 14px 6px}
+  .sheet .calc .gchart{height:96px}
+}
