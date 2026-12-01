@@ -1013,6 +1013,14 @@ try{new ResizeObserver(queueMask).observe($('page'));}catch(e){}
   window.addEventListener('scroll',req,{passive:true});window.addEventListener('resize',req);paint();
 })();
 
+/* ---------- hand-overs fade as they leave the top of the screen, so a click lands on the next section alone ---------- */
+(function(){
+  var hs=[].slice.call(document.querySelectorAll('.hand')),tick=false;
+  function paint(){tick=false;hs.forEach(function(h){var t=h.getBoundingClientRect().top,o=clamp((t-40)/50);h.style.opacity=o>=.99?'':o.toFixed(2);h.style.pointerEvents=o<.3?'none':'';});}
+  function req(){if(!tick){tick=true;requestAnimationFrame(paint);}}
+  window.addEventListener('scroll',req,{passive:true});window.addEventListener('resize',req);paint();
+})();
+
 /* ---------- start ---------- */
 function layoutAll(){setCut();setHero();requestAnimationFrame(function(){startHero();startEcho();queueMask();});}
 var lastPhone=isPhone();
