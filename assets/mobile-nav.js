@@ -216,14 +216,15 @@
         // Signed in, the Client Hub's sections come first.
         (V.members ? membersMenuHTML() : '') +
         '<div role="navigation" aria-label="Pages">' +
-          '<p class="tei-smenu-label">Pages</p>' +
           '<ul class="tei-smenu-pages">' + pages + '</ul>' +
         '</div>' +
         (V.members ? '' :
         '<div class="tei-smenu-start">' +
-          '<a class="tei-smenu-book" href="' + BOOK_URL + '" target="_blank" rel="noopener noreferrer">Book a call</a>' +
-          '<p class="tei-opt-cap">30 minutes, \u00A330, taken off your first month if you join.</p>' +
-          '<a class="tei-smenu-wa" href="' + WHATSAPP_URL + '" target="_blank" rel="noopener noreferrer">Chat on WhatsApp first</a>' +
+          '<div class="tei-smenu-btns">' +
+            '<a class="tei-smenu-book" href="' + BOOK_URL + '" target="_blank" rel="noopener noreferrer">Book a call</a>' +
+            '<a class="tei-smenu-wa" href="' + WHATSAPP_URL + '" target="_blank" rel="noopener noreferrer">WhatsApp</a>' +
+          '</div>' +
+          '<p class="tei-opt-cap">A 30-minute call is \u00A330, taken off your first month if you join. Or message us on WhatsApp first.</p>' +
         '</div>') +
         '<p class="tei-smenu-note">Financial coaching and education, not regulated financial advice.' +
           (V.members ? '' : ' <a class="tei-smenu-adv" href="/admin/login.html">Adviser sign in</a>') + '</p>' +
