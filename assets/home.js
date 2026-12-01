@@ -623,7 +623,7 @@ function dockHtml(e,more){
   var ext=' target="_blank" rel="noopener"',bk=bookUrl();
   var wa='<a class="btn champ" data-cta="whatsapp" href="'+L.wa+'"'+ext+'>'+WAI+'Message us on WhatsApp</a><p class="sub">Free to ask. No obligation.</p>';
   var call='<a class="btn champ" data-cta="book" href="'+bk+'"'+ext+'>Book a 30-minute call</a><p class="sub">£30, taken off your first month if you join.</p>';
-  var alt=e.lead==='wa'?'<a class="alt4" data-cta="book" href="'+bk+'"'+ext+'>Book a call, £30</a>':'<a class="alt4" data-cta="whatsapp" href="'+L.wa+'"'+ext+'>'+WAI+'WhatsApp</a>';
+  var alt=e.lead==='wa'?'<a class="alt4" data-cta="book" href="'+bk+'"'+ext+'>'+(more?'Book a call, £30':'Book a 30-minute call, £30')+'</a>':'<a class="alt4" data-cta="whatsapp" href="'+L.wa+'"'+ext+'>'+WAI+(more?'WhatsApp':'Message us on WhatsApp')+'</a>';
   var n=P.sq.length,pips='<span class="pips" aria-hidden="true">'+new Array(n+1).join('<i></i>')+'</span>';
   return '<div class="dock"><p class="lead-in">'+esc(e.b)+'</p>'+(e.lead==='wa'?wa:call)+
     '<form class="mailme" id="mm" novalidate hidden><label for="mm-e" style="position:absolute;left:-9999px">Email address</label><input id="mm-e" type="email" placeholder="Email me my result (optional)" autocomplete="email"><button class="btn o" type="submit">Send</button></form><p class="sent" id="mm-ok" hidden></p>'+
@@ -682,9 +682,10 @@ function renderBeat(){
 /* The simple result: the written ending. The headline, one paragraph with its guide inline, and the dock. */
 function renderR(more){
   var e=ending();endKey=e.id;more=more!==false;
-  var para=esc(e.p)+((P.extra&&P.extra(a))?' '+esc(P.extra(a)):'')+' '+guideSentence(e.g);
+  var full=e.p+((P.extra&&P.extra(a))?' '+P.extra(a):''),m=full.match(/^(.+?[.!?])(\s+[\s\S]*)?$/),lead=m?m[1]:full,rest=m&&m[2]?m[2].trim():'';
+  var para='<span class="lede">'+esc(lead)+'</span>'+(rest?' '+esc(rest):'')+' '+guideSentence(e.g);
   setHd('','',true);
-  put('<div class="scroll"><h3 class="big" tabindex="-1">'+esc(e.h)+'</h3><p class="body">'+para+'</p></div>'+dockHtml(e,more),more?'result':'picture');
+  put('<div class="scroll res"><h3 class="big" tabindex="-1">'+esc(e.h)+'</h3><p class="body">'+para+'</p></div>'+dockHtml(e,more),more?'result':'picture');
   track(more?'result':'picture',{stage:chip+'-'+e.id});wireResult(e);focusFirst();
   if(more)$('sharp').addEventListener('click',function(){oi=0;sharper=true;track('optional_start');renderO();});
 }
@@ -719,7 +720,7 @@ function renderP(){
   if(!h)return renderR(false);
   var buy=s.help==='buy'?' We do not tell people what to buy. We explain how it works so the decision stays with you.':'';
   setHd('','',true);
-  put('<div class="scroll"><h3 class="big" tabindex="-1">'+esc(h.h)+'</h3><p class="body take">"'+esc(h.t)+'"'+esc(buy)+' '+guideSentence(e.g)+'</p></div>'+dockHtml(e,false),'picture');
+  put('<div class="scroll res"><h3 class="big" tabindex="-1">'+esc(h.h)+'</h3><blockquote class="pull">'+esc(h.t)+'</blockquote><p class="body sm">'+(buy?esc(buy.trim())+' ':'')+guideSentence(e.g)+'</p></div>'+dockHtml(e,false),'picture');
   track('picture',{stage:chip+'-'+e.id});wireResult(e);focusFirst();
 }
 /* Shared by both result screens: the email link, click counts and the email form. */
