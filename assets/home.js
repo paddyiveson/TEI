@@ -589,17 +589,17 @@ var NUM=['Zero','One','Two','Three','Four','Five','Six','Seven'];
 
 /* The close echoes what the visitor picked in the quiz. It lives in memory only, so a reload starts clean. */
 var ECHO_DEFAULT='A 30-minute call about where you are, and whether coaching fits.',ECHO={
-  plan:"You told us you don't have a plan, and that's a good place to start. You don't have to work it out alone. A 30-minute call is the first step.",
-  'new':"You told us you're new to investing, and everyone starts somewhere. You don't have to work it out alone. A 30-minute call is the first step.",
-  lost:"You told us you've lost track of old pensions and accounts, and they can be found. You don't have to work it out alone. A 30-minute call is the first step.",
-  noplan:"You told us you invest, but not to a plan, and that's very fixable. You don't have to work it out alone. A 30-minute call is the first step.",
-  idle:"You told us your savings are just sitting there, and that's an easy place to start. You don't have to work it out alone. A 30-minute call is the first step."};
+  plan:"No plan is a good place to start. A 30-minute call is the first step.",
+  'new':"Everyone starts somewhere. A 30-minute call is the first step.",
+  lost:"Let's start by tracking them down. A 30-minute call is the first step.",
+  noplan:"You've started. Now give it a plan. A 30-minute call is the first step.",
+  idle:"Let's give your savings a job. A 30-minute call is the first step."};
 var ABOUT_DEFAULT='We build one plan that puts it all in order, and coach you until you can run it yourself.',ABOUT={
-  plan:"You told us you don't have a plan. That's where we start: putting it all in order.",
-  'new':"You told us you're new to investing. That's fine. We put it in order, one step at a time.",
-  lost:"You told us you've lost track of old pensions and accounts. We put it in order, starting with finding them.",
-  noplan:"You told us you invest, but not to a plan. We put it in order and give it a direction.",
-  idle:"You told us your savings are just sitting there. We put it in order, and give it a job."};
+  plan:"No plan yet? That's where we start: putting it all in order.",
+  'new':"New to investing? We put it in order, one step at a time.",
+  lost:"Lost track of old pensions? We put it in order, starting with finding them.",
+  noplan:"Investing without a plan? We put it in order and give it a direction.",
+  idle:"Savings just sitting there? We put it in order, and give it a job."};
 function setAbout(){var el=$('aboutline');if(el)el.textContent=(chip&&ABOUT[chip])||ABOUT_DEFAULT;}
 function setEcho(){var el=$('echoline');if(el)el.textContent=(chip&&ECHO[chip])||ECHO_DEFAULT;}
 /* ---------- the page listens: after the quiz, each section leans towards what the visitor said ---------- */
@@ -626,12 +626,13 @@ var PIECES={
   bestdays:{tag:'Article',t:'What if you missed the 10 best days?',d:'Most of a market’s long-run gain arrives on a handful of days, and they tend to land next to the worst ones.',u:'/articles/missing-the-best-days.html',art:'bestdays'}};
 function pieceHtml(k,big){var x=PIECES[k];
   return '<a class="lcard2 k'+(big?' lbig':'')+(x.g?' tcard':'')+'" href="'+x.u+'"><span class="lt">'+x.tag+'</span><b>'+x.t+'</b><span class="ld">'+x.d+'</span>'+(x.art?'<span class="lcv" aria-hidden="true">'+ART[x.art]+'</span>':'')+(x.list?'<ol class="lcl">'+x.list.map(function(i){return '<li>'+i+'</li>';}).join('')+'</ol>':'')+'<span class="go">'+(x.g?'Read the guide':'Read the article')+' &rarr;</span></a>';}
+var CHIPSHORT={plan:'no plan','new':'new to investing',lost:'lost track of old pensions',noplan:'investing without a plan',idle:'savings just sitting there'};
 var fqOrig=null;
 function setPage(){
   var k=chip&&PAGE[chip],b=document.body;
   b.classList.toggle('has-pick',!!k);
   var yv=$('yc-v'),yc=$('youchip');
-  if(yv&&yc){if(k){yv.textContent=PILLS[chip].label.replace(/^My /,'my ');yc.hidden=false;}else yc.hidden=true;}
+  if(yv&&yc){if(k){yv.textContent=CHIPSHORT[chip]||PILLS[chip].label;yc.hidden=false;}else yc.hidden=true;}
   var fk=$('film-k');if(fk)fk.textContent=k?k.film:'';
   if(k&&window.TEIShowGo)window.TEIShowGo(k.tab);
   var gw=$('gw'),ll=$('learn-line');
