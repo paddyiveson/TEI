@@ -399,19 +399,19 @@ function countTo(el,to,dur,from){
 function pathOf(arr,max,min){min=min||0;return arr.map(function(v,i){return (i/(arr.length-1)*1000).toFixed(1)+' '+(400-((v-min)/(max-min))*380).toFixed(1);});}
 var tz={m:300,w:1},tzv=$('tz-v');
 function tzRender(anim){
-  var m=model(tz.m,tz.w),A=12,now=m.now.slice(A),wt=m.wait.slice(A),max=now[now.length-1]*1.04,min=wt[0]*0.92;
+  var m=model(tz.m,tz.w),A=12,now=m.now.slice(A),wt=m.wait.slice(A);
   tz.g=m.now.map(function(v,i){return v-m.wait[i];});
   $('tz-mv').textContent=fmt(tz.m);
   countTo(tzv,m.gap,anim?700:0);
   $('tz-now').textContent=fmt(m.now[32]);$('tz-wait').textContent=fmt(m.wait[32]);$('tz-wl').textContent=tz.w===1?'Wait 1 year':'Wait 5 years';
-  var pn=pathOf(now,max,min),pw=pathOf(wt,max,min);
-  $('g-now').setAttribute('d','M'+pn.join(' L'));$('g-line').setAttribute('d','M'+pw.join(' L'));
-  $('g-area').setAttribute('d','M'+pn.join(' L')+' L'+pw.slice().reverse().join(' L')+'Z');
-  var y=function(v){return ((400-((v-min)/(max-min))*380)/400*100).toFixed(2);};
-  $('g-dotn').style.top='calc('+y(m.now[32])+'% - 4px)';$('g-dot').style.top='calc('+y(m.wait[32])+'% - 4px)';
+  /* the picture is the cost itself: the gap between starting now and waiting, growing with age. The scale is fixed to the biggest gap the slider can make, so moving the slider visibly moves it. */
+  var top=model(1000,tz.w).gap*1.05,gp=tz.g.slice(A),y=function(v){return 400-(v/top)*380;};
+  var pn=gp.map(function(v,i){return (i/(gp.length-1)*1000).toFixed(1)+' '+y(v).toFixed(1);});
+  $('g-now').setAttribute('d','M0 399 L1000 399');$('g-line').setAttribute('d','M'+pn.join(' L'));
+  $('g-area').setAttribute('d','M'+pn.join(' L')+' L1000 400 L0 400Z');
+  $('g-dotn').style.top='calc('+(y(gp[gp.length-1])/400*100).toFixed(2)+'% - 4px)';$('g-dot').style.top='calc('+(y(gp[gp.length-1])/400*100).toFixed(2)+'% - 4px)';
   $('tz-run').setAttribute('href',L.cow+'?monthly='+tz.m+'&wait='+tz.w);
-  /* the thumbnail on the page shows the same figure and curve */
-  var tt=$('tt-v');if(tt){tt.textContent=fmt(m.gap);$('tt-now').setAttribute('d','M'+pn.join(' L'));$('tt-line').setAttribute('d','M'+pw.join(' L'));$('tt-area').setAttribute('d','M'+pn.join(' L')+' L'+pw.slice().reverse().join(' L')+'Z');}
+  var tt=$('tt-v');if(tt){tt.textContent=fmt(m.gap);var q=pn.join(' L');$('tt-now').setAttribute('d','M'+q);$('tt-line').setAttribute('d','M'+q);$('tt-area').setAttribute('d','M'+q+' L1000 400 L0 400Z');}
 }
 $('tz-m').addEventListener('input',function(e){tz.m=Number(e.target.value);tzRender(true);});
 document.querySelectorAll('.wait button').forEach(function(b){b.addEventListener('click',function(){tz.w=Number(b.getAttribute('data-w'));
@@ -428,7 +428,7 @@ function scrub(el,line,tip,render){
   el.addEventListener('pointerleave',function(){el.classList.remove('scrub-on');});
   el.addEventListener('pointerup',function(e){if(e.pointerType!=='mouse')off=setTimeout(function(){el.classList.remove('scrub-on');},1400);});
 }
-scrub($('gchart'),$('g-sg'),$('g-tip'),function(u){var i=12+Math.round(u*20);return '<small>Age '+(28+i)+'</small>Waiting costs '+fmt(tz.g[i]);});
+scrub($('gchart'),$('g-sg'),$('g-tip'),function(u){var i=12+Math.round(u*20);return '<small>Age '+(28+i)+'</small>Waiting has cost '+fmt(tz.g[i]);});
 
 /* best days chart from the article's own data */
 (function bdDraw(){
