@@ -455,6 +455,7 @@ document.querySelectorAll('.ptabs button').forEach(function(b){b.addEventListene
 /* ---------- Wealth OS and the member tools ---------- */
 function msBuild(){
   var mem=member,S=window.TEIShow,m=$('mshow');
+  if(!m)return;
   if(window.__osT)clearTimeout(window.__osT);if(window.__tlT)clearTimeout(window.__tlT);
   var tabs=['Wealth','Live forecast','Cashflow'].map(function(n,i){return '<button type="button" class="ostab" role="tab" data-t="'+i+'" aria-selected="'+(i===0)+'">'+n+'<span class="pr"><i></i></span></button>';}).join('');
   var tmp=document.createElement('div');tmp.innerHTML=S.tools();
@@ -894,6 +895,34 @@ function starMask(){
 }
 var smT;function queueMask(){clearTimeout(smT);smT=setTimeout(starMask,60);}
 try{new ResizeObserver(queueMask).observe($('page'));}catch(e){}
+
+/* ---------- the tease: tabs that step through what membership looks like ---------- */
+(function(){
+  var show=$('dshow');if(!show)return;
+  var tabs=[].slice.call(show.querySelectorAll('.dtab')),panes=[].slice.call(show.querySelectorAll('.dpane')),cur=0,timer=0,visible=false,still=reduce,DUR=6500;
+  show.style.setProperty('--dur',(DUR/1000)+'s');
+  function go(i,user){
+    cur=(i+tabs.length)%tabs.length;
+    tabs.forEach(function(t,k){var on=k===cur;t.setAttribute('aria-selected',on?'true':'false');t.tabIndex=on?0:-1;});
+    panes.forEach(function(p,k){var on=k===cur;p.hidden=!on;p.classList.toggle('on',on);});
+    if(user){still=true;show.classList.add('still');}
+    schedule();
+  }
+  function schedule(){clearTimeout(timer);if(still||!visible)return;
+    /* restart the progress line on the active tab */
+    var bar=tabs[cur].querySelector('i');if(bar){bar.style.animation='none';void bar.offsetWidth;bar.style.animation='';}
+    timer=setTimeout(function(){go(cur+1,false);},DUR);}
+  tabs.forEach(function(t,k){
+    t.addEventListener('click',function(){go(k,true);});
+    t.addEventListener('keydown',function(e){
+      var n=e.key==='ArrowRight'?cur+1:e.key==='ArrowLeft'?cur-1:e.key==='Home'?0:e.key==='End'?tabs.length-1:null;
+      if(n===null)return;e.preventDefault();go(n,true);tabs[cur].focus();});
+  });
+  if(reduce)show.classList.add('still');
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){es.forEach(function(e){visible=e.isIntersecting;if(visible)schedule();else clearTimeout(timer);});},{threshold:.35}).observe(show);
+  }
+})();
 
 /* ---------- start ---------- */
 function layoutAll(){setCut();setHero();requestAnimationFrame(function(){startHero();startEcho();queueMask();});}
