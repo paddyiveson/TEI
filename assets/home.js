@@ -944,6 +944,25 @@ try{new ResizeObserver(queueMask).observe($('page'));}catch(e){}
   }
 })();
 
+/* ---------- phones: each section fades and drifts as it leaves, and the next rises in. Opacity and position only. ---------- */
+(function(){
+  if(reduce)return;
+  var ids=['wait','inside','tei','learn','faq','call'],els=[],on=false,tick=false;
+  ids.forEach(function(i){var e=document.getElementById(i);if(e){var w=e.querySelector('.w');if(w)els.push(w);}});
+  function paint(){
+    tick=false;
+    if(!isPhone()){if(on){on=false;els.forEach(function(w){w.style.opacity='';w.style.transform='';});}return;}
+    on=true;var vh=window.innerHeight,span=vh*.32;
+    els.forEach(function(w){
+      var r=w.getBoundingClientRect(),enter=clamp((vh-r.top)/span),leave=clamp((r.bottom-64)/span),o=Math.min(enter,leave);
+      var y=(1-enter)*26-(1-leave)*26;
+      w.style.opacity=o>=.995?'':o.toFixed(3);w.style.transform=(Math.abs(y)<.4)?'':'translate3d(0,'+y.toFixed(1)+'px,0)';
+    });
+  }
+  function req(){if(!tick){tick=true;requestAnimationFrame(paint);}}
+  window.addEventListener('scroll',req,{passive:true});window.addEventListener('resize',req);paint();
+})();
+
 /* ---------- start ---------- */
 function layoutAll(){setCut();setHero();requestAnimationFrame(function(){startHero();startEcho();queueMask();});}
 var lastPhone=isPhone();
