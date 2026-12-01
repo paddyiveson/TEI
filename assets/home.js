@@ -631,6 +631,7 @@ var fqOrig=null;
 function setPage(){
   var k=chip&&PAGE[chip],b=document.body;
   b.classList.toggle('has-pick',!!k);
+  if(window.TEIHeroBar)window.TEIHeroBar(k?chip:null);
   var yv=$('yc-v'),yc=$('youchip');
   if(yv&&yc){if(k){yv.textContent=CHIPSHORT[chip]||PILLS[chip].label;yc.hidden=false;}else yc.hidden=true;}
   var fk=$('film-k');if(fk)fk.textContent=k?k.film:'';
@@ -1021,10 +1022,19 @@ try{new ResizeObserver(queueMask).observe($('page'));}catch(e){}
   window.addEventListener('scroll',req,{passive:true});window.addEventListener('resize',req);paint();
 })();
 
-/* hero quiz bar: opens the quiz at the pick screen; the example answer cycles */
+/* hero quiz bar: opens the quiz at the pick screen; the example answer cycles until they pick, then it shows their answer */
 (function(){var bar=$('qbar');if(!bar)return;bar.addEventListener('click',function(){openSheet(null);});
-var l=document.querySelectorAll('.qa'),i=0;if(l.length<2||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-setInterval(function(){var o=l[i];o.classList.remove('on');o.classList.add('out');setTimeout(function(){o.classList.remove('out');},700);i=(i+1)%l.length;l[i].classList.add('on');},2800);})();
+var l=[].slice.call(document.querySelectorAll('.qa')),i=0,picked=null,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+var gd=bar.querySelector('.g-d'),ld=document.querySelector('.qlead .ld'),lp=document.querySelector('.qlead .lp'),
+    T0=[gd.textContent,ld.textContent,lp.textContent];
+window.TEIHeroBar=function(k){picked=k||null;
+  l.forEach(function(e,n){var on=picked?e.getAttribute('data-k')===picked:n===i;e.classList.toggle('on',on);e.classList.remove('out');});
+  gd.textContent=picked?'Change answer':T0[0];
+  ld.textContent=picked?'This page is shaped around your answer. Change it any time.':T0[1];
+  lp.textContent=picked?'Shaped around your answer. Change it any time.':T0[2];
+  bar.setAttribute('aria-label',picked?'Change your answer to the one-minute quiz':'Take the one-minute quiz: where are you with your money?');};
+if(l.length<2||still)return;
+setInterval(function(){if(picked)return;var o=l[i];o.classList.remove('on');o.classList.add('out');setTimeout(function(){o.classList.remove('out');},700);i=(i+1)%l.length;l[i].classList.add('on');},2800);})();
 /* ---------- start ---------- */
 function layoutAll(){setCut();setHero();requestAnimationFrame(function(){startHero();startEcho();queueMask();});}
 var lastPhone=isPhone();
