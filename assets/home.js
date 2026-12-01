@@ -411,7 +411,7 @@ function tzRender(anim){
   $('g-area').setAttribute('d','M'+pn.join(' L')+' L1000 400 L0 400Z');
   $('g-dotn').style.top='calc('+(y(gp[gp.length-1])/400*100).toFixed(2)+'% - 4px)';$('g-dot').style.top='calc('+(y(gp[gp.length-1])/400*100).toFixed(2)+'% - 4px)';
   $('tz-run').setAttribute('href',L.cow+'?monthly='+tz.m+'&wait='+tz.w);
-  var tt=$('tt-v');if(tt){tt.textContent=fmt(m.gap);var q=pn.join(' L');$('tt-now').setAttribute('d','M'+q);$('tt-line').setAttribute('d','M'+q);$('tt-area').setAttribute('d','M'+q+' L1000 400 L0 400Z');}
+  var te=$('te-v');if(te)te.textContent=fmt(m.gap);
 }
 $('tz-m').addEventListener('input',function(e){tz.m=Number(e.target.value);tzRender(true);});
 document.querySelectorAll('.wait button').forEach(function(b){b.addEventListener('click',function(){tz.w=Number(b.getAttribute('data-w'));
@@ -762,9 +762,9 @@ function openSheet(c){lastFocus=document.activeElement;growFrom(lastFocus&&lastF
 function closeSheet(){clearTimeout(beatT);returnTool();if(started){track('close',{step:curStep});started=false;}body.classList.remove('sheet-on');$('sheet').setAttribute('aria-hidden','true');$('sheet').setAttribute('inert','');if(lastFocus)lastFocus.focus();}
 /* The mini tool opens in the same sheet as the quiz: a bottom sheet on phones, the centred card on desktop. The calculator's own markup
    moves into the sheet and back again, so it keeps its listeners. */
-var toolMode=false,calcNode=$('teaser'),toolHold=$('toolhold'),calcActs=calcNode.querySelector('.acts');
+var lastFocusOverride=null,toolMode=false,calcNode=$('teaser'),toolHold=$('toolhold'),calcActs=calcNode.querySelector('.acts');
 function openTool(){
-  lastFocus=document.activeElement;growFrom($('tthumb'));toolMode=true;started=false;
+  lastFocus=document.activeElement;growFrom(lastFocusOverride||$('tthumb'));lastFocusOverride=null;toolMode=true;started=false;
   var scr=document.createElement('div');scr.className='scroll res toolwrap';scr.appendChild(calcNode);
   var dk=document.createElement('div');dk.className='dock';dk.appendChild(calcActs);dk.insertAdjacentHTML('beforeend','<p class="sub">Your numbers carry across.</p>');
   setHd('','',false);$('sheet').classList.add('show-art');$('rw').hidden=true;$('sh-h').textContent='Cost of Waiting';
@@ -777,6 +777,8 @@ function returnTool(){
   calcNode.appendChild(calcActs);toolHold.appendChild(calcNode);$('sh-h').textContent='Where are you now?';
 }
 $('tthumb').addEventListener('click',openTool);
+$('tend-go').addEventListener('click',function(){growFrom($('tend-go'));lastFocusOverride=$('tend-go');openTool();});
+$('tend-re').addEventListener('click',function(){hcv.currentTime=0;vStarted=true;vPlay();});
 $('sheet').setAttribute('inert','');
 document.querySelectorAll('.js-check').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();openSheet(null);});});
 document.querySelectorAll('.js-chip').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();openSheet(b.getAttribute('data-chip'));});});
