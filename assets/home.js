@@ -619,17 +619,14 @@ function guideSentence(k){var g=LK[k];return g.pre+'<a class="in" href="'+g.u+'"
 function say(t){return '<p class="say">'+esc(t)+'</p>';}
 /* The dock: the bridge line, the gold button, then one row: "Sharpen my result" (until it has been done) and the other
    contact route. The footer carries the legal line and a small email link, whose form opens above the row. */
-function dockHtml(e,more){
+function dockHtml(e){
   var ext=' target="_blank" rel="noopener"',bk=bookUrl(),wa=e.lead==='wa';
-  var n=P.sq.length,pips='<span class="pips" aria-hidden="true">'+new Array(n+1).join('<i></i>')+'</span>';
   var gold=wa?'<a class="btn champ" data-cta="whatsapp" href="'+L.wa+'"'+ext+'>'+WAI+'Message us on WhatsApp</a>':'<a class="btn champ" data-cta="book" href="'+bk+'"'+ext+'>Book a 30-minute call</a>';
-  var sub=wa?'Free to ask. No obligation.':'£30, taken off your first month if you join.';
-  /* the other route: a quiet link beside Sharpen, or a calm outlined button when there is nothing left to sharpen */
-  var other=wa?'<a class="alt4'+(more?'':' sec')+'" data-cta="book" href="'+bk+'"'+ext+'>'+(more?'Book a call, £30':'Book a 30-minute call, £30')+'</a>':'<a class="alt4'+(more?'':' sec')+'" data-cta="whatsapp" href="'+L.wa+'"'+ext+'>'+WAI+(more?'WhatsApp':'Message us on WhatsApp')+'</a>';
+  /* the other route is part of the note sentence, as an inline link */
+  var note=wa?'Free to ask. No obligation. Or <a data-cta="book" href="'+bk+'"'+ext+'>book a 30-minute call, £30</a>.':'£30, taken off your first month if you join. Or <a data-cta="whatsapp" href="'+L.wa+'"'+ext+'>message us on WhatsApp</a>.';
   return '<div class="dock"><p class="lead-in">'+esc(e.b)+'</p>'+
     '<form class="mailme" id="mm" novalidate hidden><label for="mm-e" style="position:absolute;left:-9999px">Email address</label><input id="mm-e" type="email" placeholder="Email me my result (optional)" autocomplete="email"><button class="btn o" type="submit">Send</button></form><p class="sent" id="mm-ok" hidden></p>'+
-    '<div class="acts2">'+gold+'<p class="sub">'+sub+'</p>'+
-    (more?'<button class="btn o carry" id="sharp" type="button"><b>Sharpen my result</b><small>'+pips+n+' quick taps</small></button>':'')+other+'</div>'+
+    gold+'<p class="sub">'+note+'</p>'+
     '<p class="foot"><span>Education, not personal financial advice</span><button class="mail" id="mt" type="button" aria-expanded="false" aria-controls="mm">Email me this</button></p></div>';
 }
 
@@ -687,7 +684,7 @@ function renderR(more){
   var full=e.p+((P.extra&&P.extra(a))?' '+P.extra(a):''),m=full.match(/^(.+?[.!?])(\s+[\s\S]*)?$/),lead=m?m[1]:full,rest=m&&m[2]?m[2].trim():'';
   var para='<span class="lede">'+esc(lead)+'</span>'+(rest?' '+esc(rest):'')+' '+guideSentence(e.g);
   setHd('','',true);
-  put('<div class="scroll res"><h3 class="big" tabindex="-1">'+esc(e.h)+'</h3><p class="body">'+para+'</p></div>'+dockHtml(e,more),more?'result':'picture');
+  put('<div class="scroll res"><h3 class="big" tabindex="-1">'+esc(e.h)+'</h3><p class="body">'+para+'</p>'+(more?'<button class="btn o carry" id="sharp" type="button">Sharpen my result'+CHV+'</button>':'')+'</div>'+dockHtml(e),more?'result':'picture');
   track(more?'result':'picture',{stage:chip+'-'+e.id});wireResult(e);focusFirst();
   if(more)$('sharp').addEventListener('click',function(){oi=0;sharper=true;track('optional_start');renderO();});
 }
@@ -722,7 +719,7 @@ function renderP(){
   if(!h)return renderR(false);
   var buy=s.help==='buy'?' We do not tell people what to buy. We explain how it works so the decision stays with you.':'';
   setHd('','',true);
-  put('<div class="scroll res"><h3 class="big" tabindex="-1">'+esc(h.h)+'</h3><blockquote class="pull">'+esc(h.t)+'</blockquote><p class="body sm">'+(buy?esc(buy.trim())+' ':'')+guideSentence(e.g)+'</p></div>'+dockHtml(e,false),'picture');
+  put('<div class="scroll res"><h3 class="big" tabindex="-1">'+esc(h.h)+'</h3><blockquote class="pull">'+esc(h.t)+'</blockquote><p class="body sm">'+(buy?esc(buy.trim())+' ':'')+guideSentence(e.g)+'</p></div>'+dockHtml(e),'picture');
   track('picture',{stage:chip+'-'+e.id});wireResult(e);focusFirst();
 }
 /* Shared by both result screens: the email link, click counts and the email form. */
