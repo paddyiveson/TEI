@@ -1365,3 +1365,20 @@ body.sheet-on .sheet{visibility:visible;transition:transform .38s cubic-bezier(.
   .chips{gap:10px}
   .chip{flex:1 1 auto;justify-content:center;text-align:center;min-height:46px}
 }
+
+/* ---------- desktop: the question and pills sit in a lit glass tray over the hero ---------- */
+@media (min-width:861px){
+  .hero .ask{position:relative;isolation:isolate;max-width:980px;padding:26px 40px 20px;border-radius:30px;background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.016));-webkit-backdrop-filter:blur(14px) saturate(1.1);backdrop-filter:blur(14px) saturate(1.1);box-shadow:0 24px 70px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.07)}
+  /* a champagne hairline that is brightest at the top left, and sweeps once when the hero settles */
+  .hero .ask::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(115deg,rgba(232,214,168,.8) 0%,rgba(232,214,168,.14) 34%,rgba(185,202,230,.16) 66%,rgba(232,214,168,.45) 100%);background-size:220% 220%;background-position:0 0;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:askSweep 2.6s cubic-bezier(.3,.6,.2,1) 1.4s 1 both}
+  /* a warm glow that rises from behind the question */
+  .hero .ask::after{content:"";position:absolute;left:50%;top:-46px;width:72%;height:150px;transform:translateX(-50%);z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(232,214,168,.2),rgba(232,214,168,.05) 60%,transparent);filter:blur(10px)}
+  .hero .ask-q .q-d{border:0;padding:0;display:inline-flex;align-items:center;gap:13px}
+  .hero .ask-q .q-d::before{content:"";width:26px;height:26px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E8D6A8' stroke-width='1.4'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Ccircle cx='12' cy='12' r='2.2' fill='%23E8D6A8' stroke='none'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 8px rgba(232,214,168,.55));animation:askBreathe 4.2s ease-in-out infinite}
+  .chip{background:rgba(255,255,255,.055);border-color:rgba(232,214,168,.3);transition:border-color .2s ease,background .2s ease,box-shadow .25s ease,transform .18s ease}
+  @media (hover:hover){.chip:hover{transform:translateY(-1px);border-color:var(--champ);background:rgba(232,214,168,.1);box-shadow:0 0 0 4px rgba(232,214,168,.07),0 8px 26px rgba(232,214,168,.14)}}
+  .chip:active{transform:scale(.98)}
+}
+@keyframes askSweep{from{background-position:100% 100%;opacity:.55}to{background-position:0 0;opacity:1}}
+@keyframes askBreathe{0%,100%{opacity:.7;transform:scale(.94)}50%{opacity:1;transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.hero .ask::before,.hero .ask-q .q-d::before{animation:none}}
