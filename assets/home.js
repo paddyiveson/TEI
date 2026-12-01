@@ -573,17 +573,18 @@ var EV_URL='https://ztyqijiiayrengvxsqkw.supabase.co/rest/v1/quiz_events';
 var VISIT=Math.random().toString(36).slice(2,10)+Date.now().toString(36); /* in memory only: no cookie, no storage */
 /* The guide rows: the paragraph ends on a sentence that names the guide, and the row links to it. */
 var LK={
-  stages:{u:L.stages,t:'Five Stages, Stage 1',k:'Read the guide',s:'The Five Stages guide shows the order.'},
-  cow:{u:L.cow,t:'Cost of Waiting',k:'Try the tool',s:'The Cost of Waiting tool shows what that can mean.'},
-  tax:{u:L.tax,t:'The Tax Wrapper Guide',k:'Read the guide',s:'The Tax Wrapper Guide shows the order.'},
-  principles:{u:L.principles,t:'Our principles',k:'Read the guide',s:'Our principles show how we build one.'},
-  market:{u:L.market,t:'How the Stock Market Works',k:'Read the article',s:'How the Stock Market Works shows the other side.'},
-  first10k:{u:L.first10k,t:'Your First £10k',k:'Read the article',s:'Your First £10k shows where to begin.'}
+  stages:{u:L.stages,pre:'The ',n:'Five Stages guide',post:' shows the order.'},
+  cow:{u:L.cow,pre:'The ',n:'Cost of Waiting tool',post:' shows what that can mean.'},
+  tax:{u:L.tax,pre:'The ',n:'Tax Wrapper Guide',post:' shows the order.'},
+  principles:{u:L.principles,pre:'',n:'Our principles',post:' show how we build one.'},
+  market:{u:L.market,pre:'',n:'How the Stock Market Works',post:' shows the other side.'},
+  first10k:{u:L.first10k,pre:'',n:'Your First £10k',post:' shows where to begin.'}
 };
 var PILLS=window.TEIQ||{},ORDER=['plan','new','lost','noplan','idle'];
 var NUM=['Zero','One','Two','Three','Four','Five','Six','Seven'];
 
-var qz=$('quiz'),chip=null,P=null,a=[],s={},si=0,oi=0,curStep='',started=false,endKey=null,sharper=false;
+var qz=$('quiz'),chip=null,P=null,a=[],s={},si=0,oi=0,curStep='',started=false,endKey=null,sharper=false,beatT=0;
+var BEAT_MS=function(words){return reduce?1300:Math.min(2800,900+words*52);};   /* how long the beat holds; one number to tune */
 function track(ev,o){
   if(member)return;
   try{
@@ -614,24 +615,25 @@ function noteText(){
   return t.join(' ').slice(0,900);
 }
 function bookUrl(){return L.book+'?notes='+encodeURIComponent(noteText());}
-function rowHtml(k){var g=LK[k];return '<a href="'+g.u+'" data-cta="guide"><span><span class="t">'+g.t+'</span><span class="sub">'+g.k+'</span></span>'+CHV+'</a>';}
-function emailHtml(){
-  return '<button class="mini" id="mt" type="button" aria-expanded="false" aria-controls="mm">'+MAI+'Email me this result</button>'+
-    '<form class="mailme" id="mm" novalidate hidden><label for="mm-e" style="position:absolute;left:-9999px">Email address</label><input id="mm-e" type="email" placeholder="Email me my result (optional)" autocomplete="email"><button class="btn o" type="submit">Send</button></form><p class="sent" id="mm-ok" hidden></p>'+
-    '<p class="illus notadv">Education, not personal financial advice.</p>';
-}
-/* The dock: the bridge line, the gold button, and (until the sharper read is done) an outlined "Carry on". */
+/* The guide is named in the paragraph's last sentence, as an inline link. */
+function guideSentence(k){var g=LK[k];return g.pre+'<a class="in" href="'+g.u+'" data-cta="guide">'+g.n+'</a>'+g.post;}
+function say(t){return '<p class="say">'+esc(t)+'</p>';}
+/* The dock: the bridge line, the gold button, then one row: "Sharpen my result" (until it has been done) and the other
+   contact route. The footer carries the legal line and a small email link, whose form opens above the row. */
 function dockHtml(e,more){
   var ext=' target="_blank" rel="noopener"',bk=bookUrl();
   var wa='<a class="btn champ" data-cta="whatsapp" href="'+L.wa+'"'+ext+'>'+WAI+'Message us on WhatsApp</a><p class="sub">Free to ask. No obligation.</p>';
   var call='<a class="btn champ" data-cta="book" href="'+bk+'"'+ext+'>Book a 30-minute call</a><p class="sub">£30, taken off your first month if you join.</p>';
-  var alt=e.lead==='wa'?'<a class="alt3" data-cta="book" href="'+bk+'"'+ext+'>Or book a 30-minute call, £30'+CHV+'</a>':'<a class="alt3" data-cta="whatsapp" href="'+L.wa+'"'+ext+'>Or message us on WhatsApp'+CHV+'</a>';
-  var n=P.sq.length;
+  var alt=e.lead==='wa'?'<a class="alt4" data-cta="book" href="'+bk+'"'+ext+'>Book a call, £30</a>':'<a class="alt4" data-cta="whatsapp" href="'+L.wa+'"'+ext+'>'+WAI+'WhatsApp</a>';
+  var n=P.sq.length,pips='<span class="pips" aria-hidden="true">'+new Array(n+1).join('<i></i>')+'</span>';
   return '<div class="dock"><p class="lead-in">'+esc(e.b)+'</p>'+(e.lead==='wa'?wa:call)+
-    (more?'<button class="btn o carry" id="sharp" type="button">Carry on</button><p class="sub">'+NUM[n]+' more taps for a sharper read</p>':'')+alt+'</div>';
+    '<form class="mailme" id="mm" novalidate hidden><label for="mm-e" style="position:absolute;left:-9999px">Email address</label><input id="mm-e" type="email" placeholder="Email me my result (optional)" autocomplete="email"><button class="btn o" type="submit">Send</button></form><p class="sent" id="mm-ok" hidden></p>'+
+    '<div class="two'+(more?'':' one')+'">'+(more?'<button class="btn o carry" id="sharp" type="button"><b>Sharpen my result</b><small>'+pips+n+' quick taps</small></button>':'')+alt+'</div>'+
+    '<p class="foot"><span>Education, not personal financial advice</span><button class="mail" id="mt" type="button" aria-expanded="false" aria-controls="mm">Email me this</button></p></div>';
 }
 
 function startQuiz(c){
+  clearTimeout(beatT);
   chip=c&&PILLS[c]?c:null;P=chip?PILLS[chip]:null;a=[];s={};si=0;oi=0;sharper=false;started=true;endKey=null;
   track('open');
   if(!P)renderPick();else renderQ();
@@ -646,27 +648,43 @@ function renderPick(){
   focusFirst();
 }
 function renderQ(){
-  if(si>=P.qs.length)return renderR();
+  if(si>=P.qs.length)return renderBeat();
   var q=P.qs[si],total=P.qs.length+1,lit=2+si;
   setHd(dots(total,lit),'Step '+lit+' of '+total,false);
   var lead;
-  if(si===0)lead='<p class="qintro lead0">'+esc(P.open)+'<span class="qtime">About a minute</span></p>';
-  else{var prev=P.qs[si-1].o.filter(function(o){return o[1]===a[si-1];})[0];lead=prev?'<p class="qintro react">'+esc(prev[2])+'</p>':'';}
+  if(si===0)lead=say(P.open)+'<span class="qtime">About a minute</span>';
+  else{var prev=P.qs[si-1].o.filter(function(o){return o[1]===a[si-1];})[0];lead=prev?say(prev[2]):'';}
   put('<div class="scroll"><div class="q4">'+lead+'<h3 class="q" tabindex="-1">'+esc(q.q)+'</h3><div class="opts">'+q.o.map(function(o){return '<button type="button" data-a="'+o[1]+'">'+esc(o[0])+'</button>';}).join('')+'</div>'+
     (si===0?'<p class="illus qpriv">No sign-up needed. We count taps anonymously, never names or emails.</p>':'<div class="qnav"><button class="qback" type="button">Back</button></div>')+'</div></div>','s'+(si+1));
   qz.querySelectorAll('.opts button').forEach(function(b){b.addEventListener('click',function(){a[si]=b.getAttribute('data-a');track('answer',{step:'s'+(si+1),answer:a[si]});si++;renderQ();});});
   var bk=qz.querySelector('.qback');if(bk)bk.addEventListener('click',function(){si--;renderQ();});
   focusFirst();
 }
-/* The simple result: the written ending for this path. The last reaction sits above it as the bridge in. */
-function renderR(){
-  var e=ending(),last=P.qs[P.qs.length-1].o.filter(function(o){return o[1]===a[P.qs.length-1];})[0],g=LK[e.g];endKey=e.id;
-  var para=e.p+((P.extra&&P.extra(a))?' '+P.extra(a):'')+' '+g.s;
+/* After the last answer: the beat. One written line for the ending they are about to get, large and alone,
+   with its key phrase in champagne. It holds for a couple of seconds; a tap skips it. */
+function keyHtml(e){
+  var t=esc(e.beat),k=esc(e.key),i=t.indexOf(k),n=0;
+  function words(x,cls){return x.split(/(\s+)/).map(function(w){return /^\s*$/.test(w)?w:'<span class="w'+(cls?' k':'')+'" style="--i:'+(n++)+'">'+w+'</span>';}).join('');}
+  return i<0?words(t):words(t.slice(0,i))+words(k,true)+words(t.slice(i+k.length));
+}
+function renderBeat(){
+  var e=ending(),total=P.qs.length+1;endKey=e.id;
+  setHd(dots(total,total),'Putting your result together',false);
+  put('<div class="scroll beatw"><div class="beat"><p class="say big2">'+keyHtml(e)+'</p><span class="typing" aria-hidden="true"><i></i><i></i><i></i></span><p class="beat-note">Tap anywhere to skip</p></div></div>','beat');
+  var words=e.beat.split(/\s+/).length,done=false;
+  function go(){if(done)return;done=true;clearTimeout(beatT);renderR();}
+  beatT=setTimeout(go,BEAT_MS(words));
+  qz.querySelector('.beatw').addEventListener('click',go);
+  qz.querySelector('.beatw').addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' ')go();});
+}
+/* The simple result: the written ending. The headline, one paragraph with its guide inline, and the dock. */
+function renderR(more){
+  var e=ending();endKey=e.id;more=more!==false;
+  var para=esc(e.p)+((P.extra&&P.extra(a))?' '+esc(P.extra(a)):'')+' '+guideSentence(e.g);
   setHd('','',true);
-  put('<div class="scroll">'+(last?'<p class="qintro react">'+esc(last[2])+'</p>':'')+'<h3 class="big" tabindex="-1">'+esc(e.h)+'</h3><p class="body">'+esc(para)+'</p>'+
-    '<div class="rows">'+rowHtml(e.g)+'</div>'+emailHtml()+'</div>'+dockHtml(e,true),'result');
-  track('result',{stage:chip+'-'+e.id});wireResult(e);focusFirst();
-  $('sharp').addEventListener('click',function(){oi=0;sharper=true;track('optional_start');renderO();});
+  put('<div class="scroll"><h3 class="big" tabindex="-1">'+esc(e.h)+'</h3><p class="body">'+para+'</p></div>'+dockHtml(e,more),more?'result':'picture');
+  track(more?'result':'picture',{stage:chip+'-'+e.id});wireResult(e);focusFirst();
+  if(more)$('sharp').addEventListener('click',function(){oi=0;sharper=true;track('optional_start');renderO();});
 }
 function renderO(){
   var q=P.sq[oi],sel=(s[q.id]||'').split(',').filter(Boolean),total=P.sq.length+1;
@@ -692,15 +710,14 @@ function renderO(){
   qz.querySelector('.qback').addEventListener('click',function(){if(oi>0){oi--;renderO();}else renderR();});
   focusFirst();
 }
-/* The sharper result: a headline chosen from the sharper answers, the quoted take, then the ending's paragraph and guide.
-   If every sharper question was skipped, the simple headline stays. */
+/* The sharper result: a headline chosen from the sharper answers, then one paragraph: the quoted take and the guide inline.
+   If every sharper question was skipped, the simple result stays. */
 function renderP(){
-  var e=ending(),h=sharpHead(),g=LK[e.g],para=e.p+((P.extra&&P.extra(a))?' '+P.extra(a):'')+' '+g.s;
+  var e=ending(),h=sharpHead();
+  if(!h)return renderR(false);
+  var buy=s.help==='buy'?' We do not tell people what to buy. We explain how it works so the decision stays with you.':'';
   setHd('','',true);
-  put('<div class="scroll"><h3 class="big" tabindex="-1">'+esc(h?h.h:e.h)+'</h3>'+
-    (h?'<p class="body take">"'+esc(h.t)+'"</p>':'')+
-    (s.help==='buy'?'<p class="body">We do not tell people what to buy. We explain how it works so the decision stays with you. If that sounds useful, we would be glad to talk.</p>':'')+
-    '<p class="body">'+esc(para)+'</p><div class="rows">'+rowHtml(e.g)+'</div>'+emailHtml()+'</div>'+dockHtml(e,false),'picture');
+  put('<div class="scroll"><h3 class="big" tabindex="-1">'+esc(h.h)+'</h3><p class="body take">"'+esc(h.t)+'"'+esc(buy)+' '+guideSentence(e.g)+'</p></div>'+dockHtml(e,false),'picture');
   track('picture',{stage:chip+'-'+e.id});wireResult(e);focusFirst();
 }
 /* Shared by both result screens: the email link, click counts and the email form. */
@@ -729,7 +746,7 @@ function growFrom(el){
   sh.style.transformOrigin=Math.round(r.left+r.width/2-(innerWidth-W)/2)+'px '+Math.round(r.top+r.height/2-(innerHeight-H)/2)+'px';
 }
 function openSheet(c){lastFocus=document.activeElement;growFrom(lastFocus&&lastFocus.classList&&lastFocus.classList.contains('js-chip')?lastFocus:null);startQuiz(c);body.classList.add('sheet-on');$('sheet').setAttribute('aria-hidden','false');$('sheet').removeAttribute('inert');setTimeout(focusFirst,350);}
-function closeSheet(){if(started){track('close',{step:curStep});started=false;}body.classList.remove('sheet-on');$('sheet').setAttribute('aria-hidden','true');$('sheet').setAttribute('inert','');if(lastFocus)lastFocus.focus();}
+function closeSheet(){clearTimeout(beatT);if(started){track('close',{step:curStep});started=false;}body.classList.remove('sheet-on');$('sheet').setAttribute('aria-hidden','true');$('sheet').setAttribute('inert','');if(lastFocus)lastFocus.focus();}
 $('sheet').setAttribute('inert','');
 document.querySelectorAll('.js-check').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();openSheet(null);});});
 document.querySelectorAll('.js-chip').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();openSheet(b.getAttribute('data-chip'));});});

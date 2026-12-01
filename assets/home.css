@@ -1335,28 +1335,68 @@ body.sheet-on .sheet{visibility:visible;transition:transform .38s cubic-bezier(.
 }
 
 
-/* ---------- the script build: reactions, two-button dock, louder bridge, stronger intro ---------- */
-.sheet .q4 .qintro.react,.sheet .scroll>.qintro.react{color:var(--c-ink);font-size:16.5px;line-height:1.5;font-weight:300;margin:8px 0 0}
-.sheet .scroll>.qintro.react{margin:6px 0 0;color:var(--c-muted);font-size:15px}
-.sheet .q4 .qintro.lead0{color:var(--c-ink);font-size:16.5px;font-weight:300}
-.sheet .q4 .qintro.react+h3.q{margin-top:16px}
-#quiz.swap .scroll{animation:qswap .32s cubic-bezier(.2,.8,.2,1) both}
+/* ---------- the script build: quoted reactions, the beat, clean results, the dock ---------- */
+/* the reaction is our voice: in quote marks, white, with weight; the question below is lighter */
+.sheet .say{margin:10px 0 0;padding-left:.62em;text-indent:-.62em;font-size:19px;line-height:1.42;font-weight:300;color:var(--c-ink);letter-spacing:-.005em;text-wrap:pretty}
+.sheet .say::before,.sheet .say::after{content:'"';color:var(--c-gold)}
+.sheet .q4 .qtime{display:block;margin-top:8px;font-family:var(--tc-mono);font-size:10.5px;letter-spacing:.04em;color:var(--c-gold)}
+.sheet .say~h3.q{margin-top:20px;padding-top:18px;border-top:1px solid var(--c-line-soft);font-size:22px;font-weight:300;color:var(--c-muted)}
+.sheet .say+.qtime~h3.q{margin-top:18px}
+#quiz.swap .scroll,#quiz.swap .dock{animation:qswap .32s cubic-bezier(.2,.8,.2,1) both}
 @keyframes qswap{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){#quiz.swap .scroll{animation:none}}
-/* the bridge line is the invitation to the call: larger and white */
-.sheet .dock .lead-in{font-size:19px;line-height:1.35;font-weight:400;color:var(--c-ink);margin:0 0 12px;text-wrap:balance}
-.sheet .dock .btn.o.carry{margin-top:10px;min-height:48px;background:transparent;border:1px solid rgba(232,214,168,.45);color:var(--c-ink);box-shadow:none;font-weight:400}
-@media (hover:hover){.sheet .dock .btn.o.carry:hover{border-color:var(--champ);background:rgba(232,214,168,.08)}}
-.sheet .dock .alt3{min-height:44px;font-size:14.5px;margin-top:2px}
+/* the beat: one line, alone, with its key phrase in champagne; the words come in one by one */
+.sheet .beatw{display:flex;flex:1;align-items:center;cursor:pointer}
+.sheet .beat{width:100%;padding:0 4px 54px}
+.sheet .say.big2{font-size:24px;line-height:1.36;margin:0}
+.sheet .say.big2{text-align:left}
+.sheet .say.big2 .w{opacity:0;animation:wIn .5s ease forwards;animation-delay:calc(var(--i)*48ms + .1s)}
+.sheet .say.big2 .w.k{color:var(--c-gold)}
+@keyframes wIn{from{opacity:0}to{opacity:1}}
+.sheet .typing{display:flex;gap:7px;margin:26px 0 0}
+.sheet .typing i{width:7px;height:7px;border-radius:50%;background:var(--c-gold);opacity:.35;animation:tDot 1.2s ease-in-out infinite}
+.sheet .typing i:nth-child(2){animation-delay:.2s}
+.sheet .typing i:nth-child(3){animation-delay:.4s}
+@keyframes tDot{0%,100%{opacity:.3}40%{opacity:1}}
+.sheet .beat-note{margin:18px 0 0;font-size:12px;color:var(--c-muted)}
+@media (prefers-reduced-motion:reduce){#quiz.swap .scroll,#quiz.swap .dock{animation:none}.sheet .say.big2 .w{animation:none;opacity:1}.sheet .typing i{animation:none}}
+/* results: headline, one paragraph with the guide inline */
+.sheet h3.big{font-size:29px;line-height:1.12;margin:6px 0 14px;max-width:none}
+.sheet p.body{font-size:16.5px;line-height:1.55;margin:0}
+.sheet a.in{color:var(--c-gold);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:rgba(232,214,168,.5)}
+/* the dock: bridge, gold, one row, a quiet footer */
+.sheet .dock{padding:14px 22px calc(12px + env(safe-area-inset-bottom,0px))}
+.sheet .dock .lead-in{font-size:18px;line-height:1.3;font-weight:400;color:var(--c-ink);margin:0 0 10px;text-wrap:balance}
+.sheet .dock .btn{min-height:50px}
+.sheet .dock .sub{margin:6px 0 0;font-size:13px}
+.sheet .dock .two{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:stretch;margin-top:10px}
+.sheet .dock .two.one{grid-template-columns:1fr}
+/* "Sharpen my result": tinted blue-silver (the orbit's blue), so gold stays the only gold */
+.sheet .dock .btn.o.carry{margin:0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:rgba(185,202,230,.14);border:1px solid rgba(185,202,230,.6);color:var(--c-ink);font-weight:400;box-shadow:none;padding:6px 14px}
+.sheet .dock .btn.o.carry b{font-weight:400;font-size:15.5px;line-height:1.2}
+.sheet .dock .btn.o.carry small{font-size:11.5px;color:#B9CAE6;letter-spacing:.02em}
+.sheet .pips{display:inline-flex;gap:3px;margin-right:7px;vertical-align:1px}
+.sheet .pips i{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.9}
+@media (hover:hover){.sheet .dock .btn.o.carry:hover{border-color:#B9CAE6;background:rgba(185,202,230,.22)}}
+.sheet .dock .alt4{display:flex;align-items:center;justify-content:center;gap:6px;min-height:52px;padding:0 6px;font-size:14.5px;color:var(--c-gold);text-decoration:none;white-space:nowrap}
+.sheet .dock .alt4 svg{width:16px;height:16px;fill:none;stroke:var(--c-gold);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sheet .dock .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;white-space:nowrap;margin:2px 0 0;font-size:11px;line-height:1.3;color:var(--c-muted)}
+.sheet .dock .foot .mail{min-height:44px;margin:-8px -4px -10px 0;padding:0 4px;border:0;background:transparent;color:var(--c-muted);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.sheet .dock .mailme{margin-top:10px}
+.sheet .dock .sent{margin:6px 0 0;font-size:13px;color:var(--c-muted)}
 @media (min-width:861px){
+  .sheet .say{font-size:19px}
+  .sheet .say.big2{font-size:30px;line-height:1.34}
+  .sheet .say~h3.q{font-size:26px}
+  .sheet .dock{padding:20px 44px 18px}
   .sheet .dock .lead-in{font-size:22px;margin-bottom:16px}
-  .sheet .q4 .qintro.react,.sheet .q4 .qintro.lead0{font-size:19px}
-  .sheet .scroll>.qintro.react{font-size:17px}
-  .sheet .dock .btn.o.carry{min-height:54px}
-  /* the hero question on desktop: the line that invites the quiz carries weight */
+  .sheet .dock .btn.o.carry{min-height:58px}
+  .sheet .dock .btn.o.carry b{font-size:17px}
+  .sheet .dock .btn.o.carry small{font-size:12.5px}
+  .sheet .dock .alt4{font-size:16px;min-height:58px}
+  .sheet .dock .foot{font-size:12px}
+  .sheet .dock .two{margin-top:12px}
   .hero .ask{margin-top:40px}
   .hero .ask-q{font-size:26px;font-weight:300;letter-spacing:-.02em;margin-bottom:20px}
-  .hero .ask-q .q-d{border-bottom:1px solid rgba(232,214,168,.5);padding-bottom:5px}
   .chips{gap:12px}
   .chip{font-size:16px;min-height:50px;padding:0 22px}
 }
@@ -1382,3 +1422,11 @@ body.sheet-on .sheet{visibility:visible;transition:transform .38s cubic-bezier(.
 @keyframes askSweep{from{background-position:100% 100%;opacity:.55}to{background-position:0 0;opacity:1}}
 @keyframes askBreathe{0%,100%{opacity:.7;transform:scale(.94)}50%{opacity:1;transform:scale(1.06)}}
 @media (prefers-reduced-motion:reduce){.hero .ask::before,.hero .ask-q .q-d::before{animation:none}}
+.sheet .dock .mailme .btn{width:auto;min-height:44px}
+
+/* phones: no box (the pixels are needed), but the question carries the same lit ring mark */
+@media (max-width:860px){
+  .ask-q .q-p::before{content:"";display:inline-block;width:18px;height:18px;margin-right:8px;vertical-align:-3px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E8D6A8' stroke-width='1.5'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Ccircle cx='12' cy='12' r='2.2' fill='%23E8D6A8' stroke='none'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 6px rgba(232,214,168,.5));animation:askBreathe 4.2s ease-in-out infinite}
+  .chip{background:rgba(255,255,255,.06);border-color:rgba(232,214,168,.32)}
+}
+@media (max-width:860px) and (prefers-reduced-motion:reduce){.ask-q .q-p::before{animation:none}}
