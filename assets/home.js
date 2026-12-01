@@ -594,6 +594,13 @@ var ECHO_DEFAULT='A 30-minute call about where you are, and whether coaching fit
   lost:"You told us you've lost track of old pensions and accounts, and they can be found. You don't have to work it out alone. A 30-minute call is the first step.",
   noplan:"You told us you invest, but not to a plan, and that's very fixable. You don't have to work it out alone. A 30-minute call is the first step.",
   idle:"You told us your savings are just sitting there, and that's an easy place to start. You don't have to work it out alone. A 30-minute call is the first step."};
+var ABOUT_DEFAULT='We build one plan that puts it all in order, and coach you until you can run it yourself.',ABOUT={
+  plan:"You told us you don't have a plan. That's where we start: putting it all in order.",
+  'new':"You told us you're new to investing. That's fine. We put it in order, one step at a time.",
+  lost:"You told us you've lost track of old pensions and accounts. We put it in order, starting with finding them.",
+  noplan:"You told us you invest, but not to a plan. We put it in order and give it a direction.",
+  idle:"You told us your savings are just sitting there. We put it in order, and give it a job."};
+function setAbout(){var el=$('aboutline');if(el)el.textContent=(chip&&ABOUT[chip])||ABOUT_DEFAULT;}
 function setEcho(){var el=$('echoline');if(el)el.textContent=(chip&&ECHO[chip])||ECHO_DEFAULT;}
 var qz=$('quiz'),chip=null,P=null,a=[],s={},si=0,oi=0,curStep='',started=false,endKey=null,sharper=false,beatT=0;
 function track(ev,o){
@@ -644,7 +651,7 @@ function dockHtml(e){
 
 function startQuiz(c){
   clearTimeout(beatT);
-  chip=c&&PILLS[c]?c:null;P=chip?PILLS[chip]:null;setEcho();a=[];s={};si=0;oi=0;sharper=false;started=true;endKey=null;
+  chip=c&&PILLS[c]?c:null;P=chip?PILLS[chip]:null;setEcho();setAbout();a=[];s={};si=0;oi=0;sharper=false;started=true;endKey=null;
   track('open');
   if(!P)renderPick();else renderQ();
 }
@@ -654,7 +661,7 @@ function renderPick(){
   put('<div class="scroll"><div class="q4"><p class="qintro">Pick the one closest to you. Three quick taps after that.<span class="qtime">About a minute</span></p>'+
     '<h3 class="q" tabindex="-1">Where are you with your money?</h3><div class="opts">'+ORDER.map(function(k){return '<button type="button" data-a="'+k+'">'+esc(PILLS[k].label)+'</button>';}).join('')+'</div>'+
     '<p class="illus qpriv">No sign-up needed. We count taps anonymously, never names or emails.</p></div></div>','pick');
-  qz.querySelectorAll('.opts button').forEach(function(b){b.addEventListener('click',function(){chip=b.getAttribute('data-a');P=PILLS[chip];setEcho();track('answer',{step:'pick',answer:chip});renderQ();});});
+  qz.querySelectorAll('.opts button').forEach(function(b){b.addEventListener('click',function(){chip=b.getAttribute('data-a');P=PILLS[chip];setEcho();setAbout();track('answer',{step:'pick',answer:chip});renderQ();});});
   focusFirst();
 }
 function renderQ(){
