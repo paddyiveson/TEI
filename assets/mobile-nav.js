@@ -206,7 +206,8 @@
     var pages = V.links.filter(function (item) { return !inBar[item.id]; }).map(function (item) {
       return '<li><a class="tei-smenu-page" data-id="' + item.id + '" href="' + item.href + '">' +
         '<span>' + item.label + '</span>' + svg('chevron') + '</a></li>';
-    }).join('');
+    }).join('') + (V.members ? '' :
+      '<li><a class="tei-smenu-page tei-smenu-login" href="/hub/index.html"><span>Log in<small>Client Hub and Wealth OS</small></span>' + svg('chevron') + '</a></li>');
     return '<div class="tei-smenu-top">' +
         '<a class="tei-smenu-brand" href="' + V.logoHref + '">' + mark + '<span>The Everyday Investor</span></a>' +
         '<button type="button" class="tei-menu-close tei-smenu-close" aria-label="Close menu">' + svg('x') + '</button>' +
@@ -219,20 +220,13 @@
           '<ul class="tei-smenu-pages">' + pages + '</ul>' +
         '</div>' +
         (V.members ? '' :
-        '<div>' +
-          '<p class="tei-smenu-label">Members</p>' +
-          '<div class="tei-smenu-cards">' +
-            '<a class="tei-smenu-card" href="/hub/index.html"><span class="tei-smenu-card-t">Log in</span><span class="tei-smenu-card-s">Client Hub and Wealth OS</span></a>' +
-            '<a class="tei-smenu-card" href="/admin/login.html"><span class="tei-smenu-card-t">Adviser sign in</span><span class="tei-smenu-card-s">For TEI staff</span></a>' +
-          '</div>' +
-        '</div>' +
         '<div class="tei-smenu-start">' +
           '<a class="tei-smenu-book" href="' + BOOK_URL + '" target="_blank" rel="noopener noreferrer">Book a call</a>' +
-          '<p class="tei-opt-cap">A 30-minute discovery call for \u00A330, taken off your first month if you join.</p>' +
+          '<p class="tei-opt-cap">30 minutes, \u00A330, taken off your first month if you join.</p>' +
           '<a class="tei-smenu-wa" href="' + WHATSAPP_URL + '" target="_blank" rel="noopener noreferrer">Chat on WhatsApp first</a>' +
-          '<p class="tei-opt-cap">Not ready for a call? Send us a question first. No charge, no obligation.</p>' +
         '</div>') +
-        '<p class="tei-smenu-note">Financial coaching and education, not regulated financial advice.</p>' +
+        '<p class="tei-smenu-note">Financial coaching and education, not regulated financial advice.' +
+          (V.members ? '' : ' <a class="tei-smenu-adv" href="/admin/login.html">Adviser sign in</a>') + '</p>' +
       '</div>';
   }
 
