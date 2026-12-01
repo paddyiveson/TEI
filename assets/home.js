@@ -602,6 +602,51 @@ var ABOUT_DEFAULT='We build one plan that puts it all in order, and coach you un
   idle:"You told us your savings are just sitting there. We put it in order, and give it a job."};
 function setAbout(){var el=$('aboutline');if(el)el.textContent=(chip&&ABOUT[chip])||ABOUT_DEFAULT;}
 function setEcho(){var el=$('echoline');if(el)el.textContent=(chip&&ECHO[chip])||ECHO_DEFAULT;}
+/* ---------- the page listens: after the quiz, each section leans towards what the visitor said ---------- */
+var PAGE={
+  plan:{film:"Without a plan, waiting is easy. Here's what it costs.",tab:0,faq:2,learn:['stages','principles']},
+  'new':{film:"Starting early matters more than starting big. Here's why.",tab:0,faq:1,learn:['market','first10k']},
+  lost:{film:"Money in old pots has been waiting too. Here's what waiting costs.",tab:2,faq:2,learn:['taxp','pvl']},
+  noplan:{film:"You've started, and that counts. Here's what each year of delay costs.",tab:3,faq:3,learn:['principles','compound']},
+  idle:{film:"Cash that sits still loses ground to inflation. Here's what a year costs.",tab:3,faq:0,learn:['compound','bestdays']}};
+var ART={
+  market:'<svg viewBox="0 0 320 120" preserveAspectRatio="none"><g stroke="rgba(190,208,236,.12)"><line x1="0" y1="30" x2="320" y2="30"/><line x1="0" y1="60" x2="320" y2="60"/><line x1="0" y1="90" x2="320" y2="90"/></g><path d="M0 96 L18 88 L30 94 L46 80 L58 86 L74 70 L86 76 L100 58 L112 66 L128 52 L142 62 L158 44 L170 50 L186 36 L200 46 L216 30 L230 38 L248 24 L262 32 L280 18 L296 24 L320 12" fill="none" stroke="#E8D6A8" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><circle cx="318" cy="12" r="4" fill="#E8D6A8"/></svg>',
+  first10k:'<svg viewBox="0 0 320 120" preserveAspectRatio="xMidYMax meet"><line x1="10" y1="108.5" x2="310" y2="108.5" stroke="rgba(190,208,236,.25)"/>'+[0,1,2,3,4,5,6,7].map(function(i){var c=14+i*11,g=[1,1.5,2.5,4,6,9,13,18][i],x=18+i*38;return '<rect x="'+x+'" y="'+(108-c)+'" width="26" height="'+c+'" rx="3" fill="rgba(127,162,218,.55)"/><rect x="'+x+'" y="'+(108-c-g)+'" width="26" height="'+g+'" rx="2" fill="#E8D6A8"/>';}).join('')+'</svg>',
+  pvl:'<svg viewBox="0 0 320 120" preserveAspectRatio="xMidYMax meet"><line x1="40" y1="108.5" x2="280" y2="108.5" stroke="rgba(190,208,236,.25)"/><rect x="70" y="30" width="62" height="78" rx="4" fill="rgba(127,162,218,.55)"/><rect x="70" y="14" width="62" height="16" rx="3" fill="#E8D6A8"/><rect x="188" y="50" width="62" height="58" rx="4" fill="rgba(127,162,218,.55)"/><rect x="188" y="38" width="62" height="12" rx="3" fill="#E8D6A8" opacity=".75"/></svg>',
+  compound:'<svg viewBox="0 0 320 120" preserveAspectRatio="none"><g stroke="rgba(190,208,236,.12)"><line x1="0" y1="40" x2="320" y2="40"/><line x1="0" y1="80" x2="320" y2="80"/></g><path d="M0 108 C120 104 200 90 250 60 S300 20 320 8 L320 120 L0 120Z" fill="rgba(127,162,218,.22)"/><path d="M0 108 C120 104 200 90 250 60 S300 20 320 8" fill="none" stroke="#E8D6A8" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="M0 108 L320 66" stroke="rgba(190,208,236,.5)" stroke-width="1.5" stroke-dasharray="4 4" fill="none" vector-effect="non-scaling-stroke"/><circle cx="318" cy="8" r="4" fill="#E8D6A8"/></svg>',
+  bestdays:'<svg viewBox="0 0 320 120" preserveAspectRatio="none"><g stroke="rgba(190,208,236,.12)"><line x1="0" y1="40" x2="320" y2="40"/><line x1="0" y1="80" x2="320" y2="80"/></g><path d="M0 100 C80 96 160 78 220 50 S290 16 320 10" fill="none" stroke="#E8D6A8" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="M0 100 C90 98 170 90 230 74 S295 56 320 48" fill="none" stroke="#F0A97E" stroke-width="2" vector-effect="non-scaling-stroke"/><circle cx="318" cy="10" r="4" fill="#E8D6A8"/><circle cx="318" cy="48" r="4" fill="#F0A97E"/></svg>'};
+var PIECES={
+  stages:{g:1,tag:'Guide',t:'The Five Stages',d:'From a complete beginner to a confident, seasoned investor: what each stage covers.',u:'/guides/stages.html',list:['The Foundations','Building the Base','Growing with Confidence','Investment Philosophy','The Seasoned Investor']},
+  principles:{g:1,tag:'Guide',t:'Our principles',d:'Disciplined thinking, not predictions: the philosophy and behaviours behind our approach.',u:'/guides/principles.html',list:['Why invest at all?','How should I think?','How do we think?','Building a portfolio','Living the principles']},
+  taxp:{g:1,tag:'Guide',t:'The Tax Wrapper Guide',d:'Every ISA, pension and account type, what each does with tax, and the order people often use them in.',u:'/guides/tax.html#pensions',list:['The allowances at a glance','Your options','The order people often use','What is changing','Side by side']},
+  market:{tag:'Article',t:'How the Stock Market Actually Works',d:'A share is a small slice of a real business. This follows one from the company to the price on a screen.',u:'/articles/how-the-stock-market-works.html',art:'market'},
+  first10k:{tag:'Article',t:'Why your first £10,000 is so difficult',d:'The first £10,000 asks more of a saver than almost any stretch that follows it.',u:'/articles/your-first-10k.html',art:'first10k'},
+  pvl:{tag:'Article',t:'Pension vs LISA: which should you use?',d:'A pension is easier to get money into. A Lifetime ISA is cheaper to get money out of.',u:'/articles/pension-vs-lisa.html',art:'pvl'},
+  compound:{tag:'Article',t:'How wealth actually compounds',d:'Compounding works like a snowball rolling down a hill: the bigger it gets, the faster it grows.',u:'/articles/how-wealth-compounds.html',art:'compound'},
+  bestdays:{tag:'Article',t:'What if you missed the 10 best days?',d:'Most of a market’s long-run gain arrives on a handful of days, and they tend to land next to the worst ones.',u:'/articles/missing-the-best-days.html',art:'bestdays'}};
+function pieceHtml(k,big){var x=PIECES[k];
+  return '<a class="lcard2 k'+(big?' lbig':'')+(x.g?' tcard':'')+'" href="'+x.u+'"><span class="lt">'+x.tag+'</span><b>'+x.t+'</b><span class="ld">'+x.d+'</span>'+(x.art?'<span class="lcv" aria-hidden="true">'+ART[x.art]+'</span>':'')+(x.list?'<ol class="lcl">'+x.list.map(function(i){return '<li>'+i+'</li>';}).join('')+'</ol>':'')+'<span class="go">'+(x.g?'Read the guide':'Read the article')+' &rarr;</span></a>';}
+var fqOrig=null;
+function setPage(){
+  var k=chip&&PAGE[chip],b=document.body;
+  b.classList.toggle('has-pick',!!k);
+  var yv=$('yc-v'),yc=$('youchip');
+  if(yv&&yc){if(k){yv.textContent=PILLS[chip].label.replace(/^My /,'my ');yc.hidden=false;}else yc.hidden=true;}
+  var fk=$('film-k');if(fk)fk.textContent=k?k.film:'';
+  if(k&&window.TEIShowGo)window.TEIShowGo(k.tab);
+  var gw=$('gw'),ll=$('learn-line');
+  if(gw){[].slice.call(gw.querySelectorAll('.k')).forEach(function(n){n.parentNode.removeChild(n);});
+    if(k){gw.classList.add('is-pick');
+      var more=gw.querySelector('.lside:not(.k) .lmorec');
+      gw.insertAdjacentHTML('beforeend',pieceHtml(k.learn[0],true)+'<div class="lside k">'+pieceHtml(k.learn[1],false)+'</div>');
+      if(more)gw.querySelector('.lside.k').appendChild(more.cloneNode(true));
+      if(ll)ll.textContent='Picked for what you told us. Free, no sign-up.';
+    }else{gw.classList.remove('is-pick');if(ll)ll.textContent='Clear, no sign-up, and plenty more where these came from.';}}
+  var fq=$('fqs');
+  if(fq){if(!fqOrig)fqOrig=[].slice.call(fq.querySelectorAll('.fq'));
+    var first=k?k.faq:0,order=[fqOrig[first]].concat(fqOrig.filter(function(_,i){return i!==first;}));
+    order.forEach(function(d,i){d.open=(i===0);fq.appendChild(d);});}
+}
 var qz=$('quiz'),chip=null,P=null,a=[],s={},si=0,oi=0,curStep='',started=false,endKey=null,sharper=false,beatT=0;
 function track(ev,o){
   if(member)return;
@@ -651,7 +696,7 @@ function dockHtml(e){
 
 function startQuiz(c){
   clearTimeout(beatT);
-  chip=c&&PILLS[c]?c:null;P=chip?PILLS[chip]:null;setEcho();setAbout();a=[];s={};si=0;oi=0;sharper=false;started=true;endKey=null;
+  chip=c&&PILLS[c]?c:null;P=chip?PILLS[chip]:null;setEcho();setAbout();setPage();a=[];s={};si=0;oi=0;sharper=false;started=true;endKey=null;
   track('open');
   if(!P)renderPick();else renderQ();
 }
@@ -661,7 +706,7 @@ function renderPick(){
   put('<div class="scroll"><div class="q4"><p class="qintro">Pick the one closest to you. Three quick taps after that.<span class="qtime">About a minute</span></p>'+
     '<h3 class="q" tabindex="-1">Where are you with your money?</h3><div class="opts">'+ORDER.map(function(k){return '<button type="button" data-a="'+k+'">'+esc(PILLS[k].label)+'</button>';}).join('')+'</div>'+
     '<p class="illus qpriv">No sign-up needed. We count taps anonymously, never names or emails.</p></div></div>','pick');
-  qz.querySelectorAll('.opts button').forEach(function(b){b.addEventListener('click',function(){chip=b.getAttribute('data-a');P=PILLS[chip];setEcho();setAbout();track('answer',{step:'pick',answer:chip});renderQ();});});
+  qz.querySelectorAll('.opts button').forEach(function(b){b.addEventListener('click',function(){chip=b.getAttribute('data-a');P=PILLS[chip];setEcho();setAbout();setPage();track('answer',{step:'pick',answer:chip});renderQ();});});
   focusFirst();
 }
 function renderQ(){
@@ -786,6 +831,8 @@ function returnTool(){
   calcNode.appendChild(calcActs);toolHold.appendChild(calcNode);$('sh-h').textContent='Where are you now?';
 }
 $('tthumb').addEventListener('click',openTool);
+$('yc-b').addEventListener('click',function(){openSheet(null);});
+$('qlink').addEventListener('click',function(){openSheet(null);});
 $('tend-go').addEventListener('click',function(){growFrom($('tend-go'));lastFocusOverride=$('tend-go');openTool();});
 $('tend-re').addEventListener('click',function(){hcv.currentTime=0;vStarted=true;vPlay();});
 $('sheet').setAttribute('inert','');
@@ -920,8 +967,9 @@ try{new ResizeObserver(queueMask).observe($('page'));}catch(e){}
   var show=$('dshow');if(!show)return;
   var tabs=[].slice.call(show.querySelectorAll('.dtab')),panes=[].slice.call(show.querySelectorAll('.dpane')),cur=0,timer=0,visible=false,still=reduce,DUR=6500;
   show.style.setProperty('--dur',(DUR/1000)+'s');
+  var LINKS=['/membership.html#coaching','/membership.html#research','/membership.html#wealth-os','/membership.html#tools','/membership.html#community'],dl=$('dlink');
   function go(i,user){
-    cur=(i+tabs.length)%tabs.length;
+    cur=(i+tabs.length)%tabs.length;if(dl)dl.setAttribute('href',LINKS[cur]);
     tabs.forEach(function(t,k){var on=k===cur;t.setAttribute('aria-selected',on?'true':'false');t.tabIndex=on?0:-1;});
     panes.forEach(function(p,k){var on=k===cur;p.hidden=!on;p.classList.toggle('on',on);});
     panes.forEach(function(p,k){p.querySelectorAll('video').forEach(function(v){if(k===cur&&!reduce){var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});}else{try{v.pause();}catch(e){}}});});
@@ -938,6 +986,7 @@ try{new ResizeObserver(queueMask).observe($('page'));}catch(e){}
       var n=e.key==='ArrowRight'?cur+1:e.key==='ArrowLeft'?cur-1:e.key==='Home'?0:e.key==='End'?tabs.length-1:null;
       if(n===null)return;e.preventDefault();go(n,true);tabs[cur].focus();});
   });
+  window.TEIShowGo=function(i){go(i,true);};
   if(reduce)show.classList.add('still');
   if('IntersectionObserver' in window){
     new IntersectionObserver(function(es){es.forEach(function(e){visible=e.isIntersecting;if(visible){schedule();go(cur,false);}else{clearTimeout(timer);show.querySelectorAll('video').forEach(function(v){try{v.pause();}catch(x){}});}});},{threshold:.35}).observe(show);

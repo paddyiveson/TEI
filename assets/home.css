@@ -2437,3 +2437,101 @@ body.sheet-on .sheet{visibility:visible;transition:transform .38s cubic-bezier(.
   #wait.bnd.fx>.w{min-height:calc(100svh - 68px);display:flex;flex-direction:column;justify-content:center;padding-top:44px;padding-bottom:36px}
   #wait .vid{max-width:min(1040px,calc((100svh - 68px - 330px)*1.7778))}
 }
+
+/* =================== the thread: hand-overs, the "You said" chip, a page that listens =================== */
+.hand{position:absolute;left:0;right:0;bottom:6px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:0;min-height:44px;justify-content:center;color:var(--champ);text-decoration:none;font-size:15px;text-align:center;padding:0 24px}
+.hand svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:-2px;animation:hbounce 2.4s ease-in-out infinite}
+@keyframes hbounce{0%,55%,100%{transform:translateY(0)}25%{transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){.hand svg{animation:none}}
+@media (hover:hover){.hand:hover span{text-decoration:underline;text-underline-offset:4px}}
+body.member .hand{display:none}
+#bhero>.hand{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+/* each section gives its foot to the hand-over, so it still fills one screen */
+#wait,#inside,#tei,#learn,#faq{padding-bottom:46px}
+@media (min-width:861px){
+  #wait.bnd.fx>.w,#inside.bnd.fx>.w,#tei.bnd.fx>.w,#learn.bnd.fx>.w,#faq.bnd.fx>.w{min-height:calc(100svh - 68px - 46px)}
+  #inside .dstage{font-size:clamp(13px,min(3.4vw,4.1svh),44px)}
+}
+@media (max-width:860px){
+  #wait.bnd.fx>.w,#inside.bnd.fx>.w,#tei.bnd.fx>.w,#learn.bnd.fx>.w,#faq.bnd.fx>.w{min-height:calc(var(--scr) - 46px)}
+  #wait .vbox{max-height:calc(var(--scr) - 336px)}
+}
+/* the chip */
+.youchip{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 14px;margin:0 auto 14px;padding:6px 14px;border:1px solid rgba(232,214,168,.28);border-radius:999px;background:rgba(232,214,168,.06);font-size:14px;color:var(--sub);width:fit-content;max-width:100%;text-align:center}
+.youchip[hidden]{display:none}
+.youchip b{font-weight:500;color:var(--ink)}
+.yc-b{border:0;background:none;color:var(--champ);font-size:14px;min-height:36px;padding:0 4px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media (max-width:860px){.youchip{font-size:13px;margin-bottom:8px;border-radius:16px;padding:6px 12px}#wait .vbox{max-height:calc(var(--scr) - 336px)}body.has-pick #wait .vbox{max-height:calc(var(--scr) - 396px)}}
+@media (min-width:861px){body.has-pick #wait .vid{max-width:min(1040px,calc((100svh - 68px - 400px)*1.7778))}}
+/* the film's line: the visitor's own */
+.t-k{display:none}
+body.has-pick #wait .osl .t-d,body.has-pick #wait .osl .t-p{display:none}
+body.has-pick #wait .osl .t-k{display:inline}
+/* the quiet way in, no quiz taken */
+.qlink{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;border:0;background:none;color:var(--sub);font-size:14.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+body.has-pick .qlink{display:none}
+@media (hover:hover){.qlink:hover{color:var(--champ)}}
+/* questions: the link under them */
+.fqwrap{display:grid;gap:6px}
+.fqlink{display:inline-flex;align-items:center;min-height:44px;color:var(--champ);text-decoration:none;font-size:16px;margin-top:6px}
+@media (hover:hover){.fqlink:hover{text-decoration:underline;text-underline-offset:4px}}
+@media (max-width:860px){.fqlink{justify-content:center;font-size:15px}}
+/* learn, when it is picked for them: two pieces, art for articles, text cards for guides */
+#learn .gw.is-pick>.a-feat,#learn .gw.is-pick>.lside:not(.k){display:none}
+#learn .gw.is-pick>.lbig{grid-column:1;grid-row:1}
+.lcard2.lbig{padding:28px 30px;gap:10px;border-radius:22px}
+.lcard2.lbig b{font-size:30px;line-height:1.12}
+.lcard2.lbig .ld{font-size:17px}
+.lcard2.lbig .lcv{flex:1;min-height:150px;margin:12px 0 4px;background:none;border-radius:0;overflow:visible}
+.lcard2.lbig .lcv svg{position:absolute;inset:0;width:100%;height:100%}
+.lcard2.tcard{border-color:rgba(232,214,168,.28);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02))}
+.lcard2.tcard.lbig{justify-content:flex-start}
+.lcard2.tcard.lbig b{font-size:36px;margin-top:4px}
+.lcard2.tcard.lbig .ld{font-size:19px;max-width:26em}
+.lcard2.tcard.lbig .go{margin-top:auto}
+.lside.k .lcard2:not(.lmorec) .lcv{display:block}
+@media (min-width:861px){
+  #learn .gw.is-pick{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+  .lcard2.lbig{padding:24px 28px}
+  .lcard2.lbig .lcv{min-height:120px}
+  .lcard2.tcard.lbig b{font-size:30px}
+  .lcard2.tcard.lbig .ld{font-size:17px}
+}
+@media (max-width:860px){
+  #learn .gw.is-pick{gap:10px}
+  .lcard2.lbig{display:grid;grid-template-columns:minmax(0,1fr) 92px;grid-template-areas:"t v" "b v" "g g";column-gap:14px;padding:14px 16px}
+  .lcard2.lbig .lt{grid-area:t;font-size:11px}
+  .lcard2.lbig b{grid-area:b;font-size:17px;line-height:1.2;margin:4px 0 0}
+  .lcard2.lbig .ld{display:none}
+  .lcard2.lbig .lcv{grid-area:v;min-height:0;margin:0;height:auto;align-self:stretch}
+  .lcard2.lbig .go{grid-area:g;padding-top:6px;font-size:14px;margin:0}
+  .lcard2.tcard.lbig{grid-template-columns:minmax(0,1fr)}
+  .lcard2.tcard.lbig b{font-size:17px}
+  .lcard2.tcard.lbig .ld{display:block;font-size:14px;line-height:1.4;grid-area:auto;margin-top:2px}
+  .lcard2.tcard.lbig{grid-template-areas:"t" "b" "d" "g"}
+  .lcard2.tcard.lbig .ld{grid-area:d}
+  .lside.k .lcard2.tcard:not(.lmorec){grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "b" "d" "g"}
+  .lside.k .lcard2.tcard:not(.lmorec) .ld{display:block;grid-area:d;font-size:14px;line-height:1.4}
+}
+@media (min-width:861px){#wait.bnd.fx>.w{padding-top:36px;padding-bottom:24px}}
+@media (max-width:860px){
+  #inside.bnd.fx>.w{padding-top:18px;padding-bottom:6px}
+  #tei.bnd.fx>.w{padding:30px 28px 10px}
+  #learn.bnd.fx>.w{padding:24px 18px 8px}
+  #faq.bnd.fx>.w{padding:22px 20px 6px}
+  .faqw{gap:10px}
+  .fq summary{min-height:50px}
+  .fqlink{min-height:40px;margin-top:0}
+}
+
+/* a guide's text card lists what is inside it, so the card is full */
+.lcl{display:none;list-style:none;margin:14px 0 0;padding:0;counter-reset:lc}
+@media (min-width:861px){
+  .lcard2.lbig .lcl{display:block;margin-top:16px;border-top:1px solid var(--c-line-soft)}
+  .lcl li{counter-increment:lc;display:flex;gap:14px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--c-line-soft);font-size:16px;color:var(--ink)}
+  .lcl li::before{content:counter(lc);font-size:12px;color:var(--champ);min-width:12px}
+  .lcard2.lbig.tcard .go{margin-top:14px}
+}
+@media (max-width:860px){
+  .youchip{border:0;background:none;padding:0 8px;margin-bottom:6px}
+}
