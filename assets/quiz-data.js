@@ -145,8 +145,8 @@ lost:{
       ['Three to five','few',"That's really typical after a few jobs."],
       ['More than I can count','many',"Ok, then it's worth doing properly, once."],
       ['I am not sure there are any','none',"Worth checking! Many people find one they'd forgotten."]]},
-    {id:'from',q:'Where did these old pensions and accounts come from?',o:[
-      ['Old employers','emp','Old workplace pensions are the ones most often lost.'],
+    {id:'from',q:'Which are you trying to track down?',o:[
+      ['Old workplace pensions','emp','Old workplace pensions are the ones most often lost.'],
       ['Old ISAs or savings accounts','isa',"Nice, those are usually easier to find than pensions."],
       ['Both','both','Both can be found, by different routes.'],
       ['Not sure','x',"Ok, then the start is a list of every job and bank you've had."]]},

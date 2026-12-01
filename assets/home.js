@@ -600,7 +600,7 @@ function setHd(d,label,res){var qd=$('qd');qd.innerHTML=d;if(label){qd.setAttrib
 function focusFirst(){var f=qz.querySelector('h3[tabindex="-1"]')||qz.querySelector('.opts button')||qz.querySelector('a.btn,button');if(f)f.focus({preventScroll:true});}
 function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
 /* A short fade between screens, so each answer feels like a reply. */
-function put(html,step){qz.classList.remove('swap');qz.innerHTML=html;void qz.offsetWidth;if(!reduce)qz.classList.add('swap');curStep=step;}
+function put(html,step){var sh=$('sheet');sh.scrollLeft=0;sh.scrollTop=0;qz.classList.remove('swap');qz.innerHTML=html;void qz.offsetWidth;if(!reduce)qz.classList.add('swap');curStep=step;}
 
 /* The ending: first rule that matches the three core answers. */
 function ending(){var e=P.ends;for(var i=0;i<e.length;i++)if(e[i].when(a,s))return e[i];return e[e.length-1];}
