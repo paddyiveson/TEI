@@ -406,7 +406,7 @@ function tzRender(anim){
   countTo(tzv,m.gap,anim?700:0);
   $('tz-now').textContent=fmt(m.now[32]);$('tz-wait').textContent=fmt(m.wait[32]);$('tz-wl').textContent=tz.w===1?'Wait 1 year':'Wait 5 years';
   /* the picture is the cost itself: the gap between starting now and waiting, growing with age. The scale is fixed to the biggest gap the slider can make, so moving the slider visibly moves it. */
-  var top=model(700,5).gap*1.05,gp=tz.g.slice(A),y=function(v){return Math.max(24,400-(v/top)*380);};
+  var top=model(1000,1).gap*1.05,gp=tz.g.slice(A),y=function(v){return Math.max(24,400-(v/top)*380);};
   var pn=gp.map(function(v,i){return (i/(gp.length-1)*1000).toFixed(1)+' '+y(v).toFixed(1);});
   $('g-now').setAttribute('d','M0 399 L1000 399');$('g-line').setAttribute('d','M'+pn.join(' L'));
   $('g-area').setAttribute('d','M'+pn.join(' L')+' L1000 400 L0 400Z');
