@@ -775,7 +775,7 @@ function openTool(){
   lastFocus=document.activeElement;growFrom(lastFocusOverride||$('tthumb'));lastFocusOverride=null;toolMode=true;started=false;
   var scr=document.createElement('div');scr.className='scroll res toolwrap';scr.appendChild(calcNode);
   var dk=document.createElement('div');dk.className='dock';dk.appendChild(calcActs);dk.insertAdjacentHTML('beforeend','<p class="sub">Change how long you wait, your age and more in the full tool.</p>');
-  setHd('','',false);$('sheet').classList.add('show-art');$('rw').hidden=true;$('sh-h').textContent='Waiting a year could cost you';$('sheet').classList.add('tooling');
+  setHd('','',false);$('sheet').classList.add('show-art');$('rw').hidden=true;$('sh-h').textContent='Cost of Waiting';
   qz.innerHTML='';qz.classList.remove('swap');qz.appendChild(scr);qz.appendChild(dk);void qz.offsetWidth;if(!reduce)qz.classList.add('swap');
   tzRender(false);
   calcNode.classList.remove('hint');void calcNode.offsetWidth;if(!reduce)calcNode.classList.add('hint');
