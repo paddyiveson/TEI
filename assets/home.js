@@ -1021,6 +1021,10 @@ try{new ResizeObserver(queueMask).observe($('page'));}catch(e){}
   window.addEventListener('scroll',req,{passive:true});window.addEventListener('resize',req);paint();
 })();
 
+/* hero quiz bar: opens the quiz at the pick screen; the example answer cycles */
+(function(){var bar=$('qbar');if(!bar)return;bar.addEventListener('click',function(){openSheet(null);});
+var l=document.querySelectorAll('.qa'),i=0;if(l.length<2||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+setInterval(function(){var o=l[i];o.classList.remove('on');o.classList.add('out');setTimeout(function(){o.classList.remove('out');},700);i=(i+1)%l.length;l[i].classList.add('on');},2800);})();
 /* ---------- start ---------- */
 function layoutAll(){setCut();setHero();requestAnimationFrame(function(){startHero();startEcho();queueMask();});}
 var lastPhone=isPhone();
