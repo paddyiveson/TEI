@@ -35,7 +35,7 @@ idle:{
       ['A rainy day','rainy','That is your buffer. Good.'],
       ['No particular reason','none','Great, this is the easiest place to start. Ready to put this money to work?']]}],
   ends:[
-    {id:'nobuffer',beat:"Ok, so some of this is your safety net, and the rest has been waiting. Cash beyond 3-6 months of spending quietly loses buying power.",key:"quietly loses buying power",when:is(0,'n'),stg:'1, The Foundations',h:'Part of it is your safety net. The rest needs to be put to work.',p:'3-6 months of spending is the usual measure for an emergency fund. Anything beyond it is idle cash which is likely being eroded by inflation.',g:'cow',lead:'wa',b:"Get in touch if you're struggling to figure out where that line is for you!"},
+    {id:'nobuffer',beat:"Ok, so some of this is your safety net, and the rest has been waiting. Cash beyond 3-6 months of spending can quietly lose buying power.",key:"can quietly lose buying power",when:is(0,'n'),stg:'1, The Foundations',h:'Part of it is your safety net. The rest needs to be put to work.',p:'3-6 months of spending is the usual measure for an emergency fund. Anything beyond it is idle cash which may be losing buying power to inflation.',g:'cow',lead:'wa',b:"Get in touch if you're struggling to figure out where that line is for you!"},
     {id:'somebuffer',beat:"Good news, you're already part of the way there. Once 3-6 months of spending is covered, everything else gets simpler.",key:"3-6 months of spending",when:is(0,'some'),stg:'1, The Foundations',h:"Let's finish the buffer first. Then the rest can be put to work.",p:'Until a buffer of about 3-6 months is in place, savings are doing their job. Everything else waits for that.',g:'stages',lead:'wa',b:'Want to know how much is enough? Ask us.'},
     {id:'goal',beat:"A date on the money changes everything. The closer the deadline, the less risk you can take.",key:"the less risk you can take",when:is(2,'goal'),stg:'2, Building the Base',h:'Cash with a deadline needs a real plan to match.',p:'A clear deadline decides how much risk you can tolerate, which impacts how you can put your money to work.',g:'tax',lead:'book',b:"Not sure on your appetite for risk? Don't worry, we can help you figure it out!"},
     {id:'rainy',beat:"That's a safety net doing its job. The question now is how much of it needs to be there.",key:"how much of it",when:is(2,'rainy'),stg:'2, Building the Base',h:'A buffer is cash with a purpose. Anything beyond it is idle in need of a role.',p:"If all of it is rainy-day money, the question is how much of it needs to be. Past that line, savings could be put to more effective use.",g:'cow',lead:'wa',b:"Get in touch if you're struggling to figure out what 'Enough' actually means!"},
@@ -128,7 +128,7 @@ plan:{
     FALL(),
     HELP],
   sh:[
-    {when:sv('fall','sell'),h:'How you feel about a fall matters more than the fall itself.',t:'Selling in a fall turns a temporary drop into a permanent loss. A good plan decides in advance what a fall means for you.'},
+    {when:sv('fall','sell'),h:'How you feel about a fall matters more than the fall itself.',t:'Selling in a fall turns a paper loss into a real one. A good plan decides in advance what a fall means for you.'},
     {when:sv('fall','none'),h:'Not knowing is the most useful answer.',t:"Nobody knows how they'll react until it happens. A plan is built so you don't have to find out in the moment."},
     {when:sv('worry','fees'),h:'Fees compound too, in the wrong direction.',t:"A small difference in yearly charges adds up over decades, which is why it's worth understanding before you choose anything."},
     {when:sv('worry','understand'),h:"Understanding comes first, and it's quicker than it looks!",t:'Most of investing comes down to four ideas: risk, time, cost and tax. Learn those and the rest is detail.'},
@@ -209,7 +209,7 @@ noplan:{
     FALL([['Buy more','more']]),
     HELP],
   sh:[
-    {when:sv('fall','sell'),h:'How you react to a fall is part of your strategy.',t:'Selling in a fall turns a temporary drop into a permanent loss. A plan decides in advance what a fall means for you.'},
+    {when:sv('fall','sell'),h:'How you react to a fall is part of your strategy.',t:'Selling in a fall turns a paper loss into a real one. A plan decides in advance what a fall means for you.'},
     {when:sv('fall','more'),h:'Buying more needs spare money, not borrowed nerve.',t:"Adding in a fall only works with cash you don't need elsewhere. That's a decision about your emergency fund first."},
     {when:sv('fall','none'),h:'Not knowing is the most useful answer.',t:"Nobody knows how they'll react until it happens. A plan means you don't have to find out in the moment."},
     {when:sv('why','safe'),h:'No investment is safe by itself. Safety comes from structure.',t:"Risk is managed by how things fit together: time, spread and cost. It isn't a feature of any one holding."},

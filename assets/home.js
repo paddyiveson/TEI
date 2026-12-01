@@ -385,7 +385,7 @@ function loop(now){
 
 /* ---------- Cost of Waiting teaser ---------- */
 function model(monthly,wait){
-  var age=28,retire=60,rate=5,inf=0.025,g=Math.pow(1+rate/100,1/12)-1,n=(retire-age)*12,nw=n-12*wait;
+  var age=28,retire=60,rate=7,inf=0.025,g=Math.pow(1+rate/100,1/12)-1,n=(retire-age)*12,nw=n-12*wait;
   var grow=function(k){return k>0?(Math.pow(1+g,k)-1)/g:0;},toToday=Math.pow(1+inf,retire-age);
   var gap=(monthly*grow(n)-monthly*grow(nw))/toToday,now=[],w=[];
   for(var i=0;i<=32;i++){var t=i*12,d=Math.pow(1+inf,i),tw=t-12*wait;now.push(monthly*grow(t)/d);w.push(tw>0?monthly*grow(tw)/d:0);}
@@ -591,24 +591,24 @@ var NUM=['Zero','One','Two','Three','Four','Five','Six','Seven'];
 var ECHO_DEFAULT='A 30-minute call about where you are, and whether coaching fits.',ECHO={
   plan:"No plan is a good place to start. A 30-minute call is the first step.",
   'new':"Everyone starts somewhere. A 30-minute call is the first step.",
-  lost:"Let's start by tracking them down. A 30-minute call is the first step.",
+  lost:"We can guide you through finding them. A 30-minute call is the first step.",
   noplan:"You've started. Now give it a plan. A 30-minute call is the first step.",
   idle:"Let's give your savings a job. A 30-minute call is the first step."};
 var ABOUT_DEFAULT='We build one plan that puts it all in order, and coach you until you can run it yourself.',ABOUT={
   plan:"No plan yet? That's where we start: putting it all in order.",
   'new':"New to investing? We put it in order, one step at a time.",
-  lost:"Lost track of old pensions? We put it in order, starting with finding them.",
+  lost:"Lost track of old pensions? We put it in order, and guide you through finding them.",
   noplan:"Investing without a plan? We put it in order and give it a direction.",
   idle:"Savings just sitting there? We put it in order, and give it a job."};
 function setAbout(){var el=$('aboutline');if(el)el.textContent=(chip&&ABOUT[chip])||ABOUT_DEFAULT;}
 function setEcho(){var el=$('echoline');if(el)el.textContent=(chip&&ECHO[chip])||ECHO_DEFAULT;}
 /* ---------- the page listens: after the quiz, each section leans towards what the visitor said ---------- */
 var PAGE={
-  plan:{film:"Without a plan, waiting is easy. Here's what it costs.",tab:0,faq:2,learn:['stages','principles']},
+  plan:{film:"Without a plan, waiting is easy. Here's what it could cost.",tab:0,faq:2,learn:['stages','principles']},
   'new':{film:"Starting early matters more than starting big. Here's why.",tab:0,faq:1,learn:['market','first10k']},
-  lost:{film:"Money in old pots has been waiting too. Here's what waiting costs.",tab:2,faq:2,learn:['taxp','pvl']},
-  noplan:{film:"You've started, and that counts. Here's what each year of delay costs.",tab:3,faq:3,learn:['principles','compound']},
-  idle:{film:"Cash that sits still loses ground to inflation. Here's what a year costs.",tab:3,faq:0,learn:['compound','bestdays']}};
+  lost:{film:"Money in old pots has been waiting too. Here's what waiting could cost.",tab:2,faq:2,learn:['taxp','pvl']},
+  noplan:{film:"You've started, and that counts. Here's what each year of delay could cost.",tab:3,faq:3,learn:['principles','compound']},
+  idle:{film:"Cash can lose buying power when inflation beats its interest. Here's what a year could cost.",tab:3,faq:0,learn:['compound','bestdays']}};
 var ART={
   market:'<svg viewBox="0 0 320 120" preserveAspectRatio="none"><g stroke="rgba(190,208,236,.12)"><line x1="0" y1="30" x2="320" y2="30"/><line x1="0" y1="60" x2="320" y2="60"/><line x1="0" y1="90" x2="320" y2="90"/></g><path d="M0 96 L18 88 L30 94 L46 80 L58 86 L74 70 L86 76 L100 58 L112 66 L128 52 L142 62 L158 44 L170 50 L186 36 L200 46 L216 30 L230 38 L248 24 L262 32 L280 18 L296 24 L320 12" fill="none" stroke="#E8D6A8" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><circle cx="318" cy="12" r="4" fill="#E8D6A8"/></svg>',
   first10k:'<svg viewBox="0 0 320 120" preserveAspectRatio="xMidYMax meet"><line x1="10" y1="108.5" x2="310" y2="108.5" stroke="rgba(190,208,236,.25)"/>'+[0,1,2,3,4,5,6,7].map(function(i){var c=14+i*11,g=[1,1.5,2.5,4,6,9,13,18][i],x=18+i*38;return '<rect x="'+x+'" y="'+(108-c)+'" width="26" height="'+c+'" rx="3" fill="rgba(127,162,218,.55)"/><rect x="'+x+'" y="'+(108-c-g)+'" width="26" height="'+g+'" rx="2" fill="#E8D6A8"/>';}).join('')+'</svg>',
@@ -719,9 +719,9 @@ function renderQ(){
   if(si===0)lead=say(P.open)+'<span class="qtime">About a minute</span>';
   else{var prev=P.qs[si-1].o.filter(function(o){return o[1]===a[si-1];})[0];lead=prev?say(prev[2]):'';}
   put('<div class="scroll"><div class="q4">'+lead+'<h3 class="q" tabindex="-1">'+esc(q.q)+'</h3><div class="opts">'+q.o.map(function(o){return '<button type="button" data-a="'+o[1]+'">'+esc(o[0])+'</button>';}).join('')+'</div>'+
-    (si===0?'<p class="illus qpriv">No sign-up needed. We count taps anonymously, never names or emails.</p>':'<div class="qnav"><button class="qback" type="button">Back</button></div>')+'</div></div>','s'+(si+1));
+    (si===0?'<p class="illus qpriv">No sign-up needed. We count taps anonymously, never names or emails.</p>':'')+'<div class="qnav"><button class="qback" type="button">Back</button></div>'+'</div></div>','s'+(si+1));
   qz.querySelectorAll('.opts button').forEach(function(b){b.addEventListener('click',function(){a[si]=b.getAttribute('data-a');track('answer',{step:'s'+(si+1),answer:a[si]});si++;renderQ();});});
-  var bk=qz.querySelector('.qback');if(bk)bk.addEventListener('click',function(){si--;renderQ();});
+  var bk=qz.querySelector('.qback');if(bk)bk.addEventListener('click',function(){if(si===0){a=[];s={};renderPick();}else{si--;renderQ();}});
   focusFirst();
 }
 /* After the last answer: the beat. One written line for the ending they are about to get, large and alone,
@@ -1025,7 +1025,7 @@ try{new ResizeObserver(queueMask).observe($('page'));}catch(e){}
 /* hero quiz bar: opens the quiz at the pick screen; the example answer cycles until they pick, then it shows their answer */
 (function(){var bar=$('qbar');if(!bar)return;bar.addEventListener('click',function(){openSheet(null);});
 var l=[].slice.call(document.querySelectorAll('.qa')),i=0,picked=null,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-var gd=bar.querySelector('.g-d'),ld=document.querySelector('.qlead .ld'),lp=document.querySelector('.qlead .lp'),
+var gd=bar.querySelector('.g-d'),ld=document.querySelector('.qlead .hl-d'),lp=document.querySelector('.qlead .hl-p'),
     T0=[gd.textContent,ld.textContent,lp.textContent];
 window.TEIHeroBar=function(k){picked=k||null;
   l.forEach(function(e,n){var on=picked?e.getAttribute('data-k')===picked:n===i;e.classList.toggle('on',on);e.classList.remove('out');});
