@@ -200,7 +200,10 @@
       '<circle cx="13" cy="13" r="11.5" fill="none" stroke="#E8D6A8" stroke-width="1.4"/>' +
       '<circle cx="13" cy="13" r="6" fill="none" stroke="#E8D6A8" stroke-opacity=".5" stroke-width="1.2"/>' +
       '<circle cx="13" cy="13" r="2.4" fill="#E8D6A8"/></svg>';
-    var pages = V.links.map(function (item) {
+    // The bar stays visible under the Menu, so a page that is already a bar tab is not listed again.
+    var inBar = {};
+    V.bar.forEach(function (b) { inBar[b.id] = true; });
+    var pages = V.links.filter(function (item) { return !inBar[item.id]; }).map(function (item) {
       return '<li><a class="tei-smenu-page" data-id="' + item.id + '" href="' + item.href + '">' +
         '<span>' + item.label + '</span>' + svg('chevron') + '</a></li>';
     }).join('');

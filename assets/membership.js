@@ -50,14 +50,14 @@
     var a = tilt * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), frontI = -1, frontCo = -2;
     list.forEach(function (c, i) {
       var th = base + i * TAU / n, si = Math.sin(th), co = Math.cos(th);
-      var e = still ? 1 : ease((t - 0.1 - i * 0.05) / 1.2);
+      var e = still ? 1 : ease((t - 0.1 - i * 0.025) / 0.9);   // every card fades up in its own place, nearly together: none flies through the heading
       // On the ring's own plane: x across, y down (the front lower), z out.
       var x0 = g.Rx * si, y0 = g.T * co, z = g.Rz * co;
-      var x = (x0 * ca - y0 * sa) * e, y = (x0 * sa + y0 * ca) * e + (1 - e) * 40;
+      var x = x0 * ca - y0 * sa, y = (x0 * sa + y0 * ca) + (1 - e) * 36;
       var k = g.cw / g.cb * (c === list[hov] ? 1.08 : 1);
       // Phones fall away more steeply, so cards beside the heading stay faint.
       var o = (g.fade ? 0.18 + 0.82 * Math.pow((co + 1) / 2, g.fade) : g.dof ? 0.08 + 0.92 * Math.pow((co + 1) / 2, 2.6) : 0.14 + 0.86 * Math.pow((co + 1) / 2, 1.5)) * Math.min(1, e * 1.6);
-      c.style.transform = 'translate(-50%, -50%) translate(' + (mx * co * 10).toFixed(1) + 'px, ' + (my * co * 8).toFixed(1) + 'px) perspective(' + g.P + 'px) translate3d(' + x.toFixed(1) + 'px, ' + y.toFixed(1) + 'px, ' + (z * e).toFixed(1) + 'px) rotateZ(' + (tilt * 0.55).toFixed(1) + 'deg) rotateY(' + (-si * g.turnY).toFixed(1) + 'deg) scale(' + k.toFixed(4) + ')';
+      c.style.transform = 'translate(-50%, -50%) translate(' + (mx * co * 10).toFixed(1) + 'px, ' + (my * co * 8).toFixed(1) + 'px) perspective(' + g.P + 'px) translate3d(' + x.toFixed(1) + 'px, ' + y.toFixed(1) + 'px, ' + z.toFixed(1) + 'px) rotateZ(' + (tilt * 0.55).toFixed(1) + 'deg) rotateY(' + (-si * g.turnY).toFixed(1) + 'deg) scale(' + k.toFixed(4) + ')';
       c.style.opacity = c === list[hov] ? 1 : o.toFixed(3);
       // C: depth of field on phones; the further back, the softer.
       c.style.filter = g.dof ? 'blur(' + Math.max(0, (0.55 - co) * 1.9).toFixed(2) + 'px)' : '';
