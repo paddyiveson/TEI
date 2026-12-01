@@ -584,7 +584,6 @@ var PILLS=window.TEIQ||{},ORDER=['plan','new','lost','noplan','idle'];
 var NUM=['Zero','One','Two','Three','Four','Five','Six','Seven'];
 
 var qz=$('quiz'),chip=null,P=null,a=[],s={},si=0,oi=0,curStep='',started=false,endKey=null,sharper=false,beatT=0;
-var BEAT_MS=function(words){return reduce?1300:Math.min(2800,900+words*52);};   /* how long the beat holds; one number to tune */
 function track(ev,o){
   if(member)return;
   try{
@@ -668,14 +667,17 @@ function keyHtml(e){
   return i<0?words(t):words(t.slice(0,i))+words(k,true)+words(t.slice(i+k.length));
 }
 function renderBeat(){
-  var e=ending(),total=P.qs.length+1;endKey=e.id;
+  var e=ending(),total=P.qs.length+1,words=e.beat.split(/\s+/).length,loaded=false;endKey=e.id;
   setHd(dots(total,total),'Putting your result together',false);
-  put('<div class="scroll beatw"><div class="beat"><p class="say big2">'+keyHtml(e)+'</p><span class="typing" aria-hidden="true"><i></i><i></i><i></i></span><p class="beat-note">Tap anywhere to skip</p></div></div>','beat');
-  var words=e.beat.split(/\s+/).length,done=false;
-  function go(){if(done)return;done=true;clearTimeout(beatT);renderR();}
-  beatT=setTimeout(go,BEAT_MS(words));
-  qz.querySelector('.beatw').addEventListener('click',go);
-  qz.querySelector('.beatw').addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' ')go();});
+  put('<div class="scroll beatw"><div class="beat" style="--n:'+words+'"><p class="say big2">'+keyHtml(e)+'</p>'+
+    '<div class="beat-row"><span class="typing" aria-hidden="true"><i></i><i></i><i></i></span><button class="beat-go" id="bgo" type="button">See my result'+CHV+'</button></div></div></div>','beat');
+  var box=qz.querySelector('.beatw');
+  /* the line loads word by word, then stops and waits: the button (or a tap) goes on to the result */
+  function show(){loaded=true;box.classList.add('now');}
+  function go(){clearTimeout(beatT);renderR();}
+  beatT=setTimeout(show,reduce?0:words*48+800);
+  if(reduce)show();
+  box.addEventListener('click',function(ev){if(loaded||ev.target.closest('#bgo'))go();else show();});
 }
 /* The simple result: the written ending. The headline, one paragraph with its guide inline, and the dock. */
 function renderR(more){

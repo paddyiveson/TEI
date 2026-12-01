@@ -5,11 +5,11 @@
    first match wins). `a` is the three core answers as keys, `s` is the sharper answers by id.
    Guide keys: stages, cow, tax, principles, market, first10k. lead: 'wa' (WhatsApp leads) or 'book' (the call leads). */
 window.TEIQ=(function(){
-var EF='Is any of it set aside for emergencies?';
+var EF='Is any of your money set aside for emergencies?';
 var HELP={id:'help',q:'What would help most?',o:[['Understanding how it all works','understand'],['A plan I can follow','plan'],['Someone to keep me on track','keep'],['Being told what to buy','buy']]};
 var EFLONG={id:'ef',q:'How long would your emergency fund last if you were unable to work?',o:[['Less than a Month','lt1'],['1-2 Months','m12'],['3-6 Months','m36'],['About a Year','y1'],['Over a Year','y1p']]};
-var FALL=function(extra){return {id:'fall',q:'If it fell 20% in a year, what would you do?',o:[['Sell','sell'],['Feel uneasy, but hold','uneasy'],['Hold calmly','calm']].concat(extra||[]).concat([['No idea','none']])};};
-var HOR3={id:'horizon',q:'How long could it stay invested?',o:[['Under 5 years','u5'],['5-15 years','m15'],['More than 15 years','l15']]};
+var FALL=function(extra){return {id:'fall',q:'If your investments fell 20% in a year, what would you do?',o:[['Sell','sell'],['Feel uneasy, but hold','uneasy'],['Hold calmly','calm']].concat(extra||[]).concat([['No idea','none']])};};
+var HOR3={id:'horizon',q:'How long could your money stay invested?',o:[['Under 5 years','u5'],['5-15 years','m15'],['More than 15 years','l15']]};
 function is(i,v){return function(a){return a[i]===v;};}
 function any(){var f=arguments;return function(a,s){for(var i=0;i<f.length;i++)if(f[i](a,s))return true;return false;};}
 function all(){var f=arguments;return function(a,s){for(var i=0;i<f.length;i++)if(!f[i](a,s))return false;return true;};}
@@ -22,15 +22,15 @@ idle:{
   label:'My savings are just sitting there',
   open:'Idle savings lose ground to inflation. Three taps to find your next step.',
   qs:[
-    {id:'buffer',q:'Is any of it set aside for emergencies?',o:[
+    {id:'buffer',q:'Is any of your savings set aside for emergencies?',o:[
       ['Yes, three months or more','y','Ok Great place to start. That part is covered, we can put the rest of it to work now!'],
       ['Some of it','some','Nice start. We will come back to that.'],
       ['No, it is all just savings','n',"Ok well some of it already has a job (Emergency Fund), we'll figure out what to do with the rest together!"]]},
-    {id:'sat',q:'How long has it been sitting there?',o:[
+    {id:'sat',q:'How long have your savings been sitting there?',o:[
       ['Under a year','u1','Early days. Nothing lost yet.'],
       ['One to three years','y13','This is where inflation starts to take control.'],
       ['Longer than I would like to admit','long','Ok, well unfortunately inflation has been quietly working against it.']]},
-    {id:'for',q:'What is it for?',o:[
+    {id:'for',q:'What are your savings for?',o:[
       ['A goal with a date','goal','OK, this affects how much risk you can take with the rest of your money.'],
       ['A rainy day','rainy','That is your buffer. Good.'],
       ['No particular reason','none','Great, this is the easiest place to start. Ready to put this money to work?']]}],
@@ -42,10 +42,10 @@ idle:{
     {id:'none',beat:"Money with no job is the easiest place to start. Time in the market is where it all begins.",key:"Time in the market",when:yes,stg:'2, Building the Base',h:'Savings with no job are the easiest place to start.',p:'Cash with no purpose is a plan waiting to be written. Time in the market is the first idea to understand.',g:'market',lead:'book',b:'Ready to make money work for you?'}],
   extra:function(a){return a[1]==='long'?'It has been waiting a while, and so has inflation.':'';},
   sq:[
-    {id:'stay',q:'How long could it stay untouched?',o:[['Under a year','u1'],['One to five years','m5'],['Five years or more','l5']]},
+    {id:'stay',q:'How long could your savings stay untouched?',o:[['Under a year','u1'],['One to five years','m5'],['Five years or more','l5']]},
     EFLONG,
-    {id:'held',q:'Where is it held?',o:[['Cash ISA','cisa'],['Ordinary savings account','sav'],['Current account','cur'],['A mix','mix'],['Not sure','x']]},
-    {id:'worry',q:'What worries you most about investing it?',o:[['Losing money','lose'],['Picking the wrong thing','wrong'],['Not understanding it','understand'],['Tying it up','tie'],['Nothing, I have just not started','none']]},
+    {id:'held',q:'Where are your savings held?',o:[['Cash ISA','cisa'],['Ordinary savings account','sav'],['Current account','cur'],['A mix','mix'],['Not sure','x']]},
+    {id:'worry',q:'What worries you most about investing your savings?',o:[['Losing money','lose'],['Picking the wrong thing','wrong'],['Not understanding it','understand'],['Tying it up','tie'],['Nothing, I have just not started','none']]},
     {id:'pension',q:'Do you have a workplace pension?',o:[['Yes','y'],['No','n'],['Not sure','x']]},
     HELP],
   sh:[
@@ -66,12 +66,12 @@ plan:{
       ['Yes, 3-6 months or more','y',"Great, that's the foundation. Everything else gets built on top of it!"],
       ['Some','some',"Nice start. It comes first in any plan, so we'll make sure it's solid."],
       ['Not yet','n',"Ok, then that's where your plan begins. It's easier than it sounds!"]]},
-    {id:'stop',q:'What has stopped you making one?',o:[
+    {id:'stop',q:'What has stopped you making a plan?',o:[
       ['I do not know where to start','start','Ok, then "start" is exactly the right word. We\'ll find it together!'],
       ['I tried and it did not stick','tried',"That's really common. Plans fail when they're not tied to real numbers."],
       ['Too many moving parts','parts',"That's exactly what a plan is for: one place for all of it!"],
       ['I have never had the time','time','A plan saves you time. The setup is the only cost.']]},
-    {id:'does',q:'What does it need to do?',o:[
+    {id:'does',q:'What does your plan need to do?',o:[
       ['Get me to a goal with a date','goal','Great, a date gives your plan its shape!'],
       ['Make my money last','last',"Ok, that's a different plan from growing your money. Both are well worth doing."],
       ['Just get me organised','org',"Organised is a real goal, and it's where most plans start!"]]}],
@@ -83,7 +83,7 @@ plan:{
     {id:'org',beat:"You've done the hard bit already: you have the pieces. A plan is what joins them up.",key:"joins them up",when:yes,stg:'4, Investment Philosophy',h:'You have the pieces. You need a plan to join them up.',p:'One written plan, with every step reasoned and checked with you, does far more than the pieces do alone.',g:'principles',lead:'book',b:'Ready to make your money work as one plan?'}],
   extra:function(a){return a[1]==='tried'?"Plans stick when they're built on real numbers and checked regularly.":'';},
   sq:[
-    {id:'have',q:'What do you already have?',hint:'Select all that apply.',multi:true,o:[['A workplace pension','pension'],['An ISA or Lifetime ISA','isa'],['Savings','savings'],['Investments','inv'],['Not much yet','little']]},
+    {id:'have',q:'Which of these do you already have?',hint:'Select all that apply.',multi:true,o:[['A workplace pension','pension'],['An ISA or Lifetime ISA','isa'],['Savings','savings'],['Investments','inv'],['Not much yet','little']]},
     {id:'purpose',q:'What is the money for?',o:[['A home','home'],['Retirement','ret'],['Freedom to choose','free'],['A bit of everything','all'],['Not sure yet','x']]},
     {id:'horizon',q:'How long do you have to get there?',o:[['Under 5 years','u5'],['5-15 years','m15'],['More than 15 years','l15'],['No deadline','none']]},
     {id:'owe',q:'Do you owe anything, apart from a mortgage or a student loan?',o:[['None','none'],['A little, and it is under control','little'],['Some, and it is a worry','worry']]},
@@ -105,12 +105,12 @@ plan:{
       ['Yes, 3-6 months or more','y','Great, investing starts from here!'],
       ['Some','some',"Nice start. We'll come back to it."],
       ['Not yet','n',"Ok, then that comes before investing. It's not a detour, it's step one."]]},
-    {id:'have',q:'What do you already have?',o:[
+    {id:'have',q:'Which of these do you already have?',o:[
       ['A workplace pension','pension','Ok great, you may already be investing. Most workplace pensions are!'],
       ['An ISA or Lifetime ISA','isa',"Nice, that's a tax-free wrapper working for you."],
       ['Both','both',"Great, you're already using two different tax wrappers!"],
       ['Nothing yet','nothing','Ok, a clean start. That makes it easy to get the order right.']]},
-    {id:'back',q:'What holds you back?',o:[
+    {id:'back',q:'What holds you back from investing?',o:[
       ['Not sure how it works','how',"That's the right thing to fix first, and it takes less time than people expect."],
       ['Scared of losing money','scared',"That's completely reasonable, and it's also the best place to start learning."],
       ['I do not know where to start','where','Then the order is your answer: emergency fund, wrapper, then investment.'],
@@ -122,9 +122,9 @@ plan:{
     {id:'scared',beat:"Feeling cautious is a good instinct. Understanding how falls work is what turns the fear into confidence.",key:"turns the fear into confidence",when:is(2,'scared'),stg:'2, Building the Base',h:'Fear of losing is reasonable. Understanding it is what calms it.',p:'Falls are part of how markets work, and time is what absorbs them. Once you understand that, most of the fear goes.',g:'market',lead:'wa',b:"Not ready to commit? Get in touch and we'll talk it through, no pressure!"},
     {id:'order',beat:"A clean start is a real advantage. Emergency fund, then a wrapper, then the investment: the order is the whole plan.",key:"the order is the whole plan",when:yes,stg:'2, Building the Base',h:'Good start. The order is the whole plan.',p:'Emergency fund, then a tax wrapper, then the investment inside it. Most people start in the wrong order, which is why this matters.',g:'tax',lead:'book',b:'Ready to put your money to work, in the right order?'}],
   sq:[
-    {id:'hope',q:'What do you hope it does?',o:[['Grow over time','grow'],['Give me an income later','income'],['Reach a specific goal','goal'],['Not sure','x']]},
+    {id:'hope',q:'What do you hope your investing does?',o:[['Grow over time','grow'],['Give me an income later','income'],['Reach a specific goal','goal'],['Not sure','x']]},
     HOR3,
-    {id:'worry',q:'What worries you most?',o:[['Losing money','lose'],['Picking the wrong thing','wrong'],['Not understanding it','understand'],['Fees','fees'],['Not having enough time','time']]},
+    {id:'worry',q:'What worries you most about investing?',o:[['Losing money','lose'],['Picking the wrong thing','wrong'],['Not understanding it','understand'],['Fees','fees'],['Not having enough time','time']]},
     FALL(),
     HELP],
   sh:[
@@ -145,12 +145,12 @@ lost:{
       ['Three to five','few',"That's really typical after a few jobs."],
       ['More than I can count','many',"Ok, then it's worth doing properly, once."],
       ['I am not sure there are any','none',"Worth checking! Many people find one they'd forgotten."]]},
-    {id:'from',q:'Where did they come from?',o:[
+    {id:'from',q:'Where did these old pensions and accounts come from?',o:[
       ['Old employers','emp','Old workplace pensions are the ones most often lost.'],
       ['Old ISAs or savings accounts','isa',"Nice, those are usually easier to find than pensions."],
       ['Both','both','Both can be found, by different routes.'],
       ['Not sure','x',"Ok, then the start is a list of every job and bank you've had."]]},
-    {id:'who',q:'Do you know who holds them?',o:[
+    {id:'who',q:'Do you know who holds these accounts?',o:[
       ['Yes, all of them','all',"Great, that's the hard part done!"],
       ['Some of them','some','Ok, then we start with the ones you know.'],
       ['I have no idea','none',"Don't worry, there's a free service for exactly this."]]}],
@@ -162,7 +162,7 @@ lost:{
     {id:'known',beat:"Knowing where they are is the hard part, and that's done. Next is seeing them as one picture.",key:"one picture",when:yes,stg:'3, Growing with Confidence',h:'You know where they are. Now they need a plan.',p:'Knowing where they are is the hard part. Next comes seeing them as one picture and deciding what each is for, so your money can work harder.',g:'principles',lead:'book',b:'Ready to see it all as one picture?'}],
   sq:[
     EFLONG,
-    {id:'age',q:'Roughly how old are the oldest ones?',o:[['Under 5 years','u5'],['5-15 years','m15'],['More than 15 years','l15'],['Not sure','x']]},
+    {id:'age',q:'Roughly how old is the oldest pension or account?',o:[['Under 5 years','u5'],['5-15 years','m15'],['More than 15 years','l15'],['Not sure','x']]},
     {id:'still',q:'Do you still pay into a workplace pension?',o:[['Yes','y'],['No','n'],['Not sure','x']]},
     {id:'want',q:'What would you want from bringing them together?',o:[['Simplicity','simple'],['Lower charges','charges'],['A clear total','total'],['Not sure','x']]},
     HELP],
@@ -188,7 +188,7 @@ noplan:{
       ['Picking individual shares','shares',"Ok, that's a strategy with a lot of moving parts."],
       ['Following a named approach (index, dividends, growth)','named',"Great, a named approach. Next question is whether it's yours."],
       ['Honestly, a bit of everything','mix',"That's how portfolios drift, and it's really common."]]},
-    {id:'from',q:'Where did the approach come from?',o:[
+    {id:'from',q:'Where did your investing approach come from?',o:[
       ['A creator or social media','creator',"Plenty of people start there. Just remember those strategies were built for someone else."],
       ['A friend or family member','friend','Trusted, but built around their situation, not yours.'],
       ['A book or a course','book','A solid start. Now it needs to fit your situation.'],
@@ -203,8 +203,8 @@ noplan:{
     {id:'mix',beat:"A bit of everything is how most portfolios end up. A purpose for each holding is what turns it into a plan.",key:"A purpose for each holding",when:is(1,'mix'),stg:'4, Investment Philosophy',h:'A bit of everything is how portfolios drift.',p:'Without a purpose for each holding, nothing tells you what to keep, add or leave. A plan sets the order and the reason.',g:'principles',lead:'book',b:"Want the reasons written down? Get in touch and we'll do it together!"},
     {id:'done',beat:"You've done the work yourself, and that matters. The gap is the plan around it.",key:"the plan around it",when:yes,stg:'4, Investment Philosophy',h:"You've done the work. The gap is the plan around it.",p:"Knowing how to invest is half of it. The other half is how it fits your goals, your taxes and your timeline.",g:'tax',lead:'book',b:"Want a second pair of eyes on it? Let's take a look together!"}],
   sq:[
-    {id:'why',q:'Why did you choose that approach?',o:[['It sounded safe','safe'],['It promised good returns','returns'],['It was simple','simple'],['It matched what I believe in','belief'],['I am not sure I chose it','x']]},
-    {id:'howlong',q:'How long have you been doing it?',o:[['Under a year','u1'],['1-3 years','y13'],['More than 3 years','y3p']]},
+    {id:'why',q:'Why did you choose your approach?',o:[['It sounded safe','safe'],['It promised good returns','returns'],['It was simple','simple'],['It matched what I believe in','belief'],['I am not sure I chose it','x']]},
+    {id:'howlong',q:'How long have you been investing this way?',o:[['Under a year','u1'],['1-3 years','y13'],['More than 3 years','y3p']]},
     {id:'share',q:'How much of your savings is invested?',o:[['Most of it','most'],['About half','half'],['A small part','small']]},
     FALL([['Buy more','more']]),
     HELP],
