@@ -664,7 +664,7 @@ function renderQ(){
    with its key phrase in champagne. It holds for a couple of seconds; a tap skips it. */
 function keyHtml(e){
   var t=esc(e.beat),k=esc(e.key),i=t.indexOf(k),n=0;
-  function words(x,cls){return x.split(/(\s+)/).map(function(w){return /^\s*$/.test(w)?w:'<span class="w'+(cls?' k':'')+'" style="--i:'+(n++)+'">'+w+'</span>';}).join('');}
+  function words(x,cls){return x.split(/(\s+)/).map(function(w){return /^\s*$/.test(w)?w:'<span class="wd'+(cls?' k':'')+'" style="--i:'+(n++)+'">'+w+'</span>';}).join('');}
   return i<0?words(t):words(t.slice(0,i))+words(k,true)+words(t.slice(i+k.length));
 }
 function renderBeat(){
