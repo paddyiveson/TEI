@@ -8,7 +8,7 @@
 /* Layout: TEI V2 homepage, mock-up v4, in a review frame. One fixed dark scheme (R1 band steps with OKLab fades, page grain, glows that cross band edges). Desktop renders at 1280 and scales; Phone is a 390x844 device that scrolls inside itself. Container queries switch at 860px. */
 :root{
   color-scheme:dark;
-  --bg-hero:#070F1D;--bg-video:#0B1729;--bg-free:#16284A;--bg-mem:#040A15;--bg-tei:#16192A;--bg-close:#070F1D;
+  --bg-hero:#070F1D;--bg-video:#0B1729;--bg-free:#16284A;--bg-mem:#040A15;--bg-tei:#16192A;--bg-faq:#0B1729;--bg-close:#070F1D;
   --champ:#E8D6A8;--warm:#F0A97E;--blue:#B9CAE6;--neutral:#7488A8;--pos:#B9E0C4;
   --ink:#F7F4ED;--sub:#C9D3E3;--muted:#AAB6C8;--line:rgba(232,214,168,.14);
   --c-page:#070F1D;--c-tile:rgba(255,255,255,.055);--c-tile-2:rgba(255,255,255,.04);--c-ink:#F7F4ED;--c-muted:#AAB6C8;--c-line:rgba(232,214,168,.16);--c-line-soft:rgba(232,214,168,.09);
@@ -1734,3 +1734,56 @@ body.sheet-on .sheet{visibility:visible;transition:transform .38s cubic-bezier(.
   #inside .doc.sn{left:30%;width:70%}
   #inside .dcap{font-size:15.5px}
 }
+
+/* =================== Homepage flow, stage 3: who we are, learn free, questions, the close =================== */
+.b-faq{--bg:var(--bg-faq)}
+.whowe{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:64px;align-items:center}
+.whowe .wtxt h2.h{font-size:52px;line-height:1.06;letter-spacing:-.03em;max-width:15ch;text-wrap:balance}
+.whowe .wtxt .st{margin:18px 0 0;font-size:19px;line-height:1.55;color:var(--sub);max-width:34ch;text-wrap:pretty}
+.whowe .wtxt .lnk{display:inline-block;margin-top:22px}
+.wcards{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.wcards li{display:grid;grid-template-columns:48px 1fr;gap:16px;align-items:start;padding:20px 22px;border-radius:18px;border:1px solid var(--line);background:var(--c-tile)}
+.wcards .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(232,214,168,.1);color:var(--champ)}
+.wcards .ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.wcards b{display:block;font-size:18px;font-weight:500;margin-bottom:4px;color:var(--ink)}
+.wcards div{font-size:16px;line-height:1.5;color:var(--sub)}
+/* learn free: the feature card and one article */
+#learn .gw{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:stretch;margin-top:34px}
+#learn .gw>*{grid-area:auto}
+.lcard2{display:flex;flex-direction:column;gap:10px;padding:30px;border-radius:22px;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--c-tile)}
+.lcard2 .lt{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--champ);font-weight:500}
+.lcard2 b{font-size:30px;line-height:1.12;font-weight:400;letter-spacing:-.02em;text-wrap:balance}
+.lcard2 .ld{font-size:17px;line-height:1.55;color:var(--sub);text-wrap:pretty}
+.lcard2 .go{margin-top:auto;color:var(--champ);font-size:16px;padding-top:12px}
+@media (hover:hover){.lcard2:hover{border-color:rgba(232,214,168,.4)}}
+.lmore{margin:26px 0 0;display:flex;gap:28px;justify-content:center;flex-wrap:wrap}
+.lmore .lnk{display:inline-flex;align-items:center;min-height:44px}
+/* questions */
+.faqw{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.4fr);gap:64px;align-items:start}
+.faqh h2.h{font-size:46px;line-height:1.08;letter-spacing:-.03em;text-wrap:balance}
+.faqh .osl{margin:16px 0 0;max-width:28ch;text-align:left}
+.fqs{display:grid}
+.fq{border-top:1px solid var(--c-line-soft)}
+.fq:last-child{border-bottom:1px solid var(--c-line-soft)}
+.fq summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:18px;min-height:68px;padding:14px 4px;font-size:21px;font-weight:300;letter-spacing:-.01em;cursor:pointer}
+.fq summary::-webkit-details-marker{display:none}
+.fq summary i{position:relative;width:22px;height:22px;flex:none}
+.fq summary i::before,.fq summary i::after{content:"";position:absolute;left:3px;right:3px;top:10px;height:2px;border-radius:1px;background:var(--champ)}
+.fq summary i::after{transform:rotate(90deg);transition:transform .25s ease}
+.fq[open] summary i::after{transform:rotate(0)}
+.fq p{margin:0;padding:0 4px 22px;max-width:56ch;font-size:17px;line-height:1.6;color:var(--sub);text-wrap:pretty}
+.fq summary:focus-visible{outline:2px solid var(--champ);outline-offset:2px;border-radius:6px}
+/* the close */
+#call .lede{max-width:44ch;margin-inline:auto;text-wrap:pretty}
+@media (max-width:860px){
+  .whowe,.faqw,#learn .gw{grid-template-columns:minmax(0,1fr);gap:30px}
+  .whowe .wtxt h2.h{font-size:34px;max-width:none}
+  .whowe .wtxt .st{font-size:17px}
+  .wcards li{padding:16px 18px}
+  .lcard2{padding:22px}
+  .lcard2 b{font-size:24px}
+  .faqh h2.h{font-size:32px}
+  .fq summary{font-size:18px;min-height:60px}
+}
+.lcard2 .lcv{display:block;position:relative;flex:1;min-height:130px;margin:14px 0 4px;border-radius:14px;background:rgba(255,255,255,.03);overflow:hidden}
+.lcard2 .lcv svg{position:absolute;inset:0;width:100%;height:100%}
