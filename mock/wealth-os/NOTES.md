@@ -122,3 +122,6 @@ Built in `hub/js/wealth-os/22-check-in.js`, styles in `hub/css/wos2-checkin.css`
 - Phone Balances and The month as flat sections on the sheet (default) or one card per account, to compare: `?cards=flat|cards` (remembered on the device). The round row control is now the default (`?ctl=text` for the text actions).
 - Phone design reset (one family, five sizes, three surfaces, one accent): `?look=spec` (default) or `?look=current` for the previous look (remembered on the device). Cards per account are the default again (`?cards=flat` for flat sections).
 - Phone navigation: the step tabs leave the header (a title, Notes for the coach, and the X). The three steps are tappable segments at the bottom, above the Next button, hidden while the keyboard is open. Desktop and tablet keep the rail in the header.
+
+## Preview builds
+Vercel only builds `main`, `mock/*` and `page/*` (the ignored-build-step rule). To preview this work, push it to a `mock/...` branch, for example `mock/wealth-os-check-in`.
