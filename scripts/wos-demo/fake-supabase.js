@@ -11,6 +11,18 @@
   window.TEI_SUPABASE_URL = 'https://demo.invalid';
   window.TEI_SUPABASE_ANON_KEY = 'demo';
   var uid = 0;
+  var persist = (new URLSearchParams(location.search).get('demo') || '').split(',').indexOf('persist') >= 0;
+  var DB_KEY = 'wos-demo-db', FILES_KEY = 'wos-demo-files';
+  var files = {};
+  // persist: keep what the page writes in this browser, so a reload shows it back.
+  if(persist){
+    try{
+      var saved = JSON.parse(localStorage.getItem(DB_KEY) || 'null');
+      if(saved && window.WOS_DEMO) window.WOS_DEMO.tables = saved;
+      files = JSON.parse(localStorage.getItem(FILES_KEY) || '{}');
+    }catch(e){}
+  }
+  function keep(){ if(!persist) return; try{ localStorage.setItem(DB_KEY, JSON.stringify(window.WOS_DEMO.tables)); localStorage.setItem(FILES_KEY, JSON.stringify(files)); }catch(e){} }
   function newId(){ uid++; return '00000000-0000-4000-8000-' + String(100000000000 + uid); }
   function clone(o){ return JSON.parse(JSON.stringify(o)); }
 
@@ -41,7 +53,7 @@
       rows = t.filter(match);
     } else if(this.op === 'insert'){
       var list = Array.isArray(this.payload) ? this.payload : [this.payload];
-      rows = list.map(function(p){ var r = Object.assign({id: newId(), created_at: new Date().toISOString()}, p); t.push(r); return r; });
+      rows = list.map(function(p){ var r = Object.assign({id: newId(), created_at: new Date().toISOString()}, p); if(this.name === 'documents') r.uploaded_at = r.created_at; t.push(r); return r; }, this);
     } else if(this.op === 'update'){
       rows = t.filter(match);
       rows.forEach(function(r){ Object.assign(r, this.payload); }, this);
@@ -58,6 +70,7 @@
       this.tables[this.name] = t.filter(function(r){ return !match(r); });
     }
     rows = clone(rows);
+    if(this.op !== 'select') keep();
     if(this.orderBy){
       var c = this.orderBy.c, asc = this.orderBy.asc;
       rows.sort(function(a, b){ return (a[c] > b[c] ? 1 : a[c] < b[c] ? -1 : 0) * (asc ? 1 : -1); });
@@ -87,10 +100,10 @@
       },
       storage: {
         from: function(){ return {
-          createSignedUrl: function(){ return Promise.resolve({data: null, error: {message: 'Demo: no files'}}); },
-          download: function(){ return Promise.resolve({data: null, error: {message: 'Demo: no files'}}); },
-          upload: function(){ return Promise.resolve({data: null, error: {message: 'Demo: no uploads'}}); },
-          remove: function(){ return Promise.resolve({data: null, error: null}); }
+          createSignedUrl: function(p){ return files[p] != null ? Promise.resolve({data: {signedUrl: URL.createObjectURL(new Blob([files[p]], {type: 'text/html'}))}, error: null}) : Promise.resolve({data: null, error: {message: 'Demo: no files'}}); },
+          download: function(p){ return files[p] != null ? Promise.resolve({data: new Blob([files[p]], {type: 'text/plain'}), error: null}) : Promise.resolve({data: null, error: {message: 'Demo: no files'}}); },
+          upload: function(p, f){ return Promise.resolve(f.text ? f.text() : String(f)).then(function(t){ files[p] = t; keep(); return {data: {path: p}, error: null}; }); },
+          remove: function(ps){ (ps || []).forEach(function(p){ delete files[p]; }); keep(); return Promise.resolve({data: null, error: null}); }
         }; }
       },
       functions: { invoke: function(){ return Promise.resolve({data: null, error: {message: 'Demo'}}); } }

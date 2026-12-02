@@ -11,6 +11,10 @@
      light     light theme
      newacct   an account added this month (Wealth shows "–" for its return)
      coach     the coach's view, with a pension contribution rule and manual pricing
+     checkin   a month ready for the monthly check-in: this month's balances and cashflow not yet
+               confirmed, an auto-priced share holding, a Lifetime ISA balance a contribution rule
+               has already topped up this month, and no figures for the month before last
+     persist   keep the demo database in this browser (localStorage) so a reload keeps what was saved
    Today is taken from the browser clock. */
 (function(){
   'use strict';
@@ -144,6 +148,37 @@
     });
   }
 
+  // checkin: a month ready for the monthly check-in (master list item 15).
+  var checkinRuns = [];
+  if(has('checkin')){
+    // Tesla is priced automatically, in whole shares; the Aviva line holds a part share.
+    var tsla = holdings.filter(function(h){ return h.account_id === gia.id && h.ticker === 'TSLA'; })[0];
+    Object.assign(tsla, {price_source: 'auto_us', units: 12, last_price: 330, last_priced_at: iso(0.2), avg_open: 300});
+    var avv = holdings.filter(function(h){ return h.account_id === gia.id && h.ticker === 'AV.'; })[0];
+    Object.assign(avv, {price_source: 'auto_us', units: 3.5, last_price: 870, last_priced_at: iso(0.2)});
+    // The Lifetime ISA is one balance with a rule that paid in on the 1st of this month.
+    holdings = holdings.filter(function(h){ return h.account_id !== lisa.id; });
+    Object.assign(lisa, {has_contribution_rule: true, contribution: 333});
+    var lisaRule = id();
+    rules.push({id: lisaRule, account_id: lisa.id, version: 1, effective_from: dateIn(-5), effective_to: null, basis: 'fixed',
+      allocation_method: 'percentage', total_amount: 333, day_of_month: 1, annual_uplift_pct: 0, linked_income_id: null,
+      gross_annual_salary: null, pensionable_basis: null, employee_pct: null, employer_pct: null, employer_match_cap_pct: null,
+      contribution_method: null, employer_ni_passon_pct: 0, change_reason: 'created', created_at: iso(150), created_by: UID, contribution_rule_allocations: []});
+    ruleState.push({account_id: lisa.id, start_date: dateIn(-5), next_uplift_date: dateIn(7), last_reviewed_at: dateIn(-5), last_review_source: 'created'});
+    var first = new Date(now.getFullYear(), now.getMonth(), 1);
+    checkinRuns.push({id: id(), account_id: lisa.id, rule_id: lisaRule, run_date: first.getFullYear() + '-' + String(first.getMonth() + 1).padStart(2, '0') + '-01', month_key: mk(0),
+      total_amount: 333, employee_amount: 333, employer_amount: 0, sacrifice_amount: 0, relief_amount: 0, allocations: [], status: 'applied', applied_at: first.toISOString()});
+    // This month: nothing confirmed yet. The Lifetime ISA carries the engine's figure, flagged to confirm.
+    account_months = account_months.filter(function(m){ return m.month_key !== mk(0) && m.month_key !== mk(2); });
+    var lisaPrev = account_months.filter(function(m){ return m.account_id === lisa.id && m.month_key === mk(1); })[0];
+    account_months.push({id: id(), account_id: lisa.id, month_key: mk(0), value: (lisaPrev ? lisaPrev.value : 5200) + 333, carried_forward: true,
+      last_edited_by: 'system:contribution-engine', last_edited_at: first.toISOString()});
+    account_deposits = account_deposits.filter(function(d){ return !(d.account_id === lisa.id && d.month_key === mk(0)); });
+    account_deposits.push({id: id(), account_id: lisa.id, month_key: mk(0), amount: 333, sacrifice_amount: 0, relief_amount: 83});
+    // Money paid in this month elsewhere, so the Summary can split paid in from market movement.
+    account_deposits.push({id: id(), account_id: isa.id, month_key: mk(0), amount: 300, sacrifice_amount: 0, relief_amount: 0});
+  }
+
   // Cashflow: twelve logged months of take-home, essentials, lifestyle and wealth building.
   var cashflow_months = [];
   for(var c = 11; c >= 0; c--){
@@ -153,6 +188,8 @@
     cashflow_months.push({id: id(), client_id: CID, month_key: mk(c), actual_income: th, actual_expenses: es + li, essentials: es, lifestyle: li,
       wealth_building: we, last_edited_by: 'client', last_edited_at: c === 0 ? (has('stale') ? iso(1) : iso(9)) : iso(c*30 + 6)});
   }
+
+  if(has('checkin')) cashflow_months = cashflow_months.filter(function(r){ return r.month_key !== mk(0); });
 
   var noteDate = iso(7);
   var note = function(text){ return has('nonote') ? {mode: 'auto'} : {mode: 'manual', message: text, updatedAt: noteDate}; };
@@ -230,7 +267,7 @@
       wealth_liabilities: liabilities,
       insurance: [], documents: [], feedback: feedback, households: [],
       boundary_acknowledgements: [{user_id: UID, acknowledged_at: '2023-06-01T09:00:00Z'}],
-      contribution_rules: rules, contribution_rule_allocations: ruleAllocs, contribution_rule_state: ruleState, contribution_runs: ruleRuns, contribution_flags: [],
+      contribution_rules: rules, contribution_rule_allocations: ruleAllocs, contribution_rule_state: ruleState, contribution_runs: ruleRuns.concat(checkinRuns), contribution_flags: [],
       forecast_state: [], portfolio_scenarios: [], members_content: [], price_cache: [], education_progress: []
     }
   };

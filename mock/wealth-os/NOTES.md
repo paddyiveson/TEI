@@ -29,6 +29,7 @@ Mark as done. Never a dead link.
 | `safety-net` | `cashflow` | `#safety-net` | Safety net tile |
 | `what-if` | `cashflow` | `#what-if` | Scenario corner ("What if you moved more into wealth?") |
 | `month-update` | `cashflow` | `#month-update` | Wealth conversion rate tile, which holds Update this month |
+| `check-in` | `home` | none | The monthly check-in (opens the full-screen flow). Written as `{page:'home', open:'check-in'}`; the section is filled in for you |
 | `accounts` | `progress` (Wealth) | `#accounts` | Accounts and debts ("Where it is") |
 | `forecast-inputs` | `planning` (Forecast) | `#forecast-inputs` | Forecast hero, which holds Adjust |
 | `goals` | `goals` | `#glCards` | Goal cards; each card is `#goal-<goal id>` |
@@ -38,9 +39,10 @@ Mark as done. Never a dead link.
 
 | `open` | Use with `section` | What it opens |
 |---|---|---|
-| `month-update` | `month-update` | Update this month (drop-down on desktop, sheet on phones) |
+| `month-update` | `month-update` | The monthly check-in at step 2, The month (the Update this month drop-down on Cashflow stays, reached from its own button) |
+| `check-in` | `check-in` | The monthly check-in at step 1, Balances |
 | `what-if` | `what-if` | Unfolds Scenario corner on phones (always open on desktop) |
-| `update-balances` | `accounts` | Update balances panel |
+| `update-balances` | `accounts` | The monthly check-in at step 1, Balances (the old Update balances panel now holds Debts and Dividends only) |
 | `accounts` | `accounts` | Opens the Accounts and debts list |
 | `forecast-inputs` | `forecast-inputs` | Adjust forecast |
 | `goal:<goal id>` | `goals` | Scrolls to that goal's card and glows it |
@@ -66,7 +68,8 @@ Generated from the target, never typed. Gold `.hm-link.hm-step-go`, 44px tall, e
 | `forecast-inputs` | Update your forecast › |
 | `update-balances` | Update your balances › |
 | `accounts` (open) | See your accounts › |
-| `month-update` with open | Log this month › |
+| `month-update` with open | Log this month › (opens the check-in at The month) |
+| `check-in` | Start this month's check-in › (Continue check-in › while one is part done) |
 | `month-update` without open | See this month › |
 | `settings-accounts` | Add an account › |
 | `settings-plan` | Choose the account › |
@@ -89,8 +92,7 @@ Generated from the target, never typed. Gold `.hm-link.hm-step-go`, 44px tall, e
 | Step | Target |
 |---|---|
 | Add your first account | `{page:'mydetails', section:'settings', open:'settings-accounts'}` |
-| Update this month's balances | `{page:'progress', section:'accounts', open:'update-balances'}` |
-| Log this month's cashflow | `{page:'cashflow', section:'month-update', open:'month-update'}` |
+| Do this month's check-in (replaces Update this month's balances and Log this month's cashflow; gone once every account and the month have this month's figures) | `{page:'home', open:'check-in'}` |
 | Choose where your safety net is kept | `{page:'mydetails', section:'settings', open:'settings-plan'}` |
 | Build your safety net | `{page:'cashflow', section:'safety-net'}` |
 | Look at your [goal] goal | `{page:'goals', section:'goals', open:'goal:<id>'}` |
@@ -102,5 +104,15 @@ The coach's own step (`client.insights.nextBestAction`) already honours a
 `target` field, but nothing saves a coach step yet. The follow-up adds where
 it is stored and the adviser editor, with a "Links to" dropdown: Safety net,
 What if, A goal… (then that client's goals), Forecast inputs, Update balances,
-Log this month, A lesson… (then the lessons list), Book a session, None.
+Log this month, Monthly check-in, A lesson… (then the lessons list), Book a session, None.
 Each option maps to one target above. No free text.
+
+## Monthly check-in (master list item 15, 2 Dec 2026)
+
+Built in `hub/js/wealth-os/22-check-in.js`, styles in `hub/css/wos2-checkin.css` (shared `--w-*` tokens only).
+
+- A full-screen flow in three steps: Balances, The month, Summary. Same flow for client and coach; the coach also gets the Notes box and the next step on the Summary.
+- Everything saves as it is typed, through the same saves as the old panels. `TEI.checkIn.open({step})`, `.status()`, `.close()`.
+- Entry points: Home step, Wealth hero button (reads Continue check-in while part done), Cashflow's Update this month foot link, the coach bar's Start check-in, and the old `update-balances` and `month-update` step links.
+- Pause and resume: step and active row in sessionStorage; notes draft, share-count and debt "done" marks in localStorage, keyed by client id and month.
+- Test data: `?demo=checkin` (add `coach` for the coach's view and `persist` to keep saves across a reload) in `scripts/wos-demo`.

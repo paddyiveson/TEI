@@ -340,6 +340,7 @@ window.TEI = window.TEI || {};
       bar.style.display = isAdviser ? 'flex' : 'none';
     }
     if(TEI.feedback && TEI.feedback.refresh) TEI.feedback.refresh(state.client);
+    if(TEI.checkIn) TEI.checkIn.refreshButtons();
   }
 
   function wireModeSwitch(){
@@ -799,6 +800,8 @@ window.TEI = window.TEI || {};
      handles ?client= the same way). Adviser-only: client-role sessions have
      no list to navigate between, so there is nothing to reconcile for them. */
   function onWealthOSPopState(e){
+    // Back from the monthly check-in closes it and stays where it was opened (22-check-in.js).
+    if(TEI.checkIn && TEI.checkIn.onPopState(e)) return;
     // Opening/closing the full-screen document viewer only changes the #forecast/ or #doc/ hash; that is not a client switch.
     if(TEI.forecastView && TEI.forecastView.onPopState()) return;
     // Back from a next step link returns to Home (21-step-links.js).

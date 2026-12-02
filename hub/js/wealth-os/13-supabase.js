@@ -981,17 +981,23 @@ window.TEI = window.TEI || {};
      (record_id, month_key). Both client and adviser roles call these --
      RLS (wealth_os_phase3_monthly_history.sql) already lets a client write
      their own rows, so there is no server-side month restriction to add. */
-  async function saveAccountMonth(accountId, monthKey, value, source){
+  /* carriedForward: a manual save is a confirmed figure, so it always sends
+     carried_forward false (without it the database kept the old true and the
+     "carried forward" note came back after a reload). Only the check-in's
+     Undo passes true, to put an unconfirmed figure back as it was. */
+  async function saveAccountMonth(accountId, monthKey, value, source, carriedForward){
     const row = { account_id: accountId, month_key: monthKey, value,
-      last_edited_by: source || 'adviser', last_edited_at: new Date().toISOString() };
+      last_edited_by: source || 'adviser', last_edited_at: new Date().toISOString(),
+      carried_forward: carriedForward === true };
     const { data, error } = await wo(window.teiSupabase).from('account_months')
       .upsert(row, { onConflict: 'account_id,month_key' }).select().single();
     if(error) throw error;
     return data;
   }
-  async function saveHoldingMonth(holdingId, monthKey, value, source){
+  async function saveHoldingMonth(holdingId, monthKey, value, source, carriedForward){
     const row = { holding_id: holdingId, month_key: monthKey, value,
-      last_edited_by: source || 'adviser', last_edited_at: new Date().toISOString() };
+      last_edited_by: source || 'adviser', last_edited_at: new Date().toISOString(),
+      carried_forward: carriedForward === true };
     const { data, error } = await wo(window.teiSupabase).from('holding_months')
       .upsert(row, { onConflict: 'holding_id,month_key' }).select().single();
     if(error) throw error;
