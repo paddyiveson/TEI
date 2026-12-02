@@ -961,7 +961,7 @@ window.TEI = window.TEI || {};
     if(t.closest('#ciInfoClose') || t.id === 'ciInfoSheet'){ toggleInfo(false); return; }
     const ib = t.closest('.ci-i');
     document.querySelectorAll('#ciFlow .ci-pop:not([hidden])').forEach(p=>{ if(!ib || p !== ib.parentNode.querySelector('.ci-pop')){ p.hidden = true; p.parentNode.querySelector('.ci-i').setAttribute('aria-expanded', 'false'); } });
-    if(ib){ const pop = ib.parentNode.querySelector('.ci-pop'); pop.hidden = !pop.hidden; ib.setAttribute('aria-expanded', pop.hidden ? 'false' : 'true'); return; }
+    if(ib){ const pop = ib.parentNode.querySelector('.ci-pop'); pop.hidden = !pop.hidden; ib.setAttribute('aria-expanded', pop.hidden ? 'false' : 'true'); if(!pop.hidden) placePop(pop); return; }
     const stp = t.closest('[data-step]'); if(stp && stp.closest('#ciFlow')){ setStep(stp.dataset.step); return; }
     const go = t.closest('[data-go-step]'); if(go){ setStep(go.dataset.goStep, go.dataset.goRow || null); return; }
     const same = t.closest('.ci-same'); if(same){ const r = rowByKeyAny(same.dataset.key); if(r){ commit(r, {same: true, force: true}); focusNext(same.closest('.ci-row').querySelector('.ci-in')); } return; }
@@ -1017,6 +1017,16 @@ window.TEI = window.TEI || {};
     if(!card || !phone() || !('IntersectionObserver' in window)) return;
     stripObs = new IntersectionObserver(es=>{ root.classList.toggle('show-strip', !es[0].isIntersecting); }, {root: $('ciBody'), threshold: 0});
     stripObs.observe(card);
+  }
+
+  /* The popover opens under its "i" and is shifted so it never runs off either edge of the screen. */
+  function placePop(pop){
+    pop.style.left = '0px'; pop.style.right = 'auto';
+    const r = pop.getBoundingClientRect(), W = document.documentElement.clientWidth, m = 16;
+    let dx = 0;
+    if(r.right > W - m) dx = (W - m) - r.right;
+    if(r.left + dx < m) dx = m - r.left;
+    pop.style.left = dx + 'px';
   }
 
   /* "Debts and dividends": the existing panel (15-wealth-board.js), on top of the flow. It sits in the
