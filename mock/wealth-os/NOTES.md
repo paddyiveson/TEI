@@ -116,3 +116,5 @@ Built in `hub/js/wealth-os/22-check-in.js`, styles in `hub/css/wos2-checkin.css`
 - Entry points: Home step, Wealth hero button (reads Continue check-in while part done), Cashflow's Update this month foot link, the coach bar's Start check-in, and the old `update-balances` and `month-update` step links.
 - Pause and resume: step and active row in sessionStorage; notes draft, share-count and debt "done" marks in localStorage, keyed by client id and month.
 - Test data: `?demo=checkin` (add `coach` for the coach's view and `persist` to keep saves across a reload) in `scripts/wos-demo`.
+- The coach's next step is set on the Summary (coach view) and saved to `clients.wealth_next_steps` as an entry with `source:'coach'`; the client loader reads the latest one as `insights.nextBestAction`, which Home already shows first. Link options: Monthly check-in, Safety net, What if, Forecast inputs, Book a session, or one of the client's goals.
+- Step headings can be shown in a serif italic to compare: `?serif=on` or `?serif=off` (remembered on the device).

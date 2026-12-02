@@ -394,6 +394,8 @@ window.TEI = window.TEI || {};
       coachCorner: c.coach_corner, forecastCoach: c.forecast_coach, cashflowCoach: c.cashflow_coach,
       portfolioCoach: c.portfolio_coach, weeklyFocus: c.weekly_focus, monthlyWins: c.monthly_wins,
       journeyOverrides: c.journey_overrides, wealthInsights: c.wealth_insights, wealthNextSteps: c.wealth_next_steps,
+      // The coach's own next step (set in the monthly check-in) is the latest source:'coach' entry; Home reads it as insights.nextBestAction.
+      insights: { nextBestAction: coachStepFrom(c.wealth_next_steps), milestones: [] },
       dividendHistory: c.dividend_history, investorStage: c.investor_stage, northStar: c.north_star,
 
       months, holdingsMonths, goalsMonths, contribLog, cashflowMonths, monthsMeta, holdingsMonthsMeta,
@@ -908,6 +910,19 @@ window.TEI = window.TEI || {};
      the client's last plan save. Clearing the text returns it to 'auto'. */
   const NOTE_COLUMN = {wealth:'portfolio_coach', forecast:'forecast_coach', cashflow:'cashflow_coach'};
   const NOTE_KEY = {wealth:'portfolioCoach', forecast:'forecastCoach', cashflow:'cashflowCoach'};
+  /* The coach's next step for a client lives in clients.wealth_next_steps as an entry
+     {id, text, target, source:'coach', agreedAt}; any other entries are left alone. */
+  function coachStepFrom(list){
+    const e = (Array.isArray(list) ? list : []).filter(x=> x && x.source === 'coach' && x.text).slice(-1)[0];
+    return e ? {text: e.text, target: e.target || null, agreedAt: e.agreedAt || null} : null;
+  }
+  async function saveCoachNextStep(clientId, existingList, step){
+    const keep = (Array.isArray(existingList) ? existingList : []).filter(x=> !(x && x.source === 'coach'));
+    const entry = {id: 'coach-' + Date.now(), text: String(step.text).trim(), target: step.target || null, source: 'coach', agreedAt: new Date().toISOString()};
+    const list = keep.concat([entry]);
+    await updateRow('clients', 'id', clientId, { wealth_next_steps: list });
+    return {list, step: {text: entry.text, target: entry.target, agreedAt: entry.agreedAt}};
+  }
   async function saveCoachNote(clientId, page, text, existing){
     const col = NOTE_COLUMN[page];
     if(!col) throw new Error('Unknown page for a coach note: ' + page);
@@ -1266,7 +1281,7 @@ window.TEI = window.TEI || {};
     saveAccount, deleteAccount, saveHolding, deleteHolding, saveGoal, deleteGoal,
     saveIncome, deleteIncome, saveExpense, deleteExpense,
     saveAccountMonth, saveHoldingMonth, saveGoalMonth, saveAccountDeposit, saveCashflowMonth,
-    saveWealthAsset, deleteWealthAsset, saveWealthLiability, deleteWealthLiability, saveCoachNote, NOTE_KEY, saveDividendPayment, deleteDividendPayment, saveDividendPayMonths,
+    saveWealthAsset, deleteWealthAsset, saveWealthLiability, deleteWealthLiability, saveCoachNote, saveCoachNextStep, NOTE_KEY, saveDividendPayment, deleteDividendPayment, saveDividendPayMonths,
     saveDividendHolding, deleteDividendHolding, saveCashflowSettings, saveDividendHistory, saveMonthlyWins,
     saveClientPersonal, setOnboardingComplete, importHoldingsRows, replaceHoldingsForAccount,
     saveClientSettings, setDocumentReviewStatus,

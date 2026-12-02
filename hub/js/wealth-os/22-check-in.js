@@ -225,11 +225,16 @@ window.TEI = window.TEI || {};
     const s = W().totalNetWorthSeries(c), ks = Object.keys(s).filter(k=> k < cur()).sort().slice(-11);
     const v = ks.map(k=> s[k]).concat([nw]); if(v.length < 2) return;
     const lo = Math.min.apply(null, v), hi = Math.max.apply(null, v), span = (hi - lo) || 1;
-    const xy = v.map((n, i)=> (i * 200 / (v.length - 1)).toFixed(1) + ' ' + (36 - (n - lo) / span * 30).toFixed(1));
-    $('ciFlow').querySelectorAll('.ci-spark').forEach(sv=>{
+    const y = n=> 50 - (n - lo) / span * 42;
+    const xy = v.map((n, i)=> (i * 200 / (v.length - 1)).toFixed(1) + ' ' + y(n).toFixed(1));
+    const root = $('ciFlow');
+    root.querySelectorAll('.ci-spark').forEach(sv=>{
       sv.querySelector('.ci-sl').setAttribute('d', 'M' + xy.join(' L'));
-      sv.querySelector('.ci-sa').setAttribute('d', 'M' + xy.join(' L') + ' L200 40 L0 40Z');
+      sv.querySelector('.ci-sa').setAttribute('d', 'M' + xy.join(' L') + ' L200 56 L0 56Z');
     });
+    root.querySelectorAll('.ci-spdot').forEach(d=>{ d.style.top = (y(v[v.length - 1]) / 56 * 100) + '%'; });
+    const k0 = keyYM(ks[0] || cur());
+    root.querySelectorAll('.ci-sx0').forEach(x=>{ x.textContent = MON_LONG[k0.m - 1].slice(0, 3) + ' ' + k0.y; });
   }
   let nwShown = null;
   function countTo(el, to){
@@ -246,19 +251,31 @@ window.TEI = window.TEI || {};
       if(p < 1) el._raf = requestAnimationFrame(step); else { el._v = to; el.textContent = text(to); }
     })(t0);
   }
+  function stepCounts(c){
+    const rows = buildRows(c).filter(r=> r.kind !== 'debt');
+    return {b: rows.filter(r=> info(c, r).conf).length, bt: rows.length, m: CF.filter(x=> cfInfo(c, x[0], x[2]).conf).length, mt: CF.length};
+  }
   function paintWatch(){
     const c = client(); if(!c || !S.open) return;
     const root = $('ciFlow'), nw = netWorth(c), last = lastNetWorth(c), pk = prevMonthKey(c);
-    const st = status(c), mv = movers(c)[0];
+    const st = status(c), mvs = movers(c), mv = mvs[0], sc = stepCounts(c);
     root.querySelectorAll('.ci-nw').forEach(el=> countTo(el, nw));
     paintSpark(c, nw);
     const chg = last == null ? null : nw - last;
     const txt = chg == null ? 'First check-in' : signed(Math.round(chg)) + ' since ' + monthName(pk);
-    root.querySelectorAll('.ci-chg-since').forEach(el=>{ el.textContent = txt; el.className = 'ci-chg-since ' + (chg == null ? '' : chg > 0 ? 'up' : chg < 0 ? 'dn' : ''); });
+    root.querySelectorAll('.ci-chg-since').forEach(el=>{ el.textContent = txt; el.className = 'ci-chg-since num ' + (chg == null ? '' : chg > 0 ? 'up' : chg < 0 ? 'dn' : ''); });
+    const pin = paidIn(c);
+    root.querySelectorAll('.ci-paid').forEach(el=>{ el.textContent = gbp(pin); });
+    root.querySelectorAll('.ci-mkt').forEach(el=>{ el.textContent = chg == null ? '-' : signed(Math.round(chg - pin)); el.className = 'num ci-mkt ' + (chg == null ? '' : chg - pin > 0 ? 'up' : chg - pin < 0 ? 'dn' : ''); });
     root.querySelectorAll('.ci-chg-short').forEach(el=>{ el.textContent = (chg == null ? '' : signed(Math.round(chg)) + ' · ') + st.done + ' of ' + st.total; });
     root.querySelectorAll('.ci-prog').forEach(el=>{ el.textContent = st.done + ' of ' + st.total + ' done'; });
     root.querySelectorAll('.ci-big').forEach(el=>{ el.textContent = mv ? 'Biggest move: ' + mv.n + ' ' + signed(Math.round(mv.d)) : 'No moves yet'; });
-    const bar = root.querySelector('.ci-bar i'); if(bar) bar.style.width = (st.total ? st.done / st.total * 100 : 0) + '%';
+    root.querySelectorAll('.ci-bar i, .ci-hline i').forEach(b=>{ b.style.width = (st.total ? st.done / st.total * 100 : 0) + '%'; });
+    const stepLi = (id, done, total)=>{ const li = root.querySelector('.ci-stl li[data-s="' + id + '"]'); if(!li) return; li.classList.toggle('is-done', total > 0 && done === total); li.classList.toggle('is-on', S.step === id); li.querySelector('b').textContent = done + ' of ' + total; };
+    stepLi('balances', sc.b, sc.bt); stepLi('month', sc.m, sc.mt);
+    const pl = root.querySelector('.ci-plan-line'); if(pl) pl.textContent = (c.cashflowMonths || {})[cur()] ? planLine(summaryData(c)) : 'The month is not entered yet.';
+    const ml = root.querySelector('.ci-mvl'); if(ml) ml.innerHTML = mvs.slice(0, 3).map(m=> '<li><span>' + esc(m.n) + '</span><b class="num ' + (m.d > 0 ? 'up' : 'dn') + '">' + signed(Math.round(m.d)) + '</b></li>').join('') || '<li class="is-none">Nothing has moved yet.</li>';
+    paintCmp();
   }
 
   /* ---------- row rendering ---------- */
@@ -282,7 +299,8 @@ window.TEI = window.TEI || {};
     return wrap + '<div class="ci-row' + (i.conf ? ' is-done' : '') + (isU ? ' is-units' : '') + (isCf ? ' is-cf' : '') + '" data-key="' + esc(row.key) + '">' +
       '<div class="ci-rl"><label for="' + id + '"><span class="ci-done" aria-hidden="true">' + TICK + '</span>' + esc(row.label) + '</label>' +
       (lines.length ? '<span class="ci-ib"><button type="button" class="ci-i" aria-expanded="false" aria-label="More about ' + esc(row.label) + '"><span aria-hidden="true">i</span>' + (top ? '<i class="ci-idot"></i>' : '') + '</button>' +
-        '<span class="ci-pop" role="tooltip" hidden>' + lines.map(l=> '<span>' + (l.charAt(0) === '<' ? l : esc(l)) + '</span>').join('') + '</span></span>' : '') + '</div>' +
+        '<span class="ci-pop" role="tooltip" hidden>' + lines.map(l=> '<span>' + (l.charAt(0) === '<' ? l : esc(l)) + '</span>').join('') + '</span></span>' : '') +
+      '<span class="ci-sub">' + esc(isCf ? 'Plan ' + gbp(i.planned) + (i.last != null ? ' · Last month ' + gbp(i.last) : '') : (i.last == null ? '' : 'Last month ' + (isU ? shares(i.last) : gbp(i.last)))) + '</span></div>' +
       (isCf ? '<span class="ci-col ci-plan num">' + gbp(i.planned) + '</span>' : '') +
       '<span class="ci-col ci-last num">' + esc(lastTxt) + '</span>' +
       '<div class="ci-rc"><span class="ci-box">' +
@@ -290,7 +308,7 @@ window.TEI = window.TEI || {};
       '<span class="ci-delta num" aria-live="polite"></span>' +
       '<div class="ci-act"><button type="button" class="ci-same" data-key="' + esc(row.key) + '">' + TICK + '<span>Same</span></button>' +
       '<span class="ci-rs"><span class="ci-state wl-upd-state" aria-live="polite"></span><button type="button" class="ci-undo" hidden>Undo</button></span></div>' +
-      '<p class="ci-typo" role="status" hidden></p></div>';
+      '<p class="ci-bad" role="alert" hidden></p><p class="ci-typo" role="status" hidden></p></div>';
   }
   function headHtml(c, h){
     if(h.debts) return '<p class="ci-gh"><span><i class="ci-dot" style="background:var(--w-warn)"></i>Debts</span><b class="num">' + gbp(V.debts(c).reduce((s, d)=> s + d.bal, 0)) + '</b></p>';
@@ -340,14 +358,15 @@ window.TEI = window.TEI || {};
   /* The action cell shows Same until the row has a state (Saving, Saved, Not saved) or an Undo. */
   function syncAct(el){
     const st = el.querySelector('.ci-state'), un = el.querySelector('.ci-undo');
-    el.classList.toggle('has-state', !!(st.textContent.trim() || st.querySelector('button')) || !un.hidden);
+    el.classList.toggle('has-state', !!st.textContent.trim() || !un.hidden);
   }
   function setState(row, kind, text){
     const el = $('ciFlow').querySelector('.ci-row[data-key="' + CSS.escape(row.key) + '"] .ci-state'); if(!el) return;
     el.className = 'ci-state wl-upd-state' + (kind ? ' ' + kind : '');
-    if(kind === 'bad'){ el.innerHTML = '<button type="button" class="ci-retry" data-key="' + esc(row.key) + '">' + esc(text) + '</button>'; }
-    else el.textContent = text || '';
-    syncAct(el.closest('.ci-row'));
+    const rowEl = el.closest('.ci-row'), bad = rowEl.querySelector('.ci-bad');
+    if(kind === 'bad'){ el.textContent = ''; bad.innerHTML = '<button type="button" class="ci-retry" data-key="' + esc(row.key) + '">' + esc(text) + '</button>'; bad.hidden = false; }
+    else { el.textContent = text || ''; bad.hidden = true; bad.textContent = ''; }
+    syncAct(rowEl);
   }
 
   /* ---------- saving one row ---------- */
@@ -449,14 +468,21 @@ window.TEI = window.TEI || {};
 
   /* ---------- views ---------- */
   function railHtml(){
-    const c = client();
     return '<ol class="ci-rail" aria-label="Steps">' + STEPS.map(([id, name], n)=>
       '<li><button type="button" class="ci-stp" data-step="' + id + '"' + (S.step === id ? ' aria-current="step"' : '') + '><i class="num">' + (n + 1) + '</i><span>' + name + '</span></button></li>').join('') + '</ol>';
   }
-  function watchHtml(c){
+  function watchHtml(c, coach){
     return '<div class="ci-watch" aria-label="Where this month stands"><p class="ci-mo">' + esc(monthTitle(cur())) + '</p>' +
-      '<p class="ci-nwrow"><span class="ci-nw num fig" data-to="0">£0</span></p>' + '<svg class="ci-spark" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true"><path class="ci-sa" d=""/><path class="ci-sl" d=""/></svg>' +
-      '<p class="ci-chg-since num"></p><p class="ci-prog"></p><span class="ci-bar" aria-hidden="true"><i></i></span><p class="ci-big"></p></div>';
+      '<p class="ci-nwrow"><span class="ci-nw num fig" data-to="0">£0</span></p>' +
+      '<div class="ci-sparkwrap"><svg class="ci-spark" viewBox="0 0 200 56" preserveAspectRatio="none" aria-hidden="true"><path class="ci-sa" d=""/><path class="ci-sl" d=""/></svg><i class="ci-spdot"></i></div>' +
+      '<div class="ci-sparkx" aria-hidden="true"><span class="ci-sx0"></span><span>Now</span></div>' +
+      '<p class="ci-chg-since num"></p>' +
+      '<div class="ci-split"><div><b class="num ci-paid"></b><span>paid in</span></div><div><b class="num ci-mkt"></b><span>market movement</span></div></div>' +
+      '<p class="ci-prog"></p><span class="ci-bar" aria-hidden="true"><i></i></span>' +
+      '<ul class="ci-stl"><li data-s="balances"><span>Balances</span><b class="num"></b></li><li data-s="month"><span>The month</span><b class="num"></b></li></ul>' +
+      '<p class="ci-plan-line"></p>' +
+      '<div class="ci-mvw"><p class="ci-lab">Biggest moves</p><ul class="ci-mvl"></ul></div><p class="ci-big"></p>' +
+      (coach ? notesHtml('ciNotesSide') : '') + '</div>';
   }
   function notesHtml(id, grown){
     return '<div class="ci-notes' + (grown ? ' is-wide' : '') + '"><div class="ci-nh"><label for="' + id + '">Notes</label><span class="ci-ds" aria-live="polite"></span></div>' +
@@ -473,12 +499,14 @@ window.TEI = window.TEI || {};
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'ciTitle');
     el.innerHTML = '<header class="ci-top"><h2 id="ciTitle" class="ci-title">Monthly check-in</h2><div class="ci-railwrap"></div>' +
       '<div class="ci-acts"><button type="button" class="ci-notesbtn" id="ciNotesBtn" hidden>Notes</button>' +
-      '<button type="button" class="ci-x" id="ciClose" aria-label="Close the check-in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg></button></div></header>' +
+      '<button type="button" class="ci-x" id="ciClose" aria-label="Close the check-in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg></button></div><span class="ci-hline" aria-hidden="true"><i></i></span></header>' +
       '<div class="ci-strip"><span class="ci-nw num fig" data-to="0">£0</span><span class="ci-chg-short num"></span></div>' +
       '<div class="ci-body" id="ciBody"><aside class="ci-side"><div class="ci-sidein"></div></aside><main class="ci-main" id="ciMain"></main></div>' +
       '<footer class="ci-foot"><div class="ci-footin"><span class="ci-fl"></span><span class="ci-err" role="alert" hidden></span><button type="button" class="hm-btn hm-btn-primary ci-next" id="ciNext"></button></div></footer>' +
       '<div class="ci-sheet" id="ciSheet" hidden><div class="ci-sheetin" role="dialog" aria-label="Meeting notes"><div class="ci-sh-h"><b>Notes</b><button type="button" class="ci-x" id="ciSheetClose" aria-label="Close the notes">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg></button></div><div class="ci-sheetbody"></div></div></div>';
+    const sc = document.createElement('div'); sc.id = 'ciScrim'; sc.className = 'ci-scrim'; sc.hidden = true;
+    $('clientApp').appendChild(sc);
     $('clientApp').appendChild(el);
     el.addEventListener('click', onClick);
     el.addEventListener('keydown', onKey);
@@ -494,7 +522,8 @@ window.TEI = window.TEI || {};
     el.querySelector('.ci-railwrap').innerHTML = railHtml();
     const coach = isCoach(c);
     const sidein = el.querySelector('.ci-sidein');
-    sidein.innerHTML = watchHtml(c) + (coach ? notesHtml('ciNotesSide') : '');
+    sidein.innerHTML = watchHtml(c, coach);
+    el.dataset.view = S.step;
     $('ciNotesBtn').hidden = !coach;
     el.querySelector('.ci-sheetbody').innerHTML = coach ? notesHtml('ciNotesSheet') : '';
     el.classList.toggle('is-coach', coach);
@@ -542,11 +571,24 @@ window.TEI = window.TEI || {};
   function monthHtml(c){
     const rows = cfRows(c), i = cfValues(c), u = i.th - i.es - i.li - i.we;
     const inc = mainIncome(c);
-    return '<h2 class="ci-h">The month</h2><p class="ci-intro">How the month went. Each figure saves as you go.</p><div class="ci-colhead is-cf" aria-hidden="true"><span></span><span>Plan</span><span>Last month</span><span>This month</span><span>Difference</span><span></span></div><div class="ci-list is-cf"><div class="ci-grp">' + rows.map(r=> rowHtml(c, r)).join('') + '</div></div>' +
-      '<p class="ci-calc"><span>Not yet allocated</span><b class="num" id="ciUnalloc">' + gbp(u) + '</b></p>' +
-      '<details class="ci-pay"' + (S.payOpen ? ' open' : '') + '><summary>Pay has changed</summary>' + (inc
-        ? '<div class="ci-payrow"><label for="ciPayIn">Take-home pay a month</label><span class="ci-box"><span class="ci-cur" aria-hidden="true">£</span><input class="ci-payin" id="ciPayIn" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="' + esc(showAmount(Math.round(TEI.calc.toMonthlyAmount(inc.amount, inc.frequency)), 0)) + '"></span><em class="ci-state wl-upd-state" id="ciPayState" aria-live="polite"></em></div><p class="ci-note">This is the standing figure the plan uses. Nothing else from Settings comes in here.</p>'
-        : '<p class="ci-note">No pay is set up yet. Add it in Settings, under Plan.</p>') + '</details>';
+    return '<h2 class="ci-h">The month</h2><p class="ci-intro">How the month went. Each figure saves as you go.</p>' +
+      '<div class="ci-colhead is-cf" aria-hidden="true"><span></span><span>Plan</span><span>Last month</span><span>This month</span><span>Difference</span><span></span></div>' +
+      '<div class="ci-list is-cf"><div class="ci-grp">' + rows.map(r=> rowHtml(c, r)).join('') + '</div></div>' +
+      '<div class="ci-two"><section class="ci-card"><h3 class="ci-ch">How the month compares</h3><div class="ci-cmp" id="ciCmp"></div></section>' +
+      '<div class="ci-stack"><section class="ci-card ci-calc"><span>Not yet allocated</span><b class="num" id="ciUnalloc">' + gbp(u) + '</b></section>' +
+      '<details class="ci-card ci-pay"' + (S.payOpen ? ' open' : '') + '><summary>Pay has changed</summary>' + (inc
+        ? '<div class="ci-payrow"><label for="ciPayIn">Take-home pay a month</label><span class="ci-box"><input class="ci-payin" id="ciPayIn" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="' + esc(showAmount(Math.round(TEI.calc.toMonthlyAmount(inc.amount, inc.frequency)), 0)) + '"></span><em class="ci-state wl-upd-state" id="ciPayState" aria-live="polite"></em></div><p class="ci-note">This is the standing figure the plan uses. Nothing else from Settings comes in here.</p>'
+        : '<p class="ci-note">No pay is set up yet. Add it in Settings, under Plan.</p>') + '</details></div></div>';
+  }
+  /* Planned against this month, one thin bar a figure: updates as you type. */
+  function paintCmp(){
+    const box = $('ciCmp'); if(!box) return;
+    const c = client();
+    box.innerHTML = CF.map(([code, label, field])=>{
+      const i = cfInfo(c, code, field), v = S.cfp['c:' + code] != null ? S.cfp['c:' + code] : (i.conf ? i.saved : i.prefill);
+      const max = Math.max(i.planned, v, 1) * 1.08;
+      return '<div class="ci-cm"><span class="ci-cn">' + label + '</span><span class="ci-ct"><i class="ci-cf" style="width:' + (v / max * 100) + '%"></i><u class="ci-cp" style="left:' + (i.planned / max * 100) + '%" title="Plan ' + gbp(i.planned) + '"></u></span><b class="num">' + gbp(v) + '</b></div>';
+    }).join('') + '<p class="ci-note">The line marks the plan.</p>';
   }
   function unalloc(){
     const c = client(), el = $('ciUnalloc'); if(!el) return;
@@ -586,27 +628,70 @@ window.TEI = window.TEI || {};
     }
     return out;
   }
+  /* The coach's next step: a link target and a line of text (saved to the client's next steps on Finish). */
+  function nextOptions(c){
+    const o = [['', 'None'], ['check-in', 'Monthly check-in'], ['safety-net', 'Safety net'], ['what-if', 'What if'], ['forecast-inputs', 'Forecast inputs'], ['book', 'Book a session']];
+    (c.goals || []).filter(g=> g.status !== 'completed').forEach(g=> o.push(['goal:' + g.id, 'Goal: ' + g.name]));
+    return o;
+  }
+  const NEXT_TARGET = {
+    'check-in': {page: 'home', open: 'check-in'}, 'safety-net': {page: 'cashflow', section: 'safety-net'},
+    'what-if': {page: 'cashflow', section: 'what-if', open: 'what-if'}, 'forecast-inputs': {page: 'planning', section: 'forecast-inputs', open: 'forecast-inputs'},
+    'book': {page: 'book'}
+  };
+  function targetOf(v){ if(!v) return null; if(v.indexOf('goal:') === 0) return {page: 'goals', section: 'goals', open: v}; return NEXT_TARGET[v] || null; }
+  function optionOf(t){
+    if(!t) return '';
+    if(t.open && String(t.open).indexOf('goal:') === 0) return t.open;
+    return Object.keys(NEXT_TARGET).find(k=> JSON.stringify(NEXT_TARGET[k]) === JSON.stringify({page: t.page, section: t.section, open: t.open}) || (k === 'book' && t.page === 'book') || (k === 'check-in' && t.open === 'check-in')) || '';
+  }
+  function nextStepHtml(c){
+    const cur0 = (c.insights && c.insights.nextBestAction) || {};
+    const opt = optionOf(cur0.target);
+    return '<section class="ci-card ci-span2"><h3 class="ci-ch">Next step</h3><div class="ci-ns"><label class="ci-nsl"><span>Links to</span><select id="ciNsLink">' +
+      nextOptions(c).map(o=> '<option value="' + esc(o[0]) + '"' + (o[0] === opt ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select></label>' +
+      '<label class="ci-nsl ci-nst"><span>The step</span><input id="ciNsText" type="text" maxlength="200" autocomplete="off" value="' + esc(cur0.text || '') + '" placeholder="One line the client can act on"></label></div></section>';
+  }
+  async function saveNextStep(c){
+    const text = ($('ciNsText') || {value: ''}).value.trim(); if(!text) return;
+    const target = targetOf(($('ciNsLink') || {value: ''}).value);
+    const now = (c.insights && c.insights.nextBestAction) || {};
+    if(now.text === text && JSON.stringify(now.target || null) === JSON.stringify(target)) return;
+    const r = await TEI.wealthOS.saveCoachNextStep(c.meta.clientId, c.wealthNextSteps, {text, target});
+    c.wealthNextSteps = r.list; c.insights = Object.assign({}, c.insights, {nextBestAction: r.step});
+  }
   function summaryHtml(c){
     const d = summaryData(c), coach = isCoach(c), fn = (c.personal && c.personal.firstName) || 'the client';
     const nb = t=> '<span class="ci-nb">' + esc(t) + '</span>';
-    const changeLine = d.chg == null ? 'This is the first month with figures, so there is no change to show yet.'
-      : 'Change since ' + monthName(d.pk) + ': ' + nb(signed(Math.round(d.chg))) + ' (' + nb(gbp(d.pin)) + ' paid in, ' + nb(signed(Math.round(d.chg - d.pin)).replace(/^\+/, '')) + ' from market movement).';
-    const miss = missingLines(c);
-    let h = '<h2 class="ci-h">Summary</h2><section class="ci-sec"><h3>Where things stand</h3><p class="ci-bignum num fig">' + gbp(d.nw) + '</p><p class="ci-sum-chg">' + changeLine + '</p></section>';
-    h += '<section class="ci-sec"><h3>What moved most</h3>' + (d.mv.length ? '<ul class="ci-mv">' + d.mv.map(m=> '<li><span>' + esc(m.n) + '</span><b class="num ' + (m.d > 0 ? 'up' : 'dn') + '">' + signed(Math.round(m.d)) + '</b></li>').join('') + '</ul>' : '<p class="ci-note">Nothing has moved yet.</p>') + '</section>';
-    h += '<section class="ci-sec"><h3>The month</h3><p>' + esc(planLine(d)) + '</p></section>';
-    h += '<section class="ci-sec"><h3>Still to add</h3>' + (miss.length ? '<ul class="ci-miss">' + miss.map(m=>
-      '<li>' + esc(m.t) + (m.earlier ? ' <button type="button" class="ci-link" data-earlier>Add it in Settings ›</button>' : m.step ? ' <button type="button" class="ci-link" data-go-step="' + m.step + '"' + (m.key ? ' data-go-row="' + esc(m.key) + '"' : '') + '>Go to it ›</button>' : '') + '</li>').join('') + '</ul>' : '<p class="ci-note">Nothing is missing.</p>') + '</section>';
+    const miss = missingLines(c), mk = d.chg == null ? null : d.chg - d.pin;
+    const cls = n=> n > 0 ? 'up' : n < 0 ? 'dn' : '';
+    const tag = (v, p)=> { const x = Math.round(v - p); return x === 0 ? 'On plan' : gbp(Math.abs(x)) + (x > 0 ? ' over plan' : ' under plan'); };
+    let h = '<h2 class="ci-h">Summary</h2><div class="ci-grid">';
+    h += '<section class="ci-card"><h3 class="ci-ch">Where things stand</h3><p class="ci-bignum num fig">' + gbp(d.nw) + '</p>' +
+      (d.chg == null ? '<p class="ci-note">This is the first month with figures, so there is no change to show yet.</p>'
+        : '<p class="ci-sum-chg">Change since ' + monthName(d.pk) + ': ' + nb(signed(Math.round(d.chg))) + '</p><div class="ci-split is-card"><div><b class="num">' + gbp(d.pin) + '</b><span>paid in</span></div><div><b class="num ' + cls(mk) + '">' + signed(Math.round(mk)) + '</b><span>from market movement</span></div></div>') + '</section>';
+    h += '<section class="ci-card"><h3 class="ci-ch">What moved most</h3>' + (d.mv.length ? '<ul class="ci-mv">' + d.mv.map(m=> '<li><span>' + esc(m.n) + '</span><b class="num ' + (m.d > 0 ? 'up' : 'dn') + '">' + signed(Math.round(m.d)) + '</b></li>').join('') + '</ul>' : '<p class="ci-note">Nothing has moved yet.</p>') + '</section>';
+    h += '<section class="ci-card"><h3 class="ci-ch">The month</h3>' + (d.logged
+      ? '<ul class="ci-mv"><li><span>Take-home</span><b class="num">' + gbp(d.cf.takeHome) + '</b></li><li><span>Spending</span><b class="num">' + gbp(d.cf.essentials + d.cf.lifestyle) + ' <small>' + esc(tag(d.cf.essentials + d.cf.lifestyle, d.pl.essentials + d.pl.lifestyle)) + '</small></b></li><li><span>Wealth building</span><b class="num">' + gbp(d.cf.wealthBuilding) + ' <small>' + esc(tag(d.cf.wealthBuilding, d.pl.wealthBuilding)) + '</small></b></li></ul><p class="ci-note">' + esc(planLine(d)) + '</p>'
+      : '<p class="ci-note">No figures for this month yet.</p>') + '</section>';
+    h += '<section class="ci-card"><h3 class="ci-ch">Still to add</h3>' + (miss.length ? '<ul class="ci-miss">' + miss.map(m=>
+      '<li><span>' + esc(m.t) + '</span>' + (m.earlier ? '<button type="button" class="ci-link" data-earlier>Earlier months ›</button>' : m.step ? '<button type="button" class="ci-link" data-go-step="' + m.step + '"' + (m.key ? ' data-go-row="' + esc(m.key) + '"' : '') + '>Go to it ›</button>' : '') + '</li>').join('') + '</ul>' : '<p class="ci-note">Nothing is missing.</p>') + '</section>';
     if(coach){
-      h += '<section class="ci-sec ci-sec-notes"><h3>Meeting notes</h3>' + notesHtml('ciNotesSum', true) + '</section>';
-      h += '<section class="ci-sec"><h3>Next step</h3><p><button type="button" class="ci-link" data-next-step>Set the next step in the Adviser workspace ›</button></p></section>';
-      h += '<label class="ci-share"><input type="checkbox" id="ciShare"' + (S.shareNotes ? ' checked' : '') + '> <span>Share these notes with ' + esc(fn) + '</span></label>';
+      h += '<section class="ci-card ci-span2 ci-sec-notes"><h3 class="ci-ch">Meeting notes</h3>' + notesHtml('ciNotesSum', true) +
+        '<label class="ci-share"><input type="checkbox" id="ciShare"' + (S.shareNotes ? ' checked' : '') + '> <span>Share these notes with ' + esc(fn) + '</span></label>' +
+        '<p class="ci-note ci-sharenote" id="ciShareNote"></p></section>';
+      h += nextStepHtml(c);
     }
-    h += '<p class="ci-legal">' + esc(NOT_ADVICE) + '</p>';
-    return h;
+    return h + '</div><p class="ci-legal">' + esc(NOT_ADVICE) + '</p>';
+  }
+  function shareNote(fn){
+    const n = $('ciShareNote'); if(!n) return;
+    n.textContent = S.shareNotes ? 'Will be added to ' + fn + "'s Library as \"Meeting notes, " + today() + '".' : 'Kept as a private draft on this device. Not shared.';
   }
   function wireSummary(c){
-    const sh = $('ciShare'); if(sh) sh.onchange = ()=>{ S.shareNotes = sh.checked; };
+    const fn = (c.personal && c.personal.firstName) || 'the client';
+    const sh = $('ciShare'); if(sh) sh.onchange = ()=>{ S.shareNotes = sh.checked; shareNote(fn); };
+    shareNote(fn);
   }
 
   /* ---------- notes (coach) ---------- */
@@ -692,7 +777,7 @@ window.TEI = window.TEI || {};
       else delete pv[row.key];
       delete S.last[row.key];
       paintRow(row, isNaN(v) ? null : v);
-      if(row.kind === 'cf') unalloc(); else paintWatch();
+      if(row.kind === 'cf'){ unalloc(); paintCmp(); } else paintWatch();
       setState(row, '', '');
     }
   }
@@ -722,7 +807,7 @@ window.TEI = window.TEI || {};
       if(el) el.textContent = 'Planned ' + gbp(i.planned) + (i.last != null ? ' · Last month ' + gbp(i.last) : '');
       paintRow(r);
     });
-    unalloc();
+    unalloc(); paintCmp();
   }
   function onKey(e){
     const t = e.target;
@@ -774,6 +859,10 @@ window.TEI = window.TEI || {};
         if(TEI.app && TEI.app.showToast) TEI.app.showToast('Meeting notes added to ' + ((c.personal && c.personal.firstName) || 'the client') + "'s library");
       } else if(TEI.app && TEI.app.showToast){ TEI.app.showToast('Notes kept on this device. Not shared.'); }
     }
+    if(isCoach(c)){
+      try{ await saveNextStep(c); }
+      catch(e){ console.error('Wealth OS: check-in next step not saved', e); err.textContent = 'The next step did not save. Try again.'; err.hidden = false; btn.disabled = false; btn.textContent = 'Finish'; return; }
+    }
     ssDel(skey('pos')); S.snap = null; S.undo = {}; S.shareNotes = true;
     close(true);
   }
@@ -824,6 +913,8 @@ window.TEI = window.TEI || {};
     const top = el.querySelector('.ci-top'), strip = el.querySelector('.ci-strip');
     const tb = top ? top.offsetHeight : 0, sb = strip && strip.offsetParent ? strip.offsetHeight : 0;
     el.style.setProperty('--ci-top', (tb + sb) + 'px');
+    const fb = el.querySelector('.ci-foot');
+    el.style.setProperty('--ci-hf', (tb + (fb ? fb.offsetHeight : 0)) + 'px');
   }
 
   /* ---------- open and close ---------- */
@@ -838,7 +929,7 @@ window.TEI = window.TEI || {};
     if(!S.snap) S.snap = true;
     baseline(c);
     S.open = true; S.step = step; S.rowKey = row; S.prev = {}; S.cfp = {}; S.last = {};
-    const el = $('ciFlow'); el.hidden = false;
+    const el = $('ciFlow'); el.hidden = false; $('ciScrim').hidden = false;
     document.documentElement.classList.add('ci-lock');
     // Opened from a step link: that link already has its own history entry (21-step-links.js), whose Back
     // closes the flow and returns to Home. Otherwise the flow takes one entry, so Back closes it.
@@ -861,6 +952,7 @@ window.TEI = window.TEI || {};
     flushDraft(); if(!fromFinish) saveProgress();
     S.open = false; S.notesOpen = false;
     const el = $('ciFlow'); if(el) el.hidden = true;
+    const scr = $('ciScrim'); if(scr) scr.hidden = true;
     document.documentElement.classList.remove('ci-lock');
     const wasHist = S.hist; S.hist = false;
     // A link opened it with ?focus=check-in: take that off the address so a reload does not reopen it.
