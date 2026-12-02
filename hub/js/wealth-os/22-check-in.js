@@ -262,29 +262,34 @@ window.TEI = window.TEI || {};
   }
 
   /* ---------- row rendering ---------- */
+  const TICK = '<svg class="ci-tk" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>';
+  /* The extra detail behind a row's "i": last month, price per share, an engine top-up. Never under the name. */
+  function infoLines(c, row, i){
+    const L = [];
+    if(row.kind === 'cf'){ L.push('Planned ' + gbp(i.planned)); if(i.last != null) L.push('Last month ' + gbp(i.last)); return L; }
+    if(i.last != null) L.push('Last month ' + (row.kind === 'units' ? shares(i.last) : gbp(i.last)));
+    if(row.kind === 'units') L.push('<span class="ci-auto"></span>');
+    if(row.kind === 'acct' && i.top) L.push('<b class="ci-topline">Includes ' + gbp(i.top.amount) + ' added on ' + longDay(i.top.date) + '</b>');
+    return L;
+  }
   function rowHtml(c, row){
     const i = infoOf(c, row), id = 'ci-in-' + row.key.replace(/[^a-z0-9]/gi, '');
     const isU = row.kind === 'units', isCf = row.kind === 'cf';
-    let lab = '', sub = '', val = i.prefill, suffix = '';
-    if(row.kind === 'cf'){
-      lab = 'Planned ' + gbp(i.planned) + (i.last != null ? ' · Last month ' + gbp(i.last) : '');
-    } else if(isU){
-      lab = i.last != null ? 'Last month ' + shares(i.last) : '';
-      suffix = '<span class="ci-sfx" aria-hidden="true">shares</span>';
-    } else {
-      lab = i.last != null ? 'Last month ' + gbp(i.last) : '';
-    }
-    if(row.kind === 'acct' && i.top) sub = 'Includes ' + gbp(i.top.amount) + ' added on ' + longDay(i.top.date);
+    const val = i.prefill, suffix = isU ? '<span class="ci-sfx" aria-hidden="true">shares</span>' : '';
+    const lines = infoLines(c, row, i), top = row.kind === 'acct' && i.top;
+    const lastTxt = i.last == null ? '' : isU ? shares(i.last) : gbp(i.last);
     const wrap = row.head && !isCf ? headHtml(c, row.head) : '';
-    return wrap + '<div class="ci-row' + (i.conf ? ' is-done' : '') + (isU ? ' is-units' : '') + '" data-key="' + esc(row.key) + '">' +
-      '<div class="ci-rl"><label for="' + id + '"><span class="ci-done" aria-hidden="true"><svg class="ci-tk" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span>' + esc(row.label) + '</label>' +
-      (lab ? '<small class="ci-last">' + esc(lab) + '</small>' : '') +
-      (sub ? '<small class="ci-inc">' + esc(sub) + '</small>' : '') +
-      (isU ? '<small class="ci-auto"></small>' : '') + '</div>' +
-      '<div class="ci-rc"><span class="ci-box">' + (isCf || !isU ? '<span class="ci-cur" aria-hidden="true">£</span>' : '') +
-      '<input class="ci-in" id="' + id + '" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" autocapitalize="off" spellcheck="false" data-key="' + esc(row.key) + '" value="' + esc(showAmount(val, isU ? 4 : 2)) + '">' + suffix + '</span>' +
-      '<button type="button" class="ci-same" data-key="' + esc(row.key) + '"><svg class="ci-tk" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg><span>Same</span></button></div>' +
-      '<div class="ci-rs"><span class="ci-delta num" aria-live="polite"></span><span class="ci-state wl-upd-state" aria-live="polite"></span><button type="button" class="ci-undo" hidden>Undo</button></div>' +
+    return wrap + '<div class="ci-row' + (i.conf ? ' is-done' : '') + (isU ? ' is-units' : '') + (isCf ? ' is-cf' : '') + '" data-key="' + esc(row.key) + '">' +
+      '<div class="ci-rl"><label for="' + id + '"><span class="ci-done" aria-hidden="true">' + TICK + '</span>' + esc(row.label) + '</label>' +
+      (lines.length ? '<span class="ci-ib"><button type="button" class="ci-i" aria-expanded="false" aria-label="More about ' + esc(row.label) + '"><span aria-hidden="true">i</span>' + (top ? '<i class="ci-idot"></i>' : '') + '</button>' +
+        '<span class="ci-pop" role="tooltip" hidden>' + lines.map(l=> '<span>' + (l.charAt(0) === '<' ? l : esc(l)) + '</span>').join('') + '</span></span>' : '') + '</div>' +
+      (isCf ? '<span class="ci-col ci-plan num">' + gbp(i.planned) + '</span>' : '') +
+      '<span class="ci-col ci-last num">' + esc(lastTxt) + '</span>' +
+      '<div class="ci-rc"><span class="ci-box">' +
+      '<input class="ci-in" id="' + id + '" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" autocapitalize="off" spellcheck="false" data-key="' + esc(row.key) + '" value="' + esc(showAmount(val, isU ? 4 : 2)) + '">' + suffix + '</span></div>' +
+      '<span class="ci-delta num" aria-live="polite"></span>' +
+      '<div class="ci-act"><button type="button" class="ci-same" data-key="' + esc(row.key) + '">' + TICK + '<span>Same</span></button>' +
+      '<span class="ci-rs"><span class="ci-state wl-upd-state" aria-live="polite"></span><button type="button" class="ci-undo" hidden>Undo</button></span></div>' +
       '<p class="ci-typo" role="status" hidden></p></div>';
   }
   function headHtml(c, h){
@@ -323,19 +328,26 @@ window.TEI = window.TEI || {};
     if(show) typo.textContent = 'Is that right? Last month was ' + (row.kind === 'units' ? shares(base) : gbp(base)) + '.';
     el.classList.toggle('is-done', i.conf && typed == null);
     if(row.kind === 'units'){
-      const h = holdingOf(c, row.id), ps = i.ps, auto = el.querySelector('.ci-auto'), n = typed != null && !isNaN(typed) ? typed : (Number(h.units) || 0);
+      const h = holdingOf(c, row.id), ps = i.ps, auto = el.querySelector('.ci-auto') || document.createElement('i'), n = typed != null && !isNaN(typed) ? typed : (Number(h.units) || 0);
       auto.textContent = ps ? 'Priced automatically · ' + gbp2(ps) + ' a share · ' + gbp(n * ps) : 'Priced automatically · price to follow';
     }
     const undo = el.querySelector('.ci-undo');
     undo.hidden = !(S.undo && S.undo[row.key]);
+    syncAct(el);
     // Total next to the account name.
     el.parentNode.querySelectorAll('.ci-gh b[data-acc]').forEach(b=>{ b.textContent = gbp(accountValue(c, b.dataset.acc)); });
+  }
+  /* The action cell shows Same until the row has a state (Saving, Saved, Not saved) or an Undo. */
+  function syncAct(el){
+    const st = el.querySelector('.ci-state'), un = el.querySelector('.ci-undo');
+    el.classList.toggle('has-state', !!(st.textContent.trim() || st.querySelector('button')) || !un.hidden);
   }
   function setState(row, kind, text){
     const el = $('ciFlow').querySelector('.ci-row[data-key="' + CSS.escape(row.key) + '"] .ci-state'); if(!el) return;
     el.className = 'ci-state wl-upd-state' + (kind ? ' ' + kind : '');
     if(kind === 'bad'){ el.innerHTML = '<button type="button" class="ci-retry" data-key="' + esc(row.key) + '">' + esc(text) + '</button>'; }
     else el.textContent = text || '';
+    syncAct(el.closest('.ci-row'));
   }
 
   /* ---------- saving one row ---------- */
@@ -455,9 +467,9 @@ window.TEI = window.TEI || {};
     if(el) return el;
     el = document.createElement('div');
     el.id = 'ciFlow'; el.className = 'ci'; el.hidden = true;
-    // Two looks for the same structure, until the design language is chosen: quiet (default) and soft.
-    const lk = new URLSearchParams(location.search).get('look') || lsGet('tei-ci-look') || 'quiet';
-    el.dataset.look = lk === 'soft' ? 'soft' : 'quiet'; if(new URLSearchParams(location.search).get('look')) lsSet('tei-ci-look', el.dataset.look);
+    // Step headings in the house sans (default) or a serif italic, to compare: ?serif=on|off, remembered on the device.
+    const sf = new URLSearchParams(location.search).get('serif'); if(sf) lsSet('tei-ci-serif', sf === 'on' ? 'on' : 'off');
+    el.dataset.serif = lsGet('tei-ci-serif') === 'on' ? 'on' : 'off';
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'ciTitle');
     el.innerHTML = '<header class="ci-top"><h2 id="ciTitle" class="ci-title">Monthly check-in</h2><div class="ci-railwrap"></div>' +
       '<div class="ci-acts"><button type="button" class="ci-notesbtn" id="ciNotesBtn" hidden>Notes</button>' +
@@ -513,7 +525,8 @@ window.TEI = window.TEI || {};
     const rows = S.rows;
     const priced = rows.some(r=> r.kind === 'units') ? '<p class="ci-note">' + esc(TEI.calc.usPricesAsOfText(c)) + '</p>' : '';
     if(!rows.length) return '<p class="ci-intro">No accounts yet. Add them in Settings, under Accounts.</p>';
-    let h = '<p class="ci-intro">Type each balance from the provider. Each one saves as you go.</p>' + priced + '<div class="ci-list">';
+    let h = '<h2 class="ci-h">Balances</h2><p class="ci-intro">Type each balance from the provider. Each one saves as you go.</p>' + priced +
+      '<div class="ci-colhead" aria-hidden="true"><span></span><span>Last month</span><span>This month</span><span>Change</span><span></span></div><div class="ci-list">';
     let open = false;
     rows.forEach(r=>{
       if(r.head){ if(open) h += '</div>'; h += '<div class="ci-grp">'; open = true; }
@@ -529,7 +542,7 @@ window.TEI = window.TEI || {};
   function monthHtml(c){
     const rows = cfRows(c), i = cfValues(c), u = i.th - i.es - i.li - i.we;
     const inc = mainIncome(c);
-    return '<p class="ci-intro">How the month went. Each figure saves as you go.</p><div class="ci-list"><div class="ci-grp">' + rows.map(r=> rowHtml(c, r)).join('') + '</div></div>' +
+    return '<h2 class="ci-h">The month</h2><p class="ci-intro">How the month went. Each figure saves as you go.</p><div class="ci-colhead is-cf" aria-hidden="true"><span></span><span>Plan</span><span>Last month</span><span>This month</span><span>Difference</span><span></span></div><div class="ci-list is-cf"><div class="ci-grp">' + rows.map(r=> rowHtml(c, r)).join('') + '</div></div>' +
       '<p class="ci-calc"><span>Not yet allocated</span><b class="num" id="ciUnalloc">' + gbp(u) + '</b></p>' +
       '<details class="ci-pay"' + (S.payOpen ? ' open' : '') + '><summary>Pay has changed</summary>' + (inc
         ? '<div class="ci-payrow"><label for="ciPayIn">Take-home pay a month</label><span class="ci-box"><span class="ci-cur" aria-hidden="true">£</span><input class="ci-payin" id="ciPayIn" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="' + esc(showAmount(Math.round(TEI.calc.toMonthlyAmount(inc.amount, inc.frequency)), 0)) + '"></span><em class="ci-state wl-upd-state" id="ciPayState" aria-live="polite"></em></div><p class="ci-note">This is the standing figure the plan uses. Nothing else from Settings comes in here.</p>'
@@ -579,7 +592,7 @@ window.TEI = window.TEI || {};
     const changeLine = d.chg == null ? 'This is the first month with figures, so there is no change to show yet.'
       : 'Change since ' + monthName(d.pk) + ': ' + nb(signed(Math.round(d.chg))) + ' (' + nb(gbp(d.pin)) + ' paid in, ' + nb(signed(Math.round(d.chg - d.pin)).replace(/^\+/, '')) + ' from market movement).';
     const miss = missingLines(c);
-    let h = '<section class="ci-sec"><h3>Where things stand</h3><p class="ci-bignum num fig">' + gbp(d.nw) + '</p><p class="ci-sum-chg">' + changeLine + '</p></section>';
+    let h = '<h2 class="ci-h">Summary</h2><section class="ci-sec"><h3>Where things stand</h3><p class="ci-bignum num fig">' + gbp(d.nw) + '</p><p class="ci-sum-chg">' + changeLine + '</p></section>';
     h += '<section class="ci-sec"><h3>What moved most</h3>' + (d.mv.length ? '<ul class="ci-mv">' + d.mv.map(m=> '<li><span>' + esc(m.n) + '</span><b class="num ' + (m.d > 0 ? 'up' : 'dn') + '">' + signed(Math.round(m.d)) + '</b></li>').join('') + '</ul>' : '<p class="ci-note">Nothing has moved yet.</p>') + '</section>';
     h += '<section class="ci-sec"><h3>The month</h3><p>' + esc(planLine(d)) + '</p></section>';
     h += '<section class="ci-sec"><h3>Still to add</h3>' + (miss.length ? '<ul class="ci-miss">' + miss.map(m=>
@@ -721,7 +734,7 @@ window.TEI = window.TEI || {};
       return;
     }
     if(e.key === 'Enter' && t.id === 'ciPayIn'){ e.preventDefault(); savePay(); return; }
-    if(e.key === 'Escape'){ e.stopPropagation(); if(S.notesOpen) toggleSheet(false); else close(); return; }
+    if(e.key === 'Escape'){ e.stopPropagation(); const op = $('ciFlow').querySelector('.ci-pop:not([hidden])'); if(op){ op.hidden = true; op.parentNode.querySelector('.ci-i').setAttribute('aria-expanded', 'false'); return; } if(S.notesOpen) toggleSheet(false); else close(); return; }
     if(e.key === 'Tab') trap(e);
   }
   function trap(e){
@@ -767,9 +780,12 @@ window.TEI = window.TEI || {};
 
   function onClick(e){
     const t = e.target;
+    const ib = t.closest('.ci-i');
+    document.querySelectorAll('#ciFlow .ci-pop:not([hidden])').forEach(p=>{ if(!ib || p !== ib.parentNode.querySelector('.ci-pop')){ p.hidden = true; p.parentNode.querySelector('.ci-i').setAttribute('aria-expanded', 'false'); } });
+    if(ib){ const pop = ib.parentNode.querySelector('.ci-pop'); pop.hidden = !pop.hidden; ib.setAttribute('aria-expanded', pop.hidden ? 'false' : 'true'); return; }
     const stp = t.closest('[data-step]'); if(stp && stp.closest('#ciFlow')){ setStep(stp.dataset.step); return; }
     const go = t.closest('[data-go-step]'); if(go){ setStep(go.dataset.goStep, go.dataset.goRow || null); return; }
-    const same = t.closest('.ci-same'); if(same){ const r = rowByKeyAny(same.dataset.key); if(r){ commit(r, {same: true, force: true}); focusNext(same.closest('.ci-rc').querySelector('.ci-in')); } return; }
+    const same = t.closest('.ci-same'); if(same){ const r = rowByKeyAny(same.dataset.key); if(r){ commit(r, {same: true, force: true}); focusNext(same.closest('.ci-row').querySelector('.ci-in')); } return; }
     const un = t.closest('.ci-undo'); if(un){ const r = rowByKeyAny(un.closest('.ci-row').dataset.key); if(r) undo(r); return; }
     const rt = t.closest('.ci-retry'); if(rt){ const r = rowByKeyAny(rt.dataset.key); if(r) commit(r, {force: true}); return; }
     if(t.closest('#ciClose')){ close(); return; }
