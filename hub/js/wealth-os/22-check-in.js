@@ -59,6 +59,7 @@ window.TEI = window.TEI || {};
     const n = parseFloat(m[1]) * (m[2] === 'k' ? 1e3 : m[2] === 'm' ? 1e6 : 1);
     return Math.round(n * 10000) / 10000;
   }
+  const fmtIn = (row, v)=> v == null || isNaN(v) ? '' : (row.kind === 'units' ? showAmount(v, 4) : '£' + showAmount(v, 2));
   const showAmount = (n, dp)=> n == null || isNaN(n) ? '' : Number(n).toLocaleString('en-GB', {minimumFractionDigits: dp === 2 && Math.round(n * 100) % 100 !== 0 ? 2 : 0, maximumFractionDigits: dp == null ? 2 : dp});
 
   /* ---------- state ---------- */
@@ -299,12 +300,13 @@ window.TEI = window.TEI || {};
     if(row.kind === 'acct' && i.top) L.push('<b class="ci-topline">Includes ' + gbp(i.top.amount) + ' added on ' + longDay(i.top.date) + '</b>');
     return L;
   }
+  const unitHtml = n=> num(n, 4) + ' <small class="ci-u">' + (Number(n) === 1 ? 'share' : 'shares') + '</small>';
   function rowHtml(c, row){
     const i = infoOf(c, row), id = 'ci-in-' + row.key.replace(/[^a-z0-9]/gi, '');
     const isU = row.kind === 'units', isCf = row.kind === 'cf';
     const val = i.prefill, suffix = isU ? '<span class="ci-sfx" aria-hidden="true">shares</span>' : '';
     const lines = infoLines(c, row, i), top = row.kind === 'acct' && i.top;
-    const lastTxt = i.last == null ? '' : isU ? shares(i.last) : gbp(i.last);
+    const lastTxt = i.last == null ? '' : isU ? unitHtml(i.last) : esc(gbp(i.last));
     const wrap = row.head && !isCf ? headHtml(c, row.head) : '';
     return wrap + '<div class="ci-row' + (i.conf ? ' is-done' : '') + (isU ? ' is-units' : '') + (isCf ? ' is-cf' : '') + '" data-key="' + esc(row.key) + '">' +
       '<div class="ci-rl"><label for="' + id + '"><span class="ci-done" aria-hidden="true">' + TICK + '</span><span class="ci-nm">' + esc(row.label) + '</span></label>' +
@@ -312,21 +314,21 @@ window.TEI = window.TEI || {};
         '<span class="ci-pop" role="tooltip" hidden>' + lines.map(l=> '<span>' + (l.charAt(0) === '<' ? l : esc(l)) + '</span>').join('') + (isCf ? '<button type="button" class="ci-undo ci-popundo" hidden>Undo this figure</button>' : '') + '</span></span>' : '') +
       '<span class="ci-sub">' + esc(isCf ? 'Plan ' + gbp(i.planned) + (i.last != null ? ' · Last month ' + gbp(i.last) : '') : (i.last == null ? '' : 'Last month ' + (isU ? shares(i.last) : gbp(i.last)))) + '</span></div>' +
       (isCf ? '<span class="ci-col ci-plan num">' + gbp(i.planned) + '</span>' : '') +
-      '<span class="ci-col ci-last num">' + esc(lastTxt) + '</span>' +
+      '<span class="ci-col ci-last num">' + lastTxt + '</span>' +
       '<div class="ci-rc"><span class="ci-box">' +
-      '<input class="ci-in" id="' + id + '" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" autocapitalize="off" spellcheck="false" data-key="' + esc(row.key) + '" value="' + esc(showAmount(val, isU ? 4 : 2)) + '">' + suffix + '</span></div>' +
+      '<input class="ci-in" id="' + id + '" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" autocapitalize="off" spellcheck="false" data-key="' + esc(row.key) + '" value="' + esc(fmtIn(row, val)) + '">' + suffix + '</span></div>' +
       (isCf ? '<span class="ci-mini" aria-hidden="true"><i class="ci-mf"></i><u class="ci-mpl"></u></span>' : '') +
       '<span class="ci-delta num" aria-live="polite"></span>' +
-      '<div class="ci-act"><button type="button" class="ci-same" data-key="' + esc(row.key) + '">' + TICK + '<span>Same</span></button>' +
+      '<div class="ci-act"><button type="button" class="ci-circ" data-key="' + esc(row.key) + '" aria-label="Same" aria-pressed="false">' + TICK + '</button><button type="button" class="ci-same" data-key="' + esc(row.key) + '">' + TICK + '<span>Same</span></button>' +
       '<span class="ci-rs"><span class="ci-state wl-upd-state" aria-live="polite"></span><button type="button" class="ci-undo" hidden>Undo</button></span></div>' +
       '<p class="ci-bad" role="alert" hidden></p><p class="ci-typo" role="status" hidden></p></div>';
   }
   const CHEV = '<svg class="ci-gchev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
   function headHtml(c, h){
-    if(h.debts) return '<button type="button" class="ci-gh" data-g="debts" aria-expanded="true"><span class="ci-gn"><i class="ci-dot" style="background:var(--w-warn)"></i>Debts</span><b class="num">' + gbp(V.debts(c).reduce((s, d)=> s + d.bal, 0)) + '</b><span class="ci-gc"></span>' + CHEV + '</button>';
+    if(h.debts) return '<button type="button" class="ci-gh" data-g="debts" aria-expanded="true"><span class="ci-gn"><i class="ci-dot" style="background:var(--w-warn)"></i>Debts</span><span class="ci-gc"></span>' + CHEV + '</button>';
     const a = (c.accounts || []).find(x=> x.id === h.accId) || {};
     const dot = ({pension: 'pension', isa: 'isa', lisa: 'lisa', cash_lisa: 'lisa', gia: 'gia', crypto: 'gia', cash: 'cash', cash_isa: 'cash'})[a.type] || 'cash';
-    return '<button type="button" class="ci-gh" data-g="' + esc(h.accId) + '" aria-expanded="true"><span class="ci-gn"><i class="ci-dot" style="background:var(--w-acc-' + dot + ')"></i>' + esc(h.t) + '</span><b class="num" data-acc="' + esc(h.accId) + '">' + gbp(accountValue(c, h.accId)) + '</b><span class="ci-gc"></span>' + CHEV + '</button>';
+    return '<button type="button" class="ci-gh" data-g="' + esc(h.accId) + '" aria-expanded="true"><span class="ci-gn"><i class="ci-dot" style="background:var(--w-acc-' + dot + ')"></i>' + esc(h.t) + '</span><span class="ci-gc"></span>' + CHEV + '</button>';
   }
   function accountValue(c, id){
     const a = (c.accounts || []).find(x=> x.id === id) || {};
@@ -342,7 +344,9 @@ window.TEI = window.TEI || {};
     const delta = el.querySelector('.ci-delta'), typo = el.querySelector('.ci-typo');
     if(v != null && !isNaN(v) && base != null){
       const d = v - base;
-      delta.textContent = row.kind === 'units' ? (d === 0 ? '' : sharesSigned(d)) : (Math.round(d) === 0 ? '' : signed(Math.round(d)));
+      if(row.kind === 'units'){
+        delta.innerHTML = d === 0 ? '' : (d > 0 ? '+' : '-') + num(Math.abs(d), 4) + ' <small class="ci-u">' + (Math.abs(d) === 1 ? 'share' : 'shares') + '</small>' + (i.ps ? ' · ' + esc(signed(Math.round(d * i.ps))) : '');
+      } else delta.textContent = Math.round(d) === 0 ? '' : signed(Math.round(d));
       delta.className = 'ci-delta num ' + (d > 0 ? 'up' : d < 0 ? 'dn' : '');
     } else { delta.textContent = ''; delta.className = 'ci-delta num'; }
     if(row.kind === 'cf'){
@@ -368,9 +372,10 @@ window.TEI = window.TEI || {};
       if(mf){ mf.style.width = (vv / mx * 100) + '%'; mp.style.left = (i.planned / mx * 100) + '%'; }
     }
     el.querySelectorAll('.ci-undo').forEach(u=>{ u.hidden = !(S.undo && S.undo[row.key]); });
+    const circ = el.querySelector('.ci-circ');
+    if(circ){ const done = el.classList.contains('is-done'); circ.setAttribute('aria-pressed', done ? 'true' : 'false'); circ.setAttribute('aria-label', done ? 'Undo' : 'Same'); circ.disabled = done && !(S.undo && S.undo[row.key]); }
     syncAct(el); groupCounts();
     // Total next to the account name.
-    el.parentNode.querySelectorAll('.ci-gh b[data-acc]').forEach(b=>{ b.textContent = gbp(accountValue(c, b.dataset.acc)); });
   }
   /* The action cell shows Same until the row has a state (Saving, Saved, Not saved) or an Undo. */
   function syncAct(el){
@@ -435,12 +440,12 @@ window.TEI = window.TEI || {};
     let v = opts.restore ? opts._v : opts.same ? i.last : parseAmount(inp.value);
     if(opts.same && v == null) v = i.prefill;
     if(v == null || isNaN(v)){
-      if(!String(inp.value).trim()) inp.value = showAmount(i.prefill, row.kind === 'units' ? 4 : 2);
+      if(!String(inp.value).trim()) inp.value = fmtIn(row, i.prefill);
       else setState(row, 'bad', 'Not saved. Try again.');
       return Promise.resolve(false);
     }
     if(v < 0) v = 0;
-    inp.value = showAmount(v, row.kind === 'units' ? 4 : 2);
+    inp.value = fmtIn(row, v);
     if(!opts.force && ((i.conf && Number(i.saved) === v) || S.last[row.key] === v)){ delete S.prev[row.key]; delete S.cfp[row.key]; paintRow(row); paintWatch(); if(i.conf && Number(i.saved) === v && !$('ciFlow').querySelector('.ci-row[data-key="' + CSS.escape(row.key) + '"] .ci-state').textContent) setState(row, 'ok', 'Saved'); return Promise.resolve(true); }
     S.last[row.key] = opts.restore ? undefined : v;
     if(row.kind === 'cf') S.cfp[row.key] = v; else S.prev[row.key] = previewFor(c, row, v);
@@ -459,7 +464,7 @@ window.TEI = window.TEI || {};
           if(!opts.restore.conf){ if(row.kind === 'units') unmarkDone('units', row.id); if(row.kind === 'debt') unmarkDone('debts', row.id); if(row.kind === 'cf') unmarkDone('cf', row.code); }
         }
         setState(row, 'ok', opts.restore ? 'Put back' : 'Saved');
-        if(opts.restore){ inp.value = showAmount(v, row.kind === 'units' ? 4 : 2); }
+        if(opts.restore){ inp.value = fmtIn(row, v); }
         paintRow(row); paintWatch(); saveProgress();
         return true;
       }catch(err){
@@ -514,6 +519,9 @@ window.TEI = window.TEI || {};
     // Step headings in the house sans (default) or a serif italic, to compare: ?serif=on|off, remembered on the device.
     const sf = new URLSearchParams(location.search).get('serif'); if(sf) lsSet('tei-ci-serif', sf === 'on' ? 'on' : 'off');
     el.dataset.serif = lsGet('tei-ci-serif') === 'on' ? 'on' : 'off';
+    // The phone's row control: text actions (default) or one round tick, to compare: ?ctl=round|text.
+    const ct = new URLSearchParams(location.search).get('ctl'); if(ct) lsSet('tei-ci-ctl', ct === 'round' ? 'round' : 'text');
+    el.dataset.ctl = lsGet('tei-ci-ctl') === 'round' ? 'round' : 'text';
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'ciTitle');
     el.innerHTML = '<header class="ci-top"><h2 id="ciTitle" class="ci-title">Monthly check-in</h2><div class="ci-railwrap"></div>' +
       '<div class="ci-acts"><button type="button" class="ci-notesbtn" id="ciNotesBtn" hidden>Notes</button>' +
@@ -601,7 +609,7 @@ window.TEI = window.TEI || {};
       '<div class="ci-pillrow"><span class="ci-pill' + (u < 0 ? ' is-over' : '') + '" id="ciUnPill"><span id="ciUnLabel">' + (u < 0 ? 'Over by' : 'Not yet allocated') + '</span><b class="num" id="ciUnalloc">' + gbp(Math.abs(u)) + '</b></span></div>' +
       '<div class="ci-two"><section class="ci-card"><h3 class="ci-ch">How the month compares</h3><div class="ci-cmp" id="ciCmp"></div></section>' +
       '<div class="ci-stack"><details class="ci-card ci-pay"' + (S.payOpen ? ' open' : '') + '><summary>Pay has changed</summary>' + (inc
-        ? '<div class="ci-payrow"><label for="ciPayIn">Take-home pay a month</label><span class="ci-box"><input class="ci-payin" id="ciPayIn" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="' + esc(showAmount(Math.round(TEI.calc.toMonthlyAmount(inc.amount, inc.frequency)), 0)) + '"></span><em class="ci-state wl-upd-state" id="ciPayState" aria-live="polite"></em></div><p class="ci-note">This is the standing figure the plan uses. Nothing else from Settings comes in here.</p>'
+        ? '<div class="ci-payrow"><label for="ciPayIn">Take-home pay a month</label><span class="ci-box"><input class="ci-payin" id="ciPayIn" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="' + esc('£' + showAmount(Math.round(TEI.calc.toMonthlyAmount(inc.amount, inc.frequency)), 0)) + '"></span><em class="ci-state wl-upd-state" id="ciPayState" aria-live="polite"></em></div><p class="ci-note">This is the standing figure the plan uses. Nothing else from Settings comes in here.</p>'
         : '<p class="ci-note">No pay is set up yet. Add it in Settings, under Plan.</p>') + '</details></div></div>';
   }
   /* Planned against this month, one thin bar a figure: updates as you type. */
@@ -785,7 +793,7 @@ window.TEI = window.TEI || {};
     if(t) draftState('Draft saved');
   }
   function draftState(txt){ $('ciFlow').querySelectorAll('.ci-ds').forEach(s=>{ s.textContent = txt; }); }
-  function autosize(b){ b.style.height = 'auto'; b.style.height = Math.min(b.scrollHeight + 2, 12 * 24 + 24) + 'px'; }
+  function autosize(b){ if(b.closest('.ci-watch')){ b.style.height = ''; return; } b.style.height = 'auto'; b.style.height = Math.min(b.scrollHeight + 2, 12 * 24 + 24) + 'px'; }
   function onNotes(e){
     const v = e.target.value;
     autosize(e.target);
@@ -876,12 +884,12 @@ window.TEI = window.TEI || {};
     const c = client(), inp = $('ciPayIn'), st = $('ciPayState'), inc = mainIncome(c); if(!inp || !inc) return;
     const v = parseAmount(inp.value); if(isNaN(v) || v < 0){ st.className = 'ci-state wl-upd-state bad'; st.textContent = 'Not saved. Try again.'; return; }
     const old = TEI.calc.toMonthlyAmount(inc.amount, inc.frequency);
-    if(Math.round(old) === Math.round(v)){ inp.value = showAmount(Math.round(v), 0); return; }
+    if(Math.round(old) === Math.round(v)){ inp.value = '£' + showAmount(Math.round(v), 0); return; }
     st.className = 'ci-state wl-upd-state'; st.textContent = 'Saving';
     const merged = Object.assign({}, inc, {amount: old > 0 ? Math.round(Number(inc.amount) * v / old * 100) / 100 : v});
     TEI.calc.stampEdit(merged, c.meta.role);
     S.queue = S.queue.then(async ()=>{
-      try{ await TEI.wealthOS.saveIncome(c.meta.clientId, inc.id, merged); Object.assign(inc, merged); S.dirty = true; inp.value = showAmount(Math.round(v), 0); st.className = 'ci-state wl-upd-state ok'; st.textContent = 'Saved'; refreshPlanned(c); }
+      try{ await TEI.wealthOS.saveIncome(c.meta.clientId, inc.id, merged); Object.assign(inc, merged); S.dirty = true; inp.value = '£' + showAmount(Math.round(v), 0); st.className = 'ci-state wl-upd-state ok'; st.textContent = 'Saved'; refreshPlanned(c); }
       catch(err){ console.error('Wealth OS: check-in pay not saved', err); st.className = 'ci-state wl-upd-state bad'; st.textContent = 'Not saved. Try again.'; }
     });
   }
@@ -964,6 +972,8 @@ window.TEI = window.TEI || {};
     if(ib){ const pop = ib.parentNode.querySelector('.ci-pop'); pop.hidden = !pop.hidden; ib.setAttribute('aria-expanded', pop.hidden ? 'false' : 'true'); if(!pop.hidden) placePop(pop); return; }
     const stp = t.closest('[data-step]'); if(stp && stp.closest('#ciFlow')){ setStep(stp.dataset.step); return; }
     const go = t.closest('[data-go-step]'); if(go){ setStep(go.dataset.goStep, go.dataset.goRow || null); return; }
+    const circ = t.closest('.ci-circ');
+    if(circ && !circ.disabled){ const r = rowByKeyAny(circ.dataset.key), re = circ.closest('.ci-row'); if(r){ if(re.classList.contains('is-done') && S.undo[r.key]) undo(r); else { commit(r, {same: true, force: true}); focusNext(re.querySelector('.ci-in')); } } return; }
     const same = t.closest('.ci-same'); if(same){ const r = rowByKeyAny(same.dataset.key); if(r){ commit(r, {same: true, force: true}); focusNext(same.closest('.ci-row').querySelector('.ci-in')); } return; }
     const un = t.closest('.ci-undo'); if(un){ const r = rowByKeyAny(un.closest('.ci-row').dataset.key); if(r) undo(r); return; }
     const rt = t.closest('.ci-retry'); if(rt){ const r = rowByKeyAny(rt.dataset.key); if(r) commit(r, {force: true}); return; }

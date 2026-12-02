@@ -516,3 +516,61 @@ html.ci-lock .wl-panel{ z-index:311; }
   .ci-side .ci-sparkwrap{ flex:1 1 auto; min-height:72px; max-height:300px; margin:16px 0 4px; }
   .ci-side .ci-spark{ height:100%; }
 }
+
+/* ================================================================
+   Review round 6: the side card is capped (it no longer stretches), a lighter phone,
+   smaller unit words, more air on phones, and a round Same/Undo control to compare.
+   ================================================================ */
+@media (min-width:1100px){
+  .ci-side{ height:auto; min-height:0; max-height:min(640px, calc(var(--ci-vh, 100dvh) - var(--ci-hf, 130px) - 48px)); }
+  .ci-sidein{ height:auto; max-height:inherit; }
+  .ci .ci-watch{ height:auto; max-height:min(640px, calc(var(--ci-vh, 100dvh) - var(--ci-hf, 130px) - 48px)); }
+  .ci-side .ci-sparkwrap{ flex:none; height:150px; min-height:0; max-height:none; }
+  .ci-side .ci-mvw{ margin-top:16px; }
+}
+/* the unit word ("shares") is small and quiet wherever it follows a number */
+.ci-u{ margin-left:1px; font-size:11px; font-weight:400; color:var(--w-muted); letter-spacing:0; }
+.ci-sfx{ font-size:11px; }
+.ci-circ{ display:none; }
+@media (max-width:860px){
+  /* one step lighter on dark: the sheet, then the cards above it */
+  #clientApp[data-theme="dark"] .ci{ background:var(--w-side); --ci-card:color-mix(in srgb, var(--w-raised) 62%, var(--w-tile)); --ci-lift:var(--w-raised); }
+  /* air: roomier cards and rows; names wrap to two lines instead of being cut */
+  .ci-list{ gap:20px; }
+  .ci-grp{ padding:0 16px; }
+  .ci-gh{ padding:16px 0 6px; }
+  .ci-row, .ci-row.is-cf{ min-height:64px; padding:10px 0; }
+  .ci-nm{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; white-space:normal; overflow:hidden; text-overflow:clip; }
+  /* the round control: empty circle = Same, gold tick = confirmed (tap again to undo) */
+  .ci[data-ctl="round"] .ci-same, .ci[data-ctl="round"] .ci-rs, .ci[data-ctl="round"] .ci-done{ display:none !important; }
+  .ci[data-ctl="round"] .ci-circ{ position:relative; display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; padding:0; border:0; background:none; }
+  .ci-circ::before{ content:""; position:absolute; width:26px; height:26px; border:1.5px solid var(--w-muted); border-radius:50%; transition:background .15s ease-out, border-color .15s ease-out; }
+  .ci-circ svg{ position:relative; width:14px; height:14px; color:transparent; }
+  .ci-circ[aria-pressed="true"]::before{ background:var(--w-gold); border-color:var(--w-gold); }
+  .ci-circ[aria-pressed="true"] svg{ color:var(--w-nav-active-text); }
+  .ci-circ[disabled]{ opacity:.7; }
+}
+
+/* review round 6b: the change column fits "+2 shares · +£517", and the capped side card keeps its top in view */
+.ci{ --ci-cols:minmax(0, 1fr) 104px 148px 148px 112px; }
+.ci-delta{ white-space:nowrap; }
+@media (min-width:861px) and (max-width:1099px){
+  .ci-row:not(.is-cf){ grid-template-columns:minmax(0, 1fr) 148px 148px 112px; }
+}
+@media (min-width:1100px){
+  .ci .ci-watch{ overflow:hidden; }
+  .ci-side .ci-sparkwrap{ height:120px; }
+  .ci-watch .ci-notes{ flex:1 1 auto; min-height:0; }
+  .ci .ci-watch .ci-ta{ flex:1 1 auto; min-height:72px; height:auto; max-height:none; }
+}
+
+/* review round 6c: the capped card shrinks its chart first, and never scrolls its top out of view */
+@media (min-width:1100px){
+  .ci-side{ max-height:min(720px, calc(var(--ci-vh, 100dvh) - var(--ci-hf, 130px) - 48px)); }
+  .ci .ci-watch{ max-height:min(720px, calc(var(--ci-vh, 100dvh) - var(--ci-hf, 130px) - 48px)); overflow:clip; }
+  .ci-side .ci-sparkwrap{ flex:0 1 100px; height:auto; min-height:44px; }
+  .ci-side .ci-spark{ height:100%; }
+  .ci.is-coach .ci-plan-line{ display:none; }
+  .ci.is-coach .ci-mvl li:nth-child(n+3){ display:none; }
+  .ci .ci-watch .ci-ta{ min-height:48px; }
+}
