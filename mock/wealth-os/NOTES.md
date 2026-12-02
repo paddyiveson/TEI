@@ -120,3 +120,4 @@ Built in `hub/js/wealth-os/22-check-in.js`, styles in `hub/css/wos2-checkin.css`
 - Step headings can be shown in a serif italic to compare: `?serif=on` or `?serif=off` (remembered on the device).
 - Phone row control: text actions (default) or one round tick (empty = Same, gold tick = confirmed, tap again to undo), to compare: `?ctl=round|text` (remembered on the device).
 - Phone Balances and The month as flat sections on the sheet (default) or one card per account, to compare: `?cards=flat|cards` (remembered on the device). The round row control is now the default (`?ctl=text` for the text actions).
+- Phone design reset (one family, five sizes, three surfaces, one accent): `?look=spec` (default) or `?look=current` for the previous look (remembered on the device). Cards per account are the default again (`?cards=flat` for flat sections).

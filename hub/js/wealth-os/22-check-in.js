@@ -524,7 +524,10 @@ window.TEI = window.TEI || {};
     el.dataset.ctl = lsGet('tei-ci-ctl') === 'text' ? 'text' : 'round';
     // Phone Balances as flat sections on the sheet (default) or one card per account, to compare: ?cards=flat|cards.
     const cd = new URLSearchParams(location.search).get('cards'); if(cd) lsSet('tei-ci-cards', cd === 'cards' ? 'cards' : 'flat');
-    el.dataset.cards = lsGet('tei-ci-cards') === 'cards' ? 'cards' : 'flat';
+    el.dataset.cards = lsGet('tei-ci-cards') === 'flat' ? 'flat' : 'cards';
+    // The design reset (one family, five sizes, three surfaces, one accent) or the previous look, to compare: ?look=spec|current.
+    const lk = new URLSearchParams(location.search).get('look'); if(lk) lsSet('tei-ci-look', lk === 'current' ? 'current' : 'spec');
+    el.dataset.look = lsGet('tei-ci-look') === 'current' ? 'current' : 'spec';
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'ciTitle');
     el.innerHTML = '<header class="ci-top"><h2 id="ciTitle" class="ci-title">Monthly check-in</h2><div class="ci-railwrap"></div>' +
       '<div class="ci-acts"><button type="button" class="ci-notesbtn" id="ciNotesBtn" hidden>Notes</button>' +
