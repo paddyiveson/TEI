@@ -222,7 +222,7 @@ window.TEI = window.TEI || {};
     buildRows(c).forEach(r=>{
       if(r.kind === 'units'){
         const h = holdingOf(c, r.id) || {}, u0 = b.units[r.id], u = Number(h.units) || 0, ps = perShare(h);
-        if(u0 != null && u !== u0 && ps) out.push({n: r.label + ' (' + sharesSigned(u - u0) + ')', d: (u - u0) * ps});
+        if(u0 != null && u !== u0 && ps) out.push({n: r.label + ' (' + sharesSigned(u - u0) + ')', d: (u - u0) * ps, share: true});
       } else if(r.kind === 'hold'){
         const i = info(c, r);
         if(i.conf && i.last != null && Math.round(i.saved - i.last) !== 0) out.push({n: r.label, d: i.saved - i.last});
@@ -309,7 +309,7 @@ window.TEI = window.TEI || {};
     return wrap + '<div class="ci-row' + (i.conf ? ' is-done' : '') + (isU ? ' is-units' : '') + (isCf ? ' is-cf' : '') + '" data-key="' + esc(row.key) + '">' +
       '<div class="ci-rl"><label for="' + id + '"><span class="ci-done" aria-hidden="true">' + TICK + '</span><span class="ci-nm">' + esc(row.label) + '</span></label>' +
       (lines.length ? '<span class="ci-ib"><button type="button" class="ci-i" aria-expanded="false" aria-label="More about ' + esc(row.label) + '"><span aria-hidden="true">i</span>' + (top ? '<i class="ci-idot"></i>' : '') + '</button>' +
-        '<span class="ci-pop" role="tooltip" hidden>' + lines.map(l=> '<span>' + (l.charAt(0) === '<' ? l : esc(l)) + '</span>').join('') + '</span></span>' : '') +
+        '<span class="ci-pop" role="tooltip" hidden>' + lines.map(l=> '<span>' + (l.charAt(0) === '<' ? l : esc(l)) + '</span>').join('') + (isCf ? '<button type="button" class="ci-undo ci-popundo" hidden>Undo this figure</button>' : '') + '</span></span>' : '') +
       '<span class="ci-sub">' + esc(isCf ? 'Plan ' + gbp(i.planned) + (i.last != null ? ' · Last month ' + gbp(i.last) : '') : (i.last == null ? '' : 'Last month ' + (isU ? shares(i.last) : gbp(i.last)))) + '</span></div>' +
       (isCf ? '<span class="ci-col ci-plan num">' + gbp(i.planned) + '</span>' : '') +
       '<span class="ci-col ci-last num">' + esc(lastTxt) + '</span>' +
@@ -367,15 +367,14 @@ window.TEI = window.TEI || {};
       const vv = v != null && !isNaN(v) ? v : i.prefill, mx = Math.max(i.planned, vv, 1) * 1.08;
       if(mf){ mf.style.width = (vv / mx * 100) + '%'; mp.style.left = (i.planned / mx * 100) + '%'; }
     }
-    const undo = el.querySelector('.ci-undo');
-    undo.hidden = !(S.undo && S.undo[row.key]);
+    el.querySelectorAll('.ci-undo').forEach(u=>{ u.hidden = !(S.undo && S.undo[row.key]); });
     syncAct(el); groupCounts();
     // Total next to the account name.
     el.parentNode.querySelectorAll('.ci-gh b[data-acc]').forEach(b=>{ b.textContent = gbp(accountValue(c, b.dataset.acc)); });
   }
   /* The action cell shows Same until the row has a state (Saving, Saved, Not saved) or an Undo. */
   function syncAct(el){
-    const st = el.querySelector('.ci-state'), un = el.querySelector('.ci-undo');
+    const st = el.querySelector('.ci-state'), un = el.querySelector('.ci-rs .ci-undo');
     el.classList.toggle('has-state', !!st.textContent.trim() || !un.hidden);
   }
   function setState(row, kind, text){
@@ -566,9 +565,9 @@ window.TEI = window.TEI || {};
   }
   function footer(c){
     const next = $('ciNext'), fl = el$('.ci-fl');
-    if(S.step === 'balances'){ next.textContent = 'Next: the month'; fl.innerHTML = '<button type="button" class="ci-link" id="ciDebts">Debts and dividends</button>'; }
-    else if(S.step === 'month'){ next.textContent = 'Next: summary'; fl.innerHTML = '<button type="button" class="ci-link" data-step="balances">Back to balances</button>'; }
-    else { next.textContent = 'Finish'; fl.innerHTML = '<button type="button" class="ci-link" data-step="month">Back to the month</button>'; }
+    if(S.step === 'balances'){ next.textContent = 'Next: the month'; fl.innerHTML = '<button type="button" class="ci-btn2" id="ciDebts">Debts and dividends</button>'; }
+    else if(S.step === 'month'){ next.textContent = 'Next: summary'; fl.innerHTML = '<button type="button" class="ci-btn2" data-step="balances">Back to balances</button>'; }
+    else { next.textContent = 'Finish'; fl.innerHTML = '<button type="button" class="ci-btn2" data-step="month">Back to the month</button>'; }
     next.disabled = false;
     const err = el$('.ci-err'); err.hidden = true; err.textContent = '';
   }
@@ -598,9 +597,9 @@ window.TEI = window.TEI || {};
     return '<h2 class="ci-h">The month</h2><p class="ci-intro">How the month went. Each figure saves as you go.</p>' +
       '<div class="ci-colhead is-cf" aria-hidden="true"><span></span><span>Plan</span><span>Last month</span><span>This month</span><span>Difference</span><span></span></div>' +
       '<div class="ci-list is-cf"><div class="ci-grp">' + rows.map(r=> rowHtml(c, r)).join('') + '</div></div>' +
+      '<div class="ci-pillrow"><span class="ci-pill' + (u < 0 ? ' is-over' : '') + '" id="ciUnPill"><span id="ciUnLabel">' + (u < 0 ? 'Over by' : 'Not yet allocated') + '</span><b class="num" id="ciUnalloc">' + gbp(Math.abs(u)) + '</b></span></div>' +
       '<div class="ci-two"><section class="ci-card"><h3 class="ci-ch">How the month compares</h3><div class="ci-cmp" id="ciCmp"></div></section>' +
-      '<div class="ci-stack"><section class="ci-card ci-calc"><span>Not yet allocated</span><b class="num" id="ciUnalloc">' + gbp(u) + '</b></section>' +
-      '<details class="ci-card ci-pay"' + (S.payOpen ? ' open' : '') + '><summary>Pay has changed</summary>' + (inc
+      '<div class="ci-stack"><details class="ci-card ci-pay"' + (S.payOpen ? ' open' : '') + '><summary>Pay has changed</summary>' + (inc
         ? '<div class="ci-payrow"><label for="ciPayIn">Take-home pay a month</label><span class="ci-box"><input class="ci-payin" id="ciPayIn" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="' + esc(showAmount(Math.round(TEI.calc.toMonthlyAmount(inc.amount, inc.frequency)), 0)) + '"></span><em class="ci-state wl-upd-state" id="ciPayState" aria-live="polite"></em></div><p class="ci-note">This is the standing figure the plan uses. Nothing else from Settings comes in here.</p>'
         : '<p class="ci-note">No pay is set up yet. Add it in Settings, under Plan.</p>') + '</details></div></div>';
   }
@@ -618,14 +617,16 @@ window.TEI = window.TEI || {};
     const c = client(), el = $('ciUnalloc'); if(!el) return;
     const v = cfValues(c);
     Object.keys(S.cfp).forEach(k=>{ v[k.slice(2)] = S.cfp[k]; });
-    const u = v.th - v.es - v.li - v.we; el.textContent = gbp(u); el.className = 'num' + (u < 0 ? ' dn' : '');
+    const u = v.th - v.es - v.li - v.we; el.textContent = gbp(Math.abs(u)); el.className = 'num';
+    const lb = $('ciUnLabel'), pl = $('ciUnPill'); if(lb) lb.textContent = u < 0 ? 'Over by' : 'Not yet allocated'; if(pl) pl.classList.toggle('is-over', u < 0);
   }
 
   /* ---------- summary ---------- */
   function summaryData(c){
     const nw = netWorth(c), last = lastNetWorth(c), pk = prevMonthKey(c);
     const pin = paidIn(c), chg = last == null ? null : nw - last;
-    const mv = movers(c).slice(0, 4);
+    const allMv = movers(c), topMv = allMv.slice(0, 4);
+    const mv = topMv.concat(allMv.filter(m=> m.share && topMv.indexOf(m) < 0)).slice(0, 6);
     const cf = TEI.calc.cashflowMonth(c, cur()), pl = planned(c), logged = !!(c.cashflowMonths || {})[cur()];
     return {nw, last, pk, pin, chg, mv, cf, pl, logged};
   }
@@ -732,7 +733,35 @@ window.TEI = window.TEI || {};
         '<p class="ci-note ci-sharenote" id="ciShareNote"></p></section>';
       h += nextStepHtml(c);
     }
+    if(!coach){
+      h += '<section class="ci-card ci-span2 ci-notes-view"><h3 class="ci-ch">Meeting notes</h3><div id="ciNoteView"><p class="ci-note">Notes from each session appear here after it.</p></div></section>';
+      h += nextStepReadHtml(c);
+    }
     return h + '</div><p class="ci-legal">' + esc(NOT_ADVICE) + '</p>';
+  }
+  /* The client sees the coach's next step (with its link) and the latest shared meeting note, read-only. */
+  function nextStepReadHtml(c){
+    const n = c.insights && c.insights.nextBestAction, t = n && TEI.stepLinks ? TEI.stepLinks.resolve(n.target, c) : null;
+    const when = n && n.agreedAt ? new Date(n.agreedAt).toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'}) : '';
+    return '<section class="ci-card ci-span2"><h3 class="ci-ch">Next step</h3>' + (n && n.text
+      ? '<p class="ci-nstext">' + esc(n.text) + '</p>' + (when ? '<p class="ci-note">Agreed with your coach on ' + esc(when) + '.</p>' : '') + (t ? '<p class="ci-nslink">' + TEI.stepLinks.linkHTML(t) + '</p>' : '')
+      : '<p class="ci-note">Your coach adds a next step after each session.</p>') + '</section>';
+  }
+  async function loadNoteView(c){
+    const box = $('ciNoteView'); if(!box) return;
+    const docs = (c.documents || []).filter(d=> d.type === 'note').sort((a, b)=> String(b.uploadedAt || b.date || '').localeCompare(String(a.uploadedAt || a.date || '')));
+    const d = docs[0]; if(!d) return;
+    const head = '<p class="ci-notehead"><b>' + esc(d.name || 'Meeting note') + '</b></p>';
+    const open = '<p><button type="button" class="ci-link" data-forecast-open="' + esc(d.id) + '">Open the full note ›</button></p>';
+    box.innerHTML = head + open;
+    if(!d.storagePath) return;
+    try{
+      const html = await TEI.wealthOS.downloadDocumentText(d.storagePath);
+      const m = /<h2>Notes<\/h2>([\s\S]*?)<h2>Figures<\/h2>/i.exec(html);
+      const tmp = document.createElement('div'); tmp.innerHTML = (m ? m[1] : '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n\n');
+      const text = tmp.textContent.trim();
+      if(text && S.step === 'summary' && $('ciNoteView') === box) box.innerHTML = head + '<p class="ci-notebody">' + esc(text) + '</p>' + open;
+    }catch(e){ /* the name and the Open link stay */ }
   }
   function shareNote(fn){
     const n = $('ciShareNote'); if(!n) return;
@@ -742,6 +771,7 @@ window.TEI = window.TEI || {};
     const fn = (c.personal && c.personal.firstName) || 'the client';
     const sh = $('ciShare'); if(sh) sh.onchange = ()=>{ S.shareNotes = sh.checked; shareNote(fn); };
     shareNote(fn);
+    if(!isCoach(c)) loadNoteView(c);
   }
 
   /* ---------- notes (coach) ---------- */
@@ -923,6 +953,8 @@ window.TEI = window.TEI || {};
 
   function onClick(e){
     const t = e.target;
+    // A link out of the flow (the full note, the next step) closes it first; it adds its own history entry, so ours is left in place.
+    if(t.closest('[data-forecast-open], a[data-step-go]')){ S.hist = false; close(); return; }
     const gh = t.closest('.ci-gh'); if(gh && !gh.disabled){ openGroup(S.openGrp === gh.dataset.g ? null : gh.dataset.g, S.openGrp !== gh.dataset.g); return; }
     if(t.closest('.ci-hi')){ toggleInfo(true); return; }
     if(t.closest('#ciInfoClose') || t.id === 'ciInfoSheet'){ toggleInfo(false); return; }
