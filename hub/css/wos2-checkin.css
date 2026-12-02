@@ -183,7 +183,7 @@ html.ci-lock .wl-panel{ z-index:311; }
 .ci-cm{ display:grid; grid-template-columns:104px minmax(0, 1fr) 64px; gap:12px; align-items:center; padding:6px 0; font-size:14px; }
 .ci-cn{ color:var(--w-muted); }
 .ci-cm b{ font-weight:500; text-align:right; }
-.ci-ct{ position:relative; height:8px; border-radius:4px; background:var(--w-track); }
+.ci-ct{ display:block; position:relative; height:8px; border-radius:4px; background:var(--w-track); }
 .ci-cf{ position:absolute; left:0; top:0; bottom:0; border-radius:4px; background:var(--w-gold-fill); transition:width .2s ease-out; }
 .ci-cp{ position:absolute; top:-4px; bottom:-4px; width:2px; background:var(--w-text); opacity:.7; text-decoration:none; }
 .ci-calc{ display:flex; justify-content:space-between; align-items:center; font-size:14px; color:var(--w-muted); }
@@ -254,8 +254,8 @@ html.ci-lock .wl-panel{ z-index:311; }
   .ci-sidein{ height:auto; }
   .ci .ci-watch{ height:auto; flex-direction:row; flex-wrap:wrap; align-items:baseline; gap:4px 24px; padding:0; border:0; border-radius:0; background:none; box-shadow:none; overflow:visible; }
   .ci-nw{ font-size:28px; }
-  .ci-big{ display:block; }
-  .ci-sparkwrap, .ci-sparkx, .ci-split, .ci-bar, .ci-stl, .ci-plan-line, .ci-mvw, .ci-watch .ci-notes{ display:none; }
+  .ci-side .ci-big{ display:block; }
+  .ci-side .ci-sparkwrap, .ci-side .ci-sparkx, .ci-side .ci-split, .ci-side .ci-bar, .ci-side .ci-stl, .ci-side .ci-plan-line, .ci-side .ci-mvw, .ci-side .ci-notes{ display:none; }
   .ci-chg-since, .ci-prog{ margin:0; }
   .ci-colhead, .ci-col{ display:none; }
   .ci-sub{ display:block; }
@@ -275,8 +275,9 @@ html.ci-lock .wl-panel{ z-index:311; }
   .ci-stp span{ display:none; }
   .ci-stp[aria-current="step"] span{ display:inline; }
   .ci-stp[aria-current="step"]::after{ left:10px; right:10px; }
-  .ci-strip{ display:flex; }
-  .ci-side{ display:none; }
+  .ci-strip{ display:none; }
+  .ci.show-strip .ci-strip{ display:flex; }
+  .ci[data-view="summary"] .ci-strip{ display:none !important; }
   .ci-body{ padding:12px 16px 16px; }
   #clientApp .ci .ci-h{ font-size:24px; }
   #clientApp .ci[data-serif="on"] .ci-h{ font-size:32px; }
@@ -307,4 +308,97 @@ html.ci-lock .wl-panel{ z-index:311; }
 @media (hover:none){ .ci-same{ opacity:1; } .ci-row.is-done .ci-same{ opacity:.6; } }
 @media (prefers-reduced-motion:reduce){
   .ci *{ transition:none !important; animation:none !important; scroll-behavior:auto !important; }
+}
+
+
+/* ================================================================
+   Review round 3: Inter for figures and small-caps labels, an accordion
+   of accounts on phones, a headline card with an "i", step 2 as bars,
+   and the Summary as a set of lifted cards.
+   ================================================================ */
+.ci .ci-mo, .ci .ci-lab, .ci .ci-ch, .ci .ci-gh, .ci .ci-colhead, .ci .ci-nsl, .ci .ci-split span, .ci .ci-sparkx{ font-family:var(--wo2-figs, inherit); }
+.ci .ci-gh, .ci .ci-ch, .ci .ci-mo, .ci .ci-lab{ font-weight:500; }
+
+/* account headers are buttons (an accordion on phones, plain headings above that) */
+.ci button.ci-gh{ width:100%; min-height:44px; padding:8px 0 2px; border:0; border-radius:0; background:none; text-align:left; cursor:pointer; color:var(--w-muted); }
+.ci button.ci-gh[disabled]{ cursor:default; opacity:1; color:var(--w-muted); }
+.ci-gn{ display:flex; align-items:center; flex:1; min-width:0; }
+.ci-gc, .ci-gchev{ display:none; }
+.ci-nm{ min-width:0; }
+.ci-pn{ display:none; }
+.ci-mini{ display:none; }
+.ci-hi{ display:none; }
+.ci-infobody{ --ci-wt:var(--w-text); --ci-wm:var(--w-muted); --ci-wp:var(--w-pos); --ci-wn:var(--w-warn); --ci-wa:var(--w-gold); display:flex; flex-direction:column; gap:12px; overflow-y:auto; }
+.ci-infobody .ci-chg-since{ margin:0; }
+.ci-infobody .ci-plan-line{ margin:0; }
+.ci-infobody .ci-mvw{ margin-top:0; padding-top:0; }
+
+/* the Summary: lifted cards, each with a small picture of its own */
+.ci-card.is-lift{ --ci-wt:var(--w-on-feat-text); --ci-wm:var(--w-on-feat-muted); --ci-wp:var(--w-on-feat-pos); --ci-wn:var(--w-on-feat-neg); --ci-wa:var(--w-on-feat-accent);
+  color:var(--ci-wt); border-color:var(--w-feat-line); box-shadow:inset 0 1px 0 color-mix(in srgb, var(--ci-wt) 14%, transparent);
+  background:linear-gradient(165deg, var(--w-feat), color-mix(in srgb, var(--w-feat) 50%, var(--w-bg))); }
+#clientApp[data-theme="light"] .ci-card.is-lift{ background:linear-gradient(165deg, var(--w-feat), color-mix(in srgb, var(--w-feat) 78%, var(--w-bg))); }
+.ci-card.is-hero{ box-shadow:var(--w-feat-shadow); }
+.ci-card.is-lift .ci-ch, .ci-card.is-lift .ci-note, .ci-card.is-lift small, .ci-card.is-lift .ci-sparkx{ color:var(--ci-wm); }
+.ci-card.is-lift .up{ color:var(--ci-wp); } .ci-card.is-lift .dn{ color:var(--ci-wn); }
+.ci-card.is-lift .ci-split > div{ background:color-mix(in srgb, var(--ci-wt) 9%, transparent); }
+.ci-card.is-lift .ci-split span{ color:var(--ci-wm); }
+.ci-card.is-lift .ci-link{ color:var(--ci-wa); }
+.ci-card.is-lift .ci-link:hover{ background:color-mix(in srgb, var(--ci-wt) 10%, transparent); }
+.ci-card.is-lift .ci-chg-since{ margin:12px 0 8px; }
+.ci-card.is-lift .ci-mv li + li, .ci-card.is-lift .ci-miss li + li{ border-color:color-mix(in srgb, var(--ci-wt) 12%, transparent); }
+.ci-mv.is-bars li{ display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:6px 12px; padding:10px 0; }
+.ci-mb{ grid-column:1 / -1; height:6px; border-radius:3px; background:color-mix(in srgb, var(--ci-wt) 14%, transparent); }
+.ci-mb i{ display:block; height:100%; border-radius:3px; background:var(--ci-wp); }
+.ci-mb i.is-dn{ background:var(--ci-wn); }
+.ci-cm2{ padding:6px 0; }
+.ci-cm2h{ display:flex; justify-content:space-between; gap:12px; margin-bottom:6px; font-size:14px; }
+.ci-cm2h b{ font-weight:500; }
+.ci-cm2h small{ margin-left:6px; font-weight:400; }
+.ci-card.is-lift .ci-ct{ background:color-mix(in srgb, var(--ci-wt) 16%, transparent); }
+.ci-card.is-lift .ci-cf{ background:var(--ci-wa); }
+.ci-card.is-lift .ci-cp{ background:var(--ci-wt); }
+.ci-cnt{ display:flex; align-items:baseline; gap:8px; margin:0 0 8px; }
+.ci-cnt b{ font-size:32px; font-weight:300; letter-spacing:-.03em; line-height:1.1; }
+.ci-cnt span{ font-size:14px; color:var(--ci-wm); }
+
+/* phones (to 860): the headline card, one account open at a time, one-line names, step 2 as bars */
+@media (max-width:860px){
+  .ci{ --ci-wt:var(--w-on-feat-text); --ci-wm:var(--w-on-feat-muted); --ci-wp:var(--w-on-feat-pos); --ci-wn:var(--w-on-feat-neg); --ci-wa:var(--w-on-feat-accent); }
+  .ci-side{ display:block; position:static; height:auto; min-height:0; margin:0 0 16px; padding:0; border:0; background:none; }
+  .ci[data-view="summary"] .ci-side{ display:none; }
+  .ci-sidein{ height:auto; }
+  .ci .ci-watch{ position:relative; display:flex; flex-direction:column; flex-wrap:nowrap; align-items:stretch; gap:0; height:auto; margin:0; padding:16px; overflow:visible;
+    border:1px solid var(--w-feat-line); border-radius:16px; box-shadow:var(--w-feat-shadow);
+    background:linear-gradient(165deg, var(--w-feat), color-mix(in srgb, var(--w-feat) 50%, var(--w-bg))); }
+  #clientApp[data-theme="light"] .ci .ci-watch{ background:linear-gradient(165deg, var(--w-feat), color-mix(in srgb, var(--w-feat) 78%, var(--w-bg))); }
+  .ci-side .ci-nw{ font-size:34px; }
+  .ci-side .ci-bar{ display:block; margin:10px 0 0; }
+  .ci-side .ci-chg-since{ margin:6px 0 0; font-size:14px; }
+  .ci-side .ci-prog{ margin:10px 0 0; font-size:13px; }
+  .ci-side .ci-big{ display:none; }
+  .ci-side .ci-hi{ position:absolute; top:4px; right:4px; display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; border:0; background:none; color:var(--ci-wm); }
+  .ci-hi > span{ display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border:1px solid color-mix(in srgb, var(--ci-wt) 40%, transparent); border-radius:50%; font-size:12px; font-style:italic; font-family:var(--wo2-read, Georgia, serif); }
+  .ci-strip .ci-nw{ font-size:20px; }
+  /* accordion */
+  .ci-gh .ci-gc{ display:inline; margin:0 8px; font-size:12px; color:var(--w-muted); }
+  .ci-gh .ci-gchev{ display:block; width:16px; height:16px; color:var(--w-muted); transition:transform .15s ease-out; }
+  .ci-gh[aria-expanded="true"] .ci-gchev{ transform:rotate(180deg); }
+  .ci-grp.is-complete .ci-gc{ color:var(--w-pos); }
+  .ci-grp.is-collapsed .ci-row{ display:none; }
+  .ci-grp.is-collapsed .ci-gh{ padding-bottom:8px; }
+  /* one-line names; the full name is in the "i" */
+  .ci-rl label{ display:flex; min-width:0; flex:1 1 auto; font-size:15px; }
+  .ci-nm{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ci-pn{ display:block; font-weight:500; }
+  .ci-rl{ min-width:0; }
+  /* step 2: the plan is a thin bar under the name, the difference a small note under the figure */
+  .ci-two > .ci-card:first-child{ display:none; }
+  .ci-row.is-cf{ grid-template-columns:minmax(0, 1fr) 96px auto; grid-template-areas:"rl rc act" "mini mini delta" "bad bad bad" "typo typo typo"; }
+  .ci-row.is-cf .ci-done{ display:none; }
+  .ci-row.is-cf .ci-mini{ display:block; grid-area:mini; position:relative; height:6px; margin:0 0 8px; border-radius:3px; background:var(--w-track); }
+  .ci-mf{ position:absolute; left:0; top:0; bottom:0; border-radius:3px; background:var(--w-gold-fill); }
+  .ci-mpl{ position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--w-text); opacity:.7; text-decoration:none; }
+  .ci-row.is-cf .ci-delta{ margin:-4px 0 6px; }
+  .ci-undo{ color:var(--w-muted); text-decoration:none; }
 }

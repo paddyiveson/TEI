@@ -271,7 +271,7 @@ window.TEI = window.TEI || {};
     root.querySelectorAll('.ci-prog').forEach(el=>{ el.textContent = st.done + ' of ' + st.total + ' done'; });
     root.querySelectorAll('.ci-big').forEach(el=>{ el.textContent = mv ? 'Biggest move: ' + mv.n + ' ' + signed(Math.round(mv.d)) : 'No moves yet'; });
     root.querySelectorAll('.ci-bar i, .ci-hline i').forEach(b=>{ b.style.width = (st.total ? st.done / st.total * 100 : 0) + '%'; });
-    const stepLi = (id, done, total)=>{ const li = root.querySelector('.ci-stl li[data-s="' + id + '"]'); if(!li) return; li.classList.toggle('is-done', total > 0 && done === total); li.classList.toggle('is-on', S.step === id); li.querySelector('b').textContent = done + ' of ' + total; };
+    const stepLi = (id, done, total)=>{ root.querySelectorAll('.ci-stl li[data-s="' + id + '"]').forEach(li=>{ li.classList.toggle('is-done', total > 0 && done === total); li.classList.toggle('is-on', S.step === id); li.querySelector('b').textContent = done + ' of ' + total; }); };
     stepLi('balances', sc.b, sc.bt); stepLi('month', sc.m, sc.mt);
     const pl = root.querySelector('.ci-plan-line'); if(pl) pl.textContent = (c.cashflowMonths || {})[cur()] ? planLine(summaryData(c)) : 'The month is not entered yet.';
     const ml = root.querySelector('.ci-mvl'); if(ml) ml.innerHTML = mvs.slice(0, 3).map(m=> '<li><span>' + esc(m.n) + '</span><b class="num ' + (m.d > 0 ? 'up' : 'dn') + '">' + signed(Math.round(m.d)) + '</b></li>').join('') || '<li class="is-none">Nothing has moved yet.</li>';
@@ -282,7 +282,7 @@ window.TEI = window.TEI || {};
   const TICK = '<svg class="ci-tk" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>';
   /* The extra detail behind a row's "i": last month, price per share, an engine top-up. Never under the name. */
   function infoLines(c, row, i){
-    const L = [];
+    const L = ['<b class="ci-pn">' + esc(row.label) + '</b>'];
     if(row.kind === 'cf'){ L.push('Planned ' + gbp(i.planned)); if(i.last != null) L.push('Last month ' + gbp(i.last)); return L; }
     if(i.last != null) L.push('Last month ' + (row.kind === 'units' ? shares(i.last) : gbp(i.last)));
     if(row.kind === 'units') L.push('<span class="ci-auto"></span>');
@@ -297,7 +297,7 @@ window.TEI = window.TEI || {};
     const lastTxt = i.last == null ? '' : isU ? shares(i.last) : gbp(i.last);
     const wrap = row.head && !isCf ? headHtml(c, row.head) : '';
     return wrap + '<div class="ci-row' + (i.conf ? ' is-done' : '') + (isU ? ' is-units' : '') + (isCf ? ' is-cf' : '') + '" data-key="' + esc(row.key) + '">' +
-      '<div class="ci-rl"><label for="' + id + '"><span class="ci-done" aria-hidden="true">' + TICK + '</span>' + esc(row.label) + '</label>' +
+      '<div class="ci-rl"><label for="' + id + '"><span class="ci-done" aria-hidden="true">' + TICK + '</span><span class="ci-nm">' + esc(row.label) + '</span></label>' +
       (lines.length ? '<span class="ci-ib"><button type="button" class="ci-i" aria-expanded="false" aria-label="More about ' + esc(row.label) + '"><span aria-hidden="true">i</span>' + (top ? '<i class="ci-idot"></i>' : '') + '</button>' +
         '<span class="ci-pop" role="tooltip" hidden>' + lines.map(l=> '<span>' + (l.charAt(0) === '<' ? l : esc(l)) + '</span>').join('') + '</span></span>' : '') +
       '<span class="ci-sub">' + esc(isCf ? 'Plan ' + gbp(i.planned) + (i.last != null ? ' · Last month ' + gbp(i.last) : '') : (i.last == null ? '' : 'Last month ' + (isU ? shares(i.last) : gbp(i.last)))) + '</span></div>' +
@@ -305,16 +305,18 @@ window.TEI = window.TEI || {};
       '<span class="ci-col ci-last num">' + esc(lastTxt) + '</span>' +
       '<div class="ci-rc"><span class="ci-box">' +
       '<input class="ci-in" id="' + id + '" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" autocapitalize="off" spellcheck="false" data-key="' + esc(row.key) + '" value="' + esc(showAmount(val, isU ? 4 : 2)) + '">' + suffix + '</span></div>' +
+      (isCf ? '<span class="ci-mini" aria-hidden="true"><i class="ci-mf"></i><u class="ci-mpl"></u></span>' : '') +
       '<span class="ci-delta num" aria-live="polite"></span>' +
       '<div class="ci-act"><button type="button" class="ci-same" data-key="' + esc(row.key) + '">' + TICK + '<span>Same</span></button>' +
       '<span class="ci-rs"><span class="ci-state wl-upd-state" aria-live="polite"></span><button type="button" class="ci-undo" hidden>Undo</button></span></div>' +
       '<p class="ci-bad" role="alert" hidden></p><p class="ci-typo" role="status" hidden></p></div>';
   }
+  const CHEV = '<svg class="ci-gchev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
   function headHtml(c, h){
-    if(h.debts) return '<p class="ci-gh"><span><i class="ci-dot" style="background:var(--w-warn)"></i>Debts</span><b class="num">' + gbp(V.debts(c).reduce((s, d)=> s + d.bal, 0)) + '</b></p>';
+    if(h.debts) return '<button type="button" class="ci-gh" data-g="debts" aria-expanded="true"><span class="ci-gn"><i class="ci-dot" style="background:var(--w-warn)"></i>Debts</span><b class="num">' + gbp(V.debts(c).reduce((s, d)=> s + d.bal, 0)) + '</b><span class="ci-gc"></span>' + CHEV + '</button>';
     const a = (c.accounts || []).find(x=> x.id === h.accId) || {};
     const dot = ({pension: 'pension', isa: 'isa', lisa: 'lisa', cash_lisa: 'lisa', gia: 'gia', crypto: 'gia', cash: 'cash', cash_isa: 'cash'})[a.type] || 'cash';
-    return '<p class="ci-gh"><span><i class="ci-dot" style="background:var(--w-acc-' + dot + ')"></i>' + esc(h.t) + '</span><b class="num" data-acc="' + esc(h.accId) + '">' + gbp(accountValue(c, h.accId)) + '</b></p>';
+    return '<button type="button" class="ci-gh" data-g="' + esc(h.accId) + '" aria-expanded="true"><span class="ci-gn"><i class="ci-dot" style="background:var(--w-acc-' + dot + ')"></i>' + esc(h.t) + '</span><b class="num" data-acc="' + esc(h.accId) + '">' + gbp(accountValue(c, h.accId)) + '</b><span class="ci-gc"></span>' + CHEV + '</button>';
   }
   function accountValue(c, id){
     const a = (c.accounts || []).find(x=> x.id === id) || {};
@@ -349,9 +351,14 @@ window.TEI = window.TEI || {};
       const h = holdingOf(c, row.id), ps = i.ps, auto = el.querySelector('.ci-auto') || document.createElement('i'), n = typed != null && !isNaN(typed) ? typed : (Number(h.units) || 0);
       auto.textContent = ps ? 'Priced automatically · ' + gbp2(ps) + ' a share · ' + gbp(n * ps) : 'Priced automatically · price to follow';
     }
+    if(row.kind === 'cf'){
+      const mf = el.querySelector('.ci-mf'), mp = el.querySelector('.ci-mpl');
+      const vv = v != null && !isNaN(v) ? v : i.prefill, mx = Math.max(i.planned, vv, 1) * 1.08;
+      if(mf){ mf.style.width = (vv / mx * 100) + '%'; mp.style.left = (i.planned / mx * 100) + '%'; }
+    }
     const undo = el.querySelector('.ci-undo');
     undo.hidden = !(S.undo && S.undo[row.key]);
-    syncAct(el);
+    syncAct(el); groupCounts();
     // Total next to the account name.
     el.parentNode.querySelectorAll('.ci-gh b[data-acc]').forEach(b=>{ b.textContent = gbp(accountValue(c, b.dataset.acc)); });
   }
@@ -472,7 +479,7 @@ window.TEI = window.TEI || {};
       '<li><button type="button" class="ci-stp" data-step="' + id + '"' + (S.step === id ? ' aria-current="step"' : '') + '><i class="num">' + (n + 1) + '</i><span>' + name + '</span></button></li>').join('') + '</ol>';
   }
   function watchHtml(c, coach){
-    return '<div class="ci-watch" aria-label="Where this month stands"><p class="ci-mo">' + esc(monthTitle(cur())) + '</p>' +
+    return '<div class="ci-watch" aria-label="Where this month stands"><p class="ci-mo">' + esc(monthTitle(cur())) + '</p><button type="button" class="ci-hi" aria-label="More about this month"><span aria-hidden="true">i</span></button>' +
       '<p class="ci-nwrow"><span class="ci-nw num fig" data-to="0">£0</span></p>' +
       '<div class="ci-sparkwrap"><svg class="ci-spark" viewBox="0 0 200 56" preserveAspectRatio="none" aria-hidden="true"><path class="ci-sa" d=""/><path class="ci-sl" d=""/></svg><i class="ci-spdot"></i></div>' +
       '<div class="ci-sparkx" aria-hidden="true"><span class="ci-sx0"></span><span>Now</span></div>' +
@@ -503,6 +510,10 @@ window.TEI = window.TEI || {};
       '<div class="ci-strip"><span class="ci-nw num fig" data-to="0">£0</span><span class="ci-chg-short num"></span></div>' +
       '<div class="ci-body" id="ciBody"><aside class="ci-side"><div class="ci-sidein"></div></aside><main class="ci-main" id="ciMain"></main></div>' +
       '<footer class="ci-foot"><div class="ci-footin"><span class="ci-fl"></span><span class="ci-err" role="alert" hidden></span><button type="button" class="hm-btn hm-btn-primary ci-next" id="ciNext"></button></div></footer>' +
+      '<div class="ci-sheet" id="ciInfoSheet" hidden><div class="ci-sheetin" role="dialog" aria-label="This month"><div class="ci-sh-h"><b>This month</b><button type="button" class="ci-x" id="ciInfoClose" aria-label="Close the detail"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg></button></div>' +
+      '<div class="ci-infobody"><p class="ci-chg-since num"></p><div class="ci-split"><div><b class="num ci-paid"></b><span>paid in</span></div><div><b class="num ci-mkt"></b><span>market movement</span></div></div>' +
+      '<ul class="ci-stl"><li data-s="balances"><span>Balances</span><b class="num"></b></li><li data-s="month"><span>The month</span><b class="num"></b></li></ul><p class="ci-plan-line"></p>' +
+      '<div class="ci-mvw"><p class="ci-lab">Biggest moves</p><ul class="ci-mvl"></ul></div></div></div></div>' +
       '<div class="ci-sheet" id="ciSheet" hidden><div class="ci-sheetin" role="dialog" aria-label="Meeting notes"><div class="ci-sh-h"><b>Notes</b><button type="button" class="ci-x" id="ciSheetClose" aria-label="Close the notes">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg></button></div><div class="ci-sheetbody"></div></div></div>';
     const sc = document.createElement('div'); sc.id = 'ciScrim'; sc.className = 'ci-scrim'; sc.hidden = true;
@@ -533,6 +544,8 @@ window.TEI = window.TEI || {};
     else main.innerHTML = summaryHtml(c);
     main.dataset.view = S.step;
     footer(c);
+    if(S.step === 'balances') applyGroups();
+    watchStrip();
     if(coach) loadDraft();
     S.rows.forEach(r=>{ if(S.step === 'balances') paintRow(r); });
     if(S.step === 'month') cfRows(c).forEach(r=> paintRow(r));
@@ -558,7 +571,7 @@ window.TEI = window.TEI || {};
       '<div class="ci-colhead" aria-hidden="true"><span></span><span>Last month</span><span>This month</span><span>Change</span><span></span></div><div class="ci-list">';
     let open = false;
     rows.forEach(r=>{
-      if(r.head){ if(open) h += '</div>'; h += '<div class="ci-grp">'; open = true; }
+      if(r.head){ if(open) h += '</div>'; h += '<div class="ci-grp" data-g="' + esc(r.head.debts ? 'debts' : r.head.accId) + '">'; open = true; }
       else if(!open || r.kind === 'acct'){ if(open) h += '</div>'; h += '<div class="ci-grp">'; open = true; }
       h += rowHtml(c, r);
     });
@@ -667,15 +680,20 @@ window.TEI = window.TEI || {};
     const cls = n=> n > 0 ? 'up' : n < 0 ? 'dn' : '';
     const tag = (v, p)=> { const x = Math.round(v - p); return x === 0 ? 'On plan' : gbp(Math.abs(x)) + (x > 0 ? ' over plan' : ' under plan'); };
     let h = '<h2 class="ci-h">Summary</h2><div class="ci-grid">';
-    h += '<section class="ci-card"><h3 class="ci-ch">Where things stand</h3><p class="ci-bignum num fig">' + gbp(d.nw) + '</p>' +
+    // The same lifted surface as the net worth card, each with a small picture of its own.
+    h += '<section class="ci-card is-lift is-hero"><h3 class="ci-ch">Where things stand</h3><p class="ci-bignum num fig">' + gbp(d.nw) + '</p>' +
+      '<div class="ci-sparkwrap"><svg class="ci-spark" viewBox="0 0 200 56" preserveAspectRatio="none" aria-hidden="true"><path class="ci-sa" d=""/><path class="ci-sl" d=""/></svg><i class="ci-spdot"></i></div><div class="ci-sparkx" aria-hidden="true"><span class="ci-sx0"></span><span>Now</span></div>' +
       (d.chg == null ? '<p class="ci-note">This is the first month with figures, so there is no change to show yet.</p>'
-        : '<p class="ci-sum-chg">Change since ' + monthName(d.pk) + ': ' + nb(signed(Math.round(d.chg))) + '</p><div class="ci-split is-card"><div><b class="num">' + gbp(d.pin) + '</b><span>paid in</span></div><div><b class="num ' + cls(mk) + '">' + signed(Math.round(mk)) + '</b><span>from market movement</span></div></div>') + '</section>';
-    h += '<section class="ci-card"><h3 class="ci-ch">What moved most</h3>' + (d.mv.length ? '<ul class="ci-mv">' + d.mv.map(m=> '<li><span>' + esc(m.n) + '</span><b class="num ' + (m.d > 0 ? 'up' : 'dn') + '">' + signed(Math.round(m.d)) + '</b></li>').join('') + '</ul>' : '<p class="ci-note">Nothing has moved yet.</p>') + '</section>';
-    h += '<section class="ci-card"><h3 class="ci-ch">The month</h3>' + (d.logged
-      ? '<ul class="ci-mv"><li><span>Take-home</span><b class="num">' + gbp(d.cf.takeHome) + '</b></li><li><span>Spending</span><b class="num">' + gbp(d.cf.essentials + d.cf.lifestyle) + ' <small>' + esc(tag(d.cf.essentials + d.cf.lifestyle, d.pl.essentials + d.pl.lifestyle)) + '</small></b></li><li><span>Wealth building</span><b class="num">' + gbp(d.cf.wealthBuilding) + ' <small>' + esc(tag(d.cf.wealthBuilding, d.pl.wealthBuilding)) + '</small></b></li></ul><p class="ci-note">' + esc(planLine(d)) + '</p>'
+        : '<p class="ci-chg-since num"></p><div class="ci-split"><div><b class="num ci-paid"></b><span>paid in</span></div><div><b class="num ci-mkt"></b><span>from market movement</span></div></div>') + '</section>';
+    const mmax = Math.max.apply(null, d.mv.map(m=> Math.abs(m.d)).concat([1]));
+    h += '<section class="ci-card is-lift"><h3 class="ci-ch">What moved most</h3>' + (d.mv.length ? '<ul class="ci-mv is-bars">' + d.mv.map(m=>
+      '<li><span class="ci-mn">' + esc(m.n) + '</span><b class="num ' + (m.d > 0 ? 'up' : 'dn') + '">' + signed(Math.round(m.d)) + '</b><span class="ci-mb"><i class="' + (m.d > 0 ? 'is-up' : 'is-dn') + '" style="width:' + (Math.abs(m.d) / mmax * 100) + '%"></i></span></li>').join('') + '</ul>' : '<p class="ci-note">Nothing has moved yet.</p>') + '</section>';
+    const bar = (label, v, p)=>{ const mx = Math.max(v, p, 1) * 1.08; return '<div class="ci-cm2"><div class="ci-cm2h"><span>' + label + '</span><b class="num">' + gbp(v) + ' <small>' + esc(tag(v, p)) + '</small></b></div><span class="ci-ct"><i class="ci-cf" style="width:' + (v / mx * 100) + '%"></i><u class="ci-cp" style="left:' + (p / mx * 100) + '%"></u></span></div>'; };
+    h += '<section class="ci-card is-lift"><h3 class="ci-ch">The month</h3>' + (d.logged
+      ? bar('Take-home', d.cf.takeHome, d.pl.takeHome) + bar('Spending', d.cf.essentials + d.cf.lifestyle, d.pl.essentials + d.pl.lifestyle) + bar('Wealth building', d.cf.wealthBuilding, d.pl.wealthBuilding) + '<p class="ci-note">' + esc(planLine(d)) + '</p>'
       : '<p class="ci-note">No figures for this month yet.</p>') + '</section>';
-    h += '<section class="ci-card"><h3 class="ci-ch">Still to add</h3>' + (miss.length ? '<ul class="ci-miss">' + miss.map(m=>
-      '<li><span>' + esc(m.t) + '</span>' + (m.earlier ? '<button type="button" class="ci-link" data-earlier>Earlier months ›</button>' : m.step ? '<button type="button" class="ci-link" data-go-step="' + m.step + '"' + (m.key ? ' data-go-row="' + esc(m.key) + '"' : '') + '>Go to it ›</button>' : '') + '</li>').join('') + '</ul>' : '<p class="ci-note">Nothing is missing.</p>') + '</section>';
+    h += '<section class="ci-card is-lift"><h3 class="ci-ch">Still to add</h3><p class="ci-cnt"><b class="num">' + miss.length + '</b><span>' + (miss.length === 1 ? 'thing' : 'things') + ' still to add</span></p>' + (miss.length ? '<ul class="ci-miss">' + miss.slice(0, 6).map(m=>
+      '<li><span>' + esc(m.t) + '</span>' + (m.earlier ? '<button type="button" class="ci-link" data-earlier>Earlier months ›</button>' : m.step ? '<button type="button" class="ci-link" data-go-step="' + m.step + '"' + (m.key ? ' data-go-row="' + esc(m.key) + '"' : '') + '>Go to it ›</button>' : '') + '</li>').join('') + '</ul>' + (miss.length > 6 ? '<p class="ci-note">And ' + (miss.length - 6) + ' more.</p>' : '') : '<p class="ci-note">Nothing is missing.</p>') + '</section>';
     if(coach){
       h += '<section class="ci-card ci-span2 ci-sec-notes"><h3 class="ci-ch">Meeting notes</h3>' + notesHtml('ciNotesSum', true) +
         '<label class="ci-share"><input type="checkbox" id="ciShare"' + (S.shareNotes ? ' checked' : '') + '> <span>Share these notes with ' + esc(fn) + '</span></label>' +
@@ -752,7 +770,11 @@ window.TEI = window.TEI || {};
   function inputs(){ return Array.from($('ciMain').querySelectorAll('.ci-in')); }
   function focusNext(from){
     const list = inputs(), i = list.indexOf(from);
-    if(i >= 0 && i < list.length - 1){ list[i + 1].focus(); list[i + 1].select(); }
+    if(i >= 0 && i < list.length - 1){
+      const g = list[i + 1].closest('.ci-grp[data-g]');
+      if(phone() && g && g.classList.contains('is-collapsed')) openGroup(g.dataset.g, false);
+      list[i + 1].focus(); list[i + 1].select();
+    }
     else $('ciNext').focus();
   }
   function onFocusIn(e){
@@ -819,11 +841,11 @@ window.TEI = window.TEI || {};
       return;
     }
     if(e.key === 'Enter' && t.id === 'ciPayIn'){ e.preventDefault(); savePay(); return; }
-    if(e.key === 'Escape'){ e.stopPropagation(); const op = $('ciFlow').querySelector('.ci-pop:not([hidden])'); if(op){ op.hidden = true; op.parentNode.querySelector('.ci-i').setAttribute('aria-expanded', 'false'); return; } if(S.notesOpen) toggleSheet(false); else close(); return; }
+    if(e.key === 'Escape'){ e.stopPropagation(); const op = $('ciFlow').querySelector('.ci-pop:not([hidden])'); if(op){ op.hidden = true; op.parentNode.querySelector('.ci-i').setAttribute('aria-expanded', 'false'); return; } if(S.infoOpen) toggleInfo(false); else if(S.notesOpen) toggleSheet(false); else close(); return; }
     if(e.key === 'Tab') trap(e);
   }
   function trap(e){
-    const root = S.notesOpen ? $('ciSheet') : $('ciFlow');
+    const root = S.infoOpen ? $('ciInfoSheet') : S.notesOpen ? $('ciSheet') : $('ciFlow');
     const f = Array.from(root.querySelectorAll('button, input, textarea, summary, a[href]')).filter(x=> !x.disabled && !x.hidden && x.offsetParent !== null && x.tabIndex >= 0);
     if(!f.length) return;
     if(e.shiftKey && document.activeElement === f[0]){ e.preventDefault(); f[f.length - 1].focus(); }
@@ -869,6 +891,9 @@ window.TEI = window.TEI || {};
 
   function onClick(e){
     const t = e.target;
+    const gh = t.closest('.ci-gh'); if(gh && !gh.disabled){ openGroup(S.openGrp === gh.dataset.g ? null : gh.dataset.g, S.openGrp !== gh.dataset.g); return; }
+    if(t.closest('.ci-hi')){ toggleInfo(true); return; }
+    if(t.closest('#ciInfoClose') || t.id === 'ciInfoSheet'){ toggleInfo(false); return; }
     const ib = t.closest('.ci-i');
     document.querySelectorAll('#ciFlow .ci-pop:not([hidden])').forEach(p=>{ if(!ib || p !== ib.parentNode.querySelector('.ci-pop')){ p.hidden = true; p.parentNode.querySelector('.ci-i').setAttribute('aria-expanded', 'false'); } });
     if(ib){ const pop = ib.parentNode.querySelector('.ci-pop'); pop.hidden = !pop.hidden; ib.setAttribute('aria-expanded', pop.hidden ? 'false' : 'true'); return; }
@@ -885,6 +910,48 @@ window.TEI = window.TEI || {};
     if(t.closest('#ciDebts')){ openDebtsPanel(); return; }
     if(t.closest('[data-earlier]')){ close(); if(TEI.settings){ TEI.settings.fold('deposits'); TEI.settings.fold('months'); TEI.settings.open('accounts'); } return; }
     if(t.closest('[data-next-step]')){ close(); if(TEI.app && TEI.app.setMode) TEI.app.setMode('adviser'); return; }
+  }
+
+  /* Phones: one account open at a time. Collapsed, an account shows its name, total and how many rows are done. */
+  function groupCounts(){
+    const root = $('ciFlow'); if(!root) return;
+    root.querySelectorAll('.ci-grp[data-g]').forEach(g=>{
+      const rows = g.querySelectorAll('.ci-row'), done = g.querySelectorAll('.ci-row.is-done').length;
+      const gc = g.querySelector('.ci-gc'); if(gc) gc.textContent = done + ' of ' + rows.length;
+      g.classList.toggle('is-complete', rows.length > 0 && done === rows.length);
+    });
+  }
+  function applyGroups(){
+    const root = $('ciFlow'); if(!root) return;
+    const gs = Array.from(root.querySelectorAll('.ci-grp[data-g]'));
+    if(!gs.length) return;
+    if(S.openGrp === undefined || (S.openGrp && !gs.some(g=> g.dataset.g === S.openGrp))){
+      const first = gs.find(g=> g.querySelector('.ci-row:not(.is-done)')) || gs[0]; S.openGrp = first.dataset.g;
+    }
+    gs.forEach(g=>{
+      const closed = phone() && S.openGrp !== g.dataset.g;
+      g.classList.toggle('is-collapsed', closed);
+      const b = g.querySelector('.ci-gh'); b.setAttribute('aria-expanded', closed ? 'false' : 'true'); b.disabled = !phone();
+    });
+    groupCounts();
+  }
+  function openGroup(g, scroll){
+    S.openGrp = g; applyGroups();
+    if(scroll){ const el = $('ciFlow').querySelector('.ci-grp[data-g="' + CSS.escape(g) + '"]'); if(el) el.scrollIntoView({block: 'start', behavior: RM() ? 'auto' : 'smooth'}); }
+  }
+  /* The detail behind the headline card on phones. */
+  function toggleInfo(o){
+    S.infoOpen = o; const sh = $('ciInfoSheet'); sh.hidden = !o;
+    if(o){ const b = sh.querySelector('.ci-x'); if(b) b.focus(); } else { const h = $('ciFlow').querySelector('.ci-hi'); if(h) h.focus(); }
+  }
+  let stripObs = null;
+  function watchStrip(){
+    if(stripObs){ stripObs.disconnect(); stripObs = null; }
+    const root = $('ciFlow'), card = root.querySelector('.ci-side .ci-watch');
+    root.classList.remove('show-strip');
+    if(!card || !phone() || !('IntersectionObserver' in window)) return;
+    stripObs = new IntersectionObserver(es=>{ root.classList.toggle('show-strip', !es[0].isIntersecting); }, {root: $('ciBody'), threshold: 0});
+    stripObs.observe(card);
   }
 
   /* "Debts and dividends": the existing panel (15-wealth-board.js), on top of the flow. It sits in the
@@ -950,7 +1017,7 @@ window.TEI = window.TEI || {};
   function close(fromFinish){
     if(!S.open) return;
     flushDraft(); if(!fromFinish) saveProgress();
-    S.open = false; S.notesOpen = false;
+    S.open = false; S.notesOpen = false; S.infoOpen = false; if(stripObs){ stripObs.disconnect(); stripObs = null; }
     const el = $('ciFlow'); if(el) el.hidden = true;
     const scr = $('ciScrim'); if(scr) scr.hidden = true;
     document.documentElement.classList.remove('ci-lock');
@@ -996,6 +1063,7 @@ window.TEI = window.TEI || {};
       if(e.target.closest('#startCheckInBtn')){ open({step: 'balances'}); }
       else if(e.target.closest('[data-ci-open]')){ e.preventDefault(); const b = e.target.closest('[data-ci-open]'); if(TEI.cashflowPage && TEI.cashflowPage.sheet) TEI.cashflowPage.sheet(false); open({step: b.dataset.ciOpen || 'balances'}); }
     });
+    if(window.matchMedia) matchMedia('(max-width:860px)').addEventListener('change', ()=>{ if(S.open){ applyGroups(); watchStrip(); sizeToViewport(); } });
     if(window.visualViewport){ visualViewport.addEventListener('resize', sizeToViewport); visualViewport.addEventListener('scroll', sizeToViewport); }
     window.addEventListener('resize', sizeToViewport);
     window.addEventListener('beforeunload', ()=>{ flushDraft(); });
