@@ -125,3 +125,12 @@ Built in `hub/js/wealth-os/22-check-in.js`, styles in `hub/css/wos2-checkin.css`
 
 ## Preview builds
 Vercel only builds `main`, `mock/*` and `page/*` (the ignored-build-step rule). To preview this work, push it to a `mock/...` branch, for example `mock/wealth-os-check-in`.
+
+## Quiz flow (sections, not steps)
+The check-in is five sections: Your month, Cash, Investments, Debts, Summary (a section with no rows is skipped).
+Old links that open `balances` now open Your month (pay first).
+- **Your month:** the four cashflow figures, then "Where it went": what was paid into each account this month. Optional. It writes the deposits log (`saveAccountDeposit`, relief at 25% for LISA and pension), so "Paid in" on the side card and Summary reads from it. A "Not yet placed" pill shows the Wealth building figure less what has been placed.
+- **Cash, Investments, Debts:** one line of context under the question, the rows, "Same for all", then a result card (cash: change, paid in, cash total, safety net; investments: change, paid in, market movement once every row is in; debts: change and owed now).
+- **Expected balance:** an account with money paid in opens on last month plus paid in plus relief ("expect £X"); "Same" confirms that figure. Funds and share-priced holdings have no per-fund deposit, so they open on last month.
+- Typing `+500` into a balance still adds to it and logs the deposit (the "+ Add £" button is gone; the split replaces it).
+- Wording is descriptive only, never advice.
