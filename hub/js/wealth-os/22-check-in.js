@@ -70,7 +70,7 @@ window.TEI = window.TEI || {};
     dep: {}, lastFocus: null, notesOpen: false, shareNotes: true, hist: false, closing: false, undo: {}, prev: {}, cfp: {}, last: {}, rows: []};
 
   /* ---------- done / last month stores (this client and month) ---------- */
-  const doneSet = ()=> Object.assign({units: [], debts: [], cf: [], dep: []}, jget(lsGet, skey('done'), {}));
+  const doneSet = ()=> Object.assign({units: [], debts: [], cf: [], dep: [], cb: []}, jget(lsGet, skey('done'), {}));
   function markDone(kind, id){ const d = doneSet(); if(d[kind].indexOf(id) < 0){ d[kind].push(id); lsSet(skey('done'), JSON.stringify(d)); } }
   function unmarkDone(kind, id){ const d = doneSet(); d[kind] = d[kind].filter(x=> x !== id); lsSet(skey('done'), JSON.stringify(d)); }
   /* Share counts and debts have no month history, so "last month" is what
@@ -78,9 +78,10 @@ window.TEI = window.TEI || {};
   function baseline(c){
     let b = jget(lsGet, skey('base', c), null);
     if(b) return b;
-    b = {units: {}, debts: {}};
+    b = {units: {}, debts: {}, cash: {}};
     (c.holdings || []).forEach(h=>{ if((h.priceSource || 'manual') !== 'manual' && h.units != null) b.units[h.id] = Number(h.units) || 0; });
     ((c.wealth || {}).liabilities || []).forEach(l=>{ b.debts[l.id] = Number(l.balance) || 0; });
+    (c.accounts || []).forEach(a=>{ if(TEI.calc.accountHasHoldings(c, a.id)) b.cash[a.id] = Number(a.cashBalance) || 0; });
     lsSet(skey('base', c), JSON.stringify(b));
     return b;
   }
@@ -129,6 +130,10 @@ window.TEI = window.TEI || {};
   function depRows(c){
     return (c.accounts || []).map(a=> ({key: 'p:' + a.id, kind: 'dep', id: a.id, accId: a.id, label: D.acctLabel(a)}));
   }
+  /* The cash held inside an account that also holds funds or shares: part of the account's total. */
+  function cashRows(c){
+    return (c.accounts || []).filter(a=> TEI.calc.accountHasHoldings(c, a.id)).map(a=> ({key: 'k:' + a.id, kind: 'cashbal', id: a.id, accId: a.id, label: 'Cash in this account'}));
+  }
   function prevDeposit(c, id){
     const ks = Object.keys(c.contribLog || {}).filter(k=> k < cur()).sort();
     for(let n = ks.length - 1; n >= 0; n--){ const e = c.contribLog[ks[n]][id]; if(e && Number(e.amount) > 0) return Number(e.amount); }
@@ -152,7 +157,7 @@ window.TEI = window.TEI || {};
       const runs = ((c.contrib || {}).runs || []).filter(r=> r.account_id === row.id && r.month_key === key && (!r.status || r.status === 'applied') && Number(r.total_amount) > 0);
       if(runs.length && !conf && !TEI.calc.accountHasHoldings(c, row.id)) top = {amount: runs.reduce((s, r)=> s + Number(r.total_amount), 0), date: runs[runs.length - 1].run_date};
       const dp = depGet(c, row.id), exp = last != null && dp && depTotal(dp) > 0 ? Math.round((last + depTotal(dp)) * 100) / 100 : null;
-      return {last, saved: conf ? Number(v) : null, conf, prefill: v != null ? Number(v) : (exp != null ? exp : last), top, exp};
+      return {last, saved: conf ? Number(v) : null, conf, prefill: conf ? Number(v) : (top ? (v != null ? Number(v) : last) : (exp != null ? exp : (v != null ? Number(v) : last))), top, exp};
     }
     if(row.kind === 'hold'){
       const h = holdingOf(c, row.id) || {}, v = (c.holdingsMonths[key] || {})[row.id], conf = v != null && flag(c, 'holdingsMonthsMeta', row.id) !== true;
@@ -167,6 +172,10 @@ window.TEI = window.TEI || {};
     if(row.kind === 'debt'){
       const l = debtOf(c, row.id) || {}, bal = Number(l.balance) || 0, conf = doneSet().debts.indexOf(row.id) >= 0;
       return {last: b.debts[row.id] != null ? b.debts[row.id] : bal, saved: conf ? bal : null, conf, prefill: bal};
+    }
+    if(row.kind === 'cashbal'){
+      const a = (c.accounts || []).find(x=> x.id === row.id) || {}, cash = Number(a.cashBalance) || 0, conf = doneSet().cb.indexOf(row.id) >= 0;
+      return {last: b.cash && b.cash[row.id] != null ? b.cash[row.id] : null, saved: conf ? cash : null, conf, prefill: cash};
     }
     if(row.kind === 'dep'){
       const e = depGet(c, row.id), amt = e ? Number(e.amount) || 0 : null, conf = doneSet().dep.indexOf(row.id) >= 0 || (amt != null && amt > 0), last = prevDeposit(c, row.id);
@@ -429,6 +438,7 @@ window.TEI = window.TEI || {};
     if(row.kind === 'hold'){ const h = holdingOf(c, row.id); return v - (Number(h.value) || 0); }
     if(row.kind === 'units'){ const h = holdingOf(c, row.id), ps = perShare(h); return ps ? (v - (Number(h.units) || 0)) * ps : 0; }
     if(row.kind === 'debt'){ const l = debtOf(c, row.id); return -(v - (Number(l.balance) || 0)); }
+    if(row.kind === 'cashbal'){ const a = (c.accounts || []).find(x=> x.id === row.id) || {}; return v - (Number(a.cashBalance) || 0); }
     return 0;
   }
   async function persist(c, row, v, restore){
@@ -461,6 +471,11 @@ window.TEI = window.TEI || {};
       Object.assign(l, merged);
     } else if(row.kind === 'cf'){
       await saveCf(c, row.code, v);
+    } else if(row.kind === 'cashbal'){
+      const a = (c.accounts || []).find(x=> x.id === row.id), merged = Object.assign({}, a, {cashBalance: v});
+      merged.value = TEI.calc.holdingsTotalForAccount(c, a.id) + v; TEI.calc.stampEdit(merged, c.meta.role);
+      await TEI.wealthOS.saveAccount(c.meta.clientId, a.id, merged); Object.assign(a, merged);
+      TEI.calc.syncAccountValueFromHoldings(c, row.accId);
     } else if(row.kind === 'dep'){
       const a = (c.accounts || []).find(x=> x.id === row.id), prev = depGet(c, row.id) || {};
       const rel = TEI.calc.isReliefEligible(a) ? Math.round(v * TEI.calc.RELIEF_RATE * 100) / 100 : null;
@@ -506,10 +521,11 @@ window.TEI = window.TEI || {};
         if(row.kind === 'units') markDone('units', row.id);
         if(row.kind === 'debt') markDone('debts', row.id);
         if(row.kind === 'dep') markDone('dep', row.id);
+        if(row.kind === 'cashbal') markDone('cb', row.id);
         delete S.prev[row.key]; delete S.cfp[row.key]; S.dirty = true;
         if(opts.restore){
           delete S.undo[row.key];
-          if(!opts.restore.conf){ if(row.kind === 'units') unmarkDone('units', row.id); if(row.kind === 'debt') unmarkDone('debts', row.id); if(row.kind === 'dep') unmarkDone('dep', row.id); if(row.kind === 'cf') unmarkDone('cf', row.code); }
+          if(!opts.restore.conf){ if(row.kind === 'units') unmarkDone('units', row.id); if(row.kind === 'debt') unmarkDone('debts', row.id); if(row.kind === 'dep') unmarkDone('dep', row.id); if(row.kind === 'cashbal') unmarkDone('cb', row.id); if(row.kind === 'cf') unmarkDone('cf', row.code); }
         }
         setState(row, 'ok', opts.restore ? 'Put back' : 'Saved');
         if(opts.restore){ inp.value = fmtIn(row, v); }
@@ -531,6 +547,7 @@ window.TEI = window.TEI || {};
     if(row.kind === 'units') return {v: Number((holdingOf(c, row.id) || {}).units) || 0, carried: !i.conf, conf: i.conf};
     if(row.kind === 'debt') return {v: Number((debtOf(c, row.id) || {}).balance) || 0, carried: !i.conf, conf: i.conf};
     if(row.kind === 'dep'){ const e = depGet(c, row.id); return {v: e ? Number(e.amount) || 0 : 0, carried: !i.conf, conf: i.conf}; }
+    if(row.kind === 'cashbal'){ const a = (c.accounts || []).find(x=> x.id === row.id) || {}; return {v: Number(a.cashBalance) || 0, carried: !i.conf, conf: i.conf}; }
     return {v: i.conf ? i.saved : i.prefill, carried: !i.conf, conf: i.conf};
   }
   /* Money added to a cash account counts as paid in this month (the same deposits log as Settings > Accounts). */
@@ -618,7 +635,7 @@ window.TEI = window.TEI || {};
 
   function render(){
     const c = client(), el = $('ciFlow'); if(!c || !el) return;
-    S.rows = buildRows(c).concat(depRows(c));
+    S.rows = buildRows(c).concat(depRows(c), cashRows(c));
     const steps = stepsFor(c); if(!steps.some(x=> x[0] === S.step)) S.step = 'month';
     el.querySelector('.ci-railwrap').innerHTML = railHtml(c);
     // Phones: the steps live at the bottom, above the Next button (three tappable segments).
@@ -670,6 +687,7 @@ window.TEI = window.TEI || {};
       if(r.head){ if(open) h += '</div>'; h += '<div class="ci-grp" data-g="' + esc(r.head.debts ? 'debts' : r.head.accId) + '">'; open = true; }
       else if(!open || r.kind === 'acct'){ if(open) h += '</div>'; h += '<div class="ci-grp">'; open = true; }
       h += rowHtml(c, r);
+      if(r.kind === 'cashbal' && rows.some(x=> x.kind === 'units' && x.accId === r.accId)) h += '<p class="ci-flag" data-flag="' + esc(r.accId) + '" role="status" hidden></p>';
     });
     if(open) h += '</div>';
     return h + '</div>';
@@ -683,7 +701,17 @@ window.TEI = window.TEI || {};
       (sec === 'debts' ? '<p class="ci-sameall"><button type="button" class="ci-linkbtn" id="ciDebts">Edit debts and dividends</button></p>' : '') +
       '<div id="ciRes"></div>';
   }
-  const secRows = (c, sec)=> S.rows.filter(r=> r.kind !== 'dep' && secOf(c, r) === sec);
+  const secRows = (c, sec)=>{
+    const base = S.rows.filter(r=> r.kind !== 'dep' && r.kind !== 'cashbal' && secOf(c, r) === sec);
+    if(sec !== 'invest') return base;
+    const out = [];
+    base.forEach((r, i)=>{
+      out.push(r);
+      const nx = base[i + 1];
+      if(!nx || nx.accId !== r.accId){ const cb = S.rows.find(x=> x.kind === 'cashbal' && x.accId === r.accId); if(cb) out.push(cb); }
+    });
+    return out;
+  };
   function secPaid(c, sec){
     const ids = {}; secRows(c, sec).forEach(r=>{ if(r.accId) ids[r.accId] = 1; });
     return Object.keys(ids).reduce((t, id)=>{ const e = depGet(c, id); return t + (e ? depTotal(e) : 0); }, 0);
@@ -763,11 +791,35 @@ window.TEI = window.TEI || {};
     lab.textContent = left < 0 ? 'Over by' : 'Not yet placed'; amt.textContent = gbp(Math.abs(left)); pl.classList.toggle('is-over', left < 0);
     note.textContent = left > 0 ? 'Place it and the next screens will know what to expect in each account.' : left < 0 ? 'That is more than the wealth building figure above.' : (placed > 0 ? 'All of it is placed.' : '');
   }
+  /* Share counts that rose by more than the money paid into the account (and its cash) can explain. */
+  function fundingGap(c, accId){
+    const a = (c.accounts || []).find(x=> x.id === accId); if(!a) return null;
+    const b = baseline(c); let bought = 0;
+    S.rows.filter(r=> r.kind === 'units' && r.accId === accId).forEach(r=>{
+      const h = holdingOf(c, r.id) || {}, ps = perShare(h), u0 = b.units[r.id], u = Number(h.units) || 0;
+      if(ps && u0 != null && u > u0) bought += (u - u0) * ps;
+    });
+    if(bought < 1) return null;
+    const e = depGet(c, accId), paid = e ? depTotal(e) : 0;
+    const cash0 = b.cash && b.cash[accId] != null ? b.cash[accId] : null, dCash = cash0 == null ? 0 : (Number(a.cashBalance) || 0) - cash0;
+    const funded = paid - dCash;
+    if(bought <= funded + Math.max(50, bought * 0.05)) return null;
+    return {bought, paid, dCash};
+  }
+  function paintFlags(c){
+    $('ciMain').querySelectorAll('.ci-flag').forEach(el=>{
+      const g = fundingGap(c, el.dataset.flag);
+      if(!g){ el.hidden = true; el.textContent = ''; return; }
+      const cashTxt = Math.round(g.dCash) !== 0 ? ' and its cash ' + (g.dCash > 0 ? 'rose' : 'fell') + ' by ' + gbp(Math.abs(g.dCash)) : '';
+      el.innerHTML = 'Share counts are up by about ' + esc(gbp(g.bought)) + ', but ' + (g.paid > 0 ? 'only ' + esc(gbp(g.paid)) + ' was paid into this account' : 'nothing was paid into this account') + esc(cashTxt) + '. Is that right? <button type="button" class="ci-linkbtn ci-flaglink" data-go-step="month">Check what was paid in</button>';
+      el.hidden = false;
+    });
+  }
   function paintSection(){
     const c = client(); if(!c || !S.open) return;
     const say = $('ciSay'); if(say) say.textContent = sayFor(c, S.step);
     const res = $('ciRes'); if(res) res.innerHTML = resultHtml(c, S.step);
-    paintSplit(c);
+    paintSplit(c); paintFlags(c);
   }
   /* Planned against this month, one thin bar a figure: updates as you type. */
   function paintCmp(){
