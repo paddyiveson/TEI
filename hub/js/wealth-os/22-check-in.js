@@ -21,7 +21,7 @@ window.TEI = window.TEI || {};
   const STEPS = [['month', 'Your month'], ['cash', 'Cash'], ['invest', 'Investments'], ['debts', 'Debts'], ['summary', 'Summary']];
   const SHORT = {month: 'Month', cash: 'Cash', invest: 'Invest', debts: 'Debts', summary: 'Summary'};
   const stepAlias = st=> (st === 'balances' || !st) ? 'month' : st;
-  const CF = [['th', 'Take-home pay', 'takeHome'], ['es', 'Essentials', 'essentials'], ['li', 'Lifestyle', 'lifestyle'], ['we', 'Wealth building', 'wealthBuilding']];
+  const CF = [['th', 'Take-home', 'takeHome'], ['es', 'Essentials', 'essentials'], ['li', 'Lifestyle', 'lifestyle'], ['we', 'Wealth building', 'wealthBuilding']];
   const NOT_ADVICE = 'Figures are what you enter each month. TEI provides financial coaching and education, not regulated financial advice.';
   const TYPO_PCT = 0.25, TYPO_GBP = 1000;
   const wide = ()=> !!(window.matchMedia && matchMedia('(min-width:1100px)').matches);
@@ -663,7 +663,7 @@ window.TEI = window.TEI || {};
     return '<div class="ci-hd"><h2 class="ci-h">' + esc(title) + '</h2><span class="ci-ib ci-hib"><button type="button" class="ci-i" aria-expanded="false" aria-label="About ' + esc(title) + '"><span aria-hidden="true">i</span></button>' +
       '<span class="ci-pop" role="tooltip" hidden>' + lines.map(l=> '<span>' + esc(l) + '</span>').join('') + '</span></span></div>';
   }
-  const SEC_TITLE = {cash: 'Your cash today', invest: 'Your investments', debts: 'What you owe'};
+  const SEC_TITLE = {cash: 'What is in your cash?', invest: 'What are your investments worth?', debts: 'What do you owe?'};
   function listHtml(c, rows){
     let h = '<div class="ci-colhead" aria-hidden="true"><span></span><span>Last month</span><span>This month</span><span>Change</span><span></span></div><div class="ci-list">', open = false;
     rows.forEach(r=>{
