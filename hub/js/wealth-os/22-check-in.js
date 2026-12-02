@@ -64,7 +64,7 @@ window.TEI = window.TEI || {};
 
   /* ---------- state ---------- */
   const S = {open: false, step: 'balances', rowKey: null, snap: null, dirty: false, queue: Promise.resolve(),
-    lastFocus: null, notesOpen: false, shareNotes: true, hist: false, closing: false, undo: {}, prev: {}, cfp: {}, last: {}, rows: []};
+    dep: {}, lastFocus: null, notesOpen: false, shareNotes: true, hist: false, closing: false, undo: {}, prev: {}, cfp: {}, last: {}, rows: []};
 
   /* ---------- done / last month stores (this client and month) ---------- */
   const doneSet = ()=> Object.assign({units: [], debts: [], cf: []}, jget(lsGet, skey('done'), {}));
@@ -300,6 +300,9 @@ window.TEI = window.TEI || {};
     if(row.kind === 'acct' && i.top) L.push('<b class="ci-topline">Includes ' + gbp(i.top.amount) + ' added on ' + longDay(i.top.date) + '</b>');
     return L;
   }
+  /* Cash accounts take money paid in as well as a new balance: "+500" adds to the balance and logs it as paid in. */
+  const CASH_TYPES = ['cash', 'cash_isa', 'cash_lisa'];
+  const isCash = (c, row)=> row.kind === 'acct' && !!(c.accounts || []).find(a=> a.id === row.id && CASH_TYPES.indexOf(a.type) >= 0);
   const unitHtml = n=> num(n, 4) + ' <small class="ci-u">' + (Number(n) === 1 ? 'share' : 'shares') + '</small>';
   function rowHtml(c, row){
     const i = infoOf(c, row), id = 'ci-in-' + row.key.replace(/[^a-z0-9]/gi, '');
@@ -316,7 +319,8 @@ window.TEI = window.TEI || {};
       (isCf ? '<span class="ci-col ci-plan num">' + gbp(i.planned) + '</span>' : '') +
       '<span class="ci-col ci-last num">' + lastTxt + '</span>' +
       '<div class="ci-rc"><span class="ci-box">' +
-      '<input class="ci-in" id="' + id + '" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" autocapitalize="off" spellcheck="false" data-key="' + esc(row.key) + '" value="' + esc(fmtIn(row, val)) + '">' + suffix + '</span></div>' +
+      '<input class="ci-in" id="' + id + '" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" autocapitalize="off" spellcheck="false" data-key="' + esc(row.key) + '" value="' + esc(fmtIn(row, val)) + '">' + suffix + '</span>' +
+      (isCash(c, row) ? '<button type="button" class="ci-add" data-key="' + esc(row.key) + '" aria-label="Add money to ' + esc(row.label) + '">+ Add £</button>' : '') + '</div>' +
       (isCf ? '<span class="ci-mini" aria-hidden="true"><i class="ci-mf"></i><u class="ci-mpl"></u></span>' : '') +
       '<span class="ci-delta num" aria-live="polite"></span>' +
       '<div class="ci-act"><button type="button" class="ci-circ" data-key="' + esc(row.key) + '" aria-label="Same" aria-pressed="false">' + TICK + '</button><button type="button" class="ci-same" data-key="' + esc(row.key) + '">' + TICK + '<span>Same</span></button>' +
@@ -437,7 +441,15 @@ window.TEI = window.TEI || {};
     opts = opts || {};
     const c = client(), el = $('ciFlow').querySelector('.ci-row[data-key="' + CSS.escape(row.key) + '"]'); if(!el) return Promise.resolve(false);
     const inp = el.querySelector('.ci-in'), i = infoOf(c, row);
-    let v = opts.restore ? opts._v : opts.same ? i.last : parseAmount(inp.value);
+    const raw = String(inp.value).trim(), adding = !opts.restore && !opts.same && row.kind === 'acct' && raw.charAt(0) === '+';
+    let addAmt = 0;
+    if(adding && raw.length === 1){ inp.value = fmtIn(row, i.prefill); return Promise.resolve(false); }
+    let v = opts.restore ? opts._v : opts.same ? i.last : adding ? NaN : parseAmount(inp.value);
+    if(adding){
+      addAmt = parseAmount(raw.slice(1));
+      if(!isNaN(addAmt) && addAmt > 0){ v = Math.round(((i.conf ? Number(i.saved) : (i.last != null ? i.last : Number(i.prefill) || 0)) + addAmt) * 100) / 100; }
+      else addAmt = 0;
+    }
     if(opts.same && v == null) v = i.prefill;
     if(v == null || isNaN(v)){
       if(!String(inp.value).trim()) inp.value = fmtIn(row, i.prefill);
@@ -456,6 +468,8 @@ window.TEI = window.TEI || {};
     S.queue = S.queue.then(async ()=>{
       try{
         await persist(c, row, v, opts.restore);
+        if(addAmt > 0) await logDeposit(c, row, addAmt);
+        if(opts.restore && S.dep[row.key]){ await restoreDeposit(c, row); }
         if(row.kind === 'units') markDone('units', row.id);
         if(row.kind === 'debt') markDone('debts', row.id);
         delete S.prev[row.key]; delete S.cfp[row.key]; S.dirty = true;
@@ -483,6 +497,21 @@ window.TEI = window.TEI || {};
     if(row.kind === 'units') return {v: Number((holdingOf(c, row.id) || {}).units) || 0, carried: !i.conf, conf: i.conf};
     if(row.kind === 'debt') return {v: Number((debtOf(c, row.id) || {}).balance) || 0, carried: !i.conf, conf: i.conf};
     return {v: i.conf ? i.saved : i.prefill, carried: !i.conf, conf: i.conf};
+  }
+  /* Money added to a cash account counts as paid in this month (the same deposits log as Settings > Accounts). */
+  async function logDeposit(c, row, amt){
+    const key = cur(), prev = ((c.contribLog || {})[key] || {})[row.id] || {};
+    const total = Math.round(((Number(prev.amount) || 0) + amt) * 100) / 100;
+    await TEI.wealthOS.saveAccountDeposit(row.id, key, total, prev.sacrificeAmount != null ? prev.sacrificeAmount : null, prev.reliefAmount != null ? prev.reliefAmount : null, c.meta.role);
+    c.contribLog = c.contribLog || {}; c.contribLog[key] = Object.assign({}, c.contribLog[key] || {});
+    c.contribLog[key][row.id] = {amount: total, sacrificeAmount: prev.sacrificeAmount != null ? prev.sacrificeAmount : null, reliefAmount: prev.reliefAmount != null ? prev.reliefAmount : null};
+    if(!S.dep[row.key]) S.dep[row.key] = {prev: prev.amount != null ? Number(prev.amount) : null, sac: prev.sacrificeAmount != null ? prev.sacrificeAmount : null, rel: prev.reliefAmount != null ? prev.reliefAmount : null};
+  }
+  async function restoreDeposit(c, row){
+    const d = S.dep[row.key], key = cur(); delete S.dep[row.key];
+    await TEI.wealthOS.saveAccountDeposit(row.id, key, d.prev != null ? d.prev : 0, d.sac, d.rel, c.meta.role);
+    c.contribLog = c.contribLog || {}; c.contribLog[key] = Object.assign({}, c.contribLog[key] || {});
+    c.contribLog[key][row.id] = {amount: d.prev != null ? d.prev : 0, sacrificeAmount: d.sac, reliefAmount: d.rel};
   }
   function undo(row){
     const o = S.undo[row.key]; if(!o) return;
@@ -872,8 +901,8 @@ window.TEI = window.TEI || {};
       if(phone()) requestAnimationFrame(()=> { const r = t.closest('.ci-row'); if(r) r.scrollIntoView({block: 'start', behavior: RM() ? 'auto' : 'smooth'}); });
       // Select the figure so typing replaces it. Safari ignores a select on focus, so try again
       // a moment later, but only if nothing has been typed in between.
-      const v0 = t.value; try{ t.select(); }catch(x){}
-      setTimeout(()=>{ if(document.activeElement === t && t.value === v0){ try{ t.select(); }catch(x){} } }, 0);
+      const v0 = t.value, plus = v0.charAt(0) === '+'; if(!plus) try{ t.select(); }catch(x){}
+      setTimeout(()=>{ if(plus){ try{ t.setSelectionRange(t.value.length, t.value.length); }catch(x){} } else if(document.activeElement === t && t.value === v0){ try{ t.select(); }catch(x){} } }, 0);
     }
   }
   function onInput(e){
@@ -913,8 +942,13 @@ window.TEI = window.TEI || {};
   /* A new standing pay figure changes the planned figures shown on each row. */
   function refreshPlanned(c){
     cfRows(c).forEach(r=>{
-      const i = cfInfo(c, r.code, r.field), el = $('ciFlow').querySelector('.ci-row[data-key="' + r.key + '"] .ci-last');
-      if(el) el.textContent = 'Planned ' + gbp(i.planned) + (i.last != null ? ' · Last month ' + gbp(i.last) : '');
+      const i = cfInfo(c, r.code, r.field), rowEl = $('ciFlow').querySelector('.ci-row[data-key="' + r.key + '"]');
+      if(rowEl){
+        const pl = rowEl.querySelector('.ci-plan'), la = rowEl.querySelector('.ci-last'), sb = rowEl.querySelector('.ci-sub');
+        if(pl) pl.textContent = gbp(i.planned);
+        if(la) la.textContent = i.last != null ? gbp(i.last) : '';
+        if(sb) sb.textContent = 'Plan ' + gbp(i.planned) + (i.last != null ? ' · Last month ' + gbp(i.last) : '');
+      }
       paintRow(r);
     });
     unalloc(); paintCmp();
@@ -973,7 +1007,7 @@ window.TEI = window.TEI || {};
       try{ await saveNextStep(c); }
       catch(e){ console.error('Wealth OS: check-in next step not saved', e); err.textContent = 'The next step did not save. Try again.'; err.hidden = false; btn.disabled = false; btn.textContent = 'Finish'; return; }
     }
-    ssDel(skey('pos')); S.snap = null; S.undo = {}; S.shareNotes = true;
+    ssDel(skey('pos')); S.snap = null; S.undo = {}; S.dep = {}; S.shareNotes = true;
     close(true);
   }
 
@@ -989,6 +1023,7 @@ window.TEI = window.TEI || {};
     if(ib){ const pop = ib.parentNode.querySelector('.ci-pop'); pop.hidden = !pop.hidden; ib.setAttribute('aria-expanded', pop.hidden ? 'false' : 'true'); if(!pop.hidden) placePop(pop); return; }
     const stp = t.closest('[data-step]'); if(stp && stp.closest('#ciFlow')){ setStep(stp.dataset.step); return; }
     const go = t.closest('[data-go-step]'); if(go){ setStep(go.dataset.goStep, go.dataset.goRow || null); return; }
+    const addb = t.closest('.ci-add'); if(addb){ const inp = addb.closest('.ci-row').querySelector('.ci-in'); inp.value = '+'; inp.focus(); try{ inp.setSelectionRange(1, 1); }catch(_){} setTimeout(()=>{ try{ inp.setSelectionRange(inp.value.length, inp.value.length); }catch(_){} }, 0); return; }
     const circ = t.closest('.ci-circ');
     if(circ && !circ.disabled){ const r = rowByKeyAny(circ.dataset.key), re = circ.closest('.ci-row'); if(r){ if(re.classList.contains('is-done') && S.undo[r.key]) undo(r); else { commit(r, {same: true, force: true}); focusNext(re.querySelector('.ci-in')); } } return; }
     const same = t.closest('.ci-same'); if(same){ const r = rowByKeyAny(same.dataset.key); if(r){ commit(r, {same: true, force: true}); focusNext(same.closest('.ci-row').querySelector('.ci-in')); } return; }
