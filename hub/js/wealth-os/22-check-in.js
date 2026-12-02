@@ -220,6 +220,17 @@ window.TEI = window.TEI || {};
     });
     return out.sort((x, y)=> Math.abs(y.d) - Math.abs(x.d));
   }
+  /* A trend line under the net worth: the last twelve months, ending on the live figure. */
+  function paintSpark(c, nw){
+    const s = W().totalNetWorthSeries(c), ks = Object.keys(s).filter(k=> k < cur()).sort().slice(-11);
+    const v = ks.map(k=> s[k]).concat([nw]); if(v.length < 2) return;
+    const lo = Math.min.apply(null, v), hi = Math.max.apply(null, v), span = (hi - lo) || 1;
+    const xy = v.map((n, i)=> (i * 200 / (v.length - 1)).toFixed(1) + ' ' + (36 - (n - lo) / span * 30).toFixed(1));
+    $('ciFlow').querySelectorAll('.ci-spark').forEach(sv=>{
+      sv.querySelector('.ci-sl').setAttribute('d', 'M' + xy.join(' L'));
+      sv.querySelector('.ci-sa').setAttribute('d', 'M' + xy.join(' L') + ' L200 40 L0 40Z');
+    });
+  }
   let nwShown = null;
   function countTo(el, to){
     if(!el) return;
@@ -240,6 +251,7 @@ window.TEI = window.TEI || {};
     const root = $('ciFlow'), nw = netWorth(c), last = lastNetWorth(c), pk = prevMonthKey(c);
     const st = status(c), mv = movers(c)[0];
     root.querySelectorAll('.ci-nw').forEach(el=> countTo(el, nw));
+    paintSpark(c, nw);
     const chg = last == null ? null : nw - last;
     const txt = chg == null ? 'First check-in' : signed(Math.round(chg)) + ' since ' + monthName(pk);
     root.querySelectorAll('.ci-chg-since').forEach(el=>{ el.textContent = txt; el.className = 'ci-chg-since ' + (chg == null ? '' : chg > 0 ? 'up' : chg < 0 ? 'dn' : ''); });
@@ -265,19 +277,21 @@ window.TEI = window.TEI || {};
     if(row.kind === 'acct' && i.top) sub = 'Includes ' + gbp(i.top.amount) + ' added on ' + longDay(i.top.date);
     const wrap = row.head && !isCf ? headHtml(c, row.head) : '';
     return wrap + '<div class="ci-row' + (i.conf ? ' is-done' : '') + (isU ? ' is-units' : '') + '" data-key="' + esc(row.key) + '">' +
-      '<div class="ci-rl"><label for="' + id + '">' + esc(row.label) + '</label>' +
+      '<div class="ci-rl"><label for="' + id + '"><span class="ci-done" aria-hidden="true"><svg class="ci-tk" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span>' + esc(row.label) + '</label>' +
       (lab ? '<small class="ci-last">' + esc(lab) + '</small>' : '') +
       (sub ? '<small class="ci-inc">' + esc(sub) + '</small>' : '') +
       (isU ? '<small class="ci-auto"></small>' : '') + '</div>' +
       '<div class="ci-rc"><span class="ci-box">' + (isCf || !isU ? '<span class="ci-cur" aria-hidden="true">£</span>' : '') +
       '<input class="ci-in" id="' + id + '" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" autocapitalize="off" spellcheck="false" data-key="' + esc(row.key) + '" value="' + esc(showAmount(val, isU ? 4 : 2)) + '">' + suffix + '</span>' +
-      '<button type="button" class="ci-same" data-key="' + esc(row.key) + '">Same</button></div>' +
+      '<button type="button" class="ci-same" data-key="' + esc(row.key) + '"><svg class="ci-tk" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg><span>Same</span></button></div>' +
       '<div class="ci-rs"><span class="ci-delta num" aria-live="polite"></span><span class="ci-state wl-upd-state" aria-live="polite"></span><button type="button" class="ci-undo" hidden>Undo</button></div>' +
       '<p class="ci-typo" role="status" hidden></p></div>';
   }
   function headHtml(c, h){
-    if(h.debts) return '<p class="ci-gh"><span>Debts</span><b class="num">' + gbp(V.debts(c).reduce((s, d)=> s + d.bal, 0)) + '</b></p>';
-    return '<p class="ci-gh"><span>' + esc(h.t) + '</span><b class="num" data-acc="' + esc(h.accId) + '">' + gbp(accountValue(c, h.accId)) + '</b></p>';
+    if(h.debts) return '<p class="ci-gh"><span><i class="ci-dot" style="background:var(--w-warn)"></i>Debts</span><b class="num">' + gbp(V.debts(c).reduce((s, d)=> s + d.bal, 0)) + '</b></p>';
+    const a = (c.accounts || []).find(x=> x.id === h.accId) || {};
+    const dot = ({pension: 'pension', isa: 'isa', lisa: 'lisa', cash_lisa: 'lisa', gia: 'gia', crypto: 'gia', cash: 'cash', cash_isa: 'cash'})[a.type] || 'cash';
+    return '<p class="ci-gh"><span><i class="ci-dot" style="background:var(--w-acc-' + dot + ')"></i>' + esc(h.t) + '</span><b class="num" data-acc="' + esc(h.accId) + '">' + gbp(accountValue(c, h.accId)) + '</b></p>';
   }
   function accountValue(c, id){
     const a = (c.accounts || []).find(x=> x.id === id) || {};
@@ -429,7 +443,7 @@ window.TEI = window.TEI || {};
   }
   function watchHtml(c){
     return '<div class="ci-watch" aria-label="Where this month stands"><p class="ci-mo">' + esc(monthTitle(cur())) + '</p>' +
-      '<p class="ci-nwrow"><span class="ci-nw num fig" data-to="0">£0</span></p>' +
+      '<p class="ci-nwrow"><span class="ci-nw num fig" data-to="0">£0</span></p>' + '<svg class="ci-spark" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true"><path class="ci-sa" d=""/><path class="ci-sl" d=""/></svg>' +
       '<p class="ci-chg-since num"></p><p class="ci-prog"></p><span class="ci-bar" aria-hidden="true"><i></i></span><p class="ci-big"></p></div>';
   }
   function notesHtml(id, grown){
@@ -441,6 +455,9 @@ window.TEI = window.TEI || {};
     if(el) return el;
     el = document.createElement('div');
     el.id = 'ciFlow'; el.className = 'ci'; el.hidden = true;
+    // Two looks for the same structure, until the design language is chosen: quiet (default) and soft.
+    const lk = new URLSearchParams(location.search).get('look') || lsGet('tei-ci-look') || 'quiet';
+    el.dataset.look = lk === 'soft' ? 'soft' : 'quiet'; if(new URLSearchParams(location.search).get('look')) lsSet('tei-ci-look', el.dataset.look);
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'ciTitle');
     el.innerHTML = '<header class="ci-top"><h2 id="ciTitle" class="ci-title">Monthly check-in</h2><div class="ci-railwrap"></div>' +
       '<div class="ci-acts"><button type="button" class="ci-notesbtn" id="ciNotesBtn" hidden>Notes</button>' +

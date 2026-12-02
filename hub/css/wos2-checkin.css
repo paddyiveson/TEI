@@ -170,3 +170,73 @@ html.ci-lock .wl-panel{ z-index:311; }
 @media (prefers-reduced-motion:reduce){
   .ci *{ transition:none !important; animation:none !important; scroll-behavior:auto !important; }
 }
+
+/* ================================================================
+   Two looks for the same structure, until the design language is chosen.
+   .ci[data-look="quiet"] (default): a ledger on the ground, hairlines,
+   one lifted feature card. .ci[data-look="soft"]: tiles kept, but
+   lighter inputs and quieter actions. Switch with ?look=quiet|soft.
+   Both use shared tokens only.
+   ================================================================ */
+.ci-dot{ display:inline-block; width:8px; height:8px; margin-right:8px; border-radius:50%; }
+.ci-done{ display:none; }
+.ci-tk{ width:14px; height:14px; flex:none; }
+.ci-row.is-done .ci-done{ display:inline-flex; margin-right:6px; vertical-align:-2px; color:var(--w-pos); }
+.ci-spark{ display:block; width:100%; height:40px; margin:12px 0 4px; overflow:visible; }
+.ci-sl{ fill:none; stroke:var(--w-gold); stroke-width:1.5; vector-effect:non-scaling-stroke; stroke-linecap:round; stroke-linejoin:round; }
+.ci-sa{ fill:var(--w-gold); opacity:.1; }
+
+/* ---- quiet ---- */
+.ci[data-look="quiet"] .ci-list{ gap:32px; }
+.ci[data-look="quiet"] .ci-grp{ border:0; background:none; padding:0; border-radius:0; }
+.ci[data-look="quiet"] .ci-gh{ align-items:center; padding:0 0 8px; border-bottom:1px solid var(--w-line); font-size:12px; letter-spacing:.06em; text-transform:uppercase; }
+.ci[data-look="quiet"] .ci-gh b{ font-size:14px; letter-spacing:0; }
+.ci[data-look="quiet"] .ci-row{ margin:0 -12px; padding:12px; border-radius:12px; border-top:0; }
+.ci[data-look="quiet"] .ci-row + .ci-row{ border-top:1px solid var(--w-line); border-top-left-radius:0; border-top-right-radius:0; }
+.ci[data-look="quiet"] .ci-row:focus-within{ background:var(--w-raised); border-radius:12px; border-top-color:transparent; }
+.ci[data-look="quiet"] .ci-row:focus-within + .ci-row{ border-top-color:transparent; }
+.ci[data-look="quiet"] .ci-rl label{ display:flex; align-items:center; font-size:15px; font-weight:500; }
+.ci[data-look="quiet"] .ci-in{ width:136px; padding:0 4px 0 18px; border:0; border-bottom:1px solid transparent; border-radius:0; background:transparent; font-size:20px; letter-spacing:-.01em; }
+.ci[data-look="quiet"] .ci-row:hover .ci-in{ border-bottom-color:var(--w-line); }
+.ci[data-look="quiet"] .ci-in:focus, .ci[data-look="quiet"] .ci-in:focus-visible{ outline:0; border-bottom:2px solid var(--w-gold); }
+.ci[data-look="quiet"] .ci-cur{ left:0; font-size:16px; }
+.ci[data-look="quiet"] .is-units .ci-in{ padding:0 56px 0 4px; }
+.ci[data-look="quiet"] .ci-row.is-done .ci-in{ color:var(--w-muted); }
+.ci[data-look="quiet"] .ci-same{ min-width:0; gap:4px; padding:0 8px; border:0; background:none; color:var(--w-gold); font-size:13px; opacity:0; transition:opacity .15s ease-out; }
+.ci[data-look="quiet"] .ci-row:hover .ci-same, .ci[data-look="quiet"] .ci-row:focus-within .ci-same, .ci[data-look="quiet"] .ci-same:focus-visible{ opacity:1; }
+@media (hover:none){ .ci[data-look="quiet"] .ci-same{ opacity:1; } .ci[data-look="quiet"] .ci-row.is-done .ci-same{ opacity:.6; } }
+.ci[data-look="quiet"] .ci-same:hover{ background:var(--w-chip); }
+.ci[data-look="quiet"] .ci-watch{ padding:24px; border:1px solid var(--w-champ-line); border-radius:20px; background:var(--w-raised); box-shadow:var(--w-feat-shadow); margin-bottom:24px; }
+.ci[data-look="quiet"] .ci-notes{ border-top:0; padding-top:0; }
+.ci[data-look="quiet"] .ci-calc{ border:0; border-top:1px solid var(--w-line); border-radius:0; padding:16px 0 0; }
+.ci[data-look="quiet"] .ci-pay{ border:0; border-top:1px solid var(--w-line); border-radius:0; background:none; padding:0; }
+
+/* ---- soft ---- */
+.ci[data-look="soft"] .ci-grp{ border-radius:20px; box-shadow:inset 0 1px 0 var(--w-edge); }
+.ci[data-look="soft"] .ci-gh{ align-items:center; font-size:12px; letter-spacing:.06em; text-transform:uppercase; }
+.ci[data-look="soft"] .ci-row{ padding:10px 0; }
+.ci[data-look="soft"] .ci-row:focus-within{ margin:0 -8px; padding:10px 8px; border-radius:12px; background:var(--w-raised); }
+.ci[data-look="soft"] .ci-rl label{ display:flex; align-items:center; }
+.ci[data-look="soft"] .ci-in{ width:116px; border:0; border-radius:10px; background:var(--w-chip); font-size:16px; }
+.ci[data-look="soft"] .ci-in:focus, .ci[data-look="soft"] .ci-in:focus-visible{ outline:0; background:var(--w-bg); box-shadow:0 0 0 2px var(--w-gold); }
+.ci[data-look="soft"] .is-units .ci-in{ padding-right:56px; }
+.ci[data-look="soft"] .ci-same{ min-width:0; padding:0 4px; border:0; background:none; font-size:13px; }
+.ci[data-look="soft"] .ci-same span{ padding:6px 12px; border-radius:999px; background:var(--w-chip); }
+.ci[data-look="soft"] .ci-same svg{ display:none; }
+.ci[data-look="soft"] .ci-same:hover span{ background:var(--w-raised); }
+.ci[data-look="soft"] .ci-row.is-done .ci-same{ opacity:.55; }
+.ci[data-look="soft"] .ci-watch{ padding:24px; border:1px solid var(--w-line); border-radius:20px; background:var(--w-raised); margin-bottom:24px; }
+.ci[data-look="soft"] .ci-notes{ border-top:0; padding-top:0; }
+
+/* the strip (tablet, phone) has no card */
+@media (max-width:1099px){
+  .ci .ci-watch{ padding:0; border:0; border-radius:0; background:none; box-shadow:none; margin:0; }
+  .ci-spark{ display:none; }
+}
+@media (max-width:860px){
+  .ci[data-look="quiet"] .ci-row, .ci[data-look="soft"] .ci-row{ grid-template-columns:minmax(0, 1fr) auto; grid-template-areas:"rl rc" "rs rs" "typo typo"; }
+  .ci[data-look="quiet"] .ci-box, .ci[data-look="soft"] .ci-box{ flex:none; }
+  .ci[data-look="quiet"] .ci-in, .ci[data-look="soft"] .ci-in{ width:112px; }
+  .ci[data-look="quiet"] .ci-row{ margin:0 -8px; padding:12px 8px; }
+  .ci[data-look="quiet"] .ci-rs, .ci[data-look="soft"] .ci-rs{ justify-content:flex-start; }
+}
