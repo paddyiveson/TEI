@@ -278,7 +278,7 @@ window.TEI = window.TEI || {};
     const pin = paidIn(c);
     root.querySelectorAll('.ci-paid').forEach(el=>{ el.textContent = gbp(pin); });
     root.querySelectorAll('.ci-mkt').forEach(el=>{ el.textContent = chg == null ? '-' : signed(Math.round(chg - pin)); el.className = 'num ci-mkt ' + (chg == null ? '' : chg - pin > 0 ? 'up' : chg - pin < 0 ? 'dn' : ''); });
-    root.querySelectorAll('.ci-chg-short').forEach(el=>{ el.textContent = (chg == null ? '' : signed(Math.round(chg)) + ' · ') + st.done + ' of ' + st.total; });
+    root.querySelectorAll('.ci-chg-short').forEach(el=>{ el.textContent = (chg == null ? '' : signed(Math.round(chg))); });
     root.querySelectorAll('.ci-prog').forEach(el=>{ el.textContent = st.done + ' of ' + st.total + ' done'; });
     root.querySelectorAll('.ci-big').forEach(el=>{ el.textContent = mv ? 'Biggest move: ' + mv.n + ' ' + signed(Math.round(mv.d)) : 'No moves yet'; });
     root.querySelectorAll('.ci-bar i, .ci-hline i').forEach(b=>{ b.style.width = (st.total ? st.done / st.total * 100 : 0) + '%'; });
