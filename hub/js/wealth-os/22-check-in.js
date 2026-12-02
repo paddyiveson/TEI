@@ -464,7 +464,8 @@ window.TEI = window.TEI || {};
         return true;
       }catch(err){
         console.error('Wealth OS: check-in save failed', err);
-        delete S.last[row.key];
+        delete S.last[row.key]; if(!opts.restore) delete S.undo[row.key];
+        paintRow(row, v);
         setState(row, 'bad', 'Not saved. Try again.'); return false;
       }
     });
