@@ -209,14 +209,24 @@ window.TEI = window.TEI || {};
   }
   function movers(c){
     const m = mergedMonths(c), pk = prevMonthKey(c), out = [];
-    if(!pk) return out;
-    (c.accounts || []).forEach(a=>{
+    if(pk) (c.accounts || []).forEach(a=>{
       const now = Number(a.value) || 0, then = m[pk] && m[pk][a.id];
       const cm = (m[cur()] || {})[a.id];
       const nowV = TEI.calc.accountHasHoldings(c, a.id) ? now : (cm != null ? Number(cm) : now);
       if(then == null) return;
       const d = nowV - Number(then);
-      if(Math.round(d) !== 0) out.push({n: a.provider ? D.acctLabel(a) : D.acctLabel(a), d});
+      if(Math.round(d) !== 0) out.push({n: D.acctLabel(a), d});
+    });
+    // Holdings: a share count that changed (with the change beside it), or a fund valued against last month.
+    const b = baseline(c);
+    buildRows(c).forEach(r=>{
+      if(r.kind === 'units'){
+        const h = holdingOf(c, r.id) || {}, u0 = b.units[r.id], u = Number(h.units) || 0, ps = perShare(h);
+        if(u0 != null && u !== u0 && ps) out.push({n: r.label + ' (' + sharesSigned(u - u0) + ')', d: (u - u0) * ps});
+      } else if(r.kind === 'hold'){
+        const i = info(c, r);
+        if(i.conf && i.last != null && Math.round(i.saved - i.last) !== 0) out.push({n: r.label, d: i.saved - i.last});
+      }
     });
     return out.sort((x, y)=> Math.abs(y.d) - Math.abs(x.d));
   }
@@ -338,6 +348,7 @@ window.TEI = window.TEI || {};
     if(row.kind === 'cf'){
       if(v != null && !isNaN(v)){ const d = Math.round(v - i.planned); delta.textContent = d === 0 ? 'On plan' : gbp(Math.abs(d)) + (d > 0 ? ' over plan' : ' under plan'); delta.className = 'ci-delta num'; }
     }
+    el.classList.toggle('has-delta', !!delta.textContent.trim());
     // Typo check: more than 25% and more than £1,000 from last month (share counts: more than 25%).
     let show = false;
     if(v != null && !isNaN(v) && base != null && base !== 0){
@@ -614,7 +625,7 @@ window.TEI = window.TEI || {};
   function summaryData(c){
     const nw = netWorth(c), last = lastNetWorth(c), pk = prevMonthKey(c);
     const pin = paidIn(c), chg = last == null ? null : nw - last;
-    const mv = movers(c).slice(0, 3);
+    const mv = movers(c).slice(0, 4);
     const cf = TEI.calc.cashflowMonth(c, cur()), pl = planned(c), logged = !!(c.cashflowMonths || {})[cur()];
     return {nw, last, pk, pin, chg, mv, cf, pl, logged};
   }
@@ -625,9 +636,15 @@ window.TEI = window.TEI || {};
     return part('Spending', sp) + ' ' + part('Wealth building', wb);
   }
   function missingLines(c){
-    const out = [];
-    S.rows.filter(r=> r.kind === 'acct' || r.kind === 'hold').forEach(r=>{ if(!info(c, r).conf) out.push({t: r.label + ' has no confirmed figure for ' + monthName(cur()) + '.', step: 'balances', key: r.key}); });
-    CF.forEach(x=>{ if(!cfInfo(c, x[0], x[2]).conf) out.push({t: x[1] + ' for the month is not confirmed.', step: 'month'}); });
+    const out = [], byAcc = {};
+    S.rows.filter(r=> r.kind === 'acct' || r.kind === 'hold').forEach(r=>{
+      if(info(c, r).conf) return;
+      const g = byAcc[r.accId] || (byAcc[r.accId] = {n: 0, key: r.key, name: r.kind === 'acct' ? r.label : ((buildRows(c).find(x=> x.accId === r.accId && x.head) || {}).head || {t: r.label}).t, plain: r.kind === 'acct'});
+      g.n++;
+    });
+    Object.keys(byAcc).forEach(id=>{ const g = byAcc[id]; out.push({t: g.name, right: g.plain ? 'Not updated' : g.n + ' not updated', step: 'balances', key: g.key}); });
+    const cfLeft = CF.filter(x=> !cfInfo(c, x[0], x[2]).conf).length;
+    if(cfLeft) out.push({t: 'The month', right: cfLeft === CF.length ? 'Not entered' : cfLeft + ' to confirm', step: 'month'});
     const ks = Object.keys(c.months || {}).sort();
     if(ks.length){
       let y = keyYM(ks[0]).y, m = keyYM(ks[0]).m;
@@ -637,9 +654,23 @@ window.TEI = window.TEI || {};
         if(!c.months[k] || !Object.keys(c.months[k]).length) gaps.push(k);
         m++; if(m > 12){ m = 1; y++; }
       }
-      gaps.slice(-6).forEach(k=> out.push({t: 'No figures for ' + monthName(k), earlier: true}));
+      gaps.slice(-6).forEach(k=> out.push({t: 'No figures for ' + monthName(k), right: 'Earlier months', earlier: true}));
     }
     return out;
+  }
+  /* The numbers behind "where things stand": what moved it, over a year, and where the month went. */
+  function stats(c, d){
+    const T = [], pct = (v, base)=> base ? (v >= 0 ? '+' : '-') + Math.abs(v / base * 100).toFixed(1) + '%' : '';
+    T.push({l: 'Paid in', v: gbp(d.pin), s: 'this month'});
+    if(d.chg != null){ const mk = d.chg - d.pin; T.push({l: 'Market movement', v: signed(Math.round(mk)), s: pct(mk, d.last) + ' on last month', c: mk > 0 ? 'up' : mk < 0 ? 'dn' : ''}); }
+    const ser = W().totalNetWorthSeries(c), y = keyYM(cur()), ago = (y.y - 1) + '-' + String(y.m).padStart(2, '0');
+    if(ser[ago] != null){ const dd = d.nw - ser[ago]; T.push({l: 'Over 12 months', v: signed(Math.round(dd)), s: pct(dd, ser[ago]), c: dd > 0 ? 'up' : dd < 0 ? 'dn' : ''}); }
+    if(d.logged && d.cf.takeHome > 0) T.push({l: 'Into wealth', v: Math.round(d.cf.wealthBuilding / d.cf.takeHome * 100) + '%', s: 'of take-home'});
+    const sn = TEI.calc.safetyNet(c);
+    if(sn && sn.months != null) T.push({l: 'Safety net', v: sn.months.toFixed(1) + ' months', s: 'of ' + sn.fullMonths + ' planned'});
+    const owed = V.debts(c).reduce((a, x)=> a + x.bal, 0);
+    if(owed > 0) T.push({l: 'Debts owed', v: gbp(owed), s: V.debts(c).length + (V.debts(c).length === 1 ? ' debt' : ' debts')});
+    return T;
   }
   /* The coach's next step: a link target and a line of text (saved to the client's next steps on Finish). */
   function nextOptions(c){
@@ -684,16 +715,17 @@ window.TEI = window.TEI || {};
     h += '<section class="ci-card is-lift is-hero"><h3 class="ci-ch">Where things stand</h3><p class="ci-bignum num fig">' + gbp(d.nw) + '</p>' +
       '<div class="ci-sparkwrap"><svg class="ci-spark" viewBox="0 0 200 56" preserveAspectRatio="none" aria-hidden="true"><path class="ci-sa" d=""/><path class="ci-sl" d=""/></svg><i class="ci-spdot"></i></div><div class="ci-sparkx" aria-hidden="true"><span class="ci-sx0"></span><span>Now</span></div>' +
       (d.chg == null ? '<p class="ci-note">This is the first month with figures, so there is no change to show yet.</p>'
-        : '<p class="ci-chg-since num"></p><div class="ci-split"><div><b class="num ci-paid"></b><span>paid in</span></div><div><b class="num ci-mkt"></b><span>from market movement</span></div></div>') + '</section>';
+        : '<p class="ci-chg-since num"></p>') +
+      '<div class="ci-stats">' + stats(c, d).map(t=> '<div class="ci-st"><span>' + esc(t.l) + '</span><b class="num ' + (t.c || '') + '">' + esc(t.v) + '</b><small>' + esc(t.s) + '</small></div>').join('') + '</div></section>';
     const mmax = Math.max.apply(null, d.mv.map(m=> Math.abs(m.d)).concat([1]));
     h += '<section class="ci-card is-lift"><h3 class="ci-ch">What moved most</h3>' + (d.mv.length ? '<ul class="ci-mv is-bars">' + d.mv.map(m=>
       '<li><span class="ci-mn">' + esc(m.n) + '</span><b class="num ' + (m.d > 0 ? 'up' : 'dn') + '">' + signed(Math.round(m.d)) + '</b><span class="ci-mb"><i class="' + (m.d > 0 ? 'is-up' : 'is-dn') + '" style="width:' + (Math.abs(m.d) / mmax * 100) + '%"></i></span></li>').join('') + '</ul>' : '<p class="ci-note">Nothing has moved yet.</p>') + '</section>';
     const bar = (label, v, p)=>{ const mx = Math.max(v, p, 1) * 1.08; return '<div class="ci-cm2"><div class="ci-cm2h"><span>' + label + '</span><b class="num">' + gbp(v) + ' <small>' + esc(tag(v, p)) + '</small></b></div><span class="ci-ct"><i class="ci-cf" style="width:' + (v / mx * 100) + '%"></i><u class="ci-cp" style="left:' + (p / mx * 100) + '%"></u></span></div>'; };
     h += '<section class="ci-card is-lift"><h3 class="ci-ch">The month</h3>' + (d.logged
-      ? bar('Take-home', d.cf.takeHome, d.pl.takeHome) + bar('Spending', d.cf.essentials + d.cf.lifestyle, d.pl.essentials + d.pl.lifestyle) + bar('Wealth building', d.cf.wealthBuilding, d.pl.wealthBuilding) + '<p class="ci-note">' + esc(planLine(d)) + '</p>'
+      ? (d.cf.takeHome > 0 ? '<p class="ci-lead"><b class="num">' + gbp(d.cf.wealthBuilding) + '</b> into wealth <span>' + Math.round(d.cf.wealthBuilding / d.cf.takeHome * 100) + '% of take-home</span></p>' : '') + bar('Take-home', d.cf.takeHome, d.pl.takeHome) + bar('Spending', d.cf.essentials + d.cf.lifestyle, d.pl.essentials + d.pl.lifestyle) + bar('Wealth building', d.cf.wealthBuilding, d.pl.wealthBuilding) + '<p class="ci-note">' + esc(planLine(d)) + '</p>'
       : '<p class="ci-note">No figures for this month yet.</p>') + '</section>';
-    h += '<section class="ci-card is-lift"><h3 class="ci-ch">Still to add</h3><p class="ci-cnt"><b class="num">' + miss.length + '</b><span>' + (miss.length === 1 ? 'thing' : 'things') + ' still to add</span></p>' + (miss.length ? '<ul class="ci-miss">' + miss.slice(0, 6).map(m=>
-      '<li><span>' + esc(m.t) + '</span>' + (m.earlier ? '<button type="button" class="ci-link" data-earlier>Earlier months ›</button>' : m.step ? '<button type="button" class="ci-link" data-go-step="' + m.step + '"' + (m.key ? ' data-go-row="' + esc(m.key) + '"' : '') + '>Go to it ›</button>' : '') + '</li>').join('') + '</ul>' + (miss.length > 6 ? '<p class="ci-note">And ' + (miss.length - 6) + ' more.</p>' : '') : '<p class="ci-note">Nothing is missing.</p>') + '</section>';
+    h += '<section class="ci-card is-lift"><h3 class="ci-ch">Still to add</h3>' + (miss.length ? '<ul class="ci-miss">' + miss.slice(0, 7).map(m=>
+      '<li><span>' + esc(m.t) + '</span>' + (m.earlier ? '<button type="button" class="ci-link" data-earlier>' + esc(m.right) + ' ›</button>' : '<button type="button" class="ci-link" data-go-step="' + m.step + '"' + (m.key ? ' data-go-row="' + esc(m.key) + '"' : '') + '>' + esc(m.right) + ' ›</button>') + '</li>').join('') + '</ul>' + (miss.length > 7 ? '<p class="ci-note">And ' + (miss.length - 7) + ' more.</p>' : '') : '<p class="ci-note">Nothing is missing.</p>') + '</section>';
     if(coach){
       h += '<section class="ci-card ci-span2 ci-sec-notes"><h3 class="ci-ch">Meeting notes</h3>' + notesHtml('ciNotesSum', true) +
         '<label class="ci-share"><input type="checkbox" id="ciShare"' + (S.shareNotes ? ' checked' : '') + '> <span>Share these notes with ' + esc(fn) + '</span></label>' +

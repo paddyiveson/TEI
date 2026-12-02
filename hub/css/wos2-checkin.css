@@ -285,9 +285,9 @@ html.ci-lock .wl-panel{ z-index:311; }
   .ci-list{ gap:16px; }
   .ci-grp{ padding:0 14px; }
   .ci-gh{ padding:14px 0 4px; }
-  .ci-row, .ci-row.is-cf{ grid-template-columns:minmax(0, 1fr) 104px auto; grid-template-areas:"rl rc act" ". delta delta" "bad bad bad" "typo typo typo"; column-gap:8px; row-gap:0; min-height:56px; padding:6px 0; scroll-margin-top:4px; }
+  .ci-row, .ci-row.is-cf{ grid-template-columns:minmax(0, 1fr) 104px auto; grid-template-areas:"rl rc act" "delta rc act" "bad bad bad" "typo typo typo"; column-gap:8px; row-gap:0; min-height:56px; padding:6px 0; scroll-margin-top:4px; }
   .ci-rl{ grid-area:rl; flex-wrap:nowrap; } .ci-rc{ grid-area:rc; } .ci-act{ grid-area:act; } .ci-bad{ grid-area:bad; } .ci-typo{ grid-area:typo; }
-  .ci-delta{ grid-area:delta; text-align:right; font-size:12px; margin:-8px 0 4px; }
+  .ci-delta{ grid-area:delta; text-align:left; font-size:12px; margin:0; align-self:start; }
   .ci-delta:empty{ display:none; }
   .ci-same{ padding:0; min-width:44px; opacity:1; }
   .ci-same span{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
@@ -401,4 +401,58 @@ html.ci-lock .wl-panel{ z-index:311; }
   .ci-mpl{ position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--w-text); opacity:.7; text-decoration:none; }
   .ci-row.is-cf .ci-delta{ margin:-4px 0 6px; }
   .ci-undo{ color:var(--w-muted); text-decoration:none; }
+}
+
+
+/* ================================================================
+   Review round 4: matched figure fonts, a quiet accordion, a Summary
+   with more life (glow, texture, real stats) and more detail.
+   ================================================================ */
+/* every figure in a row is the same face, size and weight */
+.ci .ci-col, .ci .ci-in, .ci .ci-delta, .ci .ci-gh b{ font-family:var(--wo2-figs, inherit); font-size:15px; font-weight:400; letter-spacing:0; font-variant-numeric:tabular-nums; }
+.ci .ci-delta{ font-size:13px; }
+
+/* cards with life: a soft glow from a corner and a fine grain, on every lifted surface */
+.ci{ --ci-grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"); }
+.ci-card.is-lift, .ci .ci-watch{ position:relative; isolation:isolate; overflow:hidden; box-shadow:var(--w-feat-shadow); }
+.ci-card.is-lift::before, .ci .ci-watch::before{ content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; border-radius:inherit;
+  background:radial-gradient(120% 90% at var(--gx, 0%) var(--gy, 0%), color-mix(in srgb, var(--ci-wa) 24%, transparent), transparent 58%),
+    radial-gradient(90% 80% at calc(100% - var(--gx, 0%)) calc(100% - var(--gy, 0%)), color-mix(in srgb, var(--ci-wm) 16%, transparent), transparent 62%); }
+.ci-card.is-lift::after, .ci .ci-watch::after{ content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; border-radius:inherit; background-image:var(--ci-grain); opacity:.07; mix-blend-mode:overlay; }
+.ci-grid > .ci-card.is-lift:nth-child(1){ --gx:0%; --gy:0%; }
+.ci-grid > .ci-card.is-lift:nth-child(2){ --gx:100%; --gy:0%; }
+.ci-grid > .ci-card.is-lift:nth-child(3){ --gx:0%; --gy:100%; }
+.ci-grid > .ci-card.is-lift:nth-child(4){ --gx:100%; --gy:100%; }
+.ci-card.is-hero::before{ background:radial-gradient(120% 100% at 0% 0%, color-mix(in srgb, var(--ci-wa) 34%, transparent), transparent 60%), radial-gradient(90% 80% at 100% 100%, color-mix(in srgb, var(--ci-wm) 16%, transparent), transparent 62%); }
+
+/* where things stand: a grid of stats */
+.ci-stats{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; margin-top:12px; }
+.ci-st{ display:flex; flex-direction:column; gap:1px; padding:10px 12px; border-radius:12px; background:color-mix(in srgb, var(--ci-wt) 9%, transparent); box-shadow:inset 0 1px 0 color-mix(in srgb, var(--ci-wt) 8%, transparent); }
+.ci-st span{ font-family:var(--wo2-figs, inherit); font-size:12px; letter-spacing:.04em; color:var(--ci-wm); }
+.ci-st b{ font-size:17px; font-weight:500; letter-spacing:-.01em; }
+.ci-st small{ font-size:12px; color:var(--ci-wm); }
+.ci-card.is-lift .ci-st .up{ color:var(--ci-wp); } .ci-card.is-lift .ci-st .dn{ color:var(--ci-wn); }
+.ci-lead{ margin:0 0 6px; font-size:15px; }
+.ci-lead b{ font-size:22px; font-weight:400; letter-spacing:-.02em; }
+.ci-lead span{ margin-left:6px; font-size:13px; color:var(--ci-wm); }
+.ci-miss li{ padding:4px 0; }
+.ci-miss li > span{ font-size:15px; }
+
+/* phones: the accordion is just a quiet name and a chevron */
+@media (max-width:860px){
+  .ci .ci-gh b, .ci .ci-gh .ci-gc{ display:none; }
+  .ci button.ci-gh{ font-size:12px; }
+  .ci .ci-gh .ci-gn{ font-size:12px; letter-spacing:.06em; }
+  .ci .ci-in{ font-size:16px; }
+  .ci-grp.is-complete .ci-gh .ci-gn{ color:var(--w-muted); }
+  .ci-stats{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width:1099px) and (min-width:861px){ .ci-stats{ grid-template-columns:repeat(3, minmax(0, 1fr)); } }
+
+@media (max-width:860px){
+  .ci-row .ci-rl{ align-self:center; }
+  .ci-row.has-delta:not(.is-cf) .ci-rl{ align-self:end; }
+}
+@media (max-width:860px){
+  .ci-row:not(.has-delta):not(.is-cf) .ci-rl{ grid-area:auto; grid-column:1; grid-row:1 / 3; }
 }
