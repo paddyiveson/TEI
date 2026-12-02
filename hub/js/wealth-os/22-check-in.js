@@ -663,7 +663,7 @@ window.TEI = window.TEI || {};
     return '<div class="ci-hd"><h2 class="ci-h">' + esc(title) + '</h2><span class="ci-ib ci-hib"><button type="button" class="ci-i" aria-expanded="false" aria-label="About ' + esc(title) + '"><span aria-hidden="true">i</span></button>' +
       '<span class="ci-pop" role="tooltip" hidden>' + lines.map(l=> '<span>' + esc(l) + '</span>').join('') + '</span></span></div>';
   }
-  const SEC_TITLE = {cash: 'What is in your cash?', invest: 'What are your investments worth?', debts: 'What do you owe?'};
+  const SEC_TITLE = {cash: 'What is in your cash?', invest: 'What are they worth now?', debts: 'What do you owe?'};
   function listHtml(c, rows){
     let h = '<div class="ci-colhead" aria-hidden="true"><span></span><span>Last month</span><span>This month</span><span>Change</span><span></span></div><div class="ci-list">', open = false;
     rows.forEach(r=>{
