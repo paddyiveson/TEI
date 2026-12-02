@@ -534,7 +534,7 @@ window.TEI = window.TEI || {};
       '<button type="button" class="ci-x" id="ciClose" aria-label="Close the check-in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg></button></div><span class="ci-hline" aria-hidden="true"><i></i></span></header>' +
       '<div class="ci-strip"><span class="ci-nw num fig" data-to="0">£0</span><span class="ci-chg-short num"></span></div>' +
       '<div class="ci-body" id="ciBody"><aside class="ci-side"><div class="ci-sidein"></div></aside><main class="ci-main" id="ciMain"></main></div>' +
-      '<footer class="ci-foot"><div class="ci-footin"><span class="ci-fl"></span><span class="ci-err" role="alert" hidden></span><button type="button" class="hm-btn hm-btn-primary ci-next" id="ciNext"></button></div></footer>' +
+      '<footer class="ci-foot"><nav class="ci-stepnav" aria-label="Steps"></nav><div class="ci-footin"><span class="ci-fl"></span><span class="ci-err" role="alert" hidden></span><button type="button" class="hm-btn hm-btn-primary ci-next" id="ciNext"></button></div></footer>' +
       '<div class="ci-sheet" id="ciInfoSheet" hidden><div class="ci-sheetin" role="dialog" aria-label="This month"><div class="ci-sh-h"><b>This month</b><button type="button" class="ci-x" id="ciInfoClose" aria-label="Close the detail"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg></button></div>' +
       '<div class="ci-infobody"><p class="ci-chg-since num"></p><div class="ci-split"><div><b class="num ci-paid"></b><span>paid in</span></div><div><b class="num ci-mkt"></b><span>market movement</span></div></div>' +
       '<ul class="ci-stl"><li data-s="balances"><span>Balances</span><b class="num"></b></li><li data-s="month"><span>The month</span><b class="num"></b></li></ul><p class="ci-plan-line"></p>' +
@@ -556,6 +556,10 @@ window.TEI = window.TEI || {};
     const c = client(), el = $('ciFlow'); if(!c || !el) return;
     S.rows = buildRows(c);
     el.querySelector('.ci-railwrap').innerHTML = railHtml();
+    // Phones: the steps live at the bottom, above the Next button (three tappable segments).
+    const cur0 = STEPS.findIndex(x=> x[0] === S.step);
+    el.querySelector('.ci-stepnav').innerHTML = STEPS.map(([id, name], n)=>
+      '<button type="button" class="ci-sn' + (n < cur0 ? ' is-past' : '') + '" data-step="' + id + '"' + (S.step === id ? ' aria-current="step"' : '') + '><i></i><span>' + (n + 1) + ' ' + name + '</span></button>').join('');
     const coach = isCoach(c);
     const sidein = el.querySelector('.ci-sidein');
     sidein.innerHTML = watchHtml(c, coach);
