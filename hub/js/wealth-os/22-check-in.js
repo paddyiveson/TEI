@@ -747,6 +747,15 @@ window.TEI = window.TEI || {};
     return '<section class="ci-card is-lift ci-res" aria-live="polite"><p class="ci-rbig num' + (sec === 'debts' ? up(-chg) : up(chg)) + '">' + big + ' <span>' + esc(sub) + '</span></p>' + bar +
       '<div class="ci-split">' + chips.map(x=> '<div><b class="num' + (x[2] || '') + '">' + esc(x[0]) + '</b><span>' + esc(x[1]) + '</span></div>').join('') + '</div></section>';
   }
+  /* What each part of the balance sheet moved this month, for the Summary. */
+  function secChange(c, sec){
+    let chg = 0, n = 0;
+    secRows(c, sec).forEach(r=>{
+      const i = info(c, r), k = r.kind === 'units' ? (i.ps || 0) : 1, t = i.conf ? i.saved : null;
+      if(t != null && i.last != null){ chg += t * k - i.last * k; n++; }
+    });
+    return {chg, n, paid: secPaid(c, sec)};
+  }
   function paintSplit(c){
     const lab = $('ciSplitLabel'), amt = $('ciSplit'), note = $('ciSplitNote'), pl = $('ciSplitPill'); if(!amt) return;
     const v = cfValues(c); Object.keys(S.cfp).forEach(k=>{ v[k.slice(2)] = S.cfp[k]; });
@@ -874,7 +883,14 @@ window.TEI = window.TEI || {};
       '<div class="ci-sparkwrap"><svg class="ci-spark" viewBox="0 0 200 56" preserveAspectRatio="none" aria-hidden="true"><path class="ci-sa" d=""/><path class="ci-sl" d=""/></svg><i class="ci-spdot"></i></div><div class="ci-sparkx" aria-hidden="true"><span class="ci-sx0"></span><span>Now</span></div>' +
       (d.chg == null ? '<p class="ci-note">This is the first month with figures, so there is no change to show yet.</p>'
         : '<p class="ci-chg-since num"></p>') +
-      '<div class="ci-stats">' + stats(c, d).map(t=> '<div class="ci-st"><span>' + esc(t.l) + '</span><b class="num ' + (t.c || '') + '">' + esc(t.v) + '</b><small>' + esc(t.s) + '</small></div>').join('') + '</div></section>';
+      '<div class="ci-stats">' + stats(c, d).map(t=> '<div class="ci-st"><span>' + esc(t.l) + '</span><b class="num ' + (t.c || '') + '">' + esc(t.v) + '</b><small>' + esc(t.s) + '</small></div>').join('') + '</div>' +
+      (d.chg != null && d.chg > 0 && d.pin > 0 && d.pin <= d.chg ? '<div class="ci-bar2" role="img" aria-label="Paid in ' + gbp(d.pin) + ', market movement ' + signed(Math.round(d.chg - d.pin)) + '"><i class="a" style="width:' + (d.pin / d.chg * 100) + '%"></i><i class="b" style="width:' + ((d.chg - d.pin) / d.chg * 100) + '%"></i></div><p class="ci-note ci-barkey"><span class="k a"></span>Paid in <span class="k b"></span>Market movement</p>' : '') + '</section>';
+    const parts = [['Cash', 'cash'], ['Investments', 'invest'], ['Debts owed', 'debts']].map(([n, sec])=>{ const x = secChange(c, sec); return x.n ? {n, d: sec === 'debts' ? -x.chg : x.chg, raw: x.chg, sec} : null; }).filter(Boolean);
+    if(parts.length){
+      const pmax = Math.max.apply(null, parts.map(p=> Math.abs(p.d)).concat([1]));
+      h += '<section class="ci-card is-lift"><h3 class="ci-ch">How each part moved</h3><ul class="ci-mv is-bars">' + parts.map(p=>
+        '<li><span class="ci-mn">' + esc(p.n) + '</span><b class="num ' + (p.d > 0 ? 'up' : 'dn') + '">' + (p.sec === 'debts' ? signed(Math.round(p.raw)) + ' owed' : signed(Math.round(p.raw))) + '</b><span class="ci-mb"><i class="' + (p.d > 0 ? 'is-up' : 'is-dn') + '" style="width:' + (Math.abs(p.d) / pmax * 100) + '%"></i></span></li>').join('') + '</ul></section>';
+    }
     const mmax = Math.max.apply(null, d.mv.map(m=> Math.abs(m.d)).concat([1]));
     h += '<section class="ci-card is-lift"><h3 class="ci-ch">What moved most</h3>' + (d.mv.length ? '<ul class="ci-mv is-bars">' + d.mv.map(m=>
       '<li><span class="ci-mn">' + esc(m.n) + '</span><b class="num ' + (m.d > 0 ? 'up' : 'dn') + '">' + signed(Math.round(m.d)) + '</b><span class="ci-mb"><i class="' + (m.d > 0 ? 'is-up' : 'is-dn') + '" style="width:' + (Math.abs(m.d) / mmax * 100) + '%"></i></span></li>').join('') + '</ul>' : '<p class="ci-note">Nothing has moved yet.</p>') + '</section>';
