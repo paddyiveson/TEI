@@ -659,3 +659,35 @@ html.ci-lock .wl-panel{ z-index:311; }
   .ci .ci-foot{ padding:8px 16px calc(12px + env(safe-area-inset-bottom)); }
   .ci.kb-open .ci-stepnav{ display:none; }
 }
+
+/* ================================================================
+   Review round 10: smaller headings with their info in an "i" (phones), the headline card
+   brought back to life (glow, grain, trend), and a lighter dark mode on phones.
+   ================================================================ */
+.ci-hd{ display:flex; align-items:center; gap:2px; margin:0 0 4px; }
+.ci-hd .ci-h{ margin:0; }
+.ci-hib{ display:none; }
+#clientApp .ci[data-serif="on"] .ci-h{ font-size:32px; }
+@media (max-width:860px){
+  .ci-hib{ display:inline-flex; }
+  .ci-intro, .ci-main > .ci-note{ display:none; }
+  .ci-hd{ margin-bottom:12px; }
+  #clientApp .ci .ci-h{ font-size:22px; }
+  #clientApp .ci[data-serif="on"] .ci-h{ font-size:26px; }
+  #clientApp .ci[data-look="spec"] .ci-h{ font-size:26px; margin-bottom:0; }
+  .ci-hib .ci-pop{ left:0; min-width:220px; }
+
+  /* the headline card: glow, grain and a trend line again */
+  #clientApp .ci[data-look="spec"] .ci-watch{ box-shadow:var(--w-feat-shadow); border-color:var(--w-feat-line); }
+  #clientApp .ci[data-look="spec"] .ci-watch::before, #clientApp .ci[data-look="spec"] .ci-watch::after{ display:block; }
+  #clientApp[data-theme="dark"] .ci[data-look="spec"] .ci-watch{ background:linear-gradient(165deg, var(--w-feat), color-mix(in srgb, var(--w-feat) 74%, var(--w-bg))); }
+  #clientApp[data-theme="light"] .ci[data-look="spec"] .ci-watch{ background:linear-gradient(165deg, var(--w-feat), color-mix(in srgb, var(--w-feat) 78%, var(--w-bg))); }
+  #clientApp .ci[data-look="spec"] .ci-side .ci-bar{ display:block; }
+  .ci-side .ci-sparkwrap{ display:block; height:44px; margin:12px 0 2px; }
+  .ci-side .ci-spark{ height:100%; }
+  .ci-side .ci-sparkx{ display:flex; }
+
+  /* dark mode, lighter: the sheet, then the cards, then the focused row */
+  #clientApp[data-theme="dark"] .ci[data-look="spec"]{ --ci-sheet:color-mix(in srgb, var(--w-tile) 55%, var(--w-side)); --ci-card:color-mix(in srgb, var(--w-raised) 78%, var(--w-tile)); --ci-lift:var(--w-overlay); background:var(--ci-sheet); }
+  #clientApp[data-theme="dark"] .ci[data-look="spec"] :is(.ci-top, .ci-foot, .ci-strip){ background:var(--ci-sheet); }
+}

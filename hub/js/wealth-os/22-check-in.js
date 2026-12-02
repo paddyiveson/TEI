@@ -592,11 +592,18 @@ window.TEI = window.TEI || {};
   }
   const el$ = s=> $('ciFlow').querySelector(s);
 
+  /* A step heading. On phones the line under it (and the price time) sits behind an "i" next to the heading. */
+  function headHtml2(title, intro, extra){
+    const lines = [intro].concat(extra ? [extra] : []).filter(Boolean);
+    return '<div class="ci-hd"><h2 class="ci-h">' + esc(title) + '</h2><span class="ci-ib ci-hib"><button type="button" class="ci-i" aria-expanded="false" aria-label="About ' + esc(title) + '"><span aria-hidden="true">i</span></button>' +
+      '<span class="ci-pop" role="tooltip" hidden>' + lines.map(l=> '<span>' + esc(l) + '</span>').join('') + '</span></span></div>';
+  }
   function balancesHtml(c){
     const rows = S.rows;
     const priced = rows.some(r=> r.kind === 'units') ? '<p class="ci-note">' + esc(TEI.calc.usPricesAsOfText(c)) + '</p>' : '';
     if(!rows.length) return '<p class="ci-intro">No accounts yet. Add them in Settings, under Accounts.</p>';
-    let h = '<h2 class="ci-h">Balances</h2><p class="ci-intro">Type each balance from the provider. Each one saves as you go.</p>' + priced +
+    const pricedTxt = rows.some(r=> r.kind === 'units') ? TEI.calc.usPricesAsOfText(c) : '';
+    let h = headHtml2('Balances', 'Type each balance from the provider. Each one saves as you go.', pricedTxt) + '<p class="ci-intro">Type each balance from the provider. Each one saves as you go.</p>' + priced +
       '<div class="ci-colhead" aria-hidden="true"><span></span><span>Last month</span><span>This month</span><span>Change</span><span></span></div><div class="ci-list">';
     let open = false;
     rows.forEach(r=>{
@@ -613,7 +620,7 @@ window.TEI = window.TEI || {};
   function monthHtml(c){
     const rows = cfRows(c), i = cfValues(c), u = i.th - i.es - i.li - i.we;
     const inc = mainIncome(c);
-    return '<h2 class="ci-h">The month</h2><p class="ci-intro">How the month went. Each figure saves as you go.</p>' +
+    return headHtml2('The month', 'How the month went. Each figure saves as you go.') + '<p class="ci-intro">How the month went. Each figure saves as you go.</p>' +
       '<div class="ci-colhead is-cf" aria-hidden="true"><span></span><span>Plan</span><span>Last month</span><span>This month</span><span>Difference</span><span></span></div>' +
       '<div class="ci-list is-cf"><div class="ci-grp">' + rows.map(r=> rowHtml(c, r)).join('') + '</div></div>' +
       '<div class="ci-pillrow"><span class="ci-pill' + (u < 0 ? ' is-over' : '') + '" id="ciUnPill"><span id="ciUnLabel">' + (u < 0 ? 'Over by' : 'Not yet allocated') + '</span><b class="num" id="ciUnalloc">' + gbp(Math.abs(u)) + '</b></span></div>' +
@@ -730,7 +737,7 @@ window.TEI = window.TEI || {};
     const miss = missingLines(c), mk = d.chg == null ? null : d.chg - d.pin;
     const cls = n=> n > 0 ? 'up' : n < 0 ? 'dn' : '';
     const tag = (v, p)=> { const x = Math.round(v - p); return x === 0 ? 'On plan' : gbp(Math.abs(x)) + (x > 0 ? ' over plan' : ' under plan'); };
-    let h = '<h2 class="ci-h">Summary</h2><div class="ci-grid">';
+    let h = headHtml2('Summary', 'How the month looks once your figures are in. A summary of what you entered, not advice.') + '<div class="ci-grid">';
     // The same lifted surface as the net worth card, each with a small picture of its own.
     h += '<section class="ci-card is-lift is-hero"><h3 class="ci-ch">Where things stand</h3><p class="ci-bignum num fig">' + gbp(d.nw) + '</p>' +
       '<div class="ci-sparkwrap"><svg class="ci-spark" viewBox="0 0 200 56" preserveAspectRatio="none" aria-hidden="true"><path class="ci-sa" d=""/><path class="ci-sl" d=""/></svg><i class="ci-spdot"></i></div><div class="ci-sparkx" aria-hidden="true"><span class="ci-sx0"></span><span>Now</span></div>' +
