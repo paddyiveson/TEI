@@ -119,3 +119,4 @@ Built in `hub/js/wealth-os/22-check-in.js`, styles in `hub/css/wos2-checkin.css`
 - The coach's next step is set on the Summary (coach view) and saved to `clients.wealth_next_steps` as an entry with `source:'coach'`; the client loader reads the latest one as `insights.nextBestAction`, which Home already shows first. Link options: Monthly check-in, Safety net, What if, Forecast inputs, Book a session, or one of the client's goals.
 - Step headings can be shown in a serif italic to compare: `?serif=on` or `?serif=off` (remembered on the device).
 - Phone row control: text actions (default) or one round tick (empty = Same, gold tick = confirmed, tap again to undo), to compare: `?ctl=round|text` (remembered on the device).
+- Phone Balances and The month as flat sections on the sheet (default) or one card per account, to compare: `?cards=flat|cards` (remembered on the device). The round row control is now the default (`?ctl=text` for the text actions).

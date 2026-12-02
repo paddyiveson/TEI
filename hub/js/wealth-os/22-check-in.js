@@ -519,9 +519,12 @@ window.TEI = window.TEI || {};
     // Step headings in the house sans (default) or a serif italic, to compare: ?serif=on|off, remembered on the device.
     const sf = new URLSearchParams(location.search).get('serif'); if(sf) lsSet('tei-ci-serif', sf === 'on' ? 'on' : 'off');
     el.dataset.serif = lsGet('tei-ci-serif') === 'on' ? 'on' : 'off';
-    // The phone's row control: text actions (default) or one round tick, to compare: ?ctl=round|text.
+    // The phone's row control: one round tick (default) or text actions, to compare: ?ctl=round|text.
     const ct = new URLSearchParams(location.search).get('ctl'); if(ct) lsSet('tei-ci-ctl', ct === 'round' ? 'round' : 'text');
-    el.dataset.ctl = lsGet('tei-ci-ctl') === 'round' ? 'round' : 'text';
+    el.dataset.ctl = lsGet('tei-ci-ctl') === 'text' ? 'text' : 'round';
+    // Phone Balances as flat sections on the sheet (default) or one card per account, to compare: ?cards=flat|cards.
+    const cd = new URLSearchParams(location.search).get('cards'); if(cd) lsSet('tei-ci-cards', cd === 'cards' ? 'cards' : 'flat');
+    el.dataset.cards = lsGet('tei-ci-cards') === 'cards' ? 'cards' : 'flat';
     el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'ciTitle');
     el.innerHTML = '<header class="ci-top"><h2 id="ciTitle" class="ci-title">Monthly check-in</h2><div class="ci-railwrap"></div>' +
       '<div class="ci-acts"><button type="button" class="ci-notesbtn" id="ciNotesBtn" hidden>Notes</button>' +
