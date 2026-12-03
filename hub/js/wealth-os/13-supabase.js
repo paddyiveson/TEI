@@ -238,7 +238,7 @@ window.TEI = window.TEI || {};
     const contribLog = {};
     (bundle.accountDeposits||[]).forEach(row=>{
       (contribLog[row.month_key] = contribLog[row.month_key] || {})[row.account_id] = {
-        amount: row.amount, sacrificeAmount: row.sacrifice_amount, reliefAmount: row.relief_amount
+        amount: row.amount, sacrificeAmount: row.sacrifice_amount, reliefAmount: row.relief_amount, withdrawnAmount: row.withdrawn_amount
       };
     });
     // cashflow_months is client-level (one row per month, not per record) --
@@ -394,6 +394,8 @@ window.TEI = window.TEI || {};
       coachCorner: c.coach_corner, forecastCoach: c.forecast_coach, cashflowCoach: c.cashflow_coach,
       portfolioCoach: c.portfolio_coach, weeklyFocus: c.weekly_focus, monthlyWins: c.monthly_wins,
       journeyOverrides: c.journey_overrides, wealthInsights: c.wealth_insights, wealthNextSteps: c.wealth_next_steps,
+      // Pay-cycle months (migration 029). Until the column exists the day is kept on this device.
+      monthStartDay: applyMonthStartDay(c),
       // The coach's own next step (set in the monthly check-in) is the latest source:'coach' entry; Home reads it as insights.nextBestAction.
       insights: { nextBestAction: coachStepFrom(c.wealth_next_steps), milestones: [] },
       dividendHistory: c.dividend_history, investorStage: c.investor_stage, northStar: c.north_star,
@@ -916,6 +918,22 @@ window.TEI = window.TEI || {};
     const e = (Array.isArray(list) ? list : []).filter(x=> x && x.source === 'coach' && x.text).slice(-1)[0];
     return e ? {text: e.text, target: e.target || null, agreedAt: e.agreedAt || null} : null;
   }
+  /* The day a client's month starts: the database column when it exists, else what this device kept. */
+  function applyMonthStartDay(c){
+    let n = Number(c && c.month_start_day) || 0;
+    if(!n){ try{ n = Number(localStorage.getItem('tei-month-start:' + (c && c.id))) || 0; }catch(e){} }
+    n = n >= 2 && n <= 28 ? Math.floor(n) : 1;
+    TEI.data.setMonthStartDay(n);
+    return n;
+  }
+  async function saveMonthStartDay(clientId, day){
+    day = Math.floor(Number(day)); if(!(day >= 1 && day <= 28)) day = 1;
+    try{ localStorage.setItem('tei-month-start:' + clientId, String(day)); }catch(e){}
+    let saved = true;
+    try{ const { error } = await wo(window.teiSupabase).from('clients').update({month_start_day: day}).eq('id', clientId); if(error) saved = false; }catch(e){ saved = false; }
+    TEI.data.setMonthStartDay(day);
+    return {day, saved};
+  }
   async function saveCoachNextStep(clientId, existingList, step){
     const keep = (Array.isArray(existingList) ? existingList : []).filter(x=> !(x && x.source === 'coach'));
     const entry = {id: 'coach-' + Date.now(), text: String(step.text).trim(), target: step.target || null, source: 'coach', agreedAt: new Date().toISOString()};
@@ -1041,11 +1059,13 @@ window.TEI = window.TEI || {};
      calculated LISA/pension government top-up on the personal amount
      (basic rate, no annual cap) -- see the schema comment in
      wealth_os_phase4_client_logging.sql for the reasoning. */
-  async function saveAccountDeposit(accountId, monthKey, amount, sacrificeAmount, reliefAmount, source){
+  async function saveAccountDeposit(accountId, monthKey, amount, sacrificeAmount, reliefAmount, source, withdrawnAmount){
     const row = { account_id: accountId, month_key: monthKey, amount,
       sacrifice_amount: sacrificeAmount!=null ? sacrificeAmount : null,
       relief_amount: reliefAmount!=null ? reliefAmount : null,
       last_edited_by: source || 'adviser', last_edited_at: new Date().toISOString() };
+    // Only sent when a figure is being saved (migration 030), so every other deposit save is unchanged.
+    if(withdrawnAmount != null) row.withdrawn_amount = withdrawnAmount;
     const { data, error } = await wo(window.teiSupabase).from('account_deposits')
       .upsert(row, { onConflict: 'account_id,month_key' }).select().single();
     if(error) throw error;
@@ -1281,7 +1301,7 @@ window.TEI = window.TEI || {};
     saveAccount, deleteAccount, saveHolding, deleteHolding, saveGoal, deleteGoal,
     saveIncome, deleteIncome, saveExpense, deleteExpense,
     saveAccountMonth, saveHoldingMonth, saveGoalMonth, saveAccountDeposit, saveCashflowMonth,
-    saveWealthAsset, deleteWealthAsset, saveWealthLiability, deleteWealthLiability, saveCoachNote, saveCoachNextStep, NOTE_KEY, saveDividendPayment, deleteDividendPayment, saveDividendPayMonths,
+    saveWealthAsset, deleteWealthAsset, saveWealthLiability, deleteWealthLiability, saveCoachNote, saveCoachNextStep, saveMonthStartDay, NOTE_KEY, saveDividendPayment, deleteDividendPayment, saveDividendPayMonths,
     saveDividendHolding, deleteDividendHolding, saveCashflowSettings, saveDividendHistory, saveMonthlyWins,
     saveClientPersonal, setOnboardingComplete, importHoldingsRows, replaceHoldingsForAccount,
     saveClientSettings, setDocumentReviewStatus,

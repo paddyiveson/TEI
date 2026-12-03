@@ -214,7 +214,7 @@ TEI.render = TEI.render || {};
      next. A month carried forward by the auto-snapshot does not count as
      updated. */
   function homeSteps(client){
-    const key = currentMonthKey(), out = [];
+    const key = (TEI.checkIn && TEI.checkIn.targetKey) ? TEI.checkIn.targetKey(client) : currentMonthKey(), out = [];
     const coach = client.insights && client.insights.nextBestAction;
     if(coach && coach.text) out.push(Object.assign({id: stepId(coach.text), coach: true}, coach));
     const accts = client.accounts || [];
@@ -225,7 +225,7 @@ TEI.render = TEI.render || {};
       // One step for the month's balances and cashflow: the monthly check-in (22-check-in.js).
       // It drops away once every account and the month have this month's figures.
       const ci = TEI.checkIn ? TEI.checkIn.status(client) : null;
-      if(!ci || !ci.complete) out.push({id:'step:checkin:' + key, text:"Do this month's check-in",
+      if(!ci || !ci.complete) out.push({id:'step:checkin:' + key, text: key === currentMonthKey() ? "Do this month's check-in" : 'Do ' + TEI.checkIn.monthName(key) + "'s check-in",
         why: ci && ci.missing.length && ci.missing.length < accts.length ? ci.missing.length + (ci.missing.length === 1 ? ' account has' : ' accounts have') + ' not been updated this month.'
           : 'Balances, share counts and how the month went. It keeps your numbers, and your projections, current.',
         target:{page:'home', open:'check-in'}});
