@@ -82,9 +82,14 @@ window.TEI = window.TEI || {};
     (c.holdings || []).forEach(h=>{ if((h.priceSource || 'manual') !== 'manual' && h.units != null) b.units[h.id] = Number(h.units) || 0; });
     ((c.wealth || {}).liabilities || []).forEach(l=>{ b.debts[l.id] = Number(l.balance) || 0; });
     (c.accounts || []).forEach(a=>{ if(TEI.calc.accountHasHoldings(c, a.id)) b.cash[a.id] = Number(a.cashBalance) || 0; });
+    b.goals = {};
+    (c.goals || []).forEach(g=>{ if(isMoneyGoal(g)){ const p = TEI.calc.goalProgress(c, g); b.goals[g.id] = {pct: p.pct, current: p.current}; } });
     lsSet(skey('base', c), JSON.stringify(b));
     return b;
   }
+
+  /* A goal measured in money held in its linked accounts (not income, not a tick-box). */
+  const isMoneyGoal = g=> g.status !== 'completed' && g.progressType !== 'completion' && g.progressType !== 'income' && Number(g.targetAmount) > 0;
 
   /* ---------- data: months ---------- */
   function mergedMonths(c){ return TEI.calc.buildMergedMonths(c); }
@@ -636,7 +641,7 @@ window.TEI = window.TEI || {};
   function render(){
     const c = client(), el = $('ciFlow'); if(!c || !el) return;
     S.rows = buildRows(c).concat(depRows(c), cashRows(c));
-    const steps = stepsFor(c); if(!steps.some(x=> x[0] === S.step)) S.step = 'month';
+    const steps = stepsFor(c); if(S.step !== 'intro' && !steps.some(x=> x[0] === S.step)) S.step = 'month';
     el.querySelector('.ci-railwrap').innerHTML = railHtml(c);
     // Phones: the steps live at the bottom, above the Next button (three tappable segments).
     const cur0 = steps.findIndex(x=> x[0] === S.step);
@@ -650,12 +655,13 @@ window.TEI = window.TEI || {};
     el.querySelector('.ci-sheetbody').innerHTML = coach ? notesHtml('ciNotesSheet') : '';
     el.classList.toggle('is-coach', coach);
     const main = $('ciMain');
-    if(S.step === 'month') main.innerHTML = monthHtml(c);
+    if(S.step === 'intro') main.innerHTML = introHtml(c);
+    else if(S.step === 'month') main.innerHTML = monthHtml(c);
     else if(S.step === 'summary') main.innerHTML = summaryHtml(c);
     else main.innerHTML = sectionHtml(c, S.step);
     main.dataset.view = S.step;
     footer(c);
-    if(S.step !== 'month' && S.step !== 'summary') applyGroups();
+    if(S.step !== 'month' && S.step !== 'summary' && S.step !== 'intro') applyGroups();
     watchStrip();
     if(coach) loadDraft();
     S.rows.forEach(r=> paintRow(r));
@@ -666,6 +672,7 @@ window.TEI = window.TEI || {};
   }
   function footer(c){
     const next = $('ciNext'), fl = el$('.ci-fl');
+    if(S.step === 'intro'){ next.textContent = 'Start'; fl.innerHTML = ''; next.disabled = false; const e0 = el$('.ci-err'); e0.hidden = true; e0.textContent = ''; return; }
     const steps = stepsFor(c), i = steps.findIndex(x=> x[0] === S.step), prev = steps[i - 1], nxt = steps[i + 1];
     next.textContent = nxt ? 'Next: ' + nxt[1].toLowerCase() : 'Finish';
     fl.innerHTML = prev ? '<button type="button" class="ci-btn2" data-step="' + prev[0] + '">Back</button>' : '';
@@ -733,6 +740,16 @@ window.TEI = window.TEI || {};
       '<div class="ci-stack"><details class="ci-card ci-pay"' + (S.payOpen ? ' open' : '') + '><summary>Pay has changed</summary>' + (inc
         ? '<div class="ci-payrow"><label for="ciPayIn">Take-home pay a month</label><span class="ci-box"><input class="ci-payin" id="ciPayIn" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="' + esc('£' + showAmount(Math.round(TEI.calc.toMonthlyAmount(inc.amount, inc.frequency)), 0)) + '"></span><em class="ci-state wl-upd-state" id="ciPayState" aria-live="polite"></em></div><p class="ci-note">This is the standing figure the plan uses. Nothing else from Settings comes in here.</p>'
         : '<p class="ci-note">No pay is set up yet. Add it in Settings, under Plan.</p>') + '</details></div>';
+  }
+  function introHtml(c){
+    const coach = isCoach(c), fn = (c.personal && c.personal.firstName) || '', ns = c.insights && c.insights.nextBestAction;
+    const names = stepsFor(c).map(x=> x[1]);
+    return '<div class="ci-intro-screen"><p class="ci-kick">' + esc(monthTitle(cur())) + '</p><h2 class="ci-h">' + esc(monthName(cur())) + ' check-in</h2>' +
+      '<p class="ci-say">' + (coach ? 'A short guided look at ' + esc(fn || 'the client') + "'s month, with notes at the end." : 'A few short sections, about five minutes. It keeps your numbers, and your plan, up to date.') + '</p>' +
+      '<ol class="ci-isteps">' + names.map((n, k)=> '<li><i class="num">' + (k + 1) + '</i><span>' + esc(n) + '</span></li>').join('') + '</ol>' +
+      '<section class="ci-card ci-have"><h3 class="ci-ch">Have to hand</h3><ul><li>Your provider apps or statements</li><li>Your pay and spending for the month</li></ul></section>' +
+      (ns && ns.text ? '<section class="ci-card ci-lastnext"><h3 class="ci-ch">' + (coach ? 'Last time' : 'Your next step') + '</h3><p>' + esc(ns.text) + '</p>' + (ns.agreedAt ? '<p class="ci-note">Agreed ' + esc(longDay(ns.agreedAt)) + '</p>' : '') + '</section>' : '') +
+      '<p class="ci-legal">' + esc(NOT_ADVICE) + '</p></div>';
   }
   /* The one line under each question, and what each section added up to. Descriptive, never advice. */
   function sayFor(c, sec){
@@ -937,6 +954,14 @@ window.TEI = window.TEI || {};
         : '<p class="ci-chg-since num"></p>') +
       '<div class="ci-stats">' + stats(c, d).map(t=> '<div class="ci-st"><span>' + esc(t.l) + '</span><b class="num ' + (t.c || '') + '">' + esc(t.v) + '</b><small>' + esc(t.s) + '</small></div>').join('') + '</div>' +
       (d.chg != null && d.chg > 0 && d.pin > 0 && d.pin <= d.chg ? '<div class="ci-bar2" role="img" aria-label="Paid in ' + gbp(d.pin) + ', market movement ' + signed(Math.round(d.chg - d.pin)) + '"><i class="a" style="width:' + (d.pin / d.chg * 100) + '%"></i><i class="b" style="width:' + ((d.chg - d.pin) / d.chg * 100) + '%"></i></div><p class="ci-note ci-barkey"><span class="k a"></span>Paid in <span class="k b"></span>Market movement</p>' : '') + '</section>';
+    const gb = baseline(c), gs = (c.goals || []).filter(g=> isMoneyGoal(g)).slice(0, 3);
+    if(gs.length){
+      h += '<section class="ci-card is-lift"><h3 class="ci-ch">Your goals</h3><ul class="ci-mv is-bars ci-goals">' + gs.map(g=>{
+        const p = TEI.calc.goalProgress(c, g), b0 = gb.goals && gb.goals[g.id], dm = b0 ? Math.round(p.current - b0.current) : null;
+        return '<li><span class="ci-mn">' + esc(g.name || 'Goal') + '</span>' + (dm == null ? '' : '<b class="num ' + (dm > 0 ? 'up' : dm < 0 ? 'dn' : '') + '">' + signed(dm) + '</b>') +
+          '<span class="ci-mb"><i class="is-up" style="width:' + Math.max(1, Math.round(p.pct)) + '%"></i></span><small class="ci-gsub num">' + Math.round(p.pct) + '% · ' + esc(gbp(p.current)) + ' of ' + esc(gbp(p.target)) + '</small></li>';
+      }).join('') + '</ul></section>';
+    }
     const parts = [['Cash', 'cash'], ['Investments', 'invest'], ['Debts owed', 'debts']].map(([n, sec])=>{ const x = secChange(c, sec); return x.n ? {n, d: sec === 'debts' ? -x.chg : x.chg, raw: x.chg, sec} : null; }).filter(Boolean);
     if(parts.length){
       const pmax = Math.max.apply(null, parts.map(p=> Math.abs(p.d)).concat([1]));
@@ -1049,6 +1074,7 @@ window.TEI = window.TEI || {};
   /* ---------- pause and resume ---------- */
   function saveProgress(){
     const c = client(); if(!c || !S.open) return;
+    if(S.step === 'intro') return;
     ssSet(skey('pos'), JSON.stringify({step: S.step, row: S.rowKey}));
   }
   function readProgress(){ return jget(ssGet, skey('pos'), null); }
@@ -1151,7 +1177,7 @@ window.TEI = window.TEI || {};
   }
   function setStep(step, row){
     step = stepAlias(step);
-    if(!stepsFor(client()).some(x=> x[0] === step)) step = 'month';
+    if(step !== 'intro' && !stepsFor(client()).some(x=> x[0] === step)) step = 'month';
     if(S.open && step === S.step && !row){ return; }
     flushDraft();
     S.step = step; S.rowKey = row || null; render(); saveProgress();
@@ -1159,6 +1185,7 @@ window.TEI = window.TEI || {};
     if(row){ const inp = main.querySelector('.ci-in[data-key="' + CSS.escape(row) + '"]'); if(inp) inp.focus(); }
   }
   async function onNext(){
+    if(S.step === 'intro'){ lsSet(skey('intro'), '1'); return setStep('month'); }
     const steps = stepsFor(client()), i = steps.findIndex(x=> x[0] === S.step);
     if(i >= 0 && i < steps.length - 1) return setStep(steps[i + 1][0]);
     return finish();
@@ -1305,6 +1332,9 @@ window.TEI = window.TEI || {};
     let step = stepAlias(opts.step || (p && p.step)), row = opts.row || (!opts.step && p && p.row) || null;
     if(!S.snap) S.snap = true;
     baseline(c);
+    // A calm first screen, once a month, when starting fresh. Resuming, or a link to a section, goes straight in.
+    const fresh = !was && !p && !row && (!opts.step || opts.step === 'balances' || opts.step === 'month') && !lsGet(skey('intro', c)) && (status(c).done === 0 || new URLSearchParams(location.search).get('intro') === '1');
+    if(fresh) step = 'intro';
     S.open = true; S.step = step; S.rowKey = row; S.prev = {}; S.cfp = {}; S.last = {};
     const el = $('ciFlow'); el.hidden = false; $('ciScrim').hidden = false;
     document.documentElement.classList.add('ci-lock');
