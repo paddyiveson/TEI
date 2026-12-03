@@ -744,11 +744,11 @@ window.TEI = window.TEI || {};
   function introHtml(c){
     const coach = isCoach(c), fn = (c.personal && c.personal.firstName) || '', ns = c.insights && c.insights.nextBestAction;
     const names = stepsFor(c).map(x=> x[1]);
-    return '<div class="ci-intro-screen"><p class="ci-kick">' + esc(monthTitle(cur())) + '</p><h2 class="ci-h">' + esc(monthName(cur())) + ' check-in</h2>' +
+    return '<div class="ci-intro-screen"><section class="ci-card is-lift is-hero ci-ihero"><p class="ci-kick">' + esc(monthTitle(cur())) + '</p><h2 class="ci-h">' + esc(monthName(cur())) + ' check-in</h2>' +
       '<p class="ci-say">' + (coach ? 'A short guided look at ' + esc(fn || 'the client') + "'s month, with notes at the end." : 'A few short sections, about five minutes. It keeps your numbers, and your plan, up to date.') + '</p>' +
-      '<ol class="ci-isteps">' + names.map((n, k)=> '<li><i class="num">' + (k + 1) + '</i><span>' + esc(n) + '</span></li>').join('') + '</ol>' +
-      '<section class="ci-card ci-have"><h3 class="ci-ch">Have to hand</h3><ul><li>Your provider apps or statements</li><li>Your pay and spending for the month</li></ul></section>' +
-      (ns && ns.text ? '<section class="ci-card ci-lastnext"><h3 class="ci-ch">' + (coach ? 'Last time' : 'Your next step') + '</h3><p>' + esc(ns.text) + '</p>' + (ns.agreedAt ? '<p class="ci-note">Agreed ' + esc(longDay(ns.agreedAt)) + '</p>' : '') + '</section>' : '') +
+      '<ol class="ci-isteps">' + names.map((n, k)=> '<li><i class="num">' + (k + 1) + '</i><span>' + esc(n) + '</span></li>').join('') + '</ol></section>' +
+      '<section class="ci-card is-lift ci-have"><h3 class="ci-ch">Have to hand</h3><ul><li>Your provider apps or statements</li><li>Your pay and spending for the month</li></ul></section>' +
+      (ns && ns.text ? '<section class="ci-card is-lift ci-lastnext"><h3 class="ci-ch">' + (coach ? 'Last time' : 'Your next step') + '</h3><p>' + esc(ns.text) + '</p>' + (ns.agreedAt ? '<p class="ci-note">Agreed ' + esc(longDay(ns.agreedAt)) + '</p>' : '') + '</section>' : '') +
       '<p class="ci-legal">' + esc(NOT_ADVICE) + '</p></div>';
   }
   /* The one line under each question, and what each section added up to. Descriptive, never advice. */
@@ -956,17 +956,12 @@ window.TEI = window.TEI || {};
       (d.chg != null && d.chg > 0 && d.pin > 0 && d.pin <= d.chg ? '<div class="ci-bar2" role="img" aria-label="Paid in ' + gbp(d.pin) + ', market movement ' + signed(Math.round(d.chg - d.pin)) + '"><i class="a" style="width:' + (d.pin / d.chg * 100) + '%"></i><i class="b" style="width:' + ((d.chg - d.pin) / d.chg * 100) + '%"></i></div><p class="ci-note ci-barkey"><span class="k a"></span>Paid in <span class="k b"></span>Market movement</p>' : '') + '</section>';
     const gb = baseline(c), gs = (c.goals || []).filter(g=> isMoneyGoal(g)).slice(0, 3);
     if(gs.length){
-      h += '<section class="ci-card is-lift"><h3 class="ci-ch">Your goals</h3><ul class="ci-mv is-bars ci-goals">' + gs.map(g=>{
-        const p = TEI.calc.goalProgress(c, g), b0 = gb.goals && gb.goals[g.id], dm = b0 ? Math.round(p.current - b0.current) : null;
-        return '<li><span class="ci-mn">' + esc(g.name || 'Goal') + '</span>' + (dm == null ? '' : '<b class="num ' + (dm > 0 ? 'up' : dm < 0 ? 'dn' : '') + '">' + signed(dm) + '</b>') +
-          '<span class="ci-mb"><i class="is-up" style="width:' + Math.max(1, Math.round(p.pct)) + '%"></i></span><small class="ci-gsub num">' + Math.round(p.pct) + '% · ' + esc(gbp(p.current)) + ' of ' + esc(gbp(p.target)) + '</small></li>';
+      h += '<section class="ci-card is-lift"><h3 class="ci-ch">Your goals</h3><ul class="ci-gl">' + gs.map(g=>{
+        const p = TEI.calc.goalProgress(c, g), b0 = gb.goals && gb.goals[g.id], dm = b0 ? Math.round(p.current - b0.current) : null, pc = Math.max(0, Math.min(100, Math.round(p.pct)));
+        return '<li><span class="ci-gr' + (pc >= 100 ? ' is-done' : '') + '" role="img" aria-label="' + esc((g.name || 'Goal') + ', ' + pc + '% of the target') + '"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="t" cx="18" cy="18" r="15.9155"/><circle class="p" cx="18" cy="18" r="15.9155" style="--pc:' + pc + '"/></svg><b class="num">' + pc + '%</b></span>' +
+          '<span class="ci-gt"><span class="ci-mn">' + esc(g.name || 'Goal') + '</span><small class="num">' + esc(gbp(p.current)) + ' of ' + esc(gbp(p.target)) + '</small></span>' +
+          (dm == null || dm === 0 ? '' : '<b class="num ci-gm ' + (dm > 0 ? 'up' : 'dn') + '">' + signed(dm) + '</b>') + '</li>';
       }).join('') + '</ul></section>';
-    }
-    const parts = [['Cash', 'cash'], ['Investments', 'invest'], ['Debts owed', 'debts']].map(([n, sec])=>{ const x = secChange(c, sec); return x.n ? {n, d: sec === 'debts' ? -x.chg : x.chg, raw: x.chg, sec} : null; }).filter(Boolean);
-    if(parts.length){
-      const pmax = Math.max.apply(null, parts.map(p=> Math.abs(p.d)).concat([1]));
-      h += '<section class="ci-card is-lift"><h3 class="ci-ch">How each part moved</h3><ul class="ci-mv is-bars">' + parts.map(p=>
-        '<li><span class="ci-mn">' + esc(p.n) + '</span><b class="num ' + (p.d > 0 ? 'up' : 'dn') + '">' + (p.sec === 'debts' ? signed(Math.round(p.raw)) + ' owed' : signed(Math.round(p.raw))) + '</b><span class="ci-mb"><i class="' + (p.d > 0 ? 'is-up' : 'is-dn') + '" style="width:' + (Math.abs(p.d) / pmax * 100) + '%"></i></span></li>').join('') + '</ul></section>';
     }
     const mmax = Math.max.apply(null, d.mv.map(m=> Math.abs(m.d)).concat([1]));
     h += '<section class="ci-card is-lift"><h3 class="ci-ch">What moved most</h3>' + (d.mv.length ? '<ul class="ci-mv is-bars">' + d.mv.map(m=>
