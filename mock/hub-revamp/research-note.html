@@ -38,7 +38,7 @@ function step(lbl,a){return '<div class="ov-step"><span class="ov-why">'+e(lbl)+
 /* DRAFT enrichment overlay, goes into the notes manifest at build. Price is SAMPLE data in this mock. */
 var NX={"onds":{
  price:{v:"9.84",ch:"+0.21",pc:"+2.2%",spark:[6.1,6.4,6.2,6.9,7.3,7.0,7.6,8.1,7.8,8.4,8.9,8.6,9.2,9.5,9.3,9.84],cap:"About $5.1B"},
- links:[{t:"Company site",s:"ondas.com",href:"https://www.ondas.com"},{t:"Investor relations",s:"Results, decks and news",href:"https://ir.ondas.com"},{t:"Latest earnings report",s:"Q1 2026 results",href:"https://ir.ondas.com"},{t:"SEC filings",s:"10-K, 10-Q and 8-K",href:"https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=ONDS&type=&dateb=&owner=include&count=40"}],
+ links:[{t:"Company site",m:"Site",s:"ondas.com",href:"https://www.ondas.com"},{t:"Investor relations",m:"Investors",s:"Results, decks and news",href:"https://ir.ondas.com"},{t:"Latest earnings report",m:"Earnings",s:"Q1 2026 results",href:"https://ir.ondas.com"},{t:"SEC filings",m:"Filings",s:"10-K, 10-Q and 8-K",href:"https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=ONDS&type=&dateb=&owner=include&count=40"}],
  stats:[
   {tag:"Revenue",lab:"Q1 2026 revenue",v:"$50.1M",vis:"bars",a:{l:"Q1 2026",n:50.1,t:"$50.1M"},b:{l:"Q2 target",n:66,t:"$66M+",dash:1},s:"The August results will show whether this pace holds."},
   {tag:"Growth",lab:"Revenue growth, year on year",v:"+1,065%",vis:"bars",a:{l:"Year ago",n:4.3,t:"about $4.3M"},b:{l:"Q1 2026",n:50.1,t:"$50.1M"},s:"Part of this comes from acquired businesses, so organic growth is a separate question."},
@@ -71,7 +71,7 @@ R.load().then(function(d){var A=d.A,N=d.N,sl=new URLSearchParams(location.search
  if(X){
   var hd=document.getElementById("h1").parentNode;hd.classList.add("cn-h");
   hd.insertAdjacentHTML("beforeend",priceBox(X));document.querySelector(".bar5").insertAdjacentHTML("afterend",priceBox(X).replace("cn-px","cn-px cn-pxm"));
-  document.getElementById("line").insertAdjacentHTML("afterend",'<p class="cn-hl">'+X.links.map(function(k){return '<a href="'+e(k.href)+'" target="_blank" rel="noopener">'+e(k.t)+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>'}).join("")+'</p>');
+  document.getElementById("line").insertAdjacentHTML("afterend",'<p class="cn-hl">'+X.links.map(function(k){return '<a href="'+e(k.href)+'" target="_blank" rel="noopener"><span class="l-f">'+e(k.t)+'</span><span class="l-s">'+e(k.m||k.t)+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>'}).join("")+'</p>');
   var mx=Math.max.apply(null,X.rev.map(function(r){return r.n}));
   var sec=function(id,k,t,body){return '<section class="cn-s" id="'+id+'"><div class="cn-k">'+k+'</div><h2>'+e(t)+'</h2>'+body+'</section>'};
   var P=function(a){return a.map(function(t){return '<p>'+e(t)+'</p>'}).join("")};
