@@ -68,11 +68,11 @@ R.load().then(function(d){var N=d.N,l=N.filter(function(n){return n.category===c
   var body=PH?'<div class="dd-ros">'+fc.map(function(a){return artRow(a,"")}).join("")+'</div>':(fc.length===2?'<div class="ov-story">'+step("Latest",fc[0])+artCard(fc[0],"",false,true)+'</div><span class="ov-arrow" aria-hidden="true" style="visibility:hidden"></span>'+step("Earlier",fc[1])+artCard(fc[1],"",false,true)+'</div></div>':'<div class="n2-g"><div style="grid-column:1/-1">'+artCard(fc[0],"",true,true)+'</div></div>');
   h+='<section class="nb-band sb"><div class="nb-in"><div class="nb-k">Latest research</div><h2>Deep dives on these companies</h2>'+body+'</div></section>'}
  document.getElementById("out").innerHTML=h;
- var v=new URLSearchParams(location.search).get("v")||"grid",qq="";if(PH)v="list";
+ var v=new URLSearchParams(location.search).get("v")||"grid",qq="";
  function paint(){var box=document.getElementById("rows"),m=qq?l.filter(function(n){return (n.name+" "+n.ticker+" "+(n.line||"")+" "+n.summary).toLowerCase().indexOf(qq)>=0}):l;
   document.querySelectorAll(".gp-seg button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.v===v&&!qq))});
   if(!m.length){box.innerHTML='<p class="gp-none">No company matches that search.</p>';return}
-  box.innerHTML=(v==="grid"&&!qq)?gridHTML(m):listHTML(m)}
+  box.innerHTML=(v==="grid"&&!qq)?(PH?'<div class="gp-stack">'+m.map(function(n){return card(n,"soft")}).join("")+'</div>':gridHTML(m)):listHTML(m)}
  document.querySelectorAll(".gp-seg button").forEach(function(b){b.addEventListener("click",function(){v=b.dataset.v;var u=new URL(location.href);u.searchParams.set("v",v);history.replaceState(null,"",u);paint()})});
  document.getElementById("q").addEventListener("input",function(){qq=this.value.trim().toLowerCase();paint()});paint();
 });
