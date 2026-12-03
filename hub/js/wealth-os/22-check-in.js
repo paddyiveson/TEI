@@ -744,11 +744,12 @@ window.TEI = window.TEI || {};
   function introHtml(c){
     const coach = isCoach(c), fn = (c.personal && c.personal.firstName) || '', ns = c.insights && c.insights.nextBestAction;
     const names = stepsFor(c).map(x=> x[1]);
-    return '<div class="ci-intro-screen"><section class="ci-card is-lift is-hero ci-ihero"><p class="ci-kick">' + esc(monthTitle(cur())) + '</p><h2 class="ci-h">' + esc(monthName(cur())) + ' check-in</h2>' +
+    return '<div class="ci-intro-screen"><p class="ci-greet">' + (coach ? 'Check-in with ' + esc(fn || 'your client') : fn ? 'Welcome back, ' + esc(fn) : esc(monthTitle(cur()))) + '</p>' +
+      '<h2 class="ci-h">' + esc(monthName(cur())) + ' check-in</h2>' +
       '<p class="ci-say">' + (coach ? 'A short guided look at ' + esc(fn || 'the client') + "'s month, with notes at the end." : 'A few short sections, about five minutes. It keeps your numbers, and your plan, up to date.') + '</p>' +
-      '<ol class="ci-isteps">' + names.map((n, k)=> '<li><i class="num">' + (k + 1) + '</i><span>' + esc(n) + '</span></li>').join('') + '</ol></section>' +
-      '<section class="ci-card is-lift ci-have"><h3 class="ci-ch">Have to hand</h3><ul><li>Your provider apps or statements</li><li>Your pay and spending for the month</li></ul></section>' +
-      (ns && ns.text ? '<section class="ci-card is-lift ci-lastnext"><h3 class="ci-ch">' + (coach ? 'Last time' : 'Your next step') + '</h3><p>' + esc(ns.text) + '</p>' + (ns.agreedAt ? '<p class="ci-note">Agreed ' + esc(longDay(ns.agreedAt)) + '</p>' : '') + '</section>' : '') +
+      '<ol class="ci-path" aria-label="What is in the check-in">' + names.map(n=> '<li><i aria-hidden="true"></i><span>' + esc(n) + '</span></li>').join('') + '</ol>' +
+      '<p class="ci-hand"><b>Have to hand</b> Your provider apps or statements, and your pay and spending for the month.</p>' +
+      (ns && ns.text ? '<blockquote class="ci-lastq"><small>' + (coach ? 'Last time' : 'Your next step') + (ns.agreedAt ? ', agreed ' + esc(longDay(ns.agreedAt)) : '') + '</small><span>' + esc(ns.text) + '</span></blockquote>' : '') +
       '<p class="ci-legal">' + esc(NOT_ADVICE) + '</p></div>';
   }
   /* The one line under each question, and what each section added up to. Descriptive, never advice. */
@@ -957,9 +958,15 @@ window.TEI = window.TEI || {};
     const gb = baseline(c), gs = (c.goals || []).filter(g=> isMoneyGoal(g)).slice(0, 3);
     if(gs.length){
       h += '<section class="ci-card is-lift"><h3 class="ci-ch">Your goals</h3><ul class="ci-gl">' + gs.map(g=>{
-        const p = TEI.calc.goalProgress(c, g), b0 = gb.goals && gb.goals[g.id], dm = b0 ? Math.round(p.current - b0.current) : null, pc = Math.max(0, Math.min(100, Math.round(p.pct)));
-        return '<li><span class="ci-gr' + (pc >= 100 ? ' is-done' : '') + '" role="img" aria-label="' + esc((g.name || 'Goal') + ', ' + pc + '% of the target') + '"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="t" cx="18" cy="18" r="15.9155"/><circle class="p" cx="18" cy="18" r="15.9155" style="--pc:' + pc + '"/></svg><b class="num">' + pc + '%</b></span>' +
-          '<span class="ci-gt"><span class="ci-mn">' + esc(g.name || 'Goal') + '</span><small class="num">' + esc(gbp(p.current)) + ' of ' + esc(gbp(p.target)) + '</small></span>' +
+        const p = TEI.calc.goalProgress(c, g), b0 = gb.goals && gb.goals[g.id], dm = b0 ? Math.round(p.current - b0.current) : null;
+        const pc = Math.max(0, Math.min(100, Math.round(p.pct))), bp = b0 ? Math.max(0, Math.min(100, Math.round(b0.pct))) : null;
+        // The ring: what it was before the check-in (dim), what it gained (bright), or what it lost (warm).
+        const keep = bp == null ? pc : Math.min(pc, bp), gain = bp == null ? 0 : pc - bp;
+        const arc = (len, off, cls)=> len > 0 ? '<circle class="' + cls + '" cx="18" cy="18" r="15.9155" style="--len:' + len + ';--off:' + off + '"/>' : '';
+        const sub = bp == null ? '' : '<small class="num ci-gwas">' + (bp === pc ? 'Still ' + pc + '%' : 'From ' + bp + '% to ' + pc + '%') + '</small>';
+        return '<li><span class="ci-gr' + (pc >= 100 ? ' is-done' : '') + '" role="img" aria-label="' + esc((g.name || 'Goal') + ', ' + (bp == null ? '' : 'was ' + bp + '%, now ') + pc + '% of the target') + '"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="t" cx="18" cy="18" r="15.9155"/>' +
+          arc(keep, 0, 'p0') + (gain > 0 ? arc(gain, -keep, 'p1') : gain < 0 ? arc(-gain, -pc, 'p2') : '') + '</svg><b class="num">' + pc + '%</b></span>' +
+          '<span class="ci-gt"><span class="ci-mn">' + esc(g.name || 'Goal') + '</span>' + sub + '<small class="num">' + esc(gbp(p.current)) + ' of ' + esc(gbp(p.target)) + '</small></span>' +
           (dm == null || dm === 0 ? '' : '<b class="num ci-gm ' + (dm > 0 ? 'up' : 'dn') + '">' + signed(dm) + '</b>') + '</li>';
       }).join('') + '</ul></section>';
     }
