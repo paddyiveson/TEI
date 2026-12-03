@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<script src="/hub/js/tei-theme.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/hub/css/hub-tokens.css"><link rel="stylesheet" href="/hub/css/hub-shell.css">
+<link rel="stylesheet" href="/assets/guides-tools.css"><link rel="stylesheet" href="/hub/css/guides-tools-hub.css">
+<link rel="stylesheet" href="/mock/hub-revamp/revamp.css"><link rel="stylesheet" href="/mock/hub-revamp/notes2.css"><link rel="stylesheet" href="/mock/hub-revamp/landing5.css">
+<style>body{font-family:'Geist',system-ui,sans-serif} .hb.gt{max-width:1280px;margin:0 auto;padding:0 32px 8px} @media(max-width:860px){.hb.gt{padding:0 16px 8px}} .n5 .gt-card{height:100%} main.n5, .n5.gt{background:none !important;border:0 !important;border-radius:0 !important;box-shadow:none !important}</style>
+<title>Company notes group -- Hub revamp mock</title></head><body>
+<div data-hub-header data-current="research"></div><script src="/hub/js/hub-header.js"></script>
+<main class="hb gt n5" id="m5" data-gt-mode="hub">
+<div class="top5"><header class="hero5"><h1 id="h1">Growth Portfolio, <span>company by company.</span></h1></header>
+<div class="bar5"><nav class="tabs5" aria-label="Research"><a href="research.html">Overview</a><a href="research-dd.html">Deep dives</a><a href="research-notes-landing.html" aria-current="page">Company notes</a></nav>
+<label class="search s5" id="s5"><button type="button" class="s5-btn" aria-label="Search company notes" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span style="position:absolute;left:-9999px">Search company notes</span><input id="q" type="search" placeholder="Search by name or ticker"></label></div></div>
+<div class="g6-head"><a class="g6-back" href="research-notes-landing.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>All groups</a><span class="g6-n" id="cnt"></span><div class="g6-seg" id="seg" role="group" aria-label="View"></div></div>
+<div id="out"></div>
+<p class="q5">Questions about a company? <a href="#">Message your coach</a></p>
+<p class="fine">The Everyday Investor provides education, not personal financial advice. TEI is an independent business.</p></main>
+<script src="/mock/hub-revamp/research.js"></script><script src="/mock/hub-revamp/notes-art.js"></script>
+<script>
+(function(){
+var P=new URLSearchParams(location.search),c=P.get("c")||"Growth Portfolio",v=P.get("v")||"list",q="";
+var K={"Growth Portfolio":"is-tool","Foundations":"is-guide","Top Ideas":"is-guide","Watchlist":"is-tool"};
+var HL={"Growth Portfolio":"Growth Portfolio, <span>company by company.</span>","Foundations":"Foundations, <span>company by company.</span>","Top Ideas":"Top Ideas, <span>company by company.</span>","Watchlist":"Watchlist, <span>company by company.</span>"};
+var CH='<svg class="gt-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+function e(s){return String(s==null?"":s).replace(/[&<>"]/g,function(x){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[x]})}
+var N=[];
+function href(n){return "research-note.html?n="+e(n.slug)}
+function card(n,m){ // m: lead | soft | wide
+ var d=R.dds(n).length,f=(n.figures||[])[0],lead=m==="lead"||m==="half";
+ var tag='<span class="gt-tags"><span class="gt-tag '+K[c]+'">'+e(n.ticker)+'</span></span>';
+ return '<div class="gt-card '+(m==="half"?'is-lift hero-c ':lead?'is-feat g-feature is-lift hero-c ':(m==="wide"?'is-feat soft-c ':'soft-c '))+K[c]+' gt-up lift press"><span class="gt-art '+K[c]+'" aria-hidden="true"><span class="gt-ring r1"></span><span class="gt-ring r2 t-s32"></span>'+(lead?'':tag)+NA[c]+'</span><span class="gt-body">'+(lead?tag:'')+'<h3 class="gt-h"><a class="gt-a" href="'+href(n)+'">'+e(n.name)+'</a></h3><span class="gt-p">'+e(n.line||n.summary)+'</span>'+(f&&(m==="lead"||m==="wide")?'<span class="g6-fig"><b>'+e(f.value)+'</b><i>'+e(f.label)+'</i></span>':'')+'<span class="gt-foot"><span class="gt-cta">Open note'+CH+'</span><span class="gt-time">'+(d?d+' deep dive'+(d>1?'s':''):(n.updated||n.updatedOn?'Updated '+e(n.updated||n.updatedOn):''))+'</span></span></span></div>'}
+function row(n){var d=R.dds(n).length;return '<a class="g6-row" href="'+href(n)+'"><span class="tk">'+e(n.ticker)+'</span><span class="nm"><b>'+e(n.name)+'</b><span class="l">'+e(n.line||n.summary)+'</span></span><span class="dd">'+(d?d+' deep dive'+(d>1?'s':''):'')+'</span>'+CH+'</a>'}
+function seg(){document.getElementById("seg").innerHTML=["list","grid"].map(function(x){return '<a href="?c='+encodeURIComponent(c)+'&v='+x+'"'+(v===x?' aria-current="true"':'')+'>'+(x==="list"?"List":"Cards")+'</a>'}).join("")}
+function render(){var o=document.getElementById("out"),l=N.filter(function(n){return n.category===c});document.getElementById("h1").innerHTML=HL[c];
+ document.getElementById("cnt").textContent=l.length+(l.length===1?" company":" companies");
+ if(q){var m=N.filter(function(n){return (n.name+" "+n.ticker+" "+(n.line||"")).toLowerCase().indexOf(q)>=0});o.innerHTML='<div class="g6-rows">'+m.map(row).join("")+'</div>';return}
+ if(v==="grid"){var fe=!!(l[0]&&l[0].figures),rest=fe?l.slice(1):l,r=rest.length%3,cut=rest.length-r;
+  o.innerHTML='<div class="n2-g">'+(fe?'<div style="grid-column:1/-1">'+card(l[0],"lead")+'</div>':'')+rest.map(function(n,i){var last=i>=cut&&r>0,cls=last&&r===1?"":(last&&r===2?"w6":"w4");return '<div class="'+cls+'"'+(cls===""?' style="grid-column:1/-1"':'')+'>'+card(n,last&&r===1?"wide":"soft")+'</div>'}).join("")+'</div>'}
+ else{var feats=l.filter(function(n){return R.dds(n).length||n.figures}).slice(0,2),rest=l.filter(function(n){return feats.indexOf(n)<0});
+  o.innerHTML=(feats.length?'<div class="n2-g">'+feats.map(function(n,i){return '<div class="w6">'+card(n,i===0?"half":"soft")+'</div>'}).join("")+'</div>':'')+'<div class="g6-rows">'+rest.map(row).join("")+'</div>'}}
+R.load().then(function(d){N=d.N;render()});
+seg();
+var s=document.getElementById("s5"),b=s.querySelector(".s5-btn"),i=document.getElementById("q");
+i.addEventListener("input",function(){q=this.value.trim().toLowerCase();render()});
+b.addEventListener("click",function(){if(matchMedia("(max-width:860px)").matches){var o=s.classList.toggle("open");b.setAttribute("aria-expanded",o);if(o)i.focus()}});
+i.addEventListener("blur",function(){if(!i.value)s.classList.remove("open"),b.setAttribute("aria-expanded","false")});
+})();
+</script></body></html>
