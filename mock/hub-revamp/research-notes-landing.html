@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<script src="/hub/js/tei-theme.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@300;400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/hub/css/hub-tokens.css"><link rel="stylesheet" href="/mock/hub-revamp/revamp.css">
+<link rel="stylesheet" href="/mock/hub-revamp/landing5.css"><title>Company notes landing -- Hub revamp mock</title></head><body>
+<div data-hub-header data-current="research"></div><script src="/hub/js/hub-header.js"></script>
+<main class="page" id="main">
+<header class="hero5"><h1>Know what we own, <span>and why.</span></h1>
+<div class="find find5"><label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span style="position:absolute;left:-9999px">Search company notes</span><input type="search" placeholder="Search by name or ticker"></label></div></header>
+<nav class="tabs5" aria-label="Research"><a href="research.html">Overview</a><a href="research-dd.html">Deep dives</a><a href="research-notes-landing.html" aria-current="page">Company notes</a></nav>
+<div class="g5" id="out"></div>
+<p class="q5">Questions about a company? <a href="#">Message your coach</a></p>
+<p class="fine">The Everyday Investor provides education, not personal financial advice. TEI is an independent business.</p></main>
+<script src="/mock/hub-revamp/research.js"></script>
+<script>
+(function(){
+var C=["Growth Portfolio","Foundations","Top Ideas","Watchlist"],ST={"Growth Portfolio":"Held","Foundations":"Held","Top Ideas":"Not held","Watchlist":"Watching"};
+function e(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+R.load().then(function(d){var N=d.N;
+var PLAN={"Growth Portfolio":[[3,"t"],[3],[2]],"Foundations":[[2,"t"]],"Top Ideas":[[3,"t"],[4]],"Watchlist":[[5],[5],[4]]};
+document.getElementById("out").innerHTML=C.map(function(k){var l=N.filter(function(n){return n.category===k}),p=0,rows=PLAN[k].map(function(r,ri){var s=l.slice(p,p+r[0]);p+=r[0];
+  return '<div class="r'+(r[1]?" t":"")+'">'+s.map(function(n,i){var g=(i+ri)%3===0?" g2":"";return '<i class="'+g.trim()+'" style="--ac:'+R.bcol(n)+'"><b>'+e(R.base(n.ticker))+'</b>'+(r[1]?'<s>'+e(n.name)+'</s>':"")+'</i>'}).join("")+'</div>'}).join("");
+ return '<a class="c5" href="research-notes.html?c='+encodeURIComponent(k)+'"><span class="st">'+ST[k]+'</span><h3>'+k+'</h3><p>'+R.BLURB[k]+'</p><div class="mz" aria-hidden="true">'+rows+'</div><span class="ft"><span>Open '+k+'</span><span>'+l.length+' companies</span></span></a>'}).join("")});
+})();
+</script></body></html>
