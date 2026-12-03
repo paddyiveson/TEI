@@ -1,14 +1,51 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <script src="/hub/js/tei-theme.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@300;400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/hub/css/hub-tokens.css"><link rel="stylesheet" href="/mock/hub-revamp/revamp.css">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/hub/css/hub-tokens.css"><link rel="stylesheet" href="/hub/css/hub-shell.css">
+<link rel="stylesheet" href="/assets/guides-tools.css"><link rel="stylesheet" href="/hub/css/guides-tools-hub.css">
+<link rel="stylesheet" href="/mock/hub-revamp/revamp.css"><link rel="stylesheet" href="/mock/hub-revamp/notes2.css"><link rel="stylesheet" href="/mock/hub-revamp/landing5.css">
+<style>body{font-family:'Geist',system-ui,sans-serif} .hb.gt{max-width:1280px;margin:0 auto;padding:0 32px 8px} @media(max-width:860px){.hb.gt{padding:0 16px 8px}} .n5 .gt-card{height:100%} main.n5, .n5.gt{background:none !important;border:0 !important;border-radius:0 !important;box-shadow:none !important}</style>
 <title>Company note -- Hub revamp mock</title></head><body>
 <div data-hub-header data-current="research"></div><script src="/hub/js/hub-header.js"></script>
-<main class="page" id="main"><div id="out" style="margin-top:12px"></div><div id="close"></div></main>
-<script src="/mock/hub-revamp/research.js"></script><script src="/mock/hub-revamp/close.js"></script>
+<main class="hb gt n5 hero-tight" id="m5" data-gt-mode="hub">
+<div class="top5"><header class="hero5"><a class="g6-back" id="back" href="research-notes-landing.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span id="backt">Company notes</span></a><h1 id="h1"></h1><p class="cn-line" id="line"></p></header>
+<div class="bar5"><nav class="tabs5" aria-label="Research"><a href="research.html">Overview</a><a href="research-dd.html">Deep dives</a><a href="research-notes-landing.html" aria-current="page">Company notes</a></nav></div></div>
+<div id="out"></div>
+<p class="q5">Questions about this company? <a href="#">Message your coach</a></p>
+<p class="fine">The Everyday Investor provides education, not personal financial advice. TEI is an independent business.</p></main>
+<script src="/mock/hub-revamp/research.js"></script>
 <script>
-R.load().then(function(d){var e=R.e,s=new URLSearchParams(location.search).get("n")||"onds",n=d.N.filter(function(x){return x.slug===s})[0]||d.N[0],l=R.dds(n).sort(function(a,b){return b.date<a.date?-1:1});
-var h='<a class="crumb" href="research-notes.html?c='+encodeURIComponent(n.category)+'">&larr; '+e(n.category)+'</a><div class="band" style="--bc:'+R.bcol(n)+'" data-tk="'+e(R.base(n.ticker))+'"><div><p class="meta"><span class="tag">'+e(n.ticker)+'</span><span>'+e(n.summary)+'</span><span>Updated '+e(n.updated||"")+'</span></p><h2 style="margin-top:12px">'+e(n.name)+'</h2><p style="margin-top:8px;max-width:600px;font-weight:300;color:rgba(247,244,237,.85)">'+e(n.line||"")+'</p></div>'+(n.figures?'<div class="lf">'+n.figures.map(function(f){return '<div><b>'+e(f.value)+'</b><span>'+e(f.label)+'</span></div>'}).join("")+'</div>':"")+'</div>';
-if(l.length){h+='<section class="sec" aria-labelledby="dd"><div class="gh"><h2 id="dd">Deep dives on '+e(n.name.split(" ")[0])+'</h2><p>'+l.length+' so far</p></div><div class="cgrid '+(l.length===2?"two":"")+'">'+(l.length===2?l.map(function(a){return R.card(a)}).join(""):R.card(l[0])+'<div class="stack">'+l.slice(1,3).map(function(a){return R.card(a,{sm:1})}).join("")+'</div>')+'</div></section>'}
-h+='<section class="sec"><div class="skel">The note itself continues here, unchanged: overview, bull and bear case, what would change the picture.</div></section>';
-document.getElementById("out").innerHTML=h;R.reveal()});</script></body></html>
+(function(){
+var PH=matchMedia("(max-width:860px)").matches,e=R.e,CH='<svg class="gt-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+var HOLD=["ONDS","ASTS"],TODAY=Date.parse("2026-12-03");
+var KIND={"Earnings review":"Earnings review","Companies":"Company deep dive"};
+/* DRAFT copy overlay, comes from members-articles.json at build */
+var D={"ondas-disconnect":{follows:0,hook:"Why did the shares fall while the news got better?",lsum:"The news kept getting better and the price did not. What the market is pricing in.",sum:"The news kept getting better and the price did not. This piece explains what Ondas has become and what the market is pricing in."},
+"ondas-q3-2026-earnings-review":{follows:"ondas-disconnect",hook:"Is Ondas' widening loss a problem?",lsum:"Growth is no longer enough. Why the loss widened, and whether the road to profit still holds.",sum:"Growth is no longer enough on its own. This review looks at why the loss widened after management called Q2 the peak, what the reported number hides, and whether the road to profit still holds."},
+"nebius-sizing-up":{hook:"How big could Nebius become?",lsum:"A plain-English way to size Nebius, and what could go wrong.",sum:"A plain-English way to size Nebius, explained as a landlord for AI, with what could go wrong."},
+"nebius-q3-2026-earnings-review":{follows:"nebius-sizing-up",hook:"Is the Nebius story still on track?",lsum:"A mixed quarter. What clearly improved, what needs watching, and what may not repeat.",sum:"A mixed quarter, the first since we started following Nebius. The review separates what clearly improved from what needs watching, and how much of the headline came from a deal that may not repeat."},
+"earnings-q3-2026":{hook:"How do four fast growers compare at different stages?",lsum:"Four companies, four different questions. Each gets a one-line verdict.",sum:"Four companies grew fast and the market asked each one a different question. Each gets a one-line verdict, then a closer look at what it is really being judged on."}};
+function base(t){return t.replace(/\.L$/,"")}
+function noteScore(n){var t=base(n.ticker),held=HOLD.indexOf(t)>=0,gp=n.category==="Growth Portfolio",u=(n.updatedOn||n.updated||"2026-07"),age=(TODAY-Date.parse(u.length===7?u+"-15":u))/864e5;
+ return{s:(held?3:0)+(gp?2:0)+1+Math.pow(.5,age/42)*2,why:held?"You hold "+t:gp?"In the Growth Portfolio":"Not read yet"}}
+function artCard(a,why,lead,dk){var h=(lead?'is-feat g-feature is-lift hero-c ':'soft-c ')+(dk?'dk ':''),sum=lead&&PH?D[a.slug].lsum:D[a.slug].sum;
+ return '<div class="gt-card '+h+'is-tool dd-card gt-up"><a class="gt-art is-tool dd-cv" href="'+R.link(a)+'" tabindex="-1" aria-hidden="true"><picture><img src="'+e(a.images.card)+'" alt="" loading="lazy"></picture></a><span class="gt-body"><span class="dd-meta"><b>'+e(KIND[a.category]||a.category)+'</b> &middot; '+e(R.tk(a).join(" / "))+' &middot; '+R.dt(a.date)+' &middot; '+a.readTime+' min read</span><h3 class="dd-sr"><a href="'+R.link(a)+'">'+e(a.title)+'</a></h3><span class="dd-sum">'+sum+'</span></span></div>'}
+
+function artRow(a,why){var sq=a.images.square||a.images.card;return '<div class="dd-ro dd-card"><a class="dd-rim" href="'+R.link(a)+'" tabindex="-1" aria-hidden="true"><img src="'+e(sq)+'" alt=""></a><div class="dd-rtx2"><h3 class="dd-rt"><a href="'+R.link(a)+'">'+e(D[a.slug].hook)+'<span class="dd-sr"> ('+e(a.title)+')</span></a></h3></div></div>'}
+
+function step(lbl,a){return '<div class="ov-step"><span class="ov-why">'+e(lbl)+' &middot; '+R.dt(a.date)+'</span>'}
+R.load().then(function(d){var A=d.A,N=d.N,sl=new URLSearchParams(location.search).get("n")||"onds",n=N.filter(function(x){return x.slug===sl})[0]||N[0],l=R.dds(n).sort(function(a,b){return b.date<a.date?-1:1}),tk=base(n.ticker);
+ document.title=n.name+" -- Hub revamp mock";
+ document.getElementById("back").href="research-group.html?c="+encodeURIComponent(n.category);document.getElementById("backt").textContent=n.category;
+ document.getElementById("h1").innerHTML=e(n.name)+' <span>'+e(n.ticker)+'</span>';
+ document.getElementById("line").innerHTML='<span class="cn-sec">'+e(n.summary)+'</span> &middot; Updated '+e(n.updated||"")+'<br>'+e(n.line||"");
+ var h="";
+ if(n.figures&&n.figures.length)h+='<div class="cn-figs">'+n.figures.map(function(f){return '<div class="cn-fig"><b>'+e(f.value)+'</b><span>'+e(f.label)+'</span></div>'}).join("")+'</div>';
+ if(l.length){h+='<div class="g6-sub" style="margin:36px 0 12px">Deep dives on '+e(n.name.split(" ")[0])+'</div>';
+  if(l.length===1)h+='<div class="n2-g"><div style="grid-column:1/-1">'+(PH?artCard(l[0],"",true,true):artCard(l[0],"",true,true))+'</div></div>';
+  else if(l.length===2){var late=l[0],ear=l[1];h+='<div class="ov-story">'+(PH?(step("Earlier",ear)+artRow(ear,"")+'</div>'+step("Latest",late)+artRow(late,"")+'</div>'):(step("Earlier",ear)+artCard(ear,"",false,true)+'</div><span class="ov-arrow" aria-hidden="true"><svg class="gt-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>'+step("Latest",late)+artCard(late,"",false,true)+'</div>'))+'</div>'}
+  else h+=(PH?'<div class="dd-ros">'+l.map(function(a){return artRow(a,"")}).join("")+'</div>':'<div class="ov-g3">'+l.map(function(a){return artCard(a,"",false,true)}).join("")+'</div>')}
+ h+='<div class="cn-note">The note itself continues here, unchanged: overview, bull and bear case, what would change the picture.</div>';
+ document.getElementById("out").innerHTML=h});
+})();
+</script></body></html>
