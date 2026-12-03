@@ -141,7 +141,7 @@ window.TEI = window.TEI || {};
     return (c.accounts || []).filter(a=> a.type === 'pension').map(a=> ({key: 's:' + a.id, kind: 'sac', id: a.id, accId: a.id, label: 'Employer and salary sacrifice'}));
   }
   function outRows(c){
-    return (c.accounts || []).filter(a=> CASH_TYPES.indexOf(a.type) >= 0 && !TEI.calc.accountHasHoldings(c, a.id)).map(a=> ({key: 'o:' + a.id, kind: 'out', id: a.id, accId: a.id, label: 'Spent or taken out'}));
+    return (c.accounts || []).filter(a=> CASH_TYPES.indexOf(a.type) >= 0 && !TEI.calc.accountHasHoldings(c, a.id)).map(a=> ({key: 'o:' + a.id, kind: 'out', id: a.id, accId: a.id, label: D.acctLabel(a)}));
   }
   /* Money taken out of a cash account this month: the database figure (migration 030) or, until it exists, what this device kept. */
   const outKey = ()=> 'tei-ci-out:' + client().meta.clientId + ':' + cur();
@@ -798,7 +798,7 @@ window.TEI = window.TEI || {};
       h += rowHtml(c, r);
       if(r.kind === 'cashbal' && rows.some(x=> x.kind === 'units' && x.accId === r.accId)) h += '<p class="ci-flag" data-flag="' + esc(r.accId) + '" role="status" hidden></p>';
       if(r.kind === 'cashbal') h += '<p class="ci-addh"><button type="button" class="ci-linkbtn" data-add-holding="' + esc(r.accId) + '">Add a holding</button></p>';
-      if(r.kind === 'out') h += '<p class="ci-flag ci-cashhint" data-hint="' + esc(r.accId) + '" role="status" hidden></p>';
+      if(r.kind === 'acct' && isCash(c, r)) h += '<p class="ci-flag ci-cashhint" data-hint="' + esc(r.accId) + '" role="status" hidden></p>';
     });
     if(open) h += '</div>';
     return h + '</div>';
@@ -817,7 +817,6 @@ window.TEI = window.TEI || {};
     const out = [];
     base.forEach((r, i)=>{
       out.push(r);
-      if(sec === 'cash'){ const o = S.rows.find(x=> x.kind === 'out' && x.accId === r.accId); if(o) out.push(o); }
       if(sec === 'invest'){
         const nx = base[i + 1];
         if(!nx || nx.accId !== r.accId){ const cb = S.rows.find(x=> x.kind === 'cashbal' && x.accId === r.accId); if(cb) out.push(cb); }
@@ -844,6 +843,10 @@ window.TEI = window.TEI || {};
       '<div class="ci-colhead" aria-hidden="true"><span></span><span>Last month</span><span>This month</span><span>Change</span><span></span></div>' +
       '<div class="ci-list"><div class="ci-grp">' + S.rows.filter(r=> r.kind === 'dep').map(r=> rowHtml(c, r) + (S.rows.filter(x=> x.kind === 'sac' && x.accId === r.accId).map(x=> rowHtml(c, x)).join(''))).join('') + '</div></div>' +
       '<div class="ci-pillrow"><span class="ci-pill" id="ciSplitPill"><span id="ciSplitLabel">Not yet placed</span><b class="num" id="ciSplit">£0</b></span></div><p class="ci-note" id="ciSplitNote"></p>' +
+      (S.rows.some(r=> r.kind === 'out') ? '<h3 class="ci-h2">Spent from savings</h3><p class="ci-say ci-say2">Optional. Money you took out of a cash account this month. The next page uses it to work out what should be in each account.</p>' +
+        '<p class="ci-flag" id="ciOverHint" role="status" hidden></p>' +
+        '<div class="ci-colhead" aria-hidden="true"><span></span><span>Last month</span><span>This month</span><span>Change</span><span></span></div>' +
+        '<div class="ci-list"><div class="ci-grp">' + S.rows.filter(r=> r.kind === 'out').map(r=> rowHtml(c, r)).join('') + '</div></div>' : '') +
       '<div class="ci-stack"><details class="ci-card ci-pay"' + (S.payOpen ? ' open' : '') + '><summary>Pay has changed</summary>' + (inc
         ? '<div class="ci-payrow"><label for="ciPayIn">Take-home pay a month</label><span class="ci-box"><input class="ci-payin" id="ciPayIn" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="' + esc('£' + showAmount(Math.round(TEI.calc.toMonthlyAmount(inc.amount, inc.frequency)), 0)) + '"></span><em class="ci-state wl-upd-state" id="ciPayState" aria-live="polite"></em></div><p class="ci-note">This is the standing figure the plan uses. Nothing else from Settings comes in here.</p>'
         : '<p class="ci-note">No pay is set up yet. Add it in Settings, under Plan.</p>') + '</details></div>';
@@ -868,7 +871,8 @@ window.TEI = window.TEI || {};
     const rows = secRows(c, sec).filter(r=> r.kind !== 'out'), paid = secPaid(c, sec);
     if(sec === 'cash'){
       const exp = rows.reduce((t, r)=>{ const i = info(c, r); return t + (i.exp != null ? i.exp : (i.last || 0)); }, 0);
-      return paid > 0 ? gbp(paid) + ' paid in, so about ' + gbp(exp) + ' expected.' : 'Enter what you see in each account.';
+      const spent = moneyOut(c);
+      return paid > 0 || spent > 0 ? (paid > 0 ? gbp(paid) + ' paid in' : '') + (spent > 0 ? (paid > 0 ? ', ' : '') + gbp(spent) + ' spent' : '') + ', so about ' + gbp(exp) + ' expected.' : 'Enter what you see in each account.';
     }
     if(sec === 'invest') return paid > 0 ? gbp(paid) + ' paid in. Anything above that is growth.' : 'Enter what you see in each account and holding.';
     const tot = rows.reduce((t, r)=> t + (info(c, r).last || 0), 0);
@@ -952,17 +956,29 @@ window.TEI = window.TEI || {};
       if(!i.conf || i.last == null){ el.hidden = true; el.textContent = ''; return; }
       const expected = i.last + paid - taken, gap = Math.round(expected - i.saved);
       if(gap > Math.max(5, expected * 0.01)){
-        el.innerHTML = esc(gbp(gap)) + ' less than expected. Spent or taken out? <button type="button" class="ci-linkbtn ci-flaglink" data-use-out="' + esc(id) + ':' + gap + '">Use ' + esc(gbp(taken + gap)) + '</button>'; el.hidden = false;
+        el.innerHTML = esc(gbp(gap)) + ' less than expected. Was it spent? <button type="button" class="ci-linkbtn ci-flaglink" data-use-out="' + esc(id) + ':' + gap + '">Count it as spent</button>'; el.hidden = false;
       } else if(gap < -Math.max(5, expected * 0.01)){
         el.textContent = gbp(-gap) + ' more than expected, probably interest.'; el.hidden = false;
       } else { el.hidden = true; el.textContent = ''; }
     });
   }
+  /* On the first page: spending above pay is the likeliest thing taken out of savings. */
+  function paintOverHint(c){
+    const el = $('ciOverHint'); if(!el) return;
+    const v = cfValues(c); Object.keys(S.cfp).forEach(k=>{ v[k.slice(2)] = S.cfp[k]; });
+    const over = Math.round(v.es + v.li + v.we - v.th), outs = S.rows.filter(r=> r.kind === 'out');
+    const target = outs.find(r=> !(outGet(c, r.id) > 0)) || outs[0];
+    if(over > 0 && target && !(moneyOut(c) >= over)){
+      const a = (c.accounts || []).find(x=> x.id === target.accId);
+      el.innerHTML = 'You are ' + esc(gbp(over)) + ' over your pay this month. Was it spent from savings? <button type="button" class="ci-linkbtn ci-flaglink" data-use-out="' + esc(target.accId) + ':' + (over - moneyOut(c)) + '">Use it for ' + esc(a ? D.acctLabel(a) : 'savings') + '</button>';
+      el.hidden = false;
+    } else { el.hidden = true; el.textContent = ''; }
+  }
   function paintSection(){
     const c = client(); if(!c || !S.open) return;
     const say = $('ciSay'); if(say) say.textContent = sayFor(c, S.step);
     const res = $('ciRes'); if(res) res.innerHTML = resultHtml(c, S.step);
-    paintSplit(c); paintFlags(c); paintHints(c);
+    paintSplit(c); paintFlags(c); paintHints(c); paintOverHint(c);
   }
   /* Planned against this month, one thin bar a figure: updates as you type. */
   function paintCmp(){
@@ -1313,6 +1329,16 @@ window.TEI = window.TEI || {};
     const main = $('ciMain'); main.scrollTop = 0; $('ciBody').scrollTop = 0;
     if(row){ const inp = main.querySelector('.ci-in[data-key="' + CSS.escape(row) + '"]'); if(inp) inp.focus(); }
   }
+  /* Add to what was spent from a cash account (the row may be on the page or, from the Cash page, not). */
+  async function useOut(accId, add){
+    const c = client(), r = S.rows.find(x=> x.key === 'o:' + accId); if(!c || !r) return;
+    const val = Math.round(((outGet(c, accId) || 0) + add) * 100) / 100, inp = $('ciFlow').querySelector('.ci-row[data-key="' + CSS.escape(r.key) + '"] .ci-in');
+    if(inp){ inp.value = '£' + showAmount(val, 0); commit(r, {force: true}); return; }
+    S.queue = S.queue.then(async()=>{
+      try{ await persist(c, r, val); markDone('out', accId); S.dirty = true; render(); }
+      catch(e){ console.error('Wealth OS: spent figure not saved', e); }
+    });
+  }
   /* Add a holding to an account without leaving the check-in. */
   function openHolding(accId){
     const c = client(), a = (c.accounts || []).find(x=> x.id === accId); if(!a) return;
@@ -1403,7 +1429,7 @@ window.TEI = window.TEI || {};
     const stp = t.closest('[data-step]'); if(stp && stp.closest('#ciFlow')){ setStep(stp.dataset.step); return; }
     const go = t.closest('[data-go-step]'); if(go){ setStep(go.dataset.goStep, go.dataset.goRow || null); return; }
     const addb = t.closest('.ci-add'); if(addb){ const inp = addb.closest('.ci-row').querySelector('.ci-in'); inp.value = '+'; inp.focus(); try{ inp.setSelectionRange(1, 1); }catch(_){} setTimeout(()=>{ try{ inp.setSelectionRange(inp.value.length, inp.value.length); }catch(_){} }, 0); return; }
-    const uo = t.closest('[data-use-out]'); if(uo){ const p = uo.dataset.useOut.split(':'), r = S.rows.find(x=> x.key === 'o:' + p[0]), el = r && $('ciFlow').querySelector('.ci-row[data-key="' + CSS.escape(r.key) + '"] .ci-in'); if(el){ el.value = '£' + showAmount((outGet(client(), p[0]) || 0) + Number(p[1]), 0); commit(r, {force: true}); } return; }
+    const uo = t.closest('[data-use-out]'); if(uo){ const p = uo.dataset.useOut.split(':'); useOut(p[0], Number(p[1])); return; }
     const ah = t.closest('[data-add-holding]'); if(ah){ openHolding(ah.dataset.addHolding); return; }
     const hc = t.closest('#ciHoldClose, #ciHoldCancel'); if(hc || t.id === 'ciHold'){ closeHolding(); return; }
     const hs = t.closest('#ciHoldSave'); if(hs){ saveHolding(); return; }
