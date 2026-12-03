@@ -154,6 +154,7 @@ TEI.render = TEI.render || {};
     const wc = p.wealthConversionTarget != null ? p.wealthConversionTarget : 20;
     const sn = p.safetyNetMonths != null ? p.safetyNetMonths : 6;
     const set = (id, v)=>{ if(document.activeElement !== $s(id)) $s(id).value = String(v); };
+    if($s('stMsd')){ if(!$s('stMsd').options.length) $s('stMsd').innerHTML = TEI.data.monthStartOptions(TEI.data.monthStartDay()); if(document.activeElement !== $s('stMsd')) $s('stMsd').value = String(TEI.data.monthStartDay()); }
     set('stRet', Math.min(68, Math.max(55, ret))); set('stYs', Math.min(60000, Math.max(15000, ys || 15000)));
     set('stWc', wc); set('stSn', sn);
     planLabels(client);
@@ -291,6 +292,16 @@ TEI.render = TEI.render || {};
     $s('stUpSend').addEventListener('click', sendUpload);
     ['stRet','stYs','stWc','stSn'].forEach(id=> $s(id).addEventListener('input', onPlanInput));
     $s('stEf').addEventListener('change', onEfChange);
+    $s('stMsd').addEventListener('change', async ()=>{
+      const c = client(), note = $s('stMsdNote'); if(!c) return;
+      note.textContent = 'Saving...';
+      try{
+        const r = await TEI.wealthOS.saveMonthStartDay(c.meta.clientId, Number($s('stMsd').value));
+        c.monthStartDay = r.day;
+        note.textContent = (r.saved ? 'Saved. ' : 'Kept on this device for now, and saved to your account once that is switched on. ') + 'Your month now runs ' + TEI.data.cycleText() + '.';
+        if(TEI.app && TEI.app.rerenderCurrentPage) TEI.app.rerenderCurrentPage();
+      }catch(err){ console.error('Wealth OS: month start not saved', err); note.textContent = 'That did not save. Please try again.'; }
+    });
     $s('stTiers').addEventListener('click', async e=>{
       const b = e.target.closest('[data-st-tier]'); if(!b) return;
       const t = TIERS.find(x=> x.id === b.dataset.stTier), cur = tierOf(client());

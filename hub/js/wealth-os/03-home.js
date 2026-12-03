@@ -214,7 +214,7 @@ TEI.render = TEI.render || {};
      next. A month carried forward by the auto-snapshot does not count as
      updated. */
   function homeSteps(client){
-    const key = currentMonthKey(), out = [];
+    const key = (TEI.checkIn && TEI.checkIn.targetKey) ? TEI.checkIn.targetKey(client) : currentMonthKey(), out = [];
     const coach = client.insights && client.insights.nextBestAction;
     if(coach && coach.text) out.push(Object.assign({id: stepId(coach.text), coach: true}, coach));
     const accts = client.accounts || [];
@@ -222,16 +222,14 @@ TEI.render = TEI.render || {};
       out.push({id:'step:first-account', text:'Add your first account', why:'Start with the account you check most often.',
         target:{page:'mydetails', section:'settings', open:'settings-accounts'}});
     } else {
-      const m = (client.months||{})[key] || {}, meta = (client.monthsMeta||{})[key] || {};
-      const stale = accts.filter(a=> m[a.id] == null || meta[a.id] === true);
-      if(stale.length) out.push({id:'step:balances:' + key, text:"Update this month's balances",
-        why: stale.length === accts.length ? 'Keeping the numbers current is what makes your projections worth trusting.'
-          : stale.length + (stale.length === 1 ? ' account has' : ' accounts have') + ' not been updated this month.',
-        target:{page:'progress', section:'accounts', open:'update-balances'}});
+      // One step for the month's balances and cashflow: the monthly check-in (22-check-in.js).
+      // It drops away once every account and the month have this month's figures.
+      const ci = TEI.checkIn ? TEI.checkIn.status(client) : null;
+      if(!ci || !ci.complete) out.push({id:'step:checkin:' + key, text: key === currentMonthKey() ? "Do this month's check-in" : 'Do ' + TEI.checkIn.monthName(key) + "'s check-in",
+        why: ci && ci.missing.length && ci.missing.length < accts.length ? ci.missing.length + (ci.missing.length === 1 ? ' account has' : ' accounts have') + ' not been updated this month.'
+          : 'Balances, share counts and how the month went. It keeps your numbers, and your projections, current.',
+        target:{page:'home', open:'check-in'}});
     }
-    if(!(client.cashflowMonths||{})[key]) out.push({id:'step:cashflow:' + key, text:"Log this month's cashflow",
-      why:'Take-home, essentials, lifestyle and what went into wealth. It keeps your wealth conversion rate up to date.',
-      target:{page:'cashflow', section:'month-update', open:'month-update'}});
     const sn = TEI.calc.safetyNet(client);
     if(!sn.linked && accts.some(a=> a.type === 'cash' || a.type === 'cash_isa')){
       out.push({id:'step:safety-account', text:'Choose where your safety net is kept',

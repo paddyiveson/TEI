@@ -27,7 +27,8 @@ TEI.render = TEI.render || {};
      page's Update balances panel (spec B5). Throws if the write fails,
      before anything local changes. */
   async function persistAccountBalances(client, key, toSave){
-    for(const item of toSave){ await TEI.wealthOS.saveAccountMonth(item.id, key, item.v, client.meta.role); }
+    // item.carriedForward (check-in Undo only) puts an unconfirmed figure back as it was.
+    for(const item of toSave){ await TEI.wealthOS.saveAccountMonth(item.id, key, item.v, client.meta.role, item.carriedForward === true); }
     client.months = client.months || {};
     const entry = client.months[key] ? Object.assign({}, client.months[key]) : {};
     // A manual save always supersedes an auto-carried-forward figure --
@@ -37,7 +38,7 @@ TEI.render = TEI.render || {};
     const metaEntry = client.monthsMeta[key] ? Object.assign({}, client.monthsMeta[key]) : {};
     toSave.forEach(item=>{
       entry[item.id] = item.v;
-      metaEntry[item.id] = false;
+      metaEntry[item.id] = item.carriedForward === true;
       const acc = client.accounts.find(a=>a.id===item.id);
       if(acc) TEI.calc.stampEdit(acc, client.meta.role);
     });
@@ -55,9 +56,10 @@ TEI.render = TEI.render || {};
 
   /* Same split as persistAccountBalances: [{id: holdingId, v: value}] for
      month `key`. Shared with the Wealth page's Update balances panel. */
-  async function persistHoldingValues(client, key, toSave){
-    const isCurrent = key === TEI.data.currentMonthKey();
-    for(const item of toSave){ await TEI.wealthOS.saveHoldingMonth(item.id, key, item.v, client.meta.role); }
+  async function persistHoldingValues(client, key, toSave, live){
+    // live: the check-in is for the cycle that just closed, but the figures are today's, so they count as current.
+    const isCurrent = live === true || key === TEI.data.currentMonthKey();
+    for(const item of toSave){ await TEI.wealthOS.saveHoldingMonth(item.id, key, item.v, client.meta.role, item.carriedForward === true); }
     // Manual-priced accounts: a changed current-month figure is a statement
     // valuation -- replaces holdings.value and stamps value_checked_at
     // (record_holding_valuation; clients may do this for their own funds).
@@ -85,7 +87,7 @@ TEI.render = TEI.render || {};
     const metaEntry = client.holdingsMonthsMeta[key] ? Object.assign({}, client.holdingsMonthsMeta[key]) : {};
     toSave.forEach(item=>{
       entry[item.id] = item.v;
-      metaEntry[item.id] = false;
+      metaEntry[item.id] = item.carriedForward === true;
       const h = client.holdings.find(x=>x.id===item.id);
       if(h){
         // Only the current month should move the holding's live/displayed

@@ -581,18 +581,12 @@ TEI.render = TEI.render || {};
     if(k === 'cashflow'){ TEI.app.showPage('cashflow', 'debts'); }
   }
 
-  /* ---------------- Update balances panel (with debts) ----------------
-     One row per account, or per holding where an account has holdings,
-     then the debts (brief 3.5): balance, rate, monthly payment, term or
-     end date, and when a fix or a 0% period ends with the rate after.
-     Each figure saves when the box is left. */
+  /* ---------------- Debts and dividends panel ----------------
+     Was Update balances: the account and holding rows moved to the monthly
+     check-in (22-check-in.js, 2 Dec 2026). What stays is the full debt form
+     (brief 3.5): balance, rate, monthly payment, term or end date, and when
+     a fix or a 0% period ends with the rate after, then the dividends. */
   let updDirty = false, lastFocus = null;
-  function rowHtml(attr, id, label, value, hint){
-    if(value !== '' && value != null) value = Math.round(Number(value)*100)/100;
-    return `<label class="wl-upd-row"><span>${esc(label)}${hint ? `<small>${esc(hint)}</small>` : ''}</span>`
-      + `<input type="number" inputmode="decimal" step="0.01" ${attr}="${esc(id)}" value="${value===''||value==null ? '' : Number(value)}" data-orig="${value===''||value==null ? '' : Number(value)}">`
-      + `<em class="wl-upd-state" aria-live="polite"></em></label>`;
-  }
   const DEBT_TYPES = [['mortgage', 'Mortgage'], ['loan', 'Loan or car finance'], ['credit', 'Credit card'], ['other', 'Other debt']];
   function debtForm(l){
     const v = x=> x == null ? '' : esc(x);
@@ -612,34 +606,19 @@ TEI.render = TEI.render || {};
       + `</div><div class="wl-dbt-acts"><em class="wl-upd-state" aria-live="polite"></em>${l.id ? '<button type="button" class="wl-dbt-del">Remove</button>' : '<button type="button" class="hm-btn wl-dbt-save">Add this debt</button>'}</div></div>`;
   }
   function buildUpdateList(client){
+    // The accounts and funds are in the monthly check-in (22-check-in.js); this panel keeps
+    // Debts and Dividends, which need their full forms.
     const key = currentMonthKey();
     const [y, m] = key.split('-').map(Number);
     setText('wlUpdMonth', new Date(y, m-1, 1).toLocaleDateString('en-GB', {month:'long', year:'numeric'}));
-    const b = latest(client);
-    const cur = (client.months||{})[key] || {};
-    const accounts = client.accounts || [];
     const list = $('wlUpdList');
-    list.innerHTML = (!accounts.length ? '<p class="hm-muted">No accounts yet. Add them in Settings, under Accounts.</p>'
-      : accounts.map(a=>{
-        const hs = (client.holdings||[]).filter(h=> h.accountId === a.id);
-        if(hs.length){
-          return `<div class="wl-upd-group"><p class="wl-upd-acct"><span>${esc(acctLabel(a))}</span><b>${fmtGBP(TEI.calc.holdingsTotalForAccount(client, a.id))}</b></p>`
-            + hs.map(h=> (h.priceSource || 'manual') === 'manual'
-              ? rowHtml('data-upd-holding', h.id, h.name || h.ticker || 'Holding', h.value, '')
-              : `<div class="wl-upd-row wl-upd-ro"><span>${esc(h.name || h.ticker)}<small>Priced automatically</small></span><b>${fmtGBP(h.value)}</b></div>`).join('')
-            + '</div>';
-        }
-        const v = cur[a.id] != null ? cur[a.id] : (b[a.id] != null ? b[a.id] : '');
-        return `<div class="wl-upd-group">${rowHtml('data-upd-account', a.id, acctLabel(a), v, '')}</div>`;
-      }).join(''))
-      + `<div class="wl-upd-debts" id="wlUpdDebts"><p class="wl-upd-acct"><span>Debts</span><b>${fmtGBP(V.debts(client).reduce((s, d)=> s + d.bal, 0))}</b></p>`
+    list.innerHTML = `<div class="wl-upd-debts" id="wlUpdDebts"><p class="wl-upd-acct"><span>Debts</span><b>${fmtGBP(V.debts(client).reduce((s, d)=> s + d.bal, 0))}</b></p>`
       + `<p class="hm-note">Your mortgage, loans and cards. Cashflow uses these to show what each one costs and when it clears.</p>`
       + ((client.wealth||{}).liabilities||[]).map(debtForm).join('')
       + `<button type="button" class="wl-dbt-addbtn" id="wlDbtAdd">Add a debt</button></div>`
       + divSection(client);
     setText('wlUpdPrices', TEI.calc.usPricesAsOfText(client));
     showRefresh(client);
-    list.querySelectorAll('input[data-upd-account], input[data-upd-holding]').forEach(input=> input.addEventListener('change', ()=> saveRow(client, key, input)));
     list.querySelectorAll('.wl-dbt[data-debt]:not([data-debt="new"]) [data-dk]').forEach(el=> el.addEventListener('change', ()=> saveDebt(client, el.closest('.wl-dbt'))));
     list.querySelectorAll('.wl-dbt[data-debt] .wl-dbt-del').forEach(b=> b.addEventListener('click', ()=> removeDebt(client, b.closest('.wl-dbt'))));
     wireDivSection(client, list);
@@ -739,26 +718,10 @@ TEI.render = TEI.render || {};
       TEI.app.showToast('That did not save. Please try again.');
     }
   }
-  async function saveRow(client, key, input){
-    const state = input.parentNode.querySelector('.wl-upd-state');
-    const v = parseFloat(input.value);
-    if(isNaN(v) || String(v) === String(parseFloat(input.dataset.orig))) return;
-    state.textContent = 'Saving'; state.className = 'wl-upd-state';
-    try{
-      if(input.dataset.updAccount) await TEI.update.persistAccountBalances(client, key, [{id:input.dataset.updAccount, v}]);
-      else await TEI.update.persistHoldingValues(client, key, [{id:input.dataset.updHolding, v}]);
-      input.dataset.orig = String(v);
-      state.textContent = 'Saved'; state.className = 'wl-upd-state ok';
-      updDirty = true;
-    }catch(err){
-      console.error('Wealth OS: Update balances panel save failed', err);
-      state.textContent = 'Not saved'; state.className = 'wl-upd-state bad';
-      TEI.app.showToast('That did not save. Please try again.');
-    }
-  }
   function openUpdate(focus){
     const client = TEI.app.state.client;
     if(!client) return;
+    wireOnce(); // the panel can open from the check-in before the Wealth page has drawn
     buildUpdateList(client);
     lastFocus = document.activeElement;
     $('wlUpdScrim').hidden = false;
@@ -803,7 +766,8 @@ TEI.render = TEI.render || {};
     const heroBtn = $('whRefreshPricesBtn'), panelBtn = $('wlUpdRefreshBtn');
     heroBtn.addEventListener('click', ()=> refreshPrices(heroBtn, 'whPricesStatus'));
     panelBtn.addEventListener('click', ()=> refreshPrices(panelBtn, 'wlUpdPrices'));
-    $('wlUpdateBtn').addEventListener('click', ()=> openUpdate());
+    // The hero's button opens the monthly check-in at Balances (22-check-in.js); the panel keeps Debts and Dividends.
+    $('wlUpdateBtn').addEventListener('click', ()=>{ if(TEI.checkIn) TEI.checkIn.open({step:'balances'}); else openUpdate(); });
     $('wlUpdClose').addEventListener('click', closeUpdate);
     $('wlUpdScrim').addEventListener('click', closeUpdate);
     $('wlUpdMore').addEventListener('click', e=>{ e.preventDefault(); closeUpdate(); TEI.settings.fold('deposits'); TEI.settings.fold('months'); TEI.settings.open('accounts'); });
@@ -831,6 +795,7 @@ TEI.render = TEI.render || {};
     // The Portfolio Lab shares the price and discrepancy notes (B5.4).
     if(typeof TEI.render.portfolio === 'function') TEI.render.portfolio(client);
     showRefresh(client);
+    if(TEI.checkIn) TEI.checkIn.refreshButtons();
     drawAsOf(client);
     drawHero(client);
     drawMix(client);
