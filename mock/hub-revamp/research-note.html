@@ -34,13 +34,42 @@ function artCard(a,why,lead,dk){var h=(lead?'is-feat g-feature is-lift hero-c ':
 function artRow(a,why){var sq=a.images.square||a.images.card;return '<div class="dd-ro dd-card"><a class="dd-rim" href="'+R.link(a)+'" tabindex="-1" aria-hidden="true"><img src="'+e(sq)+'" alt=""></a><div class="dd-rtx2"><h3 class="dd-rt"><a href="'+R.link(a)+'">'+e(D[a.slug].hook)+'<span class="dd-sr"> ('+e(a.title)+')</span></a></h3></div></div>'}
 
 function step(lbl,a){return '<div class="ov-step"><span class="ov-why">'+e(lbl)+' &middot; '+R.dt(a.date)+'</span>'}
+
+/* DRAFT enrichment overlay, goes into the notes manifest at build. Price is SAMPLE data in this mock. */
+var NX={"onds":{
+ price:{v:"9.84",ch:"+0.21",pc:"+2.2%",spark:[6.1,6.4,6.2,6.9,7.3,7.0,7.6,8.1,7.8,8.4,8.9,8.6,9.2,9.5,9.3,9.84],cap:"About $5.1B"},
+ links:[{t:"Company site",s:"ondas.com",href:"https://www.ondas.com"},{t:"Investor relations",s:"Results, decks and news",href:"https://ir.ondas.com"},{t:"Latest earnings report",s:"Q1 2026 results",href:"https://ir.ondas.com"},{t:"SEC filings",s:"10-K, 10-Q and 8-K",href:"https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=ONDS&type=&dateb=&owner=include&count=40"}],
+ stats:[
+  {tag:"Revenue",lab:"Q1 2026 revenue",v:"$50.1M",vis:"bars",a:{l:"Q1 2026",n:50.1,t:"$50.1M"},b:{l:"Q2 target",n:66,t:"$66M+",dash:1},s:"The August results will show whether this run rate holds."},
+  {tag:"Growth",lab:"Revenue growth, year on year",v:"+1,065%",vis:"bars",a:{l:"Year ago",n:4.3,t:"about $4.3M"},b:{l:"Q1 2026",n:50.1,t:"$50.1M"},s:"Part of this comes from acquired businesses, so organic growth is a separate question."},
+  {tag:"Orders",lab:"Pro forma backlog",v:"$457M",vis:"bars",a:{l:"Q1 revenue",n:50.1,t:"$50.1M"},b:{l:"Backlog",n:457,t:"$457M"},s:"About nine quarters of work at the Q1 pace. Pro forma includes acquired businesses."},
+  {tag:"Risk",lab:"Shares outstanding, past year",v:"+324%",risk:1,vis:"bars",a:{l:"Year ago",n:1,t:"1x"},b:{l:"Now",n:4.24,t:"4.2x",risk:1},s:"The main per-share risk. Revenue per share matters as much as revenue."}],
+ viewTitle:"Eight acquisitions, one autonomous defence system",
+ view:["Ondas has bought its way from a networking business into drones, ground robots, counter-drone systems and command software. The idea is that these work as one system rather than as separate products.","The case rests on two things happening together: the acquired businesses working as one, and orders turning into revenue. Both take time, and the share count has grown quickly while that happens."],
+ watch:[{when:"August 2026",t:"Q2 results",s:"Revenue target $66M or more, gross margin and a backlog update."},{when:"Q3 2026",t:"Cyberhawk acquisition closes",s:"Adds 300 or more customers and a pre-booked backlog."},{when:"2026",t:"US Drone Dominance funding",s:"A formal Department of Defense appropriation would be a clear signal."}],
+ bull:["Eight acquisitions give a broad autonomous systems platform in one company.","Backlog is growing faster than revenue.","Lockheed Martin now sells the counter-drone system through its own platform."],
+ bear:["Shares outstanding are up 324% in a year, which dilutes each existing share.","The company is not yet profitable.","Integrating eight businesses in four countries is demanding.","Government contract timing can move revenue between quarters."]}};
+function sparkSVG(a){var w=300,h=64,mn=Math.min.apply(null,a),mx=Math.max.apply(null,a),pts=a.map(function(v,i){return[(i/(a.length-1))*w,h-6-((v-mn)/(mx-mn))*(h-14)]}),d=pts.map(function(p,i){return(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)}).join(" ");return '<svg class="cn-spark" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="spg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8D6A8" stop-opacity=".28"/><stop offset="1" stop-color="#E8D6A8" stop-opacity="0"/></linearGradient></defs><path d="'+d+' L'+w+' '+h+' L0 '+h+' Z" fill="url(#spg)"/><path d="'+d+'" fill="none" stroke="#E8D6A8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>'}
+function priceBox(X){var p=X.price;return '<aside class="cn-px" aria-label="Share price"><div class="cn-pxh"><span class="cn-pxl">Share price</span><span class="cn-live"><i></i>Sample data</span></div><div class="cn-pxv"><b>$'+e(p.v)+'</b><span class="cn-up">'+e(p.ch)+' ('+e(p.pc)+')</span></div>'+sparkSVG(p.spark)+'<div class="cn-pxf"><span>Market cap '+e(p.cap)+'</span><span>Delayed 15 min</span></div></aside>'}
+function statCard(s){var m=Math.max(s.a.n,s.b.n);function bar(x){return '<div class="cn-br'+(x.dash?' is-t':'')+(x.risk?' is-r':'')+'"><span class="cn-bl">'+e(x.l)+'</span><span class="cn-bt"><i style="width:'+Math.max(4,x.n/m*100).toFixed(1)+'%"></i></span><span class="cn-bv">'+e(x.t)+'</span></div>'}
+ return '<div class="cn-stat'+(s.risk?' is-risk':'')+'"><div class="cn-sh"><span class="cn-sl">'+e(s.lab)+'</span><span class="cn-tag">'+e(s.tag)+'</span></div><b class="cn-sv">'+e(s.v)+'</b><div class="cn-bars">'+bar(s.a)+bar(s.b)+'</div><p>'+e(s.s)+'</p></div>'}
 R.load().then(function(d){var A=d.A,N=d.N,sl=new URLSearchParams(location.search).get("n")||"onds",n=N.filter(function(x){return x.slug===sl})[0]||N[0],l=R.dds(n).sort(function(a,b){return b.date<a.date?-1:1}),tk=base(n.ticker);
  document.title=n.name+" -- Hub revamp mock";
  document.getElementById("back").href="research-group.html?c="+encodeURIComponent(n.category);document.getElementById("backt").textContent=n.category;
  document.getElementById("h1").innerHTML=e(n.name)+' <span>'+e(n.ticker)+'</span>';
  document.getElementById("line").innerHTML='<span class="cn-sec">'+e(n.summary)+'</span> &middot; Updated '+e(n.updated||"")+'<br>'+e(n.line||"");
  var h="";
- if(n.figures&&n.figures.length)h+='<div class="cn-figs">'+n.figures.map(function(f){return '<div class="cn-fig"><b>'+e(f.value)+'</b><span>'+e(f.label)+'</span></div>'}).join("")+'</div>';
+
+ var X=NX[n.slug];
+ if(X){
+  var hd=document.getElementById("h1").parentNode;hd.classList.add("cn-h");
+  hd.insertAdjacentHTML("beforeend",priceBox(X));
+  h+='<div class="cn-links">'+X.links.map(function(k){return '<a class="cn-lk" href="'+e(k.href)+'" target="_blank" rel="noopener"><span><b>'+e(k.t)+'</b><em>'+e(k.s)+'</em></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>'}).join("")+'</div>';
+  h+='<div class="cn-stats">'+X.stats.map(statCard).join("")+'</div>';
+  h+='<div class="cn-two"><section class="cn-card cn-view"><div class="cn-k">Why TEI follows it</div><h2>'+e(X.viewTitle)+'</h2>'+X.view.map(function(t){return '<p>'+e(t)+'</p>'}).join("")+'<p class="cn-hold">The TEI Growth Portfolio and the founder hold '+e(tk)+' shares.</p></section>'
+   +'<section class="cn-card cn-watch"><div class="cn-k">What to watch next</div><ol class="cn-tl">'+X.watch.map(function(w){return '<li><span class="cn-when">'+e(w.when)+'</span><b>'+e(w.t)+'</b><em>'+e(w.s)+'</em></li>'}).join("")+'</ol><div class="cn-asof">As of the '+e(n.updated)+' note</div></section></div>';
+  h+='<div class="cn-bb"><section class="cn-card cn-bull"><div class="cn-k">The bull case</div><ul>'+X.bull.map(function(t){return '<li>'+e(t)+'</li>'}).join("")+'</ul></section><section class="cn-card cn-bear"><div class="cn-k">The bear case</div><ul>'+X.bear.map(function(t){return '<li>'+e(t)+'</li>'}).join("")+'</ul></section></div>';
+ } else if(n.figures&&n.figures.length)h+='<div class="cn-figs">'+n.figures.map(function(f){return '<div class="cn-fig"><b>'+e(f.value)+'</b><span>'+e(f.label)+'</span></div>'}).join("")+'</div>';
  if(l.length){h+='<div class="g6-sub" style="margin:36px 0 12px">Deep dives on '+e(n.name.split(" ")[0])+'</div>';
   if(l.length===1)h+='<div class="n2-g"><div style="grid-column:1/-1">'+(PH?artCard(l[0],"",true,true):artCard(l[0],"",true,true))+'</div></div>';
   else if(l.length===2){var late=l[0],ear=l[1];h+='<div class="ov-story">'+(PH?(step("Earlier",ear)+artRow(ear,"")+'</div>'+step("Latest",late)+artRow(late,"")+'</div>'):(step("Earlier",ear)+artCard(ear,"",false,true)+'</div><span class="ov-arrow" aria-hidden="true"><svg class="gt-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>'+step("Latest",late)+artCard(late,"",false,true)+'</div>'))+'</div>'}
