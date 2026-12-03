@@ -71,7 +71,7 @@ window.TEI = window.TEI || {};
     dep: {}, month: null, lastFocus: null, notesOpen: false, shareNotes: true, hist: false, closing: false, undo: {}, prev: {}, cfp: {}, last: {}, rows: []};
 
   /* ---------- done / last month stores (this client and month) ---------- */
-  const doneSet = ()=> Object.assign({units: [], debts: [], cf: [], dep: [], cb: []}, jget(lsGet, skey('done'), {}));
+  const doneSet = ()=> Object.assign({units: [], debts: [], cf: [], dep: [], cb: [], sac: [], out: []}, jget(lsGet, skey('done'), {}));
   function markDone(kind, id){ const d = doneSet(); if(d[kind].indexOf(id) < 0){ d[kind].push(id); lsSet(skey('done'), JSON.stringify(d)); } }
   function unmarkDone(kind, id){ const d = doneSet(); d[kind] = d[kind].filter(x=> x !== id); lsSet(skey('done'), JSON.stringify(d)); }
   /* Share counts and debts have no month history, so "last month" is what
@@ -136,6 +136,27 @@ window.TEI = window.TEI || {};
   function depRows(c){
     return (c.accounts || []).map(a=> ({key: 'p:' + a.id, kind: 'dep', id: a.id, accId: a.id, label: D.acctLabel(a)}));
   }
+  /* Pension rows get a second line for employer and salary-sacrifice money; cash accounts get "taken out". */
+  function sacRows(c){
+    return (c.accounts || []).filter(a=> a.type === 'pension').map(a=> ({key: 's:' + a.id, kind: 'sac', id: a.id, accId: a.id, label: 'Employer and salary sacrifice'}));
+  }
+  function outRows(c){
+    return (c.accounts || []).filter(a=> CASH_TYPES.indexOf(a.type) >= 0 && !TEI.calc.accountHasHoldings(c, a.id)).map(a=> ({key: 'o:' + a.id, kind: 'out', id: a.id, accId: a.id, label: 'Spent or taken out'}));
+  }
+  /* Money taken out of a cash account this month: the database figure (migration 030) or, until it exists, what this device kept. */
+  const outKey = ()=> 'tei-ci-out:' + client().meta.clientId + ':' + cur();
+  const outLocal = ()=> jget(lsGet, outKey(), {});
+  function outGet(c, id){
+    const e = depGet(c, id);
+    if(e && e.withdrawnAmount != null) return Number(e.withdrawnAmount) || 0;
+    const v = outLocal()[id]; return v != null ? Number(v) || 0 : null;
+  }
+  function moneyOut(c){ return outRows(c).reduce((t, r)=> t + (outGet(c, r.id) || 0), 0); }
+  function prevSac(c, id){
+    const ks = Object.keys(c.contribLog || {}).filter(k=> k < cur()).sort();
+    for(let n = ks.length - 1; n >= 0; n--){ const e = c.contribLog[ks[n]][id]; if(e && Number(e.sacrificeAmount) > 0) return Number(e.sacrificeAmount); }
+    return null;
+  }
   /* The cash held inside an account that also holds funds or shares: part of the account's total. */
   function cashRows(c){
     return (c.accounts || []).filter(a=> TEI.calc.accountHasHoldings(c, a.id)).map(a=> ({key: 'k:' + a.id, kind: 'cashbal', id: a.id, accId: a.id, label: 'Cash in this account'}));
@@ -162,7 +183,7 @@ window.TEI = window.TEI || {};
       let top = null;
       const runs = ((c.contrib || {}).runs || []).filter(r=> r.account_id === row.id && r.month_key === key && (!r.status || r.status === 'applied') && Number(r.total_amount) > 0);
       if(runs.length && !conf && !TEI.calc.accountHasHoldings(c, row.id)) top = {amount: runs.reduce((s, r)=> s + Number(r.total_amount), 0), date: runs[runs.length - 1].run_date};
-      const dp = depGet(c, row.id), exp = last != null && dp && depTotal(dp) > 0 ? Math.round((last + depTotal(dp)) * 100) / 100 : null;
+      const dp = depGet(c, row.id), add = dp ? depTotal(dp) : 0, taken = outGet(c, row.id) || 0, exp = last != null && (add > 0 || taken > 0) ? Math.round((last + add - taken) * 100) / 100 : null;
       return {last, saved: conf ? Number(v) : null, conf, prefill: conf ? Number(v) : (top ? (v != null ? Number(v) : last) : (exp != null ? exp : (v != null ? Number(v) : last))), top, exp};
     }
     if(row.kind === 'hold'){
@@ -178,6 +199,14 @@ window.TEI = window.TEI || {};
     if(row.kind === 'debt'){
       const l = debtOf(c, row.id) || {}, bal = Number(l.balance) || 0, conf = doneSet().debts.indexOf(row.id) >= 0;
       return {last: b.debts[row.id] != null ? b.debts[row.id] : bal, saved: conf ? bal : null, conf, prefill: bal};
+    }
+    if(row.kind === 'sac'){
+      const e = depGet(c, row.accId), v = e && e.sacrificeAmount != null ? Number(e.sacrificeAmount) || 0 : null, conf = doneSet().sac.indexOf(row.id) >= 0 || (v != null && v > 0), last = prevSac(c, row.accId);
+      return {last, saved: conf ? (v || 0) : null, conf, prefill: conf ? (v || 0) : (last != null ? last : 0)};
+    }
+    if(row.kind === 'out'){
+      const v = outGet(c, row.accId), conf = doneSet().out.indexOf(row.id) >= 0 || (v != null && v > 0);
+      return {last: null, saved: conf ? (v || 0) : null, conf, prefill: conf ? (v || 0) : 0};
     }
     if(row.kind === 'cashbal'){
       const a = (c.accounts || []).find(x=> x.id === row.id) || {}, cash = Number(a.cashBalance) || 0, conf = doneSet().cb.indexOf(row.id) >= 0;
@@ -341,7 +370,8 @@ window.TEI = window.TEI || {};
     root.querySelectorAll('.ci-chg-since').forEach(el=>{ el.textContent = txt; el.className = 'ci-chg-since num ' + (chg == null ? '' : chg > 0 ? 'up' : chg < 0 ? 'dn' : ''); });
     const pin = paidIn(c);
     root.querySelectorAll('.ci-paid').forEach(el=>{ el.textContent = gbp(pin); });
-    root.querySelectorAll('.ci-mkt').forEach(el=>{ el.textContent = chg == null ? '-' : signed(Math.round(chg - pin)); el.className = 'num ci-mkt ' + (chg == null ? '' : chg - pin > 0 ? 'up' : chg - pin < 0 ? 'dn' : ''); });
+    const took = moneyOut(c);
+    root.querySelectorAll('.ci-mkt').forEach(el=>{ const mk = chg == null ? null : chg - pin + took; el.textContent = mk == null ? '-' : signed(Math.round(mk)); el.className = 'num ci-mkt ' + (mk == null ? '' : mk > 0 ? 'up' : mk < 0 ? 'dn' : ''); });
     root.querySelectorAll('.ci-chg-short').forEach(el=>{ el.textContent = (chg == null ? '' : signed(Math.round(chg))); });
     root.querySelectorAll('.ci-prog').forEach(el=>{ el.textContent = st.done + ' of ' + st.total + ' done'; });
     root.querySelectorAll('.ci-big').forEach(el=>{ el.textContent = mv ? 'Biggest move: ' + mv.n + ' ' + signed(Math.round(mv.d)) : 'No moves yet'; });
@@ -358,7 +388,12 @@ window.TEI = window.TEI || {};
   /* The extra detail behind a row's "i": last month, price per share, an engine top-up. Never under the name. */
   function infoLines(c, row, i){
     const L = ['<b class="ci-pn">' + esc(row.label) + '</b>'];
-    if(row.kind === 'cf'){ L.push('Planned ' + gbp(i.planned)); if(i.last != null) L.push('Last month ' + gbp(i.last)); return L; }
+    if(row.kind === 'cf'){
+      L.push('Planned ' + gbp(i.planned)); if(i.last != null) L.push('Last month ' + gbp(i.last));
+      if(row.code === 'es') L.push('Bills and costs you cannot skip: housing, utilities, food, transport, insurance, minimum debt payments.');
+      if(row.code === 'li') L.push('What you choose to spend on: eating out, subscriptions, holidays, shopping, gifts.');
+      return L;
+    }
     if(i.last != null) L.push('Last month ' + (row.kind === 'units' ? shares(i.last) : gbp(i.last)));
     if(row.kind === 'acct' && i.exp != null) L.push('Expect ' + gbp(i.exp) + ' with what you paid in');
     if(row.kind === 'units') L.push('<span class="ci-auto"></span>');
@@ -524,7 +559,23 @@ window.TEI = window.TEI || {};
       const sac = prev.sacrificeAmount != null ? prev.sacrificeAmount : null;
       await TEI.wealthOS.saveAccountDeposit(row.id, key, v, sac, rel, c.meta.role);
       c.contribLog = c.contribLog || {}; c.contribLog[key] = Object.assign({}, c.contribLog[key] || {});
-      c.contribLog[key][row.id] = {amount: v, sacrificeAmount: sac, reliefAmount: rel};
+      c.contribLog[key][row.id] = Object.assign({}, prev, {amount: v, sacrificeAmount: sac, reliefAmount: rel});
+    } else if(row.kind === 'sac'){
+      const prev = depGet(c, row.accId) || {}, amt = Number(prev.amount) || 0, rel = prev.reliefAmount != null ? prev.reliefAmount : null;
+      await TEI.wealthOS.saveAccountDeposit(row.accId, key, amt, v, rel, c.meta.role);
+      c.contribLog = c.contribLog || {}; c.contribLog[key] = Object.assign({}, c.contribLog[key] || {});
+      c.contribLog[key][row.accId] = Object.assign({}, prev, {amount: amt, sacrificeAmount: v, reliefAmount: rel});
+    } else if(row.kind === 'out'){
+      const prev = depGet(c, row.accId) || {}, amt = Number(prev.amount) || 0;
+      const m = outLocal(); m[row.accId] = v; lsSet(outKey(), JSON.stringify(m));
+      try{
+        await TEI.wealthOS.saveAccountDeposit(row.accId, key, amt, prev.sacrificeAmount != null ? prev.sacrificeAmount : null, prev.reliefAmount != null ? prev.reliefAmount : null, c.meta.role, v);
+      }catch(e){
+        if(!/withdrawn_amount|column|schema cache/i.test(String(e && (e.message || e.details || e.code)))) throw e;
+        console.warn('Wealth OS: taken-out figure kept on this device until migration 030 is applied');
+      }
+      c.contribLog = c.contribLog || {}; c.contribLog[key] = Object.assign({}, c.contribLog[key] || {});
+      c.contribLog[key][row.accId] = Object.assign({}, prev, {amount: amt, withdrawnAmount: v});
     }
   }
   function commit(row, opts){
@@ -564,10 +615,12 @@ window.TEI = window.TEI || {};
         if(row.kind === 'debt') markDone('debts', row.id);
         if(row.kind === 'dep') markDone('dep', row.id);
         if(row.kind === 'cashbal') markDone('cb', row.id);
+        if(row.kind === 'sac') markDone('sac', row.id);
+        if(row.kind === 'out') markDone('out', row.id);
         delete S.prev[row.key]; delete S.cfp[row.key]; S.dirty = true;
         if(opts.restore){
           delete S.undo[row.key];
-          if(!opts.restore.conf){ if(row.kind === 'units') unmarkDone('units', row.id); if(row.kind === 'debt') unmarkDone('debts', row.id); if(row.kind === 'dep') unmarkDone('dep', row.id); if(row.kind === 'cashbal') unmarkDone('cb', row.id); if(row.kind === 'cf') unmarkDone('cf', row.code); }
+          if(!opts.restore.conf){ if(row.kind === 'units') unmarkDone('units', row.id); if(row.kind === 'debt') unmarkDone('debts', row.id); if(row.kind === 'dep') unmarkDone('dep', row.id); if(row.kind === 'cashbal') unmarkDone('cb', row.id); if(row.kind === 'sac') unmarkDone('sac', row.id); if(row.kind === 'out') unmarkDone('out', row.id); if(row.kind === 'cf') unmarkDone('cf', row.code); }
         }
         setState(row, 'ok', opts.restore ? 'Put back' : 'Saved');
         if(opts.restore){ inp.value = fmtIn(row, v); }
@@ -590,6 +643,8 @@ window.TEI = window.TEI || {};
     if(row.kind === 'debt') return {v: Number((debtOf(c, row.id) || {}).balance) || 0, carried: !i.conf, conf: i.conf};
     if(row.kind === 'dep'){ const e = depGet(c, row.id); return {v: e ? Number(e.amount) || 0 : 0, carried: !i.conf, conf: i.conf}; }
     if(row.kind === 'cashbal'){ const a = (c.accounts || []).find(x=> x.id === row.id) || {}; return {v: Number(a.cashBalance) || 0, carried: !i.conf, conf: i.conf}; }
+    if(row.kind === 'sac'){ const e = depGet(c, row.accId); return {v: e && e.sacrificeAmount != null ? Number(e.sacrificeAmount) || 0 : 0, carried: !i.conf, conf: i.conf}; }
+    if(row.kind === 'out'){ return {v: outGet(c, row.accId) || 0, carried: !i.conf, conf: i.conf}; }
     return {v: i.conf ? i.saved : i.prefill, carried: !i.conf, conf: i.conf};
   }
   /* Money added to a cash account counts as paid in this month (the same deposits log as Settings > Accounts). */
@@ -598,7 +653,7 @@ window.TEI = window.TEI || {};
     const total = Math.round(((Number(prev.amount) || 0) + amt) * 100) / 100;
     await TEI.wealthOS.saveAccountDeposit(row.id, key, total, prev.sacrificeAmount != null ? prev.sacrificeAmount : null, prev.reliefAmount != null ? prev.reliefAmount : null, c.meta.role);
     c.contribLog = c.contribLog || {}; c.contribLog[key] = Object.assign({}, c.contribLog[key] || {});
-    c.contribLog[key][row.id] = {amount: total, sacrificeAmount: prev.sacrificeAmount != null ? prev.sacrificeAmount : null, reliefAmount: prev.reliefAmount != null ? prev.reliefAmount : null};
+    c.contribLog[key][row.id] = Object.assign({}, prev, {amount: total, sacrificeAmount: prev.sacrificeAmount != null ? prev.sacrificeAmount : null, reliefAmount: prev.reliefAmount != null ? prev.reliefAmount : null});
     if(!S.dep[row.key]) S.dep[row.key] = {prev: prev.amount != null ? Number(prev.amount) : null, sac: prev.sacrificeAmount != null ? prev.sacrificeAmount : null, rel: prev.reliefAmount != null ? prev.reliefAmount : null};
   }
   async function restoreDeposit(c, row){
@@ -663,7 +718,17 @@ window.TEI = window.TEI || {};
       '<ul class="ci-stl"><li data-s="balances"><span>Balances</span><b class="num"></b></li><li data-s="month"><span>Your month</span><b class="num"></b></li></ul><p class="ci-plan-line"></p>' +
       '<div class="ci-mvw"><p class="ci-lab">Biggest moves</p><ul class="ci-mvl"></ul></div></div></div></div>' +
       '<div class="ci-sheet" id="ciSheet" hidden><div class="ci-sheetin" role="dialog" aria-label="Meeting notes"><div class="ci-sh-h"><b>Notes</b><button type="button" class="ci-x" id="ciSheetClose" aria-label="Close the notes">' +
-      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg></button></div><div class="ci-sheetbody"></div></div></div>';
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg></button></div><div class="ci-sheetbody"></div></div></div>' +
+      '<div class="ci-sheet" id="ciHold" hidden><div class="ci-sheetin" role="dialog" aria-label="Add a holding"><div class="ci-sh-h"><b id="ciHoldTitle">Add a holding</b><button type="button" class="ci-x" id="ciHoldClose" aria-label="Close without adding">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg></button></div><div class="ci-sheetbody ci-hold">' +
+      '<label class="ci-hf" for="ciHoldName"><span>Name</span><input id="ciHoldName" type="text" autocomplete="off" placeholder="e.g. Vanguard FTSE All-World"></label>' +
+      '<label class="ci-hf" for="ciHoldPricing"><span>How is it priced?</span><select id="ciHoldPricing"><option value="manual">I will enter its value</option><option value="auto_us">Priced automatically (US shares)</option></select></label>' +
+      '<label class="ci-hf" id="ciHoldTickerF" for="ciHoldTicker" hidden><span>US ticker</span><input id="ciHoldTicker" type="text" autocomplete="off" autocapitalize="characters" placeholder="e.g. AAPL"></label>' +
+      '<label class="ci-hf" id="ciHoldUnitsF" for="ciHoldUnits" hidden><span>Shares held</span><input id="ciHoldUnits" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></label>' +
+      '<label class="ci-hf" id="ciHoldValueF" for="ciHoldValue"><span>Worth today</span><input id="ciHoldValue" type="text" inputmode="decimal" autocomplete="off" placeholder="£0"></label>' +
+      '<p class="ci-note ci-holdmsg" id="ciHoldMsg" role="alert"></p>' +
+      '<div class="ci-holdacts"><button type="button" class="ci-btn2" id="ciHoldCancel">Cancel</button><button type="button" class="hm-btn hm-btn-primary" id="ciHoldSave">Add holding</button></div>' +
+      '</div></div></div>';
     const sc = document.createElement('div'); sc.id = 'ciScrim'; sc.className = 'ci-scrim'; sc.hidden = true;
     $('clientApp').appendChild(sc);
     $('clientApp').appendChild(el);
@@ -677,7 +742,7 @@ window.TEI = window.TEI || {};
 
   function render(){
     const c = client(), el = $('ciFlow'); if(!c || !el) return;
-    S.rows = buildRows(c).concat(depRows(c), cashRows(c));
+    S.rows = buildRows(c).concat(depRows(c), cashRows(c), sacRows(c), outRows(c));
     const steps = stepsFor(c); if(S.step !== 'intro' && !steps.some(x=> x[0] === S.step)) S.step = 'month';
     el.querySelector('.ci-railwrap').innerHTML = railHtml(c);
     // Phones: the steps live at the bottom, above the Next button (three tappable segments).
@@ -732,6 +797,8 @@ window.TEI = window.TEI || {};
       else if(!open || r.kind === 'acct'){ if(open) h += '</div>'; h += '<div class="ci-grp">'; open = true; }
       h += rowHtml(c, r);
       if(r.kind === 'cashbal' && rows.some(x=> x.kind === 'units' && x.accId === r.accId)) h += '<p class="ci-flag" data-flag="' + esc(r.accId) + '" role="status" hidden></p>';
+      if(r.kind === 'cashbal') h += '<p class="ci-addh"><button type="button" class="ci-linkbtn" data-add-holding="' + esc(r.accId) + '">Add a holding</button></p>';
+      if(r.kind === 'out') h += '<p class="ci-flag ci-cashhint" data-hint="' + esc(r.accId) + '" role="status" hidden></p>';
     });
     if(open) h += '</div>';
     return h + '</div>';
@@ -746,13 +813,15 @@ window.TEI = window.TEI || {};
       '<div id="ciRes"></div>';
   }
   const secRows = (c, sec)=>{
-    const base = S.rows.filter(r=> r.kind !== 'dep' && r.kind !== 'cashbal' && secOf(c, r) === sec);
-    if(sec !== 'invest') return base;
+    const base = S.rows.filter(r=> r.kind !== 'dep' && r.kind !== 'cashbal' && r.kind !== 'sac' && r.kind !== 'out' && secOf(c, r) === sec);
     const out = [];
     base.forEach((r, i)=>{
       out.push(r);
-      const nx = base[i + 1];
-      if(!nx || nx.accId !== r.accId){ const cb = S.rows.find(x=> x.kind === 'cashbal' && x.accId === r.accId); if(cb) out.push(cb); }
+      if(sec === 'cash'){ const o = S.rows.find(x=> x.kind === 'out' && x.accId === r.accId); if(o) out.push(o); }
+      if(sec === 'invest'){
+        const nx = base[i + 1];
+        if(!nx || nx.accId !== r.accId){ const cb = S.rows.find(x=> x.kind === 'cashbal' && x.accId === r.accId); if(cb) out.push(cb); }
+      }
     });
     return out;
   };
@@ -770,9 +839,10 @@ window.TEI = window.TEI || {};
       '<div class="ci-colhead is-cf" aria-hidden="true"><span></span><span>Plan</span><span>Last month</span><span>This month</span><span>Difference</span><span></span></div>' +
       '<div class="ci-list is-cf"><div class="ci-grp">' + rows.map(r=> rowHtml(c, r)).join('') + '</div></div>' +
       '<div class="ci-pillrow"><span class="ci-pill' + (u < 0 ? ' is-over' : '') + '" id="ciUnPill"><span id="ciUnLabel">' + (u < 0 ? 'Over by' : 'Not yet allocated') + '</span><b class="num" id="ciUnalloc">' + gbp(Math.abs(u)) + '</b></span></div>' +
-      '<h3 class="ci-h2">Where it went</h3><p class="ci-say ci-say2">Optional, but it keeps your balances honest.</p>' +
+      '<p class="ci-note ci-defs">Essentials are the bills and costs you cannot skip. Lifestyle is what you choose to spend on. Debt repayments sit inside whichever they belong to.</p>' +
+      '<h3 class="ci-h2">Where it went</h3><p class="ci-say ci-say2">Optional, but it keeps your balances honest. Salary sacrifice comes off before your take-home pay, so it is not counted against Wealth building.</p>' +
       '<div class="ci-colhead" aria-hidden="true"><span></span><span>Last month</span><span>This month</span><span>Change</span><span></span></div>' +
-      '<div class="ci-list"><div class="ci-grp">' + S.rows.filter(r=> r.kind === 'dep').map(r=> rowHtml(c, r)).join('') + '</div></div>' +
+      '<div class="ci-list"><div class="ci-grp">' + S.rows.filter(r=> r.kind === 'dep').map(r=> rowHtml(c, r) + (S.rows.filter(x=> x.kind === 'sac' && x.accId === r.accId).map(x=> rowHtml(c, x)).join(''))).join('') + '</div></div>' +
       '<div class="ci-pillrow"><span class="ci-pill" id="ciSplitPill"><span id="ciSplitLabel">Not yet placed</span><b class="num" id="ciSplit">£0</b></span></div><p class="ci-note" id="ciSplitNote"></p>' +
       '<div class="ci-stack"><details class="ci-card ci-pay"' + (S.payOpen ? ' open' : '') + '><summary>Pay has changed</summary>' + (inc
         ? '<div class="ci-payrow"><label for="ciPayIn">Take-home pay a month</label><span class="ci-box"><input class="ci-payin" id="ciPayIn" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="' + esc('£' + showAmount(Math.round(TEI.calc.toMonthlyAmount(inc.amount, inc.frequency)), 0)) + '"></span><em class="ci-state wl-upd-state" id="ciPayState" aria-live="polite"></em></div><p class="ci-note">This is the standing figure the plan uses. Nothing else from Settings comes in here.</p>'
@@ -795,7 +865,7 @@ window.TEI = window.TEI || {};
   /* The one line under each question, and what each section added up to. Descriptive, never advice. */
   function sayFor(c, sec){
     if(sec === 'month'){ const w = cfInfo(c, 'we', 'wealthBuilding'); return 'Plan was ' + gbp(w.planned) + ' into wealth.' + (w.last != null ? ' Last month ' + gbp(w.last) + '.' : ''); }
-    const rows = secRows(c, sec), paid = secPaid(c, sec);
+    const rows = secRows(c, sec).filter(r=> r.kind !== 'out'), paid = secPaid(c, sec);
     if(sec === 'cash'){
       const exp = rows.reduce((t, r)=>{ const i = info(c, r); return t + (i.exp != null ? i.exp : (i.last || 0)); }, 0);
       return paid > 0 ? gbp(paid) + ' paid in, so about ' + gbp(exp) + ' expected.' : 'Enter what you see in each account.';
@@ -806,7 +876,7 @@ window.TEI = window.TEI || {};
   }
   function resultHtml(c, sec){
     if(sec !== 'cash' && sec !== 'invest' && sec !== 'debts') return '';
-    const rows = secRows(c, sec); let chg = 0, n = 0, nowTot = 0, comparable = 0;
+    const rows = secRows(c, sec).filter(r=> r.kind !== 'out'); let chg = 0, n = 0, nowTot = 0, comparable = 0;
     rows.forEach(r=>{
       const i = info(c, r), t = i.conf ? i.saved : (S.last[r.key] != null ? S.last[r.key] : null), k = r.kind === 'units' ? (i.ps || 0) : 1;
       const last = i.last == null ? null : i.last * k, now = t == null ? null : t * k;
@@ -820,7 +890,8 @@ window.TEI = window.TEI || {};
     if(sec === 'cash'){
       const sn = TEI.calc.safetyNet && TEI.calc.safetyNet(c);
       big = signed(Math.round(chg)); sub = paid > 0 ? gbp(paid) + ' paid in' : 'since last month';
-      chips = [[gbp(nowTot), 'in cash']].concat(sn && sn.months != null ? [[sn.months.toFixed(1) + ' months', 'safety net']] : []);
+      const took = outRows(c).reduce((t, r)=> t + (outGet(c, r.id) || 0), 0);
+      chips = [[gbp(nowTot), 'in cash']].concat(took > 0 ? [[gbp(took), 'taken out']] : []).concat(sn && sn.months != null ? [[sn.months.toFixed(1) + ' months', 'safety net']] : []);
     } else if(sec === 'invest'){
       const mk = chg - paid;
       big = signed(Math.round(chg)); sub = 'this section';
@@ -873,11 +944,25 @@ window.TEI = window.TEI || {};
       el.hidden = false;
     });
   }
+  /* Under each cash account's taken-out row: what the balance implies, with a one-tap way to use it. */
+  function paintHints(c){
+    $('ciMain').querySelectorAll('[data-hint]').forEach(el=>{
+      const id = el.dataset.hint, arow = S.rows.find(r=> r.kind === 'acct' && r.id === id); if(!arow){ el.hidden = true; return; }
+      const i = info(c, arow), dp = depGet(c, id), paid = dp ? depTotal(dp) : 0, taken = outGet(c, id) || 0;
+      if(!i.conf || i.last == null){ el.hidden = true; el.textContent = ''; return; }
+      const expected = i.last + paid - taken, gap = Math.round(expected - i.saved);
+      if(gap > Math.max(5, expected * 0.01)){
+        el.innerHTML = esc(gbp(gap)) + ' less than expected. Spent or taken out? <button type="button" class="ci-linkbtn ci-flaglink" data-use-out="' + esc(id) + ':' + gap + '">Use ' + esc(gbp(taken + gap)) + '</button>'; el.hidden = false;
+      } else if(gap < -Math.max(5, expected * 0.01)){
+        el.textContent = gbp(-gap) + ' more than expected, probably interest.'; el.hidden = false;
+      } else { el.hidden = true; el.textContent = ''; }
+    });
+  }
   function paintSection(){
     const c = client(); if(!c || !S.open) return;
     const say = $('ciSay'); if(say) say.textContent = sayFor(c, S.step);
     const res = $('ciRes'); if(res) res.innerHTML = resultHtml(c, S.step);
-    paintSplit(c); paintFlags(c);
+    paintSplit(c); paintFlags(c); paintHints(c);
   }
   /* Planned against this month, one thin bar a figure: updates as you type. */
   function paintCmp(){
@@ -900,11 +985,11 @@ window.TEI = window.TEI || {};
   /* ---------- summary ---------- */
   function summaryData(c){
     const nw = netWorth(c), last = lastNetWorth(c), pk = prevMonthKey(c);
-    const pin = paidIn(c), chg = last == null ? null : nw - last;
+    const pin = paidIn(c), chg = last == null ? null : nw - last, out = moneyOut(c);
     const allMv = movers(c), topMv = allMv.slice(0, 4);
     const mv = topMv.concat(allMv.filter(m=> m.share && topMv.indexOf(m) < 0)).slice(0, 6);
     const cf = TEI.calc.cashflowMonth(c, cur()), pl = planned(c), logged = !!(c.cashflowMonths || {})[cur()];
-    return {nw, last, pk, pin, chg, mv, cf, pl, logged};
+    return {nw, last, pk, pin, out, chg, mv, cf, pl, logged};
   }
   function planLine(d){
     if(!d.logged) return 'No figures for this month yet.';
@@ -939,7 +1024,8 @@ window.TEI = window.TEI || {};
   function stats(c, d){
     const T = [], pct = (v, base)=> base ? (v >= 0 ? '+' : '-') + Math.abs(v / base * 100).toFixed(1) + '%' : '';
     T.push({l: 'Paid in', v: gbp(d.pin), s: 'this month'});
-    if(d.chg != null){ const mk = d.chg - d.pin; T.push({l: 'Market movement', v: signed(Math.round(mk)), s: pct(mk, d.last) + ' on last month', c: mk > 0 ? 'up' : mk < 0 ? 'dn' : ''}); }
+    if(d.out > 0) T.push({l: 'Taken out of cash', v: gbp(d.out), s: 'spent this month'});
+    if(d.chg != null){ const mk = d.chg - d.pin + d.out; T.push({l: 'Market movement', v: signed(Math.round(mk)), s: pct(mk, d.last) + ' on last month', c: mk > 0 ? 'up' : mk < 0 ? 'dn' : ''}); }
     const ser = W().totalNetWorthSeries(c), y = keyYM(cur()), ago = (y.y - 1) + '-' + String(y.m).padStart(2, '0');
     if(ser[ago] != null){ const dd = d.nw - ser[ago]; T.push({l: 'Over 12 months', v: signed(Math.round(dd)), s: pct(dd, ser[ago]), c: dd > 0 ? 'up' : dd < 0 ? 'dn' : ''}); }
     if(d.logged && d.cf.takeHome > 0) T.push({l: 'Into wealth', v: Math.round(d.cf.wealthBuilding / d.cf.takeHome * 100) + '%', s: 'of take-home'});
@@ -994,7 +1080,7 @@ window.TEI = window.TEI || {};
       (d.chg == null ? '<p class="ci-note">This is the first month with figures, so there is no change to show yet.</p>'
         : '<p class="ci-chg-since num"></p>') +
       '<div class="ci-stats">' + stats(c, d).map(t=> '<div class="ci-st"><span>' + esc(t.l) + '</span><b class="num ' + (t.c || '') + '">' + esc(t.v) + '</b><small>' + esc(t.s) + '</small></div>').join('') + '</div>' +
-      (d.chg != null && d.chg > 0 && d.pin > 0 && d.pin <= d.chg ? '<div class="ci-bar2" role="img" aria-label="Paid in ' + gbp(d.pin) + ', market movement ' + signed(Math.round(d.chg - d.pin)) + '"><i class="a" style="width:' + (d.pin / d.chg * 100) + '%"></i><i class="b" style="width:' + ((d.chg - d.pin) / d.chg * 100) + '%"></i></div><p class="ci-note ci-barkey"><span class="k a"></span>Paid in <span class="k b"></span>Market movement</p>' : '') + '</section>';
+      (d.chg != null && d.out === 0 && d.chg > 0 && d.pin > 0 && d.pin <= d.chg ? '<div class="ci-bar2" role="img" aria-label="Paid in ' + gbp(d.pin) + ', market movement ' + signed(Math.round(d.chg - d.pin)) + '"><i class="a" style="width:' + (d.pin / d.chg * 100) + '%"></i><i class="b" style="width:' + ((d.chg - d.pin) / d.chg * 100) + '%"></i></div><p class="ci-note ci-barkey"><span class="k a"></span>Paid in <span class="k b"></span>Market movement</p>' : '') + '</section>';
     const gb = baseline(c), gs = (c.goals || []).filter(g=> isMoneyGoal(g)).slice(0, 3);
     if(gs.length){
       h += '<section class="ci-card is-lift"><h3 class="ci-ch">Your goals</h3><ul class="ci-gl">' + gs.map(g=>{
@@ -1163,6 +1249,7 @@ window.TEI = window.TEI || {};
     const t = e.target;
     if(t.classList.contains('ci-in')){ const row = rowByKeyAny(t.dataset.key); if(row) commit(row); }
     else if(t.id === 'ciPayIn'){ savePay(); }
+    else if(t.id === 'ciHoldPricing'){ syncHoldForm(); }
   }
   async function savePay(){
     const c = client(), inp = $('ciPayIn'), st = $('ciPayState'), inc = mainIncome(c); if(!inp || !inc) return;
@@ -1226,6 +1313,40 @@ window.TEI = window.TEI || {};
     const main = $('ciMain'); main.scrollTop = 0; $('ciBody').scrollTop = 0;
     if(row){ const inp = main.querySelector('.ci-in[data-key="' + CSS.escape(row) + '"]'); if(inp) inp.focus(); }
   }
+  /* Add a holding to an account without leaving the check-in. */
+  function openHolding(accId){
+    const c = client(), a = (c.accounts || []).find(x=> x.id === accId); if(!a) return;
+    S.holdAcc = accId;
+    $('ciHoldTitle').textContent = 'Add a holding to ' + D.acctLabel(a);
+    ['ciHoldName', 'ciHoldTicker', 'ciHoldUnits', 'ciHoldValue'].forEach(id=>{ $(id).value = ''; });
+    $('ciHoldPricing').value = 'manual'; syncHoldForm(); $('ciHoldMsg').textContent = '';
+    $('ciHold').hidden = false; $('ciHoldName').focus();
+  }
+  function closeHolding(){ const h = $('ciHold'); if(h) h.hidden = true; S.holdAcc = null; }
+  function syncHoldForm(){
+    const auto = $('ciHoldPricing').value === 'auto_us';
+    $('ciHoldTickerF').hidden = !auto; $('ciHoldUnitsF').hidden = !auto; $('ciHoldValueF').hidden = auto;
+  }
+  async function saveHolding(){
+    const c = client(), msg = $('ciHoldMsg'), btn = $('ciHoldSave'), accountId = S.holdAcc; if(!c || !accountId) return;
+    const name = $('ciHoldName').value.trim(), ps = $('ciHoldPricing').value, ticker = $('ciHoldTicker').value.trim().toUpperCase();
+    const units = parseAmount($('ciHoldUnits').value), value = parseAmount($('ciHoldValue').value);
+    if(!name){ msg.textContent = 'Give it a name.'; return; }
+    if(ps === 'auto_us' && (!ticker || isNaN(units) || units <= 0)){ msg.textContent = 'Automatic pricing needs a US ticker and the number of shares.'; return; }
+    if(ps === 'manual' && (isNaN(value) || value <= 0)){ msg.textContent = 'Add what it is worth today.'; return; }
+    btn.disabled = true; msg.textContent = 'Adding';
+    try{
+      const h = TEI.calc.stampEdit({id: D.uid(), accountId, name, ticker: ticker || null, units: ps === 'auto_us' ? units : (isNaN(units) ? null : units), avgOpen: null, costBasis: null, sector: null, assetClass: null, theme: null, value: ps === 'manual' ? value : 0, priceSource: ps}, c.meta.role);
+      h.id = await TEI.wealthOS.saveHolding(accountId, null, h);
+      c.holdings.push(h);
+      TEI.calc.seedMonthlyValue(c.holdingsMonths, cur(), h.id, h.value);
+      if(ps === 'manual') await TEI.update.persistHoldingValues(c, cur(), [{id: h.id, v: value}], true);
+      TEI.calc.syncAccountValueFromHoldings(c, accountId);
+      S.dirty = true; closeHolding(); render();
+      const inp = $('ciMain').querySelector('.ci-row[data-key="' + CSS.escape((ps === 'auto_us' ? 'u:' : 'h:') + h.id) + '"] .ci-in'); if(inp && !phone()) inp.focus();
+    }catch(e){ console.error('Wealth OS: holding not added', e); msg.textContent = 'That did not save. Try again.'; }
+    finally{ btn.disabled = false; }
+  }
   /* Pick the other month for this check-in (intro only, before anything is entered). */
   function switchMonth(key){
     S.month = key; S.prev = {}; S.cfp = {}; S.last = {}; S.undo = {}; S.dep = {}; S.step = 'intro'; render();
@@ -1282,6 +1403,10 @@ window.TEI = window.TEI || {};
     const stp = t.closest('[data-step]'); if(stp && stp.closest('#ciFlow')){ setStep(stp.dataset.step); return; }
     const go = t.closest('[data-go-step]'); if(go){ setStep(go.dataset.goStep, go.dataset.goRow || null); return; }
     const addb = t.closest('.ci-add'); if(addb){ const inp = addb.closest('.ci-row').querySelector('.ci-in'); inp.value = '+'; inp.focus(); try{ inp.setSelectionRange(1, 1); }catch(_){} setTimeout(()=>{ try{ inp.setSelectionRange(inp.value.length, inp.value.length); }catch(_){} }, 0); return; }
+    const uo = t.closest('[data-use-out]'); if(uo){ const p = uo.dataset.useOut.split(':'), r = S.rows.find(x=> x.key === 'o:' + p[0]), el = r && $('ciFlow').querySelector('.ci-row[data-key="' + CSS.escape(r.key) + '"] .ci-in'); if(el){ el.value = '£' + showAmount((outGet(client(), p[0]) || 0) + Number(p[1]), 0); commit(r, {force: true}); } return; }
+    const ah = t.closest('[data-add-holding]'); if(ah){ openHolding(ah.dataset.addHolding); return; }
+    const hc = t.closest('#ciHoldClose, #ciHoldCancel'); if(hc || t.id === 'ciHold'){ closeHolding(); return; }
+    const hs = t.closest('#ciHoldSave'); if(hs){ saveHolding(); return; }
     const ce = t.closest('[data-cycle-edit]'); if(ce){ const box = $('ciFlow').querySelector('.ci-cycle-edit'); if(box) box.hidden = !box.hidden; return; }
     const cs = t.closest('[data-cycle-save]'); if(cs){ saveCycle(); return; }
     const sm = t.closest('[data-switch-month]'); if(sm){ switchMonth(sm.dataset.switchMonth); return; }

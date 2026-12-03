@@ -238,7 +238,7 @@ window.TEI = window.TEI || {};
     const contribLog = {};
     (bundle.accountDeposits||[]).forEach(row=>{
       (contribLog[row.month_key] = contribLog[row.month_key] || {})[row.account_id] = {
-        amount: row.amount, sacrificeAmount: row.sacrifice_amount, reliefAmount: row.relief_amount
+        amount: row.amount, sacrificeAmount: row.sacrifice_amount, reliefAmount: row.relief_amount, withdrawnAmount: row.withdrawn_amount
       };
     });
     // cashflow_months is client-level (one row per month, not per record) --
@@ -1059,11 +1059,13 @@ window.TEI = window.TEI || {};
      calculated LISA/pension government top-up on the personal amount
      (basic rate, no annual cap) -- see the schema comment in
      wealth_os_phase4_client_logging.sql for the reasoning. */
-  async function saveAccountDeposit(accountId, monthKey, amount, sacrificeAmount, reliefAmount, source){
+  async function saveAccountDeposit(accountId, monthKey, amount, sacrificeAmount, reliefAmount, source, withdrawnAmount){
     const row = { account_id: accountId, month_key: monthKey, amount,
       sacrifice_amount: sacrificeAmount!=null ? sacrificeAmount : null,
       relief_amount: reliefAmount!=null ? reliefAmount : null,
       last_edited_by: source || 'adviser', last_edited_at: new Date().toISOString() };
+    // Only sent when a figure is being saved (migration 030), so every other deposit save is unchanged.
+    if(withdrawnAmount != null) row.withdrawn_amount = withdrawnAmount;
     const { data, error } = await wo(window.teiSupabase).from('account_deposits')
       .upsert(row, { onConflict: 'account_id,month_key' }).select().single();
     if(error) throw error;
