@@ -1,25 +1,27 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <script src="/hub/js/tei-theme.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@300;400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/hub/css/hub-tokens.css"><link rel="stylesheet" href="/mock/hub-revamp/revamp.css">
-<link rel="stylesheet" href="/mock/hub-revamp/landing5.css"><title>Company notes landing -- Hub revamp mock</title></head><body>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/hub/css/hub-tokens.css"><link rel="stylesheet" href="/hub/css/hub-shell.css">
+<link rel="stylesheet" href="/assets/guides-tools.css"><link rel="stylesheet" href="/hub/css/guides-tools-hub.css">
+<link rel="stylesheet" href="/mock/hub-revamp/revamp.css"><link rel="stylesheet" href="/mock/hub-revamp/notes2.css"><link rel="stylesheet" href="/mock/hub-revamp/landing5.css">
+<style>body{font-family:'Geist',system-ui,sans-serif} .hb.gt{max-width:1280px;margin:0 auto;padding:0 32px 8px} @media(max-width:860px){.hb.gt{padding:0 16px 8px}} .n5 .gt-card{height:100%} main.n5, .n5.gt{background:none !important;border:0 !important;border-radius:0 !important;box-shadow:none !important}</style>
+<title>Company notes landing -- Hub revamp mock</title></head><body>
 <div data-hub-header data-current="research"></div><script src="/hub/js/hub-header.js"></script>
-<main class="page" id="main">
+<main class="hb gt n5" data-gt-mode="hub" id="main">
 <header class="hero5"><h1>Know what we own, <span>and why.</span></h1>
 <div class="find find5"><label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span style="position:absolute;left:-9999px">Search company notes</span><input type="search" placeholder="Search by name or ticker"></label></div></header>
 <nav class="tabs5" aria-label="Research"><a href="research.html">Overview</a><a href="research-dd.html">Deep dives</a><a href="research-notes-landing.html" aria-current="page">Company notes</a></nav>
-<div class="g5" id="out"></div>
+<div class="n2-g" style="margin-top:0" id="out"></div>
 <p class="q5">Questions about a company? <a href="#">Message your coach</a></p>
 <p class="fine">The Everyday Investor provides education, not personal financial advice. TEI is an independent business.</p></main>
-<script src="/mock/hub-revamp/research.js"></script>
+<script src="/mock/hub-revamp/research.js"></script><script src="/mock/hub-revamp/notes-art.js"></script>
 <script>
 (function(){
-var C=["Growth Portfolio","Foundations","Top Ideas","Watchlist"],ST={"Growth Portfolio":"Held","Foundations":"Held","Top Ideas":"Not held","Watchlist":"Watching"};
-function e(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-R.load().then(function(d){var N=d.N;
-var PLAN={"Growth Portfolio":[[3,"t"],[3],[2]],"Foundations":[[2,"t"]],"Top Ideas":[[3,"t"],[4]],"Watchlist":[[5],[5],[4]]};
-document.getElementById("out").innerHTML=C.map(function(k){var l=N.filter(function(n){return n.category===k}),p=0,rows=PLAN[k].map(function(r,ri){var s=l.slice(p,p+r[0]);p+=r[0];
-  return '<div class="r'+(r[1]?" t":"")+'">'+s.map(function(n,i){var g=(i+ri)%3===0?" g2":"";return '<i class="'+g.trim()+'" style="--ac:'+R.bcol(n)+'"><b>'+e(R.base(n.ticker))+'</b>'+(r[1]?'<s>'+e(n.name)+'</s>':"")+'</i>'}).join("")+'</div>'}).join("");
- return '<a class="c5" href="research-notes.html?c='+encodeURIComponent(k)+'"><span class="st">'+ST[k]+'</span><h3>'+k+'</h3><p>'+R.BLURB[k]+'</p><div class="mz" aria-hidden="true">'+rows+'</div><span class="ft"><span>Open '+k+'</span><span>'+l.length+' companies</span></span></a>'}).join("")});
+var C=["Growth Portfolio","Foundations","Top Ideas","Watchlist"];
+var INFO={"Growth Portfolio":{tag:"Held",use:"you want to see what we hold, and why.",k:"is-tool"},"Foundations":{tag:"Held",use:"you want the income and spread behind the growth holdings.",k:"is-guide"},"Top Ideas":{tag:"Not held",use:"you want to see what we may add next.",k:"is-guide"},"Watchlist":{tag:"Watching",use:"you want the wider set we keep an eye on.",k:"is-tool"}};
+var CH='<svg class="gt-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+function card(k,feat,N){var I=INFO[k],n=N.filter(function(x){return x.category===k}).length,tag='<span class="gt-tags"><span class="gt-tag '+I.k+'">'+I.tag+'</span></span>';
+ return '<div class="gt-card '+(feat?'is-feat g-feature is-lift ':'')+I.k+' gt-up lift press"><span class="gt-art '+I.k+'" aria-hidden="true"><span class="gt-ring r1"></span><span class="gt-ring r2 t-s32"></span>'+(feat?'':tag)+NA[k]+'</span><span class="gt-body">'+(feat?tag:'')+'<h3 class="gt-h"><a class="gt-a" href="research-notes.html?c='+encodeURIComponent(k)+'">'+k+'</a></h3><span class="gt-p">'+R.BLURB[k]+'</span><span class="gt-use"><span class="gt-use-k">Use this when</span><span class="gt-use-p">'+I.use+'</span></span><span class="gt-foot"><span class="gt-cta">'+(feat?'Open the group':'Open')+CH+'</span><span class="gt-time">'+n+' companies</span></span></span></div>'}
+R.load().then(function(d){var N=d.N;document.getElementById("out").innerHTML='<div style="grid-column:1/-1">'+card(C[0],true,N)+'</div>'+C.slice(1).map(function(k){return '<div class="w4">'+card(k,false,N)+'</div>'}).join("")});
 })();
 </script></body></html>
