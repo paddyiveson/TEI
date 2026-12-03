@@ -19,7 +19,7 @@
 <script>
 (function(){
 var PH=matchMedia("(max-width:860px)").matches,e=R.e,CH='<svg class="gt-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-var HOLD=["ONDS","ASTS"],TODAY=Date.parse("2026-12-03");
+var HOLD=R.HOLD,TODAY=Date.now();
 var KIND={"Earnings review":"Earnings review","Companies":"Company deep dive"};
 /* DRAFT copy overlay, comes from members-articles.json at build */
 
@@ -36,7 +36,7 @@ function step(lbl,a){return '<div class="ov-step"><span class="ov-why">'+e(lbl)+
 /* DRAFT enrichment overlay, goes into the notes manifest at build. Price is SAMPLE data in this mock. */
 
 function sparkSVG(a){var w=300,h=64,mn=Math.min.apply(null,a),mx=Math.max.apply(null,a),pts=a.map(function(v,i){return[(i/(a.length-1))*w,h-6-((v-mn)/(mx-mn))*(h-14)]}),d=pts.map(function(p,i){return(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)}).join(" ");return '<svg class="cn-spark" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="spg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8D6A8" stop-opacity=".28"/><stop offset="1" stop-color="#E8D6A8" stop-opacity="0"/></linearGradient></defs><path d="'+d+' L'+w+' '+h+' L0 '+h+' Z" fill="url(#spg)"/><path d="'+d+'" fill="none" stroke="#E8D6A8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>'}
-function priceBox(X){var p=X.price;return '<aside class="cn-px" aria-label="Share price"><div class="cn-pxh"><span class="cn-pxl">Share price</span><span class="cn-live"><i></i>Delayed</span></div><div class="cn-pxv"><b>$'+e(p.v)+'</b><span class="cn-up">'+e(p.ch)+' ('+e(p.pc)+')</span></div>'+'<div class="cn-pxf"><span>Market cap '+e(p.cap)+'</span><span>Updated '+e(p.at||'')+' UK time</span></div></aside>'}
+function priceBox(X){var p=X.price;return '<aside class="cn-px" aria-label="Share price"><div class="cn-pxh"><span class="cn-pxl">Share price</span><span class="cn-live"><i></i>Delayed</span></div><div class="cn-pxv"><b>$'+e(p.v)+'</b><span class="'+(p.up?'cn-up':'cn-dn')+'">'+e(p.ch)+' ('+e(p.pc)+')</span></div><div class="cn-pxf"><span>Updated '+e(p.at||'')+' UK time</span></div></aside>'}
 function statCard(s){var m=Math.max(s.a.n,s.b.n);function bar(x){return '<div class="cn-br'+(x.dash?' is-t':'')+(x.risk?' is-r':'')+'"><span class="cn-bl">'+e(x.l)+'</span><span class="cn-bt"><i style="width:'+Math.max(4,x.n/m*100).toFixed(1)+'%"></i></span><span class="cn-bv">'+e(x.t)+'</span></div>'}
  return '<div class="cn-stat'+(s.risk?' is-risk':'')+'"><div class="cn-sh"><span class="cn-sl">'+e(s.lab)+'</span><span class="cn-tag">'+e(s.tag)+'</span></div><b class="cn-sv">'+e(s.v)+'</b><div class="cn-bars">'+bar(s.a)+bar(s.b)+'</div><p>'+e(s.s)+'</p></div>'}
 R.load().then(function(d){var A=d.A,N=d.N,sl=new URLSearchParams(location.search).get("n")||"onds",n=N.filter(function(x){return x.slug===sl})[0]||N[0],l=R.dds(n).sort(function(a,b){return b.date<a.date?-1:1}),tk=base(n.ticker);
@@ -71,7 +71,7 @@ R.load().then(function(d){var A=d.A,N=d.N,sl=new URLSearchParams(location.search
   else if(l.length===2){var late=l[0],ear=l[1];dh+='<div class="ov-story">'+(PH?(step("Earlier",ear)+artRow(ear,"")+'</div>'+step("Latest",late)+artRow(late,"")+'</div>'):(step("Earlier",ear)+artCard(ear,"",false,true)+'</div><span class="ov-arrow" aria-hidden="true"><svg class="gt-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>'+step("Latest",late)+artCard(late,"",false,true)+'</div>'))+'</div>'}
   else dh+=(PH?'<div class="dd-ros">'+l.map(function(a){return artRow(a,"")}).join("")+'</div>':'<div class="ov-g3">'+l.map(function(a){return artCard(a,"",false,true)}).join("")+'</div>')}
  if(X)h=h.replace('@@DD@@',dh);else h+=dh;
- if(!X)h+='<div class="cn-note">The note itself continues here, unchanged: overview, bull and bear case, what would change the picture.</div>';
+ if(!X)h+='<div class="cn-note"><a class="nb-lnk" href="/hub/suite/index.html?note='+e(n.slug)+'">Read the full company note</a></div>';
  document.getElementById("out").innerHTML=h;var ds=document.querySelectorAll(".nb-d"),mq=matchMedia("(max-width:860px)");function sync(){ds.forEach(function(d){d.open=!mq.matches})}sync();mq.addEventListener("change",sync);ds.forEach(function(d){d.querySelector("summary").addEventListener("click",function(ev){if(!mq.matches)ev.preventDefault()})})});
 })();
 </script></body></html>

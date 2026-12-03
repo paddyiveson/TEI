@@ -12,7 +12,8 @@ A.forEach(a => { ['group', 'hook', 'lsum', 'sum', 'readIf', 'ac'].forEach(k => {
 const ov = N.filter(n => n.overlay); ov.forEach(n => { ['links', 'view', 'rev'].forEach(k => { if (!n.overlay[k]) bad(n.slug + ' overlay missing ' + k); }); });
 const srv = http.createServer((q, r) => { const u = new URL(q.url, 'http://x'); let f = path.join(ROOT, decodeURIComponent(u.pathname)); if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html'); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); r.end(fs.readFileSync(f)); });
 const PAGES = ['/hub/research/index.html', '/hub/research/deep-dives.html', '/hub/research/notes.html', '/hub/research/group.html?c=Growth%20Portfolio', '/hub/research/group.html?c=Watchlist', '/hub/research/note.html?n=onds', '/hub/research/note.html?n=nbis'];
-const STUB = 'window.TeiAuth={waitForReady:function(){return Promise.resolve({schema:function(){return{from:function(){return{insert:function(){return Promise.resolve({error:null})}}}}}})}};';
+const ROWS = { note_prices: [{ ticker: 'ONDS', price: 9.84, change: 0.21, change_pct: 2.2, fetched_at: new Date().toISOString() }], holdings: [{ ticker: 'ONDS' }], article_reads: [] };
+const STUB = 'var __ROWS=' + JSON.stringify(ROWS) + ';window.TeiAuth={waitForReady:function(){return Promise.resolve({schema:function(){return{from:function(t){var q=Promise.resolve({data:__ROWS[t]||[],error:null});q.select=function(){return q};q.insert=q.upsert=function(){return Promise.resolve({error:null})};return q}}}})}};';
 srv.listen(0, async () => {
   const port = srv.address().port, b = await chromium.launch();
   for (const [vp, mob] of [[{ width: 390, height: 844 }, 1], [{ width: 1440, height: 900 }, 0]]) for (const th of ['dark', 'light']) {
@@ -25,7 +26,7 @@ srv.listen(0, async () => {
       await p.goto('http://localhost:' + port + pg); await p.waitForTimeout(1200);
       const ov = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), h1 = await p.evaluate(() => (document.querySelector('h1') || {}).textContent || ''), n = await p.evaluate(() => document.querySelectorAll('a[href]').length);
       const tag = (mob ? 'phone ' : 'desktop ') + th + ' ' + pg;
-      if (ov > 0) bad(tag + ' horizontal overflow ' + ov); if (errs.length) bad(tag + ' errors: ' + errs.join(' | ')); if (!h1.trim()) bad(tag + ' no h1'); if (n < 5) bad(tag + ' too few links');
+      if (ov > 0) bad(tag + ' horizontal overflow ' + ov); if (errs.length) bad(tag + ' errors: ' + errs.join(' | ')); if (/note\.html\?n=onds/.test(pg) && !(await p.evaluate(() => /\$9\.84/.test(document.body.textContent)))) bad(tag + ' price not shown'); if (/notes\.html|group\.html\?c=Growth/.test(pg) && false) {} if (!h1.trim()) bad(tag + ' no h1'); if (n < 5) bad(tag + ' too few links');
       if (OUT && th === 'dark' || OUT && th === 'light') await p.screenshot({ path: `${OUT}/${(mob ? 'p' : 'd')}-${th}-${pg.replace(/[^a-z0-9]+/gi, '_')}.png`, fullPage: true });
       await p.close();
     }
