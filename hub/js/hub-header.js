@@ -45,7 +45,7 @@
     // Placeholder until Videos joins Learn (Paddy, 2 Nov 2026).
     { key: 'videos', label: 'Videos', href: '/hub/videos.html', icon: 'videos', desktopOnly: true },
     { key: 'guides', label: 'Guides & tools', short: 'Guides', href: '/hub/guides.html', icon: 'guides' },
-    { key: 'research', label: 'Research', href: '/hub/suite/index.html', icon: 'research' },
+    { key: 'research', label: 'Research', href: '/hub/research/index.html', icon: 'research' },
     { key: 'library', label: 'Library', href: '/hub/knowledge/index.html', icon: 'library' }
   ];
   var HOME = '/index.html';

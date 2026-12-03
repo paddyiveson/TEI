@@ -74,7 +74,7 @@
     { label: 'Learn',              sub: 'Lessons, stage by stage',       href: '/hub/education/index.html' },
     { label: 'Videos',             sub: 'Watch it explained',            href: '/hub/videos.html' },
     { label: 'Guides &amp; tools', sub: 'Members\' guides and tools',     href: '/hub/guides.html' },
-    { label: 'Research',           sub: 'Company notes and deep dives',  href: '/hub/suite/index.html' },
+    { label: 'Research',           sub: 'Company notes and deep dives',  href: '/hub/research/index.html' },
     { label: 'Library',            sub: 'Articles and reference',        href: '/hub/knowledge/index.html' },
     { label: 'Wealth OS',          sub: 'Your plan, accounts and goals', href: '/hub/wealth-os.html' }
   ];

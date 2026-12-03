@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<script src="/hub/js/tei-theme.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/hub/css/hub-tokens.css"><link rel="stylesheet" href="/hub/css/hub-shell.css">
+<link rel="stylesheet" href="/assets/guides-tools.css"><link rel="stylesheet" href="/hub/css/guides-tools-hub.css">
+<link rel="stylesheet" href="/hub/css/research-revamp.css">
+<style>body{font-family:'Schibsted Grotesk',system-ui,sans-serif} .hb.gt{max-width:1280px;margin:0 auto;padding:0 32px 8px} @media(max-width:860px){.hb.gt{padding:0 16px 8px}} .n5 .gt-card{height:100%} main.n5, .n5.gt{background:none !important;border:0 !important;border-radius:0 !important;box-shadow:none !important}</style>
+<title>Research overview -- Client Hub</title><meta name="robots" content="noindex"></head><body>
+<script src="/hub/js/supabase-config.js"></script><script src="/hub/js/supabase-client.js"></script><script src="/hub/js/hub-gate.js"></script>
+<div data-hub-header data-current="research"></div><script src="/hub/js/hub-header.js"></script>
+<main class="hb gt n5 hero-tight" id="m5" data-gt-mode="hub">
+<div class="top5"><header class="hero5"><h1>Our research, <span>chosen for you.</span></h1></header>
+<div class="bar5"><nav class="tabs5" aria-label="Research"><a href="/hub/research/index.html" aria-current="page">Overview</a><a href="/hub/research/deep-dives.html">Deep dives</a><a href="/hub/research/notes.html">Company notes</a></nav></div></div>
+<div id="out"></div>
+<p class="q5">Questions about anything here? <a href="#" data-coach-msg>Message your coach</a></p>
+<p class="fine">The Everyday Investor provides education, not personal financial advice. TEI is an independent business.</p></main>
+<script src="/hub/js/close.js"></script>
+<script src="/hub/js/research/research.js"></script><script src="/hub/js/research/notes-art.js"></script><script src="/hub/js/research/sector-art.js"></script>
+<script>
+(function(){
+var PH=matchMedia("(max-width:860px)").matches,e=R.e,CH='<svg class="gt-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+var HOLD=["ONDS","ASTS"],TODAY=Date.parse("2026-12-03");
+var KIND={"Earnings review":"Earnings review","Companies":"Company deep dive"};
+/* DRAFT copy overlay, comes from members-articles.json at build */
+
+function base(t){return t.replace(/\.L$/,"")}
+function noteScore(n){var t=base(n.ticker),held=HOLD.indexOf(t)>=0,gp=n.category==="Growth Portfolio",u=(n.updatedOn||n.updated||"2026-07"),age=(TODAY-Date.parse(u.length===7?u+"-15":u))/864e5;
+ return{s:(held?3:0)+(gp?2:0)+1+Math.pow(.5,age/42)*2,why:held?"You hold "+t:gp?"In the Growth Portfolio":"Not read yet"}}
+function artCard(a,why,lead,dk){var h=(lead?'is-feat g-feature is-lift hero-c ':'soft-c ')+(dk?'dk ':''),sum=lead&&PH?D[a.slug].lsum:D[a.slug].sum;
+ return '<div class="gt-card '+h+'is-tool dd-card gt-up"><a class="gt-art is-tool dd-cv" href="'+R.link(a)+'" tabindex="-1" aria-hidden="true"><picture><img src="'+e(a.images.card)+'" alt="" loading="lazy"></picture></a><span class="gt-body"><span class="dd-meta"><b>'+e(KIND[a.category]||a.category)+'</b> &middot; '+e(R.tk(a).join(" / "))+' &middot; '+R.dt(a.date)+' &middot; '+a.readTime+' min read</span><h3 class="dd-sr"><a href="'+R.link(a)+'">'+e(a.title)+'</a></h3><span class="dd-sum">'+sum+'</span></span></div>'}
+function noteCard(n,why){var d=R.dds(n).length,f=(n.figures||[])[0];
+ return '<div class="gt-card soft-c is-tool gt-up lift press"><span class="gt-art is-tool" aria-hidden="true"><span class="gt-ring r1"></span><span class="gt-ring r2 t-s32"></span><span class="gt-tags"><span class="gt-tag is-tool">'+e(n.ticker)+'</span></span>'+SA(n.ticker,NA["Growth Portfolio"])+'</span><span class="gt-body"><span class="dd-meta"><b>Company note</b></span><h3 class="gt-h"><a class="gt-a" href="/hub/research/note.html?n='+e(n.slug)+'">'+e(n.name)+'</a></h3><span class="gt-p">'+e(n.line||n.summary)+'</span><span class="gt-foot"><span class="gt-cta">Open note'+CH+'</span><span class="gt-time">'+(d?d+' deep dive'+(d>1?'s':''):"")+'</span></span></span></div>'}
+function artRow(a,why){var sq=a.images.card||a.images.square;return '<div class="dd-ro dd-card"><a class="dd-rim" href="'+R.link(a)+'" tabindex="-1" aria-hidden="true"><img src="'+e(sq)+'" alt=""></a><div class="dd-rtx2"><h3 class="dd-rt"><a href="'+R.link(a)+'">'+e(D[a.slug].hook)+'<span class="dd-sr"> ('+e(a.title)+')</span></a></h3></div></div>'}
+function noteRowM(n,why){return '<div class="dd-ro dd-card ov-nm"><a class="dd-rim ov-art" href="/hub/research/note.html?n='+e(n.slug)+'" tabindex="-1" aria-hidden="true">'+SA(n.ticker,NA["Growth Portfolio"])+'<span class="gt-tag is-tool ov-tk">'+e(n.ticker)+'</span></a><div class="dd-rtx2"><h3 class="dd-rt"><a href="/hub/research/note.html?n='+e(n.slug)+'">'+e(n.name)+'</a></h3></div></div>'}
+
+var GINFO={"Growth Portfolio":{tag:"Held",k:"is-tool"},"Foundations":{tag:"Held",k:"is-guide"},"Top Ideas":{tag:"Not held",k:"is-guide"},"Watchlist":{tag:"Watching",k:"is-tool"}};
+function groupCard(k,N){var I=GINFO[k],n=N.filter(function(x){return x.category===k}).length;
+ return '<div class="gt-card soft-c '+I.k+' gt-up lift press"><span class="gt-art '+I.k+'" aria-hidden="true"><span class="gt-ring r1"></span><span class="gt-ring r2 t-s32"></span><span class="gt-tags"><span class="gt-tag '+I.k+'">'+I.tag+'</span></span>'+NA[k]+'</span><span class="gt-body"><h3 class="gt-h"><a class="gt-a" href="/hub/research/group.html?c='+encodeURIComponent(k)+'">'+e(k)+'</a></h3><span class="gt-p">'+e(R.BLURB[k])+'</span><span class="gt-foot"><span class="gt-cta">Open'+CH+'</span><span class="gt-time">'+n+' companies</span></span></span></div>'}
+function groupRowM(k,N){var I=GINFO[k],n=N.filter(function(x){return x.category===k}).length;return '<div class="dd-ro dd-card ov-nm"><a class="dd-rim ov-art" href="/hub/research/group.html?c='+encodeURIComponent(k)+'" tabindex="-1" aria-hidden="true">'+NA[k]+'</a><div class="dd-rtx2"><h3 class="dd-rt"><a href="/hub/research/group.html?c='+encodeURIComponent(k)+'">'+e(k)+'</a></h3><span class="ov-why">'+n+' companies</span></div></div>'}
+function groupTileM(k,N){var n=N.filter(function(x){return x.category===k}).length,h='/hub/research/group.html?c='+encodeURIComponent(k);return '<a class="ov-tile" href="'+h+'"><span class="ov-tart" aria-hidden="true">'+NA[k]+'</span><span class="ov-tb"><b>'+e(k)+'</b><i>'+n+' companies</i></span></a>'}
+function step(lbl,a){return '<div class="ov-step"><span class="ov-why">'+e(lbl)+' &middot; '+R.dt(a.date)+'</span>'}
+function noteRow(n,why){return '<a class="g6-row ov-nrow" href="/hub/research/note.html?n='+e(n.slug)+'"><span class="tk">'+e(n.ticker)+'</span><span class="nm"><b>'+e(n.name)+'</b><span class="l">'+e(n.line||n.summary)+'</span></span><span class="dd"></span>'+CH+'</a>'}
+R.load().then(function(d){var A=d.A,N=d.N;
+ var heads=A.filter(function(a){return !A.some(function(b){return D[b.slug]&&D[b.slug].follows===a.slug})});
+ var pool=heads.map(function(a){var s=R.score(a);return{k:"a",o:a,s:s.s,w:s.why}}).concat(N.map(function(n){var s=noteScore(n);return{k:"n",o:n,s:s.s,w:s.why}})).sort(function(x,y){return y.s-x.s});
+ var lead=pool.shift(),picks=[],cnt={a:0,n:0};
+ pool.forEach(function(x){if(picks.length<3&&cnt[x.k]<2){picks.push(x);cnt[x.k]++}});
+ var used=[lead].concat(picks).map(function(x){return x.o.slug}),upd=N.filter(function(n){return used.indexOf(n.slug)<0}).sort(function(a,b){return (b.updatedOn||b.updated||"")<(a.updatedOn||a.updated||"")?-1:1}).slice(0,5);
+ var h='<div class="n2-g"><div style="grid-column:1/-1">'+(lead.k==="a"?artCard(lead.o,lead.w,true,true):noteCard(lead.o,lead.w))+'</div></div>';
+ h+='<div class="g6-sub" style="margin:32px 0 12px">Picked for you</div>';
+ if(PH)h+='<div class="dd-ros">'+picks.map(function(x){return x.k==="a"?artRow(x.o,x.w):noteCard(x.o,x.w)}).join("")+'</div>';
+ else h+='<div class="ov-g3">'+picks.map(function(x){return x.k==="a"?artCard(x.o,x.w,false,true):noteCard(x.o,x.w)}).join("")+'</div>';
+ var recent='<div class="g6-sub" style="margin:36px 0 4px">Recently updated company notes</div><div class="g6-rows" style="margin-top:8px">'+upd.map(function(n){return noteRow(n,"")}).join("")+'</div>';
+
+ var th=heads.filter(function(a){return D[a.slug]&&D[a.slug].follows&&used.indexOf(a.slug)<0})[0],story="";
+ if(th){var pr=A.filter(function(a){return a.slug===D[th.slug].follows})[0];
+  var nm=(R.tk(th)[0]||"");
+  story='<div class="g6-sub" style="margin:36px 0 12px">Follow a story</div><div class="ov-story">'+(PH?(step("Earlier",pr)+artRow(pr,"")+'</div>'+step("Latest",th)+artRow(th,"")+'</div>'):(step("Earlier",pr)+artCard(pr,"",false,true)+'</div><span class="ov-arrow" aria-hidden="true">'+CH+'</span>'+step("Latest",th)+artCard(th,"",false,true)+'</div>'))+'</div>'}
+ var G=["Growth Portfolio","Foundations","Top Ideas","Watchlist"];
+ var groups='<div class="g6-sub" style="margin:36px 0 12px">Browse company notes</div>'+(PH?'<div class="ov-g4m">'+G.map(function(k){return groupTileM(k,N)}).join("")+'</div>':'<div class="ov-g4">'+G.map(function(k){return groupCard(k,N)}).join("")+'</div>')+'<div class="ov-themes"><b>Themes</b><span>Groups of companies that share one idea.</span><i>Coming soon</i></div>';
+ h+=story+groups+recent;
+ document.getElementById("out").innerHTML=h});
+document.addEventListener("click",function(ev){var c=ev.target.closest(".dd-card,.gt-card");if(c&&!ev.target.closest("a")){var l=c.querySelector("h3 a");if(l)location.href=l.href}});
+})();
+</script></body></html>

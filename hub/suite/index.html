@@ -4,6 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Research -- Client Hub</title>
+<script>
+/* The Research list now lives in /hub/research/. This page keeps the long
+   company note (?note=<slug>); every other link, including old ?cat= links,
+   goes to the new pages. */
+(function () {
+  var q = new URLSearchParams(location.search);
+  if (q.get('note')) return;
+  var c = q.get('cat'), t = '/hub/research/index.html';
+  if (c === 'Deep dives') t = '/hub/research/deep-dives.html';
+  else if (['Growth Portfolio', 'Foundations', 'Top Ideas', 'Watchlist'].indexOf(c) >= 0) t = '/hub/research/group.html?c=' + encodeURIComponent(c);
+  location.replace(t);
+})();
+</script>
 <script src="/hub/js/tei-theme.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

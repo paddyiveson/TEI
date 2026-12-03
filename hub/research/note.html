@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<script src="/hub/js/tei-theme.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/hub/css/hub-tokens.css"><link rel="stylesheet" href="/hub/css/hub-shell.css">
+<link rel="stylesheet" href="/assets/guides-tools.css"><link rel="stylesheet" href="/hub/css/guides-tools-hub.css">
+<link rel="stylesheet" href="/hub/css/research-revamp.css">
+<style>body{font-family:'Schibsted Grotesk',system-ui,sans-serif;overflow-x:clip} .hb.gt{max-width:1680px;margin:0 auto;padding:0 56px 8px} @media(max-width:860px){.hb.gt{padding:0 16px 8px}} .n5 .gt-card{height:100%} main.n5, .n5.gt{background:none !important;border:0 !important;border-radius:0 !important;box-shadow:none !important}</style>
+<title>Company note -- Client Hub</title><meta name="robots" content="noindex"></head><body>
+<script src="/hub/js/supabase-config.js"></script><script src="/hub/js/supabase-client.js"></script><script src="/hub/js/hub-gate.js"></script>
+<div data-hub-header data-current="research"></div><script src="/hub/js/hub-header.js"></script>
+<main class="hb gt n5 hero-tight" id="m5" data-gt-mode="hub">
+<div class="top5"><header class="hero5"><a class="g6-back" id="back" href="/hub/research/notes.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span id="backt">Company notes</span></a><h1 id="h1"></h1><p class="cn-line" id="line"></p></header>
+<div class="bar5"><nav class="tabs5" aria-label="Research"><a href="/hub/research/index.html">Overview</a><a href="/hub/research/deep-dives.html">Deep dives</a><a href="/hub/research/notes.html" aria-current="page">Company notes</a></nav></div></div>
+<div id="out"></div>
+<p class="q5">Questions about this company? <a href="#" data-coach-msg>Message your coach</a></p>
+<p class="fine">The Everyday Investor provides education, not personal financial advice. TEI is an independent business.</p></main>
+<script src="/hub/js/close.js"></script>
+<script src="/hub/js/research/research.js"></script>
+<script>
+(function(){
+var PH=matchMedia("(max-width:860px)").matches,e=R.e,CH='<svg class="gt-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+var HOLD=["ONDS","ASTS"],TODAY=Date.parse("2026-12-03");
+var KIND={"Earnings review":"Earnings review","Companies":"Company deep dive"};
+/* DRAFT copy overlay, comes from members-articles.json at build */
+
+function base(t){return t.replace(/\.L$/,"")}
+function noteScore(n){var t=base(n.ticker),held=HOLD.indexOf(t)>=0,gp=n.category==="Growth Portfolio",u=(n.updatedOn||n.updated||"2026-07"),age=(TODAY-Date.parse(u.length===7?u+"-15":u))/864e5;
+ return{s:(held?3:0)+(gp?2:0)+1+Math.pow(.5,age/42)*2,why:held?"You hold "+t:gp?"In the Growth Portfolio":"Not read yet"}}
+function artCard(a,why,lead,dk){var h=(lead?'is-feat g-feature is-lift hero-c ':'soft-c ')+(dk?'dk ':''),sum=lead&&PH?D[a.slug].lsum:D[a.slug].sum;
+ return '<div class="gt-card '+h+'is-tool dd-card gt-up"><a class="gt-art is-tool dd-cv" href="'+R.link(a)+'" tabindex="-1" aria-hidden="true"><picture><img src="'+e(a.images.card)+'" alt="" loading="lazy"></picture></a><span class="gt-body"><span class="dd-meta"><b>'+e(KIND[a.category]||a.category)+'</b> &middot; '+e(R.tk(a).join(" / "))+' &middot; '+R.dt(a.date)+' &middot; '+a.readTime+' min read</span><h3 class="dd-sr"><a href="'+R.link(a)+'">'+e(a.title)+'</a></h3><span class="dd-sum">'+sum+'</span></span></div>'}
+
+function artRow(a,why){var sq=a.images.card||a.images.square;return '<div class="dd-ro dd-card"><a class="dd-rim" href="'+R.link(a)+'" tabindex="-1" aria-hidden="true"><img src="'+e(sq)+'" alt=""></a><div class="dd-rtx2"><h3 class="dd-rt"><a href="'+R.link(a)+'">'+e(D[a.slug].hook)+'<span class="dd-sr"> ('+e(a.title)+')</span></a></h3></div></div>'}
+
+function step(lbl,a){return '<div class="ov-step"><span class="ov-why">'+e(lbl)+' &middot; '+R.dt(a.date)+'</span>'}
+
+/* DRAFT enrichment overlay, goes into the notes manifest at build. Price is SAMPLE data in this mock. */
+
+function sparkSVG(a){var w=300,h=64,mn=Math.min.apply(null,a),mx=Math.max.apply(null,a),pts=a.map(function(v,i){return[(i/(a.length-1))*w,h-6-((v-mn)/(mx-mn))*(h-14)]}),d=pts.map(function(p,i){return(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)}).join(" ");return '<svg class="cn-spark" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="spg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8D6A8" stop-opacity=".28"/><stop offset="1" stop-color="#E8D6A8" stop-opacity="0"/></linearGradient></defs><path d="'+d+' L'+w+' '+h+' L0 '+h+' Z" fill="url(#spg)"/><path d="'+d+'" fill="none" stroke="#E8D6A8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>'}
+function priceBox(X){var p=X.price;return '<aside class="cn-px" aria-label="Share price"><div class="cn-pxh"><span class="cn-pxl">Share price</span><span class="cn-live"><i></i>Delayed</span></div><div class="cn-pxv"><b>$'+e(p.v)+'</b><span class="cn-up">'+e(p.ch)+' ('+e(p.pc)+')</span></div>'+'<div class="cn-pxf"><span>Market cap '+e(p.cap)+'</span><span>Updated '+e(p.at||'')+' UK time</span></div></aside>'}
+function statCard(s){var m=Math.max(s.a.n,s.b.n);function bar(x){return '<div class="cn-br'+(x.dash?' is-t':'')+(x.risk?' is-r':'')+'"><span class="cn-bl">'+e(x.l)+'</span><span class="cn-bt"><i style="width:'+Math.max(4,x.n/m*100).toFixed(1)+'%"></i></span><span class="cn-bv">'+e(x.t)+'</span></div>'}
+ return '<div class="cn-stat'+(s.risk?' is-risk':'')+'"><div class="cn-sh"><span class="cn-sl">'+e(s.lab)+'</span><span class="cn-tag">'+e(s.tag)+'</span></div><b class="cn-sv">'+e(s.v)+'</b><div class="cn-bars">'+bar(s.a)+bar(s.b)+'</div><p>'+e(s.s)+'</p></div>'}
+R.load().then(function(d){var A=d.A,N=d.N,sl=new URLSearchParams(location.search).get("n")||"onds",n=N.filter(function(x){return x.slug===sl})[0]||N[0],l=R.dds(n).sort(function(a,b){return b.date<a.date?-1:1}),tk=base(n.ticker);
+ document.title=n.name+" -- Client Hub";
+ document.getElementById("back").href="/hub/research/group.html?c="+encodeURIComponent(n.category);document.getElementById("backt").textContent=n.category;
+ document.getElementById("h1").innerHTML=e(n.name)+' <span>'+e(n.ticker)+'</span>';
+ document.getElementById("line").innerHTML='<span class="cn-sec">'+e(n.summary)+'</span> &middot; Updated '+e(n.updated||"")+'<br>'+e(n.line||"");
+ var h="";
+
+ var X=n.overlay;
+ if(X){
+  var hd=document.getElementById("h1").parentNode;hd.classList.add("cn-h");
+  if(X.price){hd.insertAdjacentHTML("beforeend",priceBox(X));document.querySelector(".bar5").insertAdjacentHTML("afterend",priceBox(X).replace("cn-px","cn-px cn-pxm"))}
+  document.getElementById("line").insertAdjacentHTML("afterend",'<p class="cn-hl">'+X.links.map(function(k){return '<a href="'+e(k.href)+'" target="_blank" rel="noopener"><span class="l-f">'+e(k.t)+'</span><span class="l-s">'+e(k.m||k.t)+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>'}).join("")+'</p>');
+  var mx=Math.max.apply(null,X.rev.map(function(r){return r.n}));
+  var sec=function(id,k,t,body){return '<section class="cn-s" id="'+id+'"><div class="cn-k">'+k+'</div><h2>'+e(t)+'</h2>'+body+'</section>'};
+  var P=function(a){return a.map(function(t){return '<p>'+e(t)+'</p>'}).join("")};
+  var nav=[["ov","Overview"],["biz","The business"],["num","The numbers"],["nxt","What to watch"],["rk","Bull and bear"],["dd","Deep dives"]];
+  var first=n.name.split(" ")[0];
+  h+='<section class="nb-band sa"><div class="nb-in"><div class="nb-split"><div><div class="nb-k">What '+e(first)+' is</div><h2>'+e(X.viewTitle)+'</h2>'+X.view.map(function(t){return '<p>'+e(t)+'</p>'}).join("")+'<p class="nb-meta">'+X.facts.map(e).join(" &middot; ")+'</p><p class="nb-hold">The TEI Growth Portfolio and the founder hold '+e(tk)+' shares.</p><a class="nb-lnk" href="#nb-dd">Read our research <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a><div class="nb-ml">'+X.links.map(function(k){return '<a href="'+e(k.href)+'" target="_blank" rel="noopener">'+e(k.t)+'</a>'}).join("")+'</div></div>'
+   +'<div class="nb-dom"><details class="nb-d"><summary><span class="nb-k">Five domains, one system</span><span class="nb-sum">Aerial, ground, stratosphere, strike, command</span><svg class="cvn" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></summary><div class="nb-db">'+X.dom.map(function(d){var dots="";for(var i=0;i<d[2];i++)dots+="<i></i>";return '<div class="nb-dr"><span class="nb-dn"><b>'+e(d[0])+'</b><em>'+e(d[1])+'</em></span><span class="nb-dd">'+dots+'</span></div>'}).join("")+'<p class="nb-cap">Dots show how many of the acquired businesses sit in each domain.</p></div></details></div></div></div></section>';
+  h+='<section class="nb-band sb nb-pin" id="nb-dd"><div class="nb-in"><div class="nb-k">Our research on '+e(first)+'</div>@@DD@@</div></section>';
+
+  var mx=Math.max.apply(null,X.rev.map(function(r){return r.n}));
+  h+='<section class="nb-band sc nb-full"><div class="nb-in"><div class="nb-k">Where it stands</div><h2>'+e(X.numTitle)+'</h2><div class="nb-numrow"><div class="nb-rev">'+X.rev.map(function(r){return '<div class="nb-rc'+(r.est?' is-e':'')+'"><span class="nb-rv">'+e(r.t)+'</span><i style="height:calc('+Math.max(3,r.n/mx*230).toFixed(0)+'px*var(--bk,1))"></i><span class="nb-ry">'+e(r.y)+'</span><span class="nb-rs">'+e(r.s)+'</span></div>'}).join("")+'</div><div class="nb-figs">'+X.stats.slice(0,3).map(function(t,i){return '<div><b'+(i==1?' class="up"':'')+'>'+e(t.v)+'</b><span>'+e(t.lab)+'</span><p>'+e(t.s)+'</p></div>'}).join("")+'</div></div>'
+   +'<div class="nb-watch"><details class="nb-d"><summary><span class="nb-k">What to watch next <span>As of the '+e(n.updated)+' note</span></span><span class="nb-sum">Three events, from August 2026</span><svg class="cvn" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></summary><div class="nb-db"><ol>'+X.watch.map(function(w){return '<li><span class="nb-when">'+e(w.when)+'</span><b>'+e(w.t)+'</b><em>'+e(w.s)+'</em></li>'}).join("")+'</ol></div></details></div></div></section>';
+  h+='<section class="nb-band sd"><div class="nb-in"><div class="nb-k">Bull and bear</div><h2>'+e(X.rkTitle)+'</h2><div class="nb-bb"><details class="nb-d nb-bull"><summary><span class="nb-sub">What would make it work</span><span class="nb-sum">Three points</span><svg class="cvn" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></summary><div class="nb-db"><ul class="nb-pl">'+X.bull.slice(0,3).map(function(t){return '<li>'+e(t)+'</li>'}).join("")+'</ul></div></details><details class="nb-d nb-bear"><summary><span class="nb-sub">What could go wrong</span><span class="nb-sum">Three points</span><svg class="cvn" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></summary><div class="nb-db"><ul class="nb-mi">'+X.bear.slice(0,3).map(function(t){return '<li>'+e(t)+'</li>'}).join("")+'</ul></div></details></div>'
+   +'<div class="nb-hand"><p>The deep dives test these points with the numbers. The full company note holds the detail behind this page.</p><div><a class="nb-lnk" href="/hub/suite/index.html?note='+e(n.slug)+'">Full company note <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></div></div></div></section>';
+ } else if(n.figures&&n.figures.length)h+='<div class="cn-figs">'+n.figures.map(function(f){return '<div class="cn-fig"><b>'+e(f.value)+'</b><span>'+e(f.label)+'</span></div>'}).join("")+'</div>';
+ var dh='';if(l.length){var dh='';
+  if(l.length===1)dh+='<div class="n2-g"><div style="grid-column:1/-1">'+(PH?artCard(l[0],"",true,true):artCard(l[0],"",true,true))+'</div></div>';
+  else if(l.length===2){var late=l[0],ear=l[1];dh+='<div class="ov-story">'+(PH?(step("Earlier",ear)+artRow(ear,"")+'</div>'+step("Latest",late)+artRow(late,"")+'</div>'):(step("Earlier",ear)+artCard(ear,"",false,true)+'</div><span class="ov-arrow" aria-hidden="true"><svg class="gt-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>'+step("Latest",late)+artCard(late,"",false,true)+'</div>'))+'</div>'}
+  else dh+=(PH?'<div class="dd-ros">'+l.map(function(a){return artRow(a,"")}).join("")+'</div>':'<div class="ov-g3">'+l.map(function(a){return artCard(a,"",false,true)}).join("")+'</div>')}
+ if(X)h=h.replace('@@DD@@',dh);else h+=dh;
+ if(!X)h+='<div class="cn-note">The note itself continues here, unchanged: overview, bull and bear case, what would change the picture.</div>';
+ document.getElementById("out").innerHTML=h;var ds=document.querySelectorAll(".nb-d"),mq=matchMedia("(max-width:860px)");function sync(){ds.forEach(function(d){d.open=!mq.matches})}sync();mq.addEventListener("change",sync);ds.forEach(function(d){d.querySelector("summary").addEventListener("click",function(ev){if(!mq.matches)ev.preventDefault()})})});
+})();
+</script></body></html>
