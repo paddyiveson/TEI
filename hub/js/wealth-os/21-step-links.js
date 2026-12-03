@@ -17,6 +17,7 @@ window.TEI = window.TEI || {};
     'safety-net':      {page:'cashflow', el:'safety-net'},
     'what-if':         {page:'cashflow', el:'what-if'},
     'month-update':    {page:'cashflow', el:'month-update'},
+    'check-in':        {page:'home',     el:null},
     'accounts':        {page:'progress', el:'accounts'},
     'forecast-inputs': {page:'planning', el:'forecast-inputs'},
     'goals':           {page:'goals',    el:'glCards'},
@@ -30,9 +31,11 @@ window.TEI = window.TEI || {};
   /* Panels that can open on arrival. Each has an opener and a closer
      (Back closes whatever the link opened). goal:<id> is handled apart. */
   const OPEN = {
-    'month-update':    {open: ()=> TEI.cashflowPage && TEI.cashflowPage.sheet(true), close: ()=> TEI.cashflowPage && TEI.cashflowPage.sheet(false)},
+    // The old links open the monthly check-in at the matching step (22-check-in.js).
+    'month-update':    {open: ()=> TEI.checkIn && TEI.checkIn.open({step:'month'}), close: ()=> TEI.checkIn && TEI.checkIn.close()},
+    'check-in':        {open: ()=> TEI.checkIn && TEI.checkIn.open({step:'balances'}), close: ()=> TEI.checkIn && TEI.checkIn.close()},
     'what-if':         {open: ()=> TEI.cashflowPage && TEI.cashflowPage.unfold('scn'), close: ()=>{}},
-    'update-balances': {open: ()=> TEI.wealthPage && TEI.wealthPage.openUpdate(), close: ()=> TEI.wealthPage && TEI.wealthPage.closeUpdate()},
+    'update-balances': {open: ()=> TEI.checkIn && TEI.checkIn.open({step:'balances'}), close: ()=> TEI.checkIn && TEI.checkIn.close()},
     'accounts':        {open: ()=> TEI.wealthPage && TEI.wealthPage.openWhere(true), close: ()=>{}},
     'forecast-inputs': {open: ()=>{ const a = q('.wo2-fc .adj'), b = q('.wo2-fc .adjbtn'); if(a && b && a.hidden) b.click(); },
                         close: ()=>{ const a = q('.wo2-fc .adj'), b = q('.wo2-fc .adjbtn'); if(a && b && !a.hidden) b.click(); }},
@@ -47,6 +50,8 @@ window.TEI = window.TEI || {};
   function resolve(t, c){
     if(!t || typeof t !== 'object') return null;
     c = c || client();
+    // {page:'home', open:'check-in'} carries no section: it is the monthly check-in.
+    if(t.page === 'home' && t.open === 'check-in' && !t.section) t = {page:'home', section:'check-in', open:'check-in'};
     if(t.page === 'book') return {page:'book', href: BOOK_URL};
     if(t.page === 'lesson'){
       const u = String(t.open || '');
@@ -74,6 +79,7 @@ window.TEI = window.TEI || {};
     if(t.page === 'lesson') return 'Read the lesson';
     if(t.open && /^goal:/.test(t.open)) return 'See your goal';
     if(t.section === 'month-update' && !t.open) return 'See this month';
+    if((t.open || t.section) === 'check-in') return TEI.checkIn && TEI.checkIn.status().partial ? 'Continue check-in' : "Start this month's check-in";
     switch(t.open || t.section){
       case 'safety-net': return 'Open safety net';
       case 'what-if': return 'Try it in What if';
