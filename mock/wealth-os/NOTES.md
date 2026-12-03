@@ -134,3 +134,7 @@ Old links that open `balances` now open Your month (pay first).
 - **Expected balance:** an account with money paid in opens on last month plus paid in plus relief ("expect £X"); "Same" confirms that figure. Funds and share-priced holdings have no per-fund deposit, so they open on last month.
 - Typing `+500` into a balance still adds to it and logs the deposit (the "+ Add £" button is gone; the split replaces it).
 - Wording is descriptive only, never advice.
+
+## Intro screen and goals on the Summary
+- **Intro:** a calm first screen, once a month. It shows when the check-in is opened fresh (no progress this month, nothing confirmed yet, and the link names no section). Opening a named section, such as the Cashflow shortcut, resuming, or reopening in the same month skips it. It lists the sections, what to have to hand, and the coach's last next step ("Last time" for the coach, "Your next step" for the client). "Start" marks it seen for the month. `?intro=1` forces it for testing.
+- **Goals:** the Summary has a "Your goals" card (up to three goals measured in linked accounts). It shows progress now, the amount held against the target, and the amount moved since the check-in opened (the goal's figure is snapshotted in the month's baseline). Income and tick-box goals are left out. No goals, no card.

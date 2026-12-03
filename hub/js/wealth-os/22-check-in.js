@@ -1333,7 +1333,7 @@ window.TEI = window.TEI || {};
     if(!S.snap) S.snap = true;
     baseline(c);
     // A calm first screen, once a month, when starting fresh. Resuming, or a link to a section, goes straight in.
-    const fresh = !was && !p && !row && (!opts.step || opts.step === 'balances' || opts.step === 'month') && !lsGet(skey('intro', c)) && (status(c).done === 0 || new URLSearchParams(location.search).get('intro') === '1');
+    const fresh = !was && !p && !row && (!opts.step || opts.step === 'balances') && !lsGet(skey('intro', c)) && (status(c).done === 0 || new URLSearchParams(location.search).get('intro') === '1');
     if(fresh) step = 'intro';
     S.open = true; S.step = step; S.rowKey = row; S.prev = {}; S.cfp = {}; S.last = {};
     const el = $('ciFlow'); el.hidden = false; $('ciScrim').hidden = false;
