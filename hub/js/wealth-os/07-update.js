@@ -56,8 +56,9 @@ TEI.render = TEI.render || {};
 
   /* Same split as persistAccountBalances: [{id: holdingId, v: value}] for
      month `key`. Shared with the Wealth page's Update balances panel. */
-  async function persistHoldingValues(client, key, toSave){
-    const isCurrent = key === TEI.data.currentMonthKey();
+  async function persistHoldingValues(client, key, toSave, live){
+    // live: the check-in is for the cycle that just closed, but the figures are today's, so they count as current.
+    const isCurrent = live === true || key === TEI.data.currentMonthKey();
     for(const item of toSave){ await TEI.wealthOS.saveHoldingMonth(item.id, key, item.v, client.meta.role, item.carriedForward === true); }
     // Manual-priced accounts: a changed current-month figure is a statement
     // valuation -- replaces holdings.value and stamps value_checked_at

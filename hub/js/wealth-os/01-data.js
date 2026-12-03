@@ -236,7 +236,23 @@ window.TEI = window.TEI || {};
   const GOAL_TYPE_WORD = {'Financial Independence':'Freedom fund'};
   function goalTypeLabel(t){ return GOAL_TYPE_WORD[t] || t || ''; }
   function monthLabel(key){ const [y,m] = key.split('-').map(Number); return MONTH_ABBR[m-1] + " '" + String(y).slice(2); }
-  function currentMonthKey(){ const n=new Date(); return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0'); }
+  /* Months are pay cycles. month_start_day = 1 is the calendar month. With 28, a month is the
+     cycle that ENDS in it: 28 Oct to 27 Nov is "November", and from 28 Nov it is "December". */
+  let monthStart = 1;
+  function setMonthStartDay(n){ n = Math.floor(Number(n)); monthStart = n >= 2 && n <= 28 ? n : 1; }
+  function monthStartDay(){ return monthStart; }
+  const monthKeyOf = (y, m)=> y + '-' + String(m).padStart(2,'0');
+  function currentMonthKey(){
+    const n = new Date(); let y = n.getFullYear(), m = n.getMonth() + 1;
+    if(monthStart > 1 && n.getDate() >= monthStart){ m++; if(m > 12){ m = 1; y++; } }
+    return monthKeyOf(y, m);
+  }
+  function shiftMonthKey(key, d){ const p = key.split('-').map(Number), t = p[0] * 12 + (p[1] - 1) + d; return monthKeyOf(Math.floor(t / 12), (t % 12) + 1); }
+  /* First and last day (inclusive) of a month's cycle. */
+  function cycleRange(key){
+    const p = key.split('-').map(Number), y = p[0], m = p[1];
+    return monthStart <= 1 ? {from: new Date(y, m - 1, 1), to: new Date(y, m, 0)} : {from: new Date(y, m - 2, monthStart), to: new Date(y, m - 1, monthStart - 1)};
+  }
   function monthsBetweenInclusive(fromKey, toKey){
     const [fy,fm]=fromKey.split('-').map(Number), [ty,tm]=toKey.split('-').map(Number);
     return (ty-fy)*12+(tm-fm)+1;
@@ -1897,7 +1913,7 @@ window.TEI = window.TEI || {};
 
   TEI.data = {
     defaultClient, mergeDefaults, getEmbeddedClient,
-    fmtGBP, uid, isRealId, monthLabel, currentMonthKey, monthsBetweenInclusive,
+    fmtGBP, uid, isRealId, monthLabel, currentMonthKey, monthsBetweenInclusive, setMonthStartDay, monthStartDay, shiftMonthKey, cycleRange,
     MONTH_ABBR, acctLabel, goalTypeLabel, monthInputToDate,
     lookupTickerInfo, SECTOR_OPTIONS,
     DIVIDEND_FREQUENCY_OPTIONS, dividendPeriodsPerYear, dividendFrequencyLabel

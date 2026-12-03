@@ -27,7 +27,8 @@ window.TEI = window.TEI || {};
   const wide = ()=> !!(window.matchMedia && matchMedia('(min-width:1100px)').matches);
   const phone = ()=> !!(window.matchMedia && matchMedia('(max-width:860px)').matches);
   const client = ()=> TEI.app && TEI.app.state && TEI.app.state.client;
-  const cur = ()=> D.currentMonthKey();
+  /* The month being checked in: fixed while the flow is open, else the one that is due (see targetKey). */
+  const cur = ()=> S.month || targetKey(client());
   const isCoach = c=> !!c && c.meta && c.meta.role === 'adviser';
   const W = ()=> TEI.wealthCalc;
 
@@ -67,7 +68,7 @@ window.TEI = window.TEI || {};
 
   /* ---------- state ---------- */
   const S = {open: false, step: 'month', rowKey: null, snap: null, dirty: false, queue: Promise.resolve(),
-    dep: {}, lastFocus: null, notesOpen: false, shareNotes: true, hist: false, closing: false, undo: {}, prev: {}, cfp: {}, last: {}, rows: []};
+    dep: {}, month: null, lastFocus: null, notesOpen: false, shareNotes: true, hist: false, closing: false, undo: {}, prev: {}, cfp: {}, last: {}, rows: []};
 
   /* ---------- done / last month stores (this client and month) ---------- */
   const doneSet = ()=> Object.assign({units: [], debts: [], cf: [], dep: [], cb: []}, jget(lsGet, skey('done'), {}));
@@ -221,6 +222,28 @@ window.TEI = window.TEI || {};
     const inc = (c.cashflow.income || []).slice().sort((a, b)=> TEI.calc.toMonthlyAmount(b.amount, b.frequency) - TEI.calc.toMonthlyAmount(a.amount, a.frequency));
     return inc[0] || null;
   }
+
+  /* ---------- which month ---------- */
+  function hasFigures(c, key){
+    const ms = (c.months || {})[key] || {}, meta = (c.monthsMeta || {})[key] || {};
+    return !!(c.cashflowMonths || {})[key] || (c.accounts || []).some(a=> ms[a.id] != null && meta[a.id] !== true);
+  }
+  /* With a pay cycle, the cycle that has just closed is the one to check in, until it has figures
+     (or twenty days have gone). Everyone else gets the current month. */
+  function targetKey(c){
+    const now = D.currentMonthKey();
+    if(!c || D.monthStartDay() <= 1 || !Object.keys(c.months || {}).length) return now;
+    const pk = D.shiftMonthKey(now, -1), days = (Date.now() - D.cycleRange(pk).to.getTime()) / 864e5;
+    return !hasFigures(c, pk) && days <= 20 ? pk : now;
+  }
+  /* The other month this check-in could be for (this one or the one before it), if it is open to choose. */
+  function otherKey(c){
+    const now = D.currentMonthKey(), pk = D.shiftMonthKey(now, -1);
+    if(cur() === now) return Object.keys(c.months || {}).length && !hasFigures(c, pk) ? pk : null;
+    return cur() === pk ? now : null;
+  }
+  const ordinal = n=> n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({1: 'st', 2: 'nd', 3: 'rd'})[n % 10] || 'th');
+  const dayMon = d=> d.getDate() + ' ' + MON_LONG[d.getMonth()].slice(0, 3);
 
   /* ---------- status (Home, Wealth) ---------- */
   function status(c){
@@ -446,13 +469,27 @@ window.TEI = window.TEI || {};
     if(row.kind === 'cashbal'){ const a = (c.accounts || []).find(x=> x.id === row.id) || {}; return v - (Number(a.cashBalance) || 0); }
     return 0;
   }
+  /* A check-in for the cycle that just closed saves today's figures. If the new cycle already holds an
+     unconfirmed copy of the old balance, bring it up to date so net worth is not left on the old number. */
+  async function refreshLater(c, row, v){
+    const key = cur(), nowKey = D.currentMonthKey(); if(key >= nowKey) return;
+    if(row.kind === 'acct'){
+      const has = ((c.months || {})[nowKey] || {})[row.id] != null, carried = (((c.monthsMeta || {})[nowKey] || {})[row.id]) === true;
+      if(has && carried) await TEI.update.persistAccountBalances(c, nowKey, [{id: row.id, v, carriedForward: true}]);
+    } else {
+      const has = ((c.holdingsMonths || {})[nowKey] || {})[row.id] != null, carried = (((c.holdingsMonthsMeta || {})[nowKey] || {})[row.id]) === true;
+      if(has && carried) await TEI.update.persistHoldingValues(c, nowKey, [{id: row.id, v, carriedForward: true}], true);
+    }
+  }
   async function persist(c, row, v, restore){
     const key = cur();
     if(row.kind === 'acct'){
       await TEI.update.persistAccountBalances(c, key, [{id: row.id, v, carriedForward: restore ? restore.carried : false}]);
+      await refreshLater(c, row, v);
     } else if(row.kind === 'hold'){
       const h = holdingOf(c, row.id), acc = (c.accounts || []).find(a=> a.id === h.accountId);
-      await TEI.update.persistHoldingValues(c, key, [{id: row.id, v, carriedForward: restore ? restore.carried : false}]);
+      await TEI.update.persistHoldingValues(c, key, [{id: row.id, v, carriedForward: restore ? restore.carried : false}], true);
+      await refreshLater(c, row, v);
       // A fund in an account that is not manually priced keeps its value on the holding itself.
       if(acc && !acc.isManualPriced && Number(h.value) !== Number(v)){
         const merged = Object.assign({}, h, {value: v}); TEI.calc.stampEdit(merged, c.meta.role);
@@ -748,6 +785,9 @@ window.TEI = window.TEI || {};
       '<h2 class="ci-h">' + esc(monthName(cur())) + ' check-in</h2>' +
       '<p class="ci-say">' + (coach ? '<span class="ci-d">A short guided look at ' + esc(fn || 'the client') + "'s month, with notes at the end.</span><span class=\"ci-p\">A short, guided look at " + esc(fn || 'their') + (fn ? "'s" : '') + ' month.</span>' : '<span class="ci-d">It keeps your numbers, and your plan, up to date.</span>') + '</p>' +
       '<ol class="ci-path" aria-label="What is in the check-in">' + names.map(n=> '<li><i aria-hidden="true"></i><span>' + esc(n) + '</span></li>').join('') + '</ol>' +
+      '<p class="ci-cycle">' + esc(dayMon(D.cycleRange(cur()).from) + ' to ' + dayMon(D.cycleRange(cur()).to)) + ' <button type="button" class="ci-linkbtn" data-cycle-edit>Month starts on the ' + esc(ordinal(D.monthStartDay())) + '</button></p>' +
+      '<div class="ci-cycle-edit" hidden><label for="ciMsd">My month starts on day</label><select id="ciMsd">' + Array.from({length: 28}, (_, k)=> '<option value="' + (k + 1) + '"' + (k + 1 === D.monthStartDay() ? ' selected' : '') + '>' + (k + 1) + '</option>').join('') + '</select><button type="button" class="ci-linkbtn" data-cycle-save>Save</button><p class="ci-note ci-cycle-note" role="status"></p></div>' +
+      (otherKey(c) ? '<p class="ci-switch"><button type="button" class="ci-linkbtn" data-switch-month="' + esc(otherKey(c)) + '">Check in for ' + esc(monthName(otherKey(c))) + ' instead</button></p>' : '') +
       '<p class="ci-hand"><b>Have to hand</b> <span class="ci-d">Your provider apps or statements, and your pay and spending for the month.</span><span class="ci-p">Your provider apps and pay figures.</span></p>' +
       (ns && ns.text ? '<blockquote class="ci-lastq"><small>' + (coach ? 'Last time' : 'Your next step') + (ns.agreedAt ? ', agreed ' + esc(longDay(ns.agreedAt)) : '') + '</small><span>' + esc(ns.text) + '</span></blockquote>' : '') +
       '<p class="ci-legal">' + esc(NOT_ADVICE) + '</p></div>';
@@ -1186,6 +1226,23 @@ window.TEI = window.TEI || {};
     const main = $('ciMain'); main.scrollTop = 0; $('ciBody').scrollTop = 0;
     if(row){ const inp = main.querySelector('.ci-in[data-key="' + CSS.escape(row) + '"]'); if(inp) inp.focus(); }
   }
+  /* Pick the other month for this check-in (intro only, before anything is entered). */
+  function switchMonth(key){
+    S.month = key; S.prev = {}; S.cfp = {}; S.last = {}; S.undo = {}; S.dep = {}; S.step = 'intro'; render();
+  }
+  async function saveCycle(){
+    const c = client(), sel = $('ciMsd'), note = $('ciFlow').querySelector('.ci-cycle-note'); if(!c || !sel) return;
+    const day = Number(sel.value);
+    note.textContent = 'Saving';
+    try{
+      const r = await TEI.wealthOS.saveMonthStartDay(c.meta.clientId, day);
+      c.monthStartDay = r.day;
+      // The month may have changed (the cycle moves on at the start day), so pick the one that is due now.
+      S.month = targetKey(c); S.step = 'intro'; render();
+      const n2 = $('ciFlow').querySelector('.ci-cycle-note'), box = $('ciFlow').querySelector('.ci-cycle-edit');
+      if(!r.saved && n2 && box){ box.hidden = false; n2.textContent = 'Kept on this device for now. It will be saved to your account once that is switched on.'; }
+    }catch(e){ console.error('Wealth OS: month start not saved', e); note.textContent = 'Not saved. Try again.'; }
+  }
   async function onNext(){
     if(S.step === 'intro'){ lsSet(skey('intro'), '1'); return setStep('month'); }
     const steps = stepsFor(client()), i = steps.findIndex(x=> x[0] === S.step);
@@ -1225,6 +1282,9 @@ window.TEI = window.TEI || {};
     const stp = t.closest('[data-step]'); if(stp && stp.closest('#ciFlow')){ setStep(stp.dataset.step); return; }
     const go = t.closest('[data-go-step]'); if(go){ setStep(go.dataset.goStep, go.dataset.goRow || null); return; }
     const addb = t.closest('.ci-add'); if(addb){ const inp = addb.closest('.ci-row').querySelector('.ci-in'); inp.value = '+'; inp.focus(); try{ inp.setSelectionRange(1, 1); }catch(_){} setTimeout(()=>{ try{ inp.setSelectionRange(inp.value.length, inp.value.length); }catch(_){} }, 0); return; }
+    const ce = t.closest('[data-cycle-edit]'); if(ce){ const box = $('ciFlow').querySelector('.ci-cycle-edit'); if(box) box.hidden = !box.hidden; return; }
+    const cs = t.closest('[data-cycle-save]'); if(cs){ saveCycle(); return; }
+    const sm = t.closest('[data-switch-month]'); if(sm){ switchMonth(sm.dataset.switchMonth); return; }
     const sa = t.closest('[data-same-all]'); if(sa){ const c = client(); secRows(c, S.step).forEach(r=>{ if(!info(c, r).conf) commit(r, {same: true, force: true}); }); return; }
     const circ = t.closest('.ci-circ');
     if(circ && !circ.disabled){ const r = rowByKeyAny(circ.dataset.key), re = circ.closest('.ci-row'); if(r){ if(re.classList.contains('is-done') && S.undo[r.key]) undo(r); else { commit(r, {same: true, force: true}); focusNext(re.querySelector('.ci-in')); } } return; }
@@ -1329,6 +1389,7 @@ window.TEI = window.TEI || {};
     const c = client(); if(!c) return;
     build();
     const was = S.open;
+    if(!was) S.month = opts.month || targetKey(c); else if(opts.month) S.month = opts.month;
     S.lastFocus = was ? S.lastFocus : document.activeElement;
     const p = readProgress();
     let step = stepAlias(opts.step || (p && p.step)), row = opts.row || (!opts.step && p && p.row) || null;
@@ -1359,7 +1420,7 @@ window.TEI = window.TEI || {};
   function close(fromFinish){
     if(!S.open) return;
     flushDraft(); if(!fromFinish) saveProgress();
-    S.open = false; S.notesOpen = false; S.infoOpen = false; if(stripObs){ stripObs.disconnect(); stripObs = null; }
+    S.open = false; S.month = null; S.notesOpen = false; S.infoOpen = false; if(stripObs){ stripObs.disconnect(); stripObs = null; }
     const el = $('ciFlow'); if(el) el.hidden = true;
     const scr = $('ciScrim'); if(scr) scr.hidden = true;
     document.documentElement.classList.remove('ci-lock');
@@ -1414,5 +1475,5 @@ window.TEI = window.TEI || {};
   }
   document.addEventListener('DOMContentLoaded', wire);
 
-  TEI.checkIn = {open, close, status, onPopState, refreshButtons, parseAmount, isOpen: ()=> S.open};
+  TEI.checkIn = {targetKey, monthName,open, close, status, onPopState, refreshButtons, parseAmount, isOpen: ()=> S.open};
 })();
