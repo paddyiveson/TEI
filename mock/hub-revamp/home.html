@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<script src="/hub/js/tei-theme.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@300;400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/hub/css/hub-tokens.css"><link rel="stylesheet" href="/mock/hub-revamp/revamp.css">
+<title>Hub home -- Hub revamp mock</title></head><body>
+<div data-hub-header data-current=""></div><script src="/hub/js/hub-header.js"></script>
+<main class="page" id="main">
+<header class="hero"><div><p class="eyebrow" id="dt"></p><h1>Welcome back, Sam</h1><p class="dek">Here is where things stand, and what is new.</p></div></header>
+
+<section aria-labelledby="gs"><a class="feat" href="#" style="grid-template-columns:minmax(0,7fr) minmax(0,5fr)"><div><p class="eyebrow" id="gs">Getting started</p><h2>Three steps left to set up your plan</h2><p>Add your accounts, set a goal and book your plan session. Each step takes a few minutes.</p><span class="btn">Continue setup</span></div>
+<div class="feat-fig"><div class="fstat"><b>2 of 5</b><span>Steps done</span></div><div class="fstat"><b>About 10 min</b><span>To finish</span></div></div></a></section>
+
+<section class="sec" aria-labelledby="rs"><div class="sec-h"><h2 id="rs">New in Research</h2><a href="/mock/hub-revamp/research.html">All research</a></div>
+<div class="g2" id="deep"></div></section>
+
+<section class="sec" aria-labelledby="ln"><div class="sec-h"><h2 id="ln">Keep learning</h2><a href="#">Open Learn</a></div>
+<div class="g2"><a class="card" href="#"><p class="eyebrow">Stage 2 &middot; Lesson 3 of 8</p><h3>Pension tax relief, explained</h3><div class="bar" aria-hidden="true"><i style="width:38%"></i></div><span class="go">Continue</span></a>
+<a class="card" href="#"><p class="eyebrow">Videos</p><h3>Why volatility is normal</h3><p>What market swings actually look like, and how to sit through them.</p><span class="go">Watch</span></a></div></section>
+
+<section class="sec" aria-labelledby="gt"><div class="sec-h"><h2 id="gt">Guides and tools</h2><a href="#">All guides and tools</a></div><div class="g3" id="tools"></div></section>
+
+<section class="sec" aria-labelledby="ns"><div class="sec-h"><h2 id="ns">Growth Portfolio notes</h2><a href="/mock/hub-revamp/research.html?cat=Growth%20Portfolio">All notes</a></div><div class="cols" id="notes"></div></section>
+
+<div id="close"></div></main>
+<script src="/mock/hub-revamp/close.js"></script>
+<script>
+(function(){
+function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+document.getElementById('dt').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+Promise.all([fetch('/hub/members-articles.json').then(function(r){return r.json()}),fetch('/hub/suite/notes/manifest.json').then(function(r){return r.json()}),fetch('/hub/members-tools.json').then(function(r){return r.json()})]).then(function(r){
+ var A=r[0].slice().sort(function(a,b){return b.date<a.date?-1:1}).slice(0,2);
+ document.getElementById('deep').innerHTML=A.map(function(a){var t=a.ticker?[a.ticker]:a.tickers;return '<a class="card" href="/hub/members/'+a.slug+'.html"><div class="meta"><span class="tag">'+e(t.join(' / '))+'</span><span>'+new Date(a.date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long'})+'</span><span>'+a.readTime+' min read</span></div><h3>'+e(a.short||a.title)+'</h3><p>'+e(a.teaser)+'</p><span class="go">Read</span></a>'}).join('');
+ document.getElementById('tools').innerHTML=r[2].map(function(t){return '<a class="card" href="#"><span class="mk"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+t.icon+'"/></svg></span><h3>'+e(t.name)+'</h3><span class="go">Open</span></a>'}).join('');
+ document.getElementById('notes').innerHTML=r[1].filter(function(n){return n.category==='Growth Portfolio'}).slice(0,6).map(function(n){return '<a class="row" href="'+e(n.href)+'"><span class="mk">'+e(n.mark)+'</span><span class="rt"><b>'+e(n.name)+' <span class="fig" style="display:inline;color:var(--muted);font-weight:400;font-size:13px">'+e(n.ticker)+'</span></b><span>'+e(n.line||n.summary)+'</span></span></a>'}).join('');
+});})();
+</script></body></html>

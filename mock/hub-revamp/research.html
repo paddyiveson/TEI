@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<script src="/hub/js/tei-theme.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@300;400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/hub/css/hub-tokens.css"><link rel="stylesheet" href="/mock/hub-revamp/revamp.css">
+<title>Research -- Hub revamp mock</title></head><body>
+<div data-hub-header data-current="research"></div><script src="/hub/js/hub-header.js"></script>
+<main class="page" id="main">
+<header class="hero"><div><p class="eyebrow">Research</p><h1>Deep dives and company notes</h1><p class="dek">Longer reads on one company, and a short note on each company we follow.</p></div></header>
+<div class="find"><label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span style="position:absolute;left:-9999px">Search research</span><input type="search" id="q" placeholder="Search by name or ticker"></label>
+<div class="chips" id="chips" role="group" aria-label="Show" style="display:flex;gap:8px;flex-wrap:wrap"></div></div>
+<div id="out" aria-live="polite"></div>
+<div id="close"></div></main>
+<script src="/mock/hub-revamp/close.js"></script>
+<script>
+(function(){
+var GROUPS=['Earnings reviews','Company deep dives','Themes'];
+var GRP={'ondas-q3-2026-earnings-review':0,'nebius-q3-2026-earnings-review':0,'earnings-q3-2026':0,'ondas-disconnect':1,'nebius-sizing-up':1};
+var CATS=['Growth Portfolio','Foundations','Top Ideas','Watchlist'];
+var cat='All',q='',A=[],N=[],open={};
+function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function d(s){return new Date(s+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}
+function ds(s){return new Date(s+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})}
+function tk(a){return a.ticker?[a.ticker]:(a.tickers||[])}
+function link(a){return '/hub/members/'+a.slug+'.html'}
+function dm(a){return !q||(a.title+' '+tk(a).join(' ')+' '+a.teaser).toLowerCase().indexOf(q)>=0}
+function nm(n){return !q||(n.name+' '+n.ticker+' '+(n.line||'')+' '+n.summary).toLowerCase().indexOf(q)>=0}
+function dds(n){var t=n.ticker.replace(/\.L$/,'');return A.filter(function(a){return tk(a).indexOf(t)>=0||a.suiteNote===n.slug})}
+function lead(a){return '<a class="card" href="'+link(a)+'"><div class="meta"><span class="tag">'+e(tk(a).join(' / '))+'</span><span>'+d(a.date)+'</span><span>'+a.readTime+' min read</span></div><h3>'+e(a.short||a.title)+'</h3><p>'+e(a.teaser)+'</p><span class="go">Read the deep dive</span></a>'}
+function row(a){return '<a class="row" href="'+link(a)+'"><span class="mk">'+e(tk(a)[0]||'')+'</span><span class="rt"><b>'+e(a.short||a.title)+'</b><span>'+e(a.teaser)+'</span></span><span class="rm">'+ds(a.date)+' &middot; '+a.readTime+' min</span></a>'}
+function nrow(n){var l=dds(n),x=l.length?'<span class="linked">'+l.length+' deep dive'+(l.length>1?'s':'')+'</span>':'';
+ return '<a class="row" href="'+e(n.href)+'"><span class="mk">'+e(n.mark||n.ticker.slice(0,2))+'</span><span class="rt"><b>'+e(n.name)+' <span class="fig" style="display:inline;color:var(--muted);font-weight:400;font-size:13px">'+e(n.ticker)+'</span></b><span>'+e(n.line||n.summary)+'</span></span>'+x+'</a>'}
+function render(){
+ var da=A.filter(dm).sort(function(a,b){return b.date<a.date?-1:1}), top=da[0], h='';
+ var showD=cat==='All'||cat==='Deep dives', showN=cat!=='Deep dives';
+ if(showD&&top&&!q){h+='<section aria-labelledby="nm"><a class="feat" href="'+link(top)+'"><div><p class="eyebrow" id="nm">New this month</p><h2>'+e(top.title)+'</h2><p>'+e(top.teaser)+'</p><div class="meta"><span class="tag">'+e(tk(top).join(' / '))+'</span><span>'+d(top.date)+'</span><span>'+top.readTime+' min read</span></div><span class="btn">Read it</span></div><div class="feat-fig"><div class="fstat"><b>$167.5M</b><span>Q3 revenue</span></div><div class="fstat"><b>34.8%</b><span>Gross margin</span></div></div></a></section>'}
+ if(showD){var rest=da.filter(function(a){return q||a!==top});
+  h+='<section class="sec" aria-labelledby="dd"><div class="sec-h"><h2 id="dd">Deep dives</h2><p>'+A.length+' so far, newest first</p></div>';
+  GROUPS.forEach(function(g,i){var l=rest.filter(function(a){return GRP[a.slug]===i});
+   if(!l.length&&q)return;
+   h+='<div class="sub"><h3>'+g+'</h3><span>'+(l.length||'Coming soon')+'</span></div>';
+   if(!l.length){h+='<div class="row soon"><span class="rt"><b>Coming soon</b><span>Our first theme deep dive is on the way.</span></span></div>';return}
+   h+='<div class="grp">'+lead(l[0])+(l.length>1?'<div class="rows">'+l.slice(1).map(row).join('')+'</div>':'')+'</div>'});
+  h+='</section>'}
+ if(showN){h+='<section class="sec" aria-labelledby="cn"><div class="sec-h"><h2 id="cn">Company notes</h2><p>'+N.length+' companies we follow</p></div>';
+  CATS.forEach(function(c){if(cat!=='All'&&cat!==c&&cat!=='Notes')return;var l=N.filter(function(n){return n.category===c&&nm(n)});if(!l.length)return;
+   var lim=cat==='All'&&!q&&!open[c]?6:99,sh=l.slice(0,lim);
+   h+='<div class="sub"><h3>'+c+'</h3><span>'+l.length+'</span></div><div class="cols">'+sh.map(nrow).join('')+'</div>'+(l.length>lim?'<button class="more" type="button" data-more="'+c+'">Show all '+l.length+'</button>':'')});
+  h+='</section>'}
+ document.getElementById('out').innerHTML=h}
+function chips(){document.getElementById('chips').innerHTML=['All','Deep dives'].concat(CATS).map(function(c){return '<button class="chip" type="button" data-c="'+c+'" aria-pressed="'+(c===cat)+'">'+c+'</button>'}).join('')}
+document.addEventListener('click',function(ev){var c=ev.target.closest('[data-c]'),m=ev.target.closest('[data-more]');if(c){cat=c.dataset.c;chips();render()}if(m){open[m.dataset.more]=1;render()}});
+document.getElementById('q').addEventListener('input',function(){q=this.value.trim().toLowerCase();render()});
+var p=new URLSearchParams(location.search).get('cat');if(p&&(p==='Deep dives'||CATS.indexOf(p)>=0))cat=p;
+Promise.all([fetch('/hub/members-articles.json').then(function(r){return r.json()}),fetch('/hub/suite/notes/manifest.json').then(function(r){return r.json()})]).then(function(r){A=r[0];N=r[1];chips();render()});
+})();
+</script></body></html>

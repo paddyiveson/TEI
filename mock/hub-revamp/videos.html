@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<script src="/hub/js/tei-theme.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@300;400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/hub/css/hub-tokens.css"><link rel="stylesheet" href="/mock/hub-revamp/revamp.css">
+<title>Videos -- Hub revamp mock</title></head><body>
+<div data-hub-header data-current="videos"></div><script src="/hub/js/hub-header.js"></script>
+<main class="page" id="main">
+<header class="hero"><div><p class="eyebrow">Videos</p><h1>Watch it explained, at your own pace</h1><p class="dek">Short explainers, monthly webinars and deep dives, newest first.</p></div></header>
+<div class="find"><label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span style="position:absolute;left:-9999px">Search videos</span><input type="search" placeholder="Search titles and topics"></label>
+<div class="chips" style="display:flex;gap:8px;flex-wrap:wrap" id="topics"></div></div>
+
+<section aria-labelledby="ft"><a class="feat" href="#"><div><p class="eyebrow" id="ft">Latest webinar</p><h2>Monthly market commentary</h2><p>A recorded webinar each month: rates, UK equities and what moved the growth names.</p><div class="meta"><span class="tag">Webinar</span><span>Stages 3 to 5</span><span>42 min</span></div><span class="btn">Watch</span></div>
+<div class="thumb" style="background:rgba(255,255,255,.07);color:#E8D6A8" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7l8 5-8 5z"/></svg></div></a></section>
+
+<section class="sec" aria-labelledby="sh"><div class="sec-h"><h2 id="sh">Shorts</h2><p>Under a minute</p></div><div class="g3"><a class="card" href="#"><div class="thumb"><svg viewBox="0 0 24 24"><path d="M9 7l8 5-8 5z"/></svg></div><h3>One idea in sixty seconds</h3></a><a class="card" href="#"><div class="thumb"><svg viewBox="0 0 24 24"><path d="M9 7l8 5-8 5z"/></svg></div><h3>What a stage means</h3></a></div></section>
+
+<section class="sec" aria-labelledby="av"><div class="sec-h"><h2 id="av">All videos</h2><p id="n"></p></div><div class="g3" id="grid"></div></section>
+<div id="close"></div></main>
+<script src="/mock/hub-revamp/close.js"></script>
+<script>
+(function(){
+var V=[['How the five stages work','Foundations','Explainer','Five stages, how they fit together, and where most people start.'],['Your safety net','Foundations','Explainer','How much to keep in cash before you invest, and where to hold it.'],['Staying invested','Mindset','Explainer','Why time in the market matters more than timing it.'],['Why volatility is normal','Investing','Explainer','What market swings actually look like, and how to sit through them.'],['Pension tax relief, explained','Pensions','Explainer','Basic, higher and additional rate relief in plain English.'],['Inside the Growth Portfolio','Investing','Deep dive','How the growth portfolio is built, position by position.']];
+var T=['All','Foundations','Mindset','Investing','Pensions'],t='All';
+function e(s){return String(s).replace(/&/g,'&amp;')}
+function r(){document.getElementById('topics').innerHTML=T.map(function(x){return '<button class="chip" type="button" data-t="'+x+'" aria-pressed="'+(x===t)+'">'+x+'</button>'}).join('');
+var l=V.filter(function(v){return t==='All'||v[1]===t});document.getElementById('n').textContent=l.length+' videos';
+document.getElementById('grid').innerHTML=l.map(function(v){return '<a class="card" href="#"><div class="thumb"><svg viewBox="0 0 24 24"><path d="M9 7l8 5-8 5z"/></svg></div><div class="meta"><span class="tag">'+v[2]+'</span><span>'+v[1]+'</span></div><h3>'+e(v[0])+'</h3><p>'+e(v[3])+'</p></a>'}).join('')}
+document.addEventListener('click',function(ev){var b=ev.target.closest('[data-t]');if(b){t=b.dataset.t;r()}});r();})();
+</script></body></html>

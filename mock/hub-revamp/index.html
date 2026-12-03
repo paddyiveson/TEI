@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hub revamp mock-ups</title>
+<style>body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#EEEAE1;color:#13213A}header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:12px 16px;background:#fff;border-bottom:1px solid #D9D3C4;position:sticky;top:0;z-index:5}
+.g{display:flex;gap:6px}button{font:inherit;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #D9D3C4;background:#fff;color:#4E5B70;cursor:pointer}button[aria-pressed=true]{background:#0F1E36;color:#E8D6A8;border-color:#0F1E36}
+#w{padding:16px;display:flex;justify-content:center}#f{border:1px solid #D9D3C4;border-radius:12px;background:#fff;transform-origin:top left}</style></head><body>
+<header><b>Hub revamp</b><div class="g" id="p"></div><div class="g" id="d"></div><div class="g" id="t"></div></header><div id="w"><iframe id="f" title="Mock-up"></iframe></div>
+<script>
+var P=[['Hub home','home.html'],['Research','research.html'],['Videos','videos.html']],D=[['Desktop',1440],['Phone',390]],T=['Light','Dark'],s={p:0,d:0,t:0};
+function b(id,a,k,f){document.getElementById(id).innerHTML=a.map(function(x,i){return '<button type="button" aria-pressed="'+(s[k]===i)+'" data-k="'+k+'" data-i="'+i+'">'+(f?x:x[0])+'</button>'}).join('')}
+function r(){b('p',P,'p');b('d',D,'d');b('t',T,'t',1);var f=document.getElementById('f'),w=D[s.d][1],av=window.innerWidth-34,z=Math.min(1,av/w);
+f.style.width=w+'px';f.style.height=((window.innerHeight-90)/z)+'px';f.style.transform='scale('+z+')';f.style.marginRight=(-(w*(1-z)))+'px';f.style.marginBottom=0;
+if(f.dataset.src!==P[s.p][1]){f.dataset.src=P[s.p][1];f.src=P[s.p][1];f.onload=th}else th()}
+function th(){try{var h=document.getElementById('f').contentDocument.documentElement;h.setAttribute('data-theme',s.t?'dark':'light')}catch(e){}}
+document.addEventListener('click',function(e){var x=e.target.closest('[data-k]');if(x){s[x.dataset.k]=+x.dataset.i;r()}});window.onresize=r;r();
+</script></body></html>
