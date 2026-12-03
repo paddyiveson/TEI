@@ -746,9 +746,9 @@ window.TEI = window.TEI || {};
     const names = stepsFor(c).map(x=> x[1]);
     return '<div class="ci-intro-screen"><p class="ci-greet">' + (coach ? 'Check-in with ' + esc(fn || 'your client') : fn ? 'Welcome back, ' + esc(fn) : esc(monthTitle(cur()))) + '</p>' +
       '<h2 class="ci-h">' + esc(monthName(cur())) + ' check-in</h2>' +
-      '<p class="ci-say">' + (coach ? 'A short guided look at ' + esc(fn || 'the client') + "'s month, with notes at the end." : 'A few short sections, about five minutes. It keeps your numbers, and your plan, up to date.') + '</p>' +
+      '<p class="ci-say">' + (coach ? '<span class="ci-d">A short guided look at ' + esc(fn || 'the client') + "'s month, with notes at the end.</span><span class=\"ci-p\">A short, guided look at " + esc(fn || 'their') + (fn ? "'s" : '') + ' month.</span>' : '<span class="ci-d">A few short sections, about five minutes. It keeps your numbers, and your plan, up to date.</span><span class="ci-p">About five minutes.</span>') + '</p>' +
       '<ol class="ci-path" aria-label="What is in the check-in">' + names.map(n=> '<li><i aria-hidden="true"></i><span>' + esc(n) + '</span></li>').join('') + '</ol>' +
-      '<p class="ci-hand"><b>Have to hand</b> Your provider apps or statements, and your pay and spending for the month.</p>' +
+      '<p class="ci-hand"><b>Have to hand</b> <span class="ci-d">Your provider apps or statements, and your pay and spending for the month.</span><span class="ci-p">Your provider apps and pay figures.</span></p>' +
       (ns && ns.text ? '<blockquote class="ci-lastq"><small>' + (coach ? 'Last time' : 'Your next step') + (ns.agreedAt ? ', agreed ' + esc(longDay(ns.agreedAt)) : '') + '</small><span>' + esc(ns.text) + '</span></blockquote>' : '') +
       '<p class="ci-legal">' + esc(NOT_ADVICE) + '</p></div>';
   }
