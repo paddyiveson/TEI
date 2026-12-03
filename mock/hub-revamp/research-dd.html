@@ -18,7 +18,7 @@
 <script src="/mock/hub-revamp/research.js"></script>
 <script>
 (function(){
-var CH='<svg class="gt-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',q="",PH=matchMedia("(max-width:860px)").matches,P=new URLSearchParams(location.search),MM=P.get("m")||"b",A=[],NT=[];
+var CH='<svg class="gt-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',q="",PH=matchMedia("(max-width:860px)").matches,P=new URLSearchParams(location.search),MM=P.get("m")||"c",A=[],NT=[];
 var KIND={"Earnings review":"Earnings review","Companies":"Company deep dive"};
 /* Draft per-article fields the build adds to members-articles.json: follows (explicit thread link), readIf, points. DRAFT copy for review. */
 var D={
@@ -40,19 +40,22 @@ function earlier(th,i){if(!th.earlier.length)return '';var p=th.earlier[0];
  return '<button type="button" class="dd-ebtn" aria-expanded="false" aria-controls="e'+i+'"><span>Earlier: <b>'+e(KIND[p.category]||p.category)+'</b> &middot; '+R.dt(p.date)+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="dd-prev" id="e'+i+'" hidden><a class="dd-pthumb" href="'+R.link(p)+'" tabindex="-1" aria-hidden="true">'+cover(p,true)+'</a><span class="dd-ptx">'+meta(p)+readIf(p)+'<a class="gt-cta" href="'+R.link(p)+'">Read<span class="dd-sr"> '+e(p.title)+'</span>'+CH+'</a></span></div>'}
 function link(a){return '<h3 class="dd-sr"><a href="'+R.link(a)+'">'+e(a.title)+'</a></h3>'}
 function card(th,i,m){var a=th.head,lead=m==="lead",cls=lead?'is-feat g-feature is-lift hero-c ':'soft-c ';
- return '<div class="gt-card '+cls+'is-tool dd-card gt-up" style="--ac:'+(D[a.slug].ac||'#E8D6A8')+'"><a class="gt-art is-tool dd-cv" href="'+R.link(a)+'" tabindex="-1" aria-hidden="true">'+cover(a,false)+'</a><span class="gt-body">'+meta(a)+link(a)+pts(a)+readIf(a)+'<span class="gt-foot"><a class="gt-cta" href="'+R.link(a)+'">Read<span class="dd-sr"> '+e(a.title)+'</span>'+CH+'</a><span class="gt-time dd-why">'+e(th.s.why)+'</span></span>'+earlier(th,i)+'</span></div>'}
-function rowM(th,i){var a=th.head;return '<div class="dd-row" style="--ac:'+(D[a.slug].ac||'#E8D6A8')+'"><a class="dd-rthumb" href="'+R.link(a)+'" tabindex="-1" aria-hidden="true">'+cover(a,true)+'</a><div class="dd-rtx">'+meta(a)+link(a)+readIf(a)+'<span class="dd-why">'+e(th.s.why)+'</span><a class="dd-rlink" href="'+R.link(a)+'">Read<span class="dd-sr"> '+e(a.title)+'</span></a>'+earlier(th,i)+'</div></div>'}
+ return '<div class="gt-card '+cls+'is-tool dd-card gt-up"><a class="gt-art is-tool dd-cv" href="'+R.link(a)+'" tabindex="-1" aria-hidden="true">'+cover(a,false)+'</a><span class="gt-body">'+meta(a)+link(a)+pts(a)+readIf(a)+earlier(th,i)+'</span></div>'}
+function rowM(th,i){var a=th.head;return '<div class="dd-row"><a class="dd-rthumb" href="'+R.link(a)+'" tabindex="-1" aria-hidden="true">'+cover(a,true)+'</a><div class="dd-rtx">'+meta(a)+link(a)+readIf(a)+'<span class="dd-why">'+e(th.s.why)+'</span><a class="dd-rlink" href="'+R.link(a)+'">Read<span class="dd-sr"> '+e(a.title)+'</span></a>'+earlier(th,i)+'</div></div>'}
+function rowC(th,i){var a=th.head;return '<div class="dd-rc dd-card soft-c"><span class="gt-body">'+meta(a)+link(a)+'<span class="dd-sum dd-clamp">'+D[a.slug].sum+'</span>'+earlier(th,i)+'</span></div>'}
 function render(){var o=document.getElementById("out"),T=threads();
  if(q)T=T.filter(function(th){var a=th.head;return (a.title+" "+R.tk(a).join(" ")).toLowerCase().indexOf(q)>=0||th.earlier.some(function(p){return p.title.toLowerCase().indexOf(q)>=0})});
  document.getElementById("cnt").textContent=A.length+" deep dives, "+T.length+" thread"+(T.length===1?"":"s");
  if(!T.length){o.innerHTML='<p class="g6-n">Nothing matches that search.</p>';return}
  var h="";
- if(!PH||MM==="a"){h+='<div class="n2-g"><div style="grid-column:1/-1">'+card(T[0],0,"lead")+'</div>'+T.slice(1).map(function(th,i){return '<div class="'+(PH?'':'w6')+'">'+card(th,i+1,PH?"compact":"mid")+'</div>'}).join("")+'</div>'}
+ if(PH&&MM==="c"){h+='<div class="n2-g"><div style="grid-column:1/-1">'+card(T[0],0,"lead")+'</div></div><div class="dd-rcs">'+T.slice(1).map(function(th,i){return rowC(th,i+1)}).join("")+'</div>'}
+ else if(PH&&MM==="d"){h+='<div class="n2-g"><div style="grid-column:1/-1">'+card(T[0],0,"lead")+'</div></div><div class="g6-sub" style="margin:26px 0 12px">More deep dives</div><div class="dd-car" tabindex="0" aria-label="More deep dives">'+T.slice(1).map(function(th,i){return '<div class="dd-slide">'+card(th,i+1,"compact")+'</div>'}).join("")+'</div>'}
+ else if(!PH||MM==="a"){h+='<div class="n2-g"><div style="grid-column:1/-1">'+card(T[0],0,"lead")+'</div>'+T.slice(1).map(function(th,i){return '<div class="'+(PH?'':'w6')+'">'+card(th,i+1,PH?"compact":"mid")+'</div>'}).join("")+'</div>'}
  else{h+='<div class="n2-g"><div style="grid-column:1/-1">'+card(T[0],0,"lead")+'</div></div><div class="dd-rows">'+T.slice(1).map(function(th,i){return rowM(th,i+1)}).join("")+'</div>'}
  var solo=T.filter(function(th){return R.tk(th.head).length>1});
  o.innerHTML=h;
  solo.forEach(function(th){var a=th.head,l=nlinks(a);if(l.length){var n=document.createElement("p");n.className="dd-nlinks";n.innerHTML="Company notes for the companies in &ldquo;"+e(a.short||a.title)+"&rdquo;: "+l.join(", ");o.appendChild(n)}})}
-document.addEventListener("click",function(ev){var b=ev.target.closest(".dd-ebtn");if(!b)return;var p=document.getElementById(b.getAttribute("aria-controls")),o=b.getAttribute("aria-expanded")==="true";b.setAttribute("aria-expanded",!o);p.hidden=o});
+document.addEventListener("click",function(ev){var c=ev.target.closest(".dd-card");if(c&&!ev.target.closest(".dd-ebtn,.dd-prev,a")){var l=c.querySelector("h3 a");if(l)location.href=l.href;return}var b=ev.target.closest(".dd-ebtn");if(!b)return;var p=document.getElementById(b.getAttribute("aria-controls")),o=b.getAttribute("aria-expanded")==="true";b.setAttribute("aria-expanded",!o);p.hidden=o});
 R.load().then(function(d){A=d.A;NT=d.N;render()});
 var s=document.getElementById("s5"),b=s.querySelector(".s5-btn"),i=document.getElementById("q");
 i.addEventListener("input",function(){q=this.value.trim().toLowerCase();render()});
