@@ -355,8 +355,10 @@ var askEl=$('ask');if(askEl)askEl.hidden=false;
 /* ---------- visitor or member ---------- */
 var member=false,heroScene=null,echo=null;
 function setWho(m){
-  member=!!m;window.TEI_MEMBER=member;body.classList.toggle('member',member);
+  var was=member;member=!!m;window.TEI_MEMBER=member;body.classList.toggle('member',member);
   msBuild();startEcho();
+  /* A member's hero has extra rows (Welcome back, the two buttons): once they show, the dotted word has to be measured again or it stays where the visitor layout put it. */
+  if(was!==member&&heroScene)layoutAll();
 }
 
 /* ---------- hero ---------- */
