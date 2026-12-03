@@ -79,3 +79,8 @@ The full PNG and WebP set for Drive lands in
 - Switch `live` in `assets/home-teases.json` to the new tease and back: only
   the tease changes.
 - Screenshots of each new tease and card in the PR.
+
+
+## Cover and commentary rule
+
+See `COVER-RULE.md` for the cover, phone thumbnail and card-copy rule used with the Hub Deep dives page. It is advisory (v1) until refined after the first piece made with it.
