@@ -10,7 +10,7 @@
 <main class="hb gt n5" data-gt-mode="hub" id="main">
 <header class="hero5"><h1>Detailed research on what we own, <span>and why.</span></h1></header>
 <div class="bar5"><nav class="tabs5" aria-label="Research"><a href="research.html">Overview</a><a href="research-dd.html">Deep dives</a><a href="research-notes-landing.html" aria-current="page">Company notes</a></nav>
-<label class="search s5"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span style="position:absolute;left:-9999px">Search company notes</span><input type="search" placeholder="Search by name or ticker"></label></div>
+<label class="search s5" id="s5"><button type="button" class="s5-btn" aria-label="Search company notes" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span style="position:absolute;left:-9999px">Search company notes</span><input type="search" placeholder="Search by name or ticker"></label></div>
 <div class="n2-g" style="margin-top:0" id="out"></div>
 <p class="q5">Questions about a company? <a href="#">Message your coach</a></p>
 <p class="fine">The Everyday Investor provides education, not personal financial advice. TEI is an independent business.</p></main>
@@ -24,4 +24,7 @@ function card(k,feat,N){var I=INFO[k],n=N.filter(function(x){return x.category==
  return '<div class="gt-card '+(feat?'is-feat g-feature is-lift hero-c ':'soft-c ')+I.k+' gt-up lift press"><span class="gt-art '+I.k+'" aria-hidden="true"><span class="gt-ring r1"></span><span class="gt-ring r2 t-s32"></span>'+(feat?'':tag)+NA[k]+'</span><span class="gt-body">'+(feat?tag:'')+'<h3 class="gt-h"><a class="gt-a" href="research-notes.html?c='+encodeURIComponent(k)+'">'+k+'</a></h3><span class="gt-p">'+R.BLURB[k]+'</span><span class="gt-use"><span class="gt-use-p"><b>Use this when</b> '+I.use+'</span></span><span class="gt-foot"><span class="gt-cta">'+(feat?'Open the group':'Open')+CH+'</span><span class="gt-time">'+n+' companies</span></span></span></div>'}
 R.load().then(function(d){var N=d.N;document.getElementById("out").innerHTML='<div style="grid-column:1/-1">'+card(C[0],true,N)+'</div>'+C.slice(1).map(function(k){return '<div class="w4">'+card(k,false,N)+'</div>'}).join("")});
 })();
+var s=document.getElementById("s5"),b=s.querySelector(".s5-btn"),i=s.querySelector("input");
+b.addEventListener("click",function(){if(matchMedia("(max-width:860px)").matches){var o=s.classList.toggle("open");b.setAttribute("aria-expanded",o);if(o)i.focus()}});
+i.addEventListener("blur",function(){if(!i.value)s.classList.remove("open"),b.setAttribute("aria-expanded","false")});
 </script></body></html>
