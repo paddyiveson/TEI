@@ -33,11 +33,13 @@ Each piece carries a company theme so it feels like that company. The theme is b
 - Keep all content inside the middle 90% of the width and the middle 80% of the height.
 - Do not repeat the card commentary in the cover, and do not put sentences on it.
 
-### Square 1080 x 1080 (phone rows)
-- Headline and subtitle only. No figures (they cannot be read at row size).
-- Headline at least 130px, at most 4 lines.
+### Square 1080 x 1080 (phone rows): quieter by design
+The thumbnail has about a fifth of the room of the wide cover, so it carries less, not the same thing smaller.
+- One headline and nothing else. No kicker, no ticker row, no subtitle, no figures, no dots, no rules or timeline.
+- Headline at least 130px, at most 4 lines, one highlight word in the accent colour at most.
+- Plain theme background: a flat dark tint with one soft glow at most. No grids, textures or second gradient.
 - Content left aligned, inside the inner 80%, vertically centred. Phone rows crop the right and top and bottom edges slightly.
-- Passes the thumbnail test: shrink to 160px wide, the headline must still read.
+- Passes the thumbnail test: shrink to 160px wide, the headline must still read and the image must look calm beside the other rows.
 
 ### Phone sizes this has to survive
 - Lead card: wide cover shown about 340px wide (x0.21).
@@ -62,7 +64,7 @@ A check script runs on the cover files and the JSON (to build in the refresh PR)
 - Sizes are exactly 1600x900 and 1080x1080.
 - Background lightness at most 14%, accent contrast at least 4.5:1.
 - Bottom 8% of the wide cover is empty of text.
-- Square cover has no figures zone.
+- Square cover has no figures, kicker, subtitle or second gradient (headline only).
 - Word counts and banned characters (em dash, curly quote, contractions) pass.
 - Hook is a question and shares no 4+ letter word with the headline.
 
