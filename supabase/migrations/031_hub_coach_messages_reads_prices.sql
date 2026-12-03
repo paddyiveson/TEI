@@ -1,4 +1,4 @@
--- 029: Client Hub revamp tables (new "hub" schema).
+-- 031: Client Hub revamp tables (new "hub" schema).
 -- NOT YET APPLIED. Written as a file for review; apply it from the SQL editor.
 --
 -- After applying: Supabase dashboard > Project Settings > Data API > "Exposed

@@ -1,6 +1,6 @@
 // Supabase Edge Function: delayed share prices for the Client Hub company notes.
 //
-// Writes hub.note_prices (supabase/migrations/029_hub_coach_messages_reads_prices.sql).
+// Writes hub.note_prices (supabase/migrations/031_hub_coach_messages_reads_prices.sql).
 // Separate from refresh-us-prices on purpose: that job reprices Wealth OS
 // holdings and is left alone. Both share the Twelve Data free tier (8 credits a
 // minute), so this one runs in slots that do not overlap the Wealth OS slots
