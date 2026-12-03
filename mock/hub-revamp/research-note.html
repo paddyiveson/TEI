@@ -1,15 +1,14 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <script src="/hub/js/tei-theme.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@300;400;500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/hub/css/hub-tokens.css"><link rel="stylesheet" href="/mock/hub-revamp/revamp.css"><title>Company note -- Hub revamp mock</title></head><body>
+<link rel="stylesheet" href="/hub/css/hub-tokens.css"><link rel="stylesheet" href="/mock/hub-revamp/revamp.css">
+<title>Company note -- Hub revamp mock</title></head><body>
 <div data-hub-header data-current="research"></div><script src="/hub/js/hub-header.js"></script>
-<main class="page" id="main"><div id="out"></div><div id="close"></div></main>
+<main class="page" id="main"><div id="out" style="margin-top:12px"></div><div id="close"></div></main>
 <script src="/mock/hub-revamp/research.js"></script><script src="/mock/hub-revamp/close.js"></script>
 <script>
 R.load().then(function(d){var e=R.e,s=new URLSearchParams(location.search).get("n")||"onds",n=d.N.filter(function(x){return x.slug===s})[0]||d.N[0],l=R.dds(n).sort(function(a,b){return b.date<a.date?-1:1});
-var h="<a class=\"crumb\" href=\"research-notes.html?c="+encodeURIComponent(n.category)+"\" style=\"margin-top:12px\">&larr; "+e(n.category)+"</a><div class=\"nb\"><div style=\"display:flex;gap:16px;align-items:center\"><span class=\"mk\">"+e(n.mark)+"</span><div><h2>"+e(n.name)+"</h2><p class=\"meta\" style=\"margin-top:2px\"><span class=\"tag\">"+e(n.ticker)+"</span><span>"+e(n.summary)+"</span><span>Updated "+e(n.updated||"")+"</span></p></div></div></div>";
-h+="<p style=\"margin-top:20px;max-width:640px;font-weight:300\">"+e(n.line||"")+"</p>";
-if(n.figures)h+="<div class=\"figs\" style=\"margin-top:20px\">"+n.figures.map(function(f){return "<div><b>"+e(f.value)+"</b><span>"+e(f.label)+"</span></div>"}).join("")+"</div>";
-if(l.length){h+="<section class=\"sec\" aria-labelledby=\"dd\"><div class=\"sec-h\"><h2 id=\"dd\">Deep dives on "+e(n.name.split(" ")[0])+"</h2><p>"+l.length+"</p></div><div class=\"grp\">"+R.lead(l[0])+(l.length>1?"<div class=\"rows\">"+l.slice(1).map(function(a){return R.row(a)}).join("")+"</div>":"")+"</div></section>"}
-h+="<section class=\"sec\"><div class=\"skel\">The note itself continues here, unchanged: overview, bull and bear case, what would change the picture.</div></section>";
-document.getElementById("out").innerHTML=h});</script></body></html>
+var h='<a class="crumb" href="research-notes.html?c='+encodeURIComponent(n.category)+'">&larr; '+e(n.category)+'</a><div class="band" style="--bc:'+R.bcol(n)+'" data-tk="'+e(R.base(n.ticker))+'"><div><p class="meta"><span class="tag">'+e(n.ticker)+'</span><span>'+e(n.summary)+'</span><span>Updated '+e(n.updated||"")+'</span></p><h2 style="margin-top:12px">'+e(n.name)+'</h2><p style="margin-top:8px;max-width:600px;font-weight:300;color:rgba(247,244,237,.85)">'+e(n.line||"")+'</p></div>'+(n.figures?'<div class="lf">'+n.figures.map(function(f){return '<div><b>'+e(f.value)+'</b><span>'+e(f.label)+'</span></div>'}).join("")+'</div>':"")+'</div>';
+if(l.length){h+='<section class="sec" aria-labelledby="dd"><div class="gh"><h2 id="dd">Deep dives on '+e(n.name.split(" ")[0])+'</h2><p>'+l.length+' so far</p></div><div class="cgrid '+(l.length===2?"two":"")+'">'+(l.length===2?l.map(function(a){return R.card(a)}).join(""):R.card(l[0])+'<div class="stack">'+l.slice(1,3).map(function(a){return R.card(a,{sm:1})}).join("")+'</div>')+'</div></section>'}
+h+='<section class="sec"><div class="skel">The note itself continues here, unchanged: overview, bull and bear case, what would change the picture.</div></section>';
+document.getElementById("out").innerHTML=h;R.reveal()});</script></body></html>

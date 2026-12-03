@@ -1,30 +1,34 @@
-/* Research mock helpers: data, tabs, relevance score. Real build: same rule in suite.js. */
+/* Research mock v3 helpers. Real build: same rules in suite.js. */
 window.R = (function () {
-  var HOLD = ['ONDS', 'ASTS'];           // demo member's holdings (Wealth OS, own data only)
+  var HOLD = ['ONDS', 'ASTS'], READ = ['nebius-sizing-up'];
   var GRP = { 'ondas-q3-2026-earnings-review': 'Earnings reviews', 'nebius-q3-2026-earnings-review': 'Earnings reviews', 'earnings-q3-2026': 'Earnings reviews', 'ondas-disconnect': 'Company deep dives', 'nebius-sizing-up': 'Company deep dives' };
-  var READ = ['nebius-sizing-up'];       // demo: already opened
-  var GROW = null, A = [], N = [];
+  var BLURB = { 'Growth Portfolio': 'Long-term holdings at the forefront of technology, each carefully selected by the team.', 'Foundations': 'The base of the portfolio, adding income and geographic diversification.', 'Top Ideas': 'Developing ideas, not yet held, that the team is following closely.', 'Watchlist': 'Companies we are watching, before they become an idea.' };
+  var GC = { 'Growth Portfolio': '#14376E', 'Foundations': '#1F3A4D', 'Top Ideas': '#2B2F5C', 'Watchlist': '#2A3446' };
+  var A = [], N = [];
   function e(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function tk(a) { return a.ticker ? [a.ticker] : (a.tickers || []); }
   function base(t) { return t.replace(/\.L$/, ''); }
   function dt(s) { return new Date(s + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); }
-  function ds(s) { return new Date(s + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }
   function link(a) { return '/hub/members/' + a.slug + '.html'; }
+  function lum(h) { var n = parseInt(h.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return .2126 * r + .7152 * g + .0722 * b; }
+  function bcol(n) { var a = n.colour, b = n.brand, c = lum(a) < lum(b) ? a : b; return lum(c) > 120 ? b : c; } // darker of the two, never a bright surface
+  function cover(a, k) { var s = a.images && (k === 'sq' ? a.images.square : a.images.card), ph = '<span class="ph">' + e(tk(a)[0] || '') + '</span>'; return '<span class="cv">' + ph + (s ? '<img src="' + s + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '</span>'; }
   function score(a) {
     var t = tk(a), held = t.filter(function (x) { return HOLD.indexOf(x) >= 0; })[0];
     var gp = t.filter(function (x) { return N.some(function (n) { return base(n.ticker) === x && n.category === 'Growth Portfolio'; }); })[0];
-    var age = (Date.parse('2026-12-03') - Date.parse(a.date)) / 864e5, fresh = Math.pow(0.5, age / 42);
-    var s = (held ? 3 : 0) + (gp ? 2 : 0) + (READ.indexOf(a.slug) < 0 ? 1 : 0) + fresh * 2 + (a.priority || 0);
-    return { s: s, why: held ? 'You hold ' + held : gp ? 'In the Growth Portfolio' : READ.indexOf(a.slug) < 0 ? 'Not read yet' : 'New' };
+    var age = (Date.parse('2026-12-03') - Date.parse(a.date)) / 864e5;
+    return { s: (held ? 3 : 0) + (gp ? 2 : 0) + (READ.indexOf(a.slug) < 0 ? 1 : 0) + Math.pow(.5, age / 42) * 2 + (a.priority || 0), why: held ? 'You hold ' + held : gp ? 'In the Growth Portfolio' : READ.indexOf(a.slug) < 0 ? 'Not read yet' : 'New' };
   }
-  function tabs(cur) {
-    var T = [['Overview', 'research.html'], ['Deep dives', 'research-dd.html'], ['Company notes', 'research-notes.html']];
-    return '<nav class="tabs" aria-label="Research">' + T.map(function (x) { return '<a href="/mock/hub-revamp/' + x[1] + '"' + (x[0] === cur ? ' aria-current="page"' : '') + '>' + x[0] + '</a>'; }).join('') + '</nav>';
-  }
-  function lead(a, why) { return '<a class="card" href="' + link(a) + '"><div class="meta"><span class="tag">' + e(tk(a).join(' / ')) + '</span><span>' + dt(a.date) + '</span><span>' + a.readTime + ' min read</span></div><h3>' + e(a.short || a.title) + '</h3><p>' + e(a.teaser) + '</p>' + (why ? '<span class="why">' + e(why) + '</span>' : '<span class="go">Read the deep dive</span>') + '</a>'; }
-  function row(a, why) { return '<a class="row" href="' + link(a) + '"><span class="mk">' + e(tk(a)[0] || '') + '</span><span class="rt"><b>' + e(a.short || a.title) + '</b><span>' + e(a.teaser) + '</span></span>' + (why ? '<span class="why">' + e(why) + '</span>' : '<span class="rm">' + ds(a.date) + ' &middot; ' + a.readTime + ' min</span>') + '</a>'; }
+  function tabs(cur) { var T = [['Overview', 'research.html'], ['Deep dives', 'research-dd.html'], ['Company notes', 'research-notes.html']]; return '<nav class="tabs" aria-label="Research">' + T.map(function (x) { return '<a href="/mock/hub-revamp/' + x[1] + '"' + (x[0] === cur ? ' aria-current="page"' : '') + '>' + x[0] + '</a>'; }).join('') + '</nav>'; }
+  function meta(a, why) { return '<div class="meta"><span class="tag">' + e(tk(a).join(' / ')) + '</span><span>' + dt(a.date) + '</span><span>' + a.readTime + ' min read</span>' + (why ? '<span class="why">' + e(why) + '</span>' : '') + '</div>'; }
+  function card(a, o) { o = o || {}; return '<a class="ccard rv' + (o.sm ? ' sm' : '') + '" href="' + link(a) + '">' + cover(a, o.sm ? 'sq' : '') + '<span class="tx">' + meta(a, o.why) + '<h3>' + e(a.short || a.title) + '</h3>' + (o.sm && !o.t ? '' : '') + '<p>' + e(a.teaser) + '</p></span></a>'; }
   function dds(n) { var t = base(n.ticker); return A.filter(function (a) { return tk(a).indexOf(t) >= 0 || a.suiteNote === n.slug; }); }
-  function nrow(n) { var l = dds(n); return '<a class="row" href="/mock/hub-revamp/research-note.html?n=' + e(n.slug) + '"><span class="mk">' + e(n.mark || n.ticker.slice(0, 2)) + '</span><span class="rt"><b>' + e(n.name) + ' <span class="fig" style="display:inline;color:var(--muted);font-weight:400;font-size:13px">' + e(n.ticker) + '</span></b><span>' + e(n.line || n.summary) + '</span></span>' + (l.length ? '<span class="linked">' + l.length + ' deep dive' + (l.length > 1 ? 's' : '') + '</span>' : '') + '</a>'; }
+  function bcard(n, o) { o = o || {}; var l = dds(n), f = n.figures || [];
+    return '<a class="bc rv' + (o.lead ? ' lead' : '') + '" style="--bc:' + bcol(n) + '" data-tk="' + e(base(n.ticker)) + '" href="/mock/hub-revamp/research-note.html?n=' + e(n.slug) + '"><span class="top"><span class="bm">' + e(n.ticker) + '</span>' + (l.length ? '<span class="dd">' + l.length + ' deep dive' + (l.length > 1 ? 's' : '') + '</span>' : '') + '</span><h3>' + e(n.name) + '</h3><span class="sc">' + e(n.summary) + '</span><p>' + e(n.line || '') + '</p>' +
+      (o.lead && f.length ? '<span class="lf">' + f.map(function (x) { return '<div><b>' + e(x.value) + '</b><span>' + e(x.label) + '</span></div>'; }).join('') + '</span>' : '') + '<span class="ft"><span>Read the note</span><span aria-hidden="true">&rarr;</span></span></a>'; }
+  function reveal() { var els = document.querySelectorAll('.rv'); if (!('IntersectionObserver' in window)) { els.forEach(function (x) { x.classList.add('in'); }); return; }
+    var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }); }, { threshold: .1 });
+    els.forEach(function (x, i) { x.style.setProperty('--d', (i % 4) * .07 + 's'); io.observe(x); }); setTimeout(function () { els.forEach(function (x) { x.classList.add('in'); }); }, 1500); }
   function load() { return Promise.all([fetch('/hub/members-articles.json').then(function (r) { return r.json(); }), fetch('/hub/suite/notes/manifest.json').then(function (r) { return r.json(); })]).then(function (r) { A = r[0]; N = r[1]; return { A: A, N: N }; }); }
-  return { e: e, tk: tk, dt: dt, ds: ds, link: link, score: score, tabs: tabs, lead: lead, row: row, nrow: nrow, dds: dds, load: load, GRP: GRP, base: base, HOLD: HOLD };
+  return { e: e, tk: tk, dt: dt, link: link, score: score, tabs: tabs, card: card, bcard: bcard, cover: cover, dds: dds, load: load, GRP: GRP, base: base, BLURB: BLURB, GC: GC, bcol: bcol, reveal: reveal, meta: meta };
 })();
