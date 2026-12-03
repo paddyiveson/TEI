@@ -247,6 +247,16 @@ window.TEI = window.TEI || {};
     if(monthStart > 1 && n.getDate() >= monthStart){ m++; if(m > 12){ m = 1; y++; } }
     return monthKeyOf(y, m);
   }
+  const ordinalDay = n=> n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({1: 'st', 2: 'nd', 3: 'rd'})[n % 10] || 'th');
+  /* "28 Oct to 27 Nov": the cycle behind a month (the current one by default). */
+  function cycleText(key){
+    const r = cycleRange(key || currentMonthKey()), f = d=> d.getDate() + ' ' + MONTH_ABBR[d.getMonth()];
+    return f(r.from) + ' to ' + f(r.to);
+  }
+  /* The <option>s for a "my month starts on day" picker. */
+  function monthStartOptions(sel){
+    return '<option value="1"' + (sel === 1 ? ' selected' : '') + '>1st (a calendar month)</option>' + Array.from({length: 27}, (_, k)=> '<option value="' + (k + 2) + '"' + (k + 2 === sel ? ' selected' : '') + '>' + ordinalDay(k + 2) + '</option>').join('');
+  }
   function shiftMonthKey(key, d){ const p = key.split('-').map(Number), t = p[0] * 12 + (p[1] - 1) + d; return monthKeyOf(Math.floor(t / 12), (t % 12) + 1); }
   /* First and last day (inclusive) of a month's cycle. */
   function cycleRange(key){
@@ -1913,7 +1923,7 @@ window.TEI = window.TEI || {};
 
   TEI.data = {
     defaultClient, mergeDefaults, getEmbeddedClient,
-    fmtGBP, uid, isRealId, monthLabel, currentMonthKey, monthsBetweenInclusive, setMonthStartDay, monthStartDay, shiftMonthKey, cycleRange,
+    fmtGBP, uid, isRealId, monthLabel, currentMonthKey, monthsBetweenInclusive, setMonthStartDay, monthStartDay, shiftMonthKey, cycleRange, cycleText, monthStartOptions, ordinalDay,
     MONTH_ABBR, acctLabel, goalTypeLabel, monthInputToDate,
     lookupTickerInfo, SECTOR_OPTIONS,
     DIVIDEND_FREQUENCY_OPTIONS, dividendPeriodsPerYear, dividendFrequencyLabel

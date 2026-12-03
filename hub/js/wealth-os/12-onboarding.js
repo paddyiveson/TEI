@@ -270,6 +270,23 @@ window.TEI = window.TEI || {};
   function fillCashflowBasics(){
     document.getElementById('obEfTarget').value = (client.cashflow.emergencyFund||{}).target||'';
   }
+  function fillMonthStart(){
+    const sel = document.getElementById('obMonthStart'); if(!sel) return;
+    sel.innerHTML = TEI.data.monthStartOptions(TEI.data.monthStartDay());
+    const n = document.getElementById('obMonthStartNote'); if(n) n.textContent = TEI.data.monthStartDay() > 1 ? 'Your month runs ' + TEI.data.cycleText() + '.' : '';
+  }
+  function wireMonthStart(){
+    const sel = document.getElementById('obMonthStart'); if(!sel) return;
+    sel.addEventListener('change', async ()=>{
+      const n = document.getElementById('obMonthStartNote'), day = Number(sel.value);
+      TEI.data.setMonthStartDay(day); client.monthStartDay = day;
+      n.textContent = 'Saving...';
+      try{
+        const r = TEI.data.isRealId(client.meta.clientId) ? await TEI.wealthOS.saveMonthStartDay(client.meta.clientId, day) : {day, saved: true};
+        n.textContent = (day > 1 ? 'Your month runs ' + TEI.data.cycleText() + '. ' : '') + (r.saved ? '' : 'Kept on this device for now.');
+      }catch(err){ console.error('Wealth OS: month start not saved', err); n.textContent = 'That did not save. Please try again.'; }
+    });
+  }
   function wireCashflowBasics(){
     document.getElementById('obEfTarget').addEventListener('input', e=>{ client.cashflow.emergencyFund.target = parseFloat(e.target.value)||0; TEI.calc.stampEdit(client.cashflow.emergencyFund,'client'); });
   }
@@ -922,7 +939,7 @@ window.TEI = window.TEI || {};
 
     wireYnToggles();
     wirePersonal();
-    wireCashflowBasics();
+    wireCashflowBasics(); wireMonthStart();
     wireWealth();
 
     document.getElementById('obAddIncomeBtn').addEventListener('click', addOrSaveIncome);
@@ -994,7 +1011,7 @@ window.TEI = window.TEI || {};
 
     fillPersonal();
     renderIncomeList(); renderExpenseList('fixed'); renderExpenseList('variable');
-    fillCashflowBasics();
+    fillCashflowBasics(); fillMonthStart();
     fillWealth();
     fillAccountsToggle(); renderObAccounts();
     refreshHoldingAccountSelect(); renderObHoldings();
@@ -1052,7 +1069,7 @@ window.TEI = window.TEI || {};
     clientId = client.meta.clientId || 'preview-client';
     fillPersonal();
     renderIncomeList(); renderExpenseList('fixed'); renderExpenseList('variable');
-    fillCashflowBasics();
+    fillCashflowBasics(); fillMonthStart();
     fillWealth();
     fillAccountsToggle(); renderObAccounts();
     refreshHoldingAccountSelect(); renderObHoldings();
