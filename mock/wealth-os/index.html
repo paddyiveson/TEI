@@ -1762,7 +1762,9 @@ body.st-e .wty-h small::before{vertical-align:0}
 body.st-e :is(.wtr-v .g,.wtr-v .l,.wtg>button>span.g,.wtg>button>span.l)::before{content:"▲";font-size:.62em;margin-right:4px;vertical-align:.18em}
 body.st-e :is(.wtr-v .l,.wtg>button>span.l)::before{content:"▼"}
 /* Rows and Grid: the Accounts dropdown goes; a type expands in place */
-body.st-e:is(.tc-w,.tc-g) .scroll .acc-col{display:none!important}
+body.st-e .scroll .acc-col{display:none!important}
+.wtx-s{margin-top:12px;padding:6px 16px 10px;border-radius:20px;background:var(--tile);box-shadow:var(--tile-sh)}
+body.st-e .scroll .wty button.on{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 70%,transparent)!important}
 .wtx{padding:4px 0 12px}
 .wtx .accs{display:block!important;border-left:0;padding:0 0 0 2px;margin:0}
 .wtr-c .wtx{border-top:1px solid rgba(232,211,162,.07);padding:4px 0 10px 44px}
@@ -1780,7 +1782,6 @@ body.st-e.tc-g .scroll .wtg{grid-auto-flow:row dense}
 <button type="button" class="rvfab" id="rvFab" aria-label="Show review controls">Review</button>
 <div class="rv" role="region" aria-label="Review controls">
   <div class="t"><b>Wealth OS</b> · phone and desktop · example figures (John Doe)</div>
-  <div class="seg" id="sPg"><button type="button" data-v="home" aria-pressed="true">Home</button><button type="button" data-v="wealth" aria-pressed="false">Wealth</button><button type="button" data-v="goals" aria-pressed="false">Goals</button><button type="button" data-v="fc" aria-pressed="false">Forecast</button><button type="button" data-v="cash" aria-pressed="false">Cashflow</button><button type="button" data-v="more" aria-pressed="false">More</button></div>
   <div class="seg" id="sSty" aria-label="Style"><button type="button" data-v="b" aria-pressed="false">Full bento</button><button type="button" data-v="d" aria-pressed="true">Mix</button><button type="button" data-v="e" aria-pressed="false">Mix + ideas</button><button type="button" data-v="l" aria-pressed="false">Live</button></div>
   <div class="seg" id="sTc" aria-label="Type cards (Mix + ideas, phone Wealth)"><button type="button" data-v="r" aria-pressed="true">Cards: refined</button><button type="button" data-v="q" aria-pressed="false">Quiet</button><button type="button" data-v="w" aria-pressed="false">Rows</button><button type="button" data-v="g" aria-pressed="false">Grid</button></div>
   <div class="seg" id="sCi" aria-label="Check-in"><button type="button" data-v="due" aria-pressed="true">Due</button><button type="button" data-v="over" aria-pressed="false">Overdue</button><button type="button" data-v="part" aria-pressed="false">In progress</button><button type="button" data-v="done" aria-pressed="false">Done</button></div>
@@ -2140,7 +2141,7 @@ function applyPg(){
   requestAnimationFrame(()=>{if(window.fitTree)fitTree()});
   if(window.liveSync)liveSync();
   if(window.ciRender)ciRender();
-  if(window.tcRestore&&!(st.sty==='e'&&(st.tc==='w'||st.tc==='g')))tcRestore();
+  if(window.tcRestore)tcRestore();
   if(MOTION)requestAnimationFrame(()=>{countAll();armMotion()})}
 function apply(){B.className='cp-'+st.cp+' dev-'+st.dev+(st.who==='a'?' adv-on':'')+' tc-'+st.tc+' st-'+st.sty+(st.sty==='e'?' st-d':'')+' ci-'+st.ci+' dn-'+st.dn+(rvOpen?' rv-open':'');
   [['#sSty','sty'],['#sCi','ci'],['#sTc','tc']].forEach(([id,k])=>document.querySelectorAll(id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st[k])));
@@ -2480,12 +2481,13 @@ document.querySelectorAll('.wimb').forEach(b=>b.onclick=()=>{const o=b.getAttrib
   function restore(){if(!open)return;const [btn,panel,acc]=open;home.get(acc).appendChild(acc);panel.remove();btn.classList.remove('on');open=null}
   window.tcRestore=restore;
   function toggle(btn,grid){const was=open&&open[0]===btn;restore();if(was)return;const g=grp(btn.dataset.g);if(!g)return;const acc=g.querySelector('.accs');if(!home.has(acc))home.set(acc,g);
-   const panel=document.createElement('div');panel.className='wtx';panel.appendChild(acc);btn.after(panel);btn.classList.add('on');open=[btn,panel,acc];
+   const panel=document.createElement('div');panel.className='wtx'+(grid==='strip'?' wtx-s':'');panel.appendChild(acc);(grid==='strip'?btn.closest('.wtyw'):btn).after(panel);btn.classList.add('on');open=[btn,panel,acc];
    if(grid)panel.scrollIntoView({behavior:'smooth',block:'nearest'})}
   document.querySelectorAll('.wtr-c>button').forEach(b=>b.onclick=()=>toggle(b,false));
   document.querySelectorAll('.wtg>button').forEach(b=>b.onclick=()=>toggle(b,true));
+  window.tcToggle=toggle;
  })();
- document.querySelectorAll('.wty button').forEach(b=>b.onclick=()=>{const c=document.querySelector('.scroll .acc-col')||document.querySelector('.acc-col');c.classList.remove('closed');c.querySelector('.sh').setAttribute('aria-expanded',true);
+ document.querySelectorAll('.wty button').forEach(b=>b.onclick=()=>{if(st.sty==='e'&&window.tcToggle){tcToggle(b,'strip');return}const c=document.querySelector('.scroll .acc-col')||document.querySelector('.acc-col');c.classList.remove('closed');c.querySelector('.sh').setAttribute('aria-expanded',true);
   c.querySelectorAll('.grp').forEach((g,i)=>{const o=i===+b.dataset.g;g.classList.toggle('open',o);g.querySelector('.gh').setAttribute('aria-expanded',o)});c.scrollIntoView({behavior:'smooth',block:'start'})});
  const px=x=>'£'+(x>=1000?Math.round(x).toLocaleString('en-GB'):x.toFixed(2)),tot=24277,HT={BTC:12503,VWRP:4747,TSLA:2937,ETH:2806,ONDS:1284};
  function spark(seed,up){let s=seed,d='',v=50;for(let i=0;i<=30;i++){s=(s*16807)%2147483647;v+=((s/2147483647)-.5)*9+(up?.6:-.3);v=Math.max(8,Math.min(92,v));d+=(i?'L':'M')+(i/30*300).toFixed(1)+' '+(100-v).toFixed(1)}return d}
