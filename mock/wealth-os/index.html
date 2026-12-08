@@ -1736,31 +1736,42 @@ body.st-e.tc-w .scroll .wtr{display:block}
 .wtr-bar{display:flex;gap:3px;height:12px}
 .wtr-bar i{border-radius:6px;min-width:5px}
 .wtr-c{margin-top:16px;padding:4px 16px;border-radius:22px;background:var(--tile);box-shadow:var(--tile-sh)}
-.wtr-c button{display:grid;grid-template-columns:auto minmax(0,1fr) auto 14px;align-items:center;gap:12px;width:100%;min-height:62px;text-align:left;border-top:1px solid rgba(232,211,162,.07)}
-.wtr-c button:first-child{border-top:0}
+.wtr-c>button{display:grid;grid-template-columns:auto minmax(0,1fr) auto 14px;align-items:center;gap:12px;width:100%;min-height:62px;text-align:left;border-top:1px solid rgba(232,211,162,.07)}
+.wtr-c>button:first-child{border-top:0}
 .wtr-c .ty-ic{display:grid;margin:0}
 .wtr-n{display:flex;flex-direction:column;gap:1px}
 .wtr-n b{font-weight:400;font-size:15px}.wtr-n small{font-size:11.5px;color:var(--softer)}
 .wtr-v{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
 .wtr-v b{font-weight:400;font-size:15.5px}
 .wtr-v span{font-family:var(--figs);font-size:11.5px;color:var(--softer)}
-.wtr-v .g,.wtg .g{color:var(--gain)}.wtr-v .l,.wtg .l{color:var(--loss)}
+.wtr-v .g,.wtg>button>.g{color:var(--gain)}.wtr-v .l,.wtg>button>.l{color:var(--loss)}
 .wtr-c>button>svg{width:13px;height:13px;color:var(--softer)}
 /* grid: Property wide with the split, the rest two-up */
 body.st-e.tc-g .scroll .wtg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.wtg button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:16px;border-radius:20px;background:var(--tile);box-shadow:var(--tile-sh);text-align:left;min-width:0}
-.wtg button.big{grid-column:1/-1}
-.wtg .ty-ic{display:grid;margin-bottom:6px}
-.wtg small{font-size:12.5px;color:var(--soft)}
-.wtg b{font-weight:300;font-size:22px}
-.wtg button.big b{font-size:28px}
-.wtg span{font-family:var(--figs);font-size:12px;color:var(--softer)}
+.wtg>button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:16px;border-radius:20px;background:var(--tile);box-shadow:var(--tile-sh);text-align:left;min-width:0}
+.wtg>button.big{grid-column:1/-1}
+.wtg>button .ty-ic{display:grid;margin-bottom:6px}
+.wtg>button>small{font-size:12.5px;color:var(--soft)}
+.wtg>button>b{font-weight:300;font-size:22px}
+.wtg>button.big b{font-size:28px}
+.wtg>button>span{font-family:var(--figs);font-size:12px;color:var(--softer)}
 .wtg-s{display:flex!important;flex-direction:column;gap:6px;width:100%;margin-top:10px}
 .wtg-s em{font-style:normal;font-size:11.5px;color:var(--softer)}
 body.st-e .wty-h small::before{vertical-align:0}
 
-body.st-e :is(.wtr-v .g,.wtr-v .l,.wtg span.g,.wtg span.l)::before{content:"▲";font-size:.62em;margin-right:4px;vertical-align:.18em}
-body.st-e :is(.wtr-v .l,.wtg span.l)::before{content:"▼"}
+body.st-e :is(.wtr-v .g,.wtr-v .l,.wtg>button>span.g,.wtg>button>span.l)::before{content:"▲";font-size:.62em;margin-right:4px;vertical-align:.18em}
+body.st-e :is(.wtr-v .l,.wtg>button>span.l)::before{content:"▼"}
+/* Rows and Grid: the Accounts dropdown goes; a type expands in place */
+body.st-e:is(.tc-w,.tc-g) .scroll .acc-col{display:none!important}
+.wtx{padding:4px 0 12px}
+.wtx .accs{display:block!important;border-left:0;padding:0 0 0 2px;margin:0}
+.wtr-c .wtx{border-top:1px solid rgba(232,211,162,.07);padding:4px 0 10px 44px}
+.wtr-c>button.on>svg{transform:rotate(90deg);color:var(--champ)}
+.wtr-c>button>svg{transition:transform .2s}
+body.st-e.tc-g .scroll .wtg{grid-auto-flow:row dense}
+.wtg .wtx{grid-column:1/-1;padding:6px 16px 10px;border-radius:20px;background:var(--tile);box-shadow:var(--tile-sh)}
+.wtg>button.on{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 70%,transparent)!important}
+
 /* ===== Motion ===== */
 
 </style>
@@ -2129,6 +2140,7 @@ function applyPg(){
   requestAnimationFrame(()=>{if(window.fitTree)fitTree()});
   if(window.liveSync)liveSync();
   if(window.ciRender)ciRender();
+  if(window.tcRestore&&!(st.sty==='e'&&(st.tc==='w'||st.tc==='g')))tcRestore();
   if(MOTION)requestAnimationFrame(()=>{countAll();armMotion()})}
 function apply(){B.className='cp-'+st.cp+' dev-'+st.dev+(st.who==='a'?' adv-on':'')+' tc-'+st.tc+' st-'+st.sty+(st.sty==='e'?' st-d':'')+' ci-'+st.ci+' dn-'+st.dn+(rvOpen?' rv-open':'');
   [['#sSty','sty'],['#sCi','ci'],['#sTc','tc']].forEach(([id,k])=>document.querySelectorAll(id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st[k])));
@@ -2461,7 +2473,19 @@ document.querySelectorAll('.wimb').forEach(b=>b.onclick=()=>{const o=b.getAttrib
   document.querySelectorAll('.wtr').forEach(w=>w.innerHTML='<div class="wtr-bar">'+TY.slice(0,4).map(t=>'<i style="flex:'+parseInt(t[4])+';background:'+col(t[1])+'"></i>').join('')+'</div><div class="wtr-c">'+TY.map(t=>'<button type="button" data-g="'+t[0]+'">'+ico(t[1])+'<span class="wtr-n"><b>'+t[2]+'</b><small>'+(t[4]?t[4]+' of assets':'Mortgage')+'</small></span><span class="wtr-v"><b class="num">'+(t[1]==='debt'?'−':'')+t[3]+'</b><span class="'+t[5]+'">'+t[6].replace('Mortgage · ','')+'</span></span>'+CH+'</button>').join('')+'</div>');
   document.querySelectorAll('.wtg').forEach(w=>w.innerHTML=TY.map((t,i)=>'<button type="button" data-g="'+t[0]+'" class="'+(i===0?'big':'')+'" style="--c:'+col(t[1])+'">'+ico(t[1])+'<small>'+t[2]+'</small><b class="num">'+(t[1]==='debt'?'−':'')+t[3]+'</b><span class="'+t[5]+'">'+t[6]+'</span>'+(i===0?'<span class="wtg-s"><span class="wtr-bar">'+TY.slice(0,4).map(x=>'<i style="flex:'+parseInt(x[4])+';background:'+col(x[1])+'"></i>').join('')+'</span><em>84% of your assets</em></span>':'')+'</button>').join(''));
  })();
- document.querySelectorAll('.wty button,.wtr button,.wtg button').forEach(b=>b.onclick=()=>{const c=document.querySelector('.scroll .acc-col')||document.querySelector('.acc-col');c.classList.remove('closed');c.querySelector('.sh').setAttribute('aria-expanded',true);
+
+ /* Rows and Grid replace the Accounts dropdown: a type opens its accounts in place */
+ (function(){const home=new Map();let open=null;
+  const grp=g=>document.querySelectorAll('.scroll .acc-col .grp')[+g];
+  function restore(){if(!open)return;const [btn,panel,acc]=open;home.get(acc).appendChild(acc);panel.remove();btn.classList.remove('on');open=null}
+  window.tcRestore=restore;
+  function toggle(btn,grid){const was=open&&open[0]===btn;restore();if(was)return;const g=grp(btn.dataset.g);if(!g)return;const acc=g.querySelector('.accs');if(!home.has(acc))home.set(acc,g);
+   const panel=document.createElement('div');panel.className='wtx';panel.appendChild(acc);btn.after(panel);btn.classList.add('on');open=[btn,panel,acc];
+   if(grid)panel.scrollIntoView({behavior:'smooth',block:'nearest'})}
+  document.querySelectorAll('.wtr-c>button').forEach(b=>b.onclick=()=>toggle(b,false));
+  document.querySelectorAll('.wtg>button').forEach(b=>b.onclick=()=>toggle(b,true));
+ })();
+ document.querySelectorAll('.wty button').forEach(b=>b.onclick=()=>{const c=document.querySelector('.scroll .acc-col')||document.querySelector('.acc-col');c.classList.remove('closed');c.querySelector('.sh').setAttribute('aria-expanded',true);
   c.querySelectorAll('.grp').forEach((g,i)=>{const o=i===+b.dataset.g;g.classList.toggle('open',o);g.querySelector('.gh').setAttribute('aria-expanded',o)});c.scrollIntoView({behavior:'smooth',block:'start'})});
  const px=x=>'£'+(x>=1000?Math.round(x).toLocaleString('en-GB'):x.toFixed(2)),tot=24277,HT={BTC:12503,VWRP:4747,TSLA:2937,ETH:2806,ONDS:1284};
  function spark(seed,up){let s=seed,d='',v=50;for(let i=0;i<=30;i++){s=(s*16807)%2147483647;v+=((s/2147483647)-.5)*9+(up?.6:-.3);v=Math.max(8,Math.min(92,v));d+=(i?'L':'M')+(i/30*300).toFixed(1)+' '+(100-v).toFixed(1)}return d}
