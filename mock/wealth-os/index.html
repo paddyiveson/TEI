@@ -1982,6 +1982,26 @@ body .dk .wq-q>.q-sec:first-of-type{display:flex!important;flex-direction:column
 .dk .wtg>.prop .ty-ic,.dk .wtg>.debt .ty-ic{display:none}
 .dk .wtg>.inv .ty-sp{min-height:40px}
 .hsn-l span{white-space:nowrap}
+/* ===== Goals What if (phone): a compact result ===== */
+.scroll .gw-res{display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:12px;padding:10px 14px;margin-top:10px;border-radius:12px}
+.scroll .gw-res small{grid-column:1/-1;font-size:11.5px}
+.scroll .gw-res b{font-size:22px}
+.scroll .gw-res span{justify-self:end;font-size:12.5px}
+/* ===== Type grid: bottom row lines up with the top row ===== */
+.wtg{grid-template-areas:"inv inv inv inv inv inv pen pen pen pen pen" "inv inv inv inv inv inv cash cash cash cash cash" "prop prop prop prop prop prop debt debt debt debt debt"!important}
+.dk .wq-q>.q-sec:first-of-type>.wtg{grid-template-rows:1fr 1fr 1fr!important}
+.dk .wtg>.inv .ty-sp{flex:0 0 44px!important;height:44px!important;min-height:0!important;margin-top:auto}
+.dk .wtg>.inv{justify-content:flex-start}
+.dk .wtg>.prop,.dk .wtg>.debt{padding:14px 16px!important}
+.dk .wtg>.prop .ty-ic,.dk .wtg>.debt .ty-ic{display:grid!important}
+.dk .wtg>button{justify-content:flex-start}
+.dk .wtg>button>.wtg-sb{margin-top:auto!important}
+.dk .wtg>.inv>.wtg-sb{margin-top:10px!important}
+.dk .wtg>.debt::after{content:"";display:block;margin-top:auto}
+
+.wtg-x{display:none}
+.dk .wtg>.inv .wtg-x{display:block;margin-top:8px;font-family:var(--figs);font-size:12px;color:var(--softer)}
+.dk .wtg>.inv .ty-sp{flex:0 0 70px!important;height:70px!important}
 /* ===== Motion ===== */
 @media (prefers-reduced-motion:no-preference){
  @keyframes wRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -2704,7 +2724,7 @@ document.querySelectorAll('.wimb').forEach(b=>b.onclick=()=>{const o=b.getAttrib
   document.querySelectorAll('.wty').forEach(w=>w.innerHTML=TY.map(t=>'<button type="button" data-g="'+t[0]+'" style="--c:'+col(t[1])+'">'+ico(t[1])+'<span class="wty-h"><small>'+t[2]+'</small>'+(t[4]?'<em>'+t[4]+'</em>':'')+'</span><b class="num">'+t[3]+'</b><span class="'+t[5]+'">'+t[6]+'</span><svg class="ty-sp" viewBox="0 0 100 24" preserveAspectRatio="none"><path d="'+sp(t[7])+'"/></svg><span class="wty-bar"><i style="width:'+(parseInt(t[4])||34)+'%"></i></span></button>').join(''));
   document.querySelectorAll('.wtr').forEach(w=>w.innerHTML='<div class="wtr-bar">'+TY.slice(0,4).map(t=>'<i style="flex:'+parseInt(t[4])+';background:'+col(t[1])+'"></i>').join('')+'</div><div class="wtr-c">'+TY.map(t=>'<button type="button" data-g="'+t[0]+'">'+ico(t[1])+'<span class="wtr-n"><b>'+t[2]+'</b><small>'+(t[4]?t[4]+' of assets':'Mortgage')+'</small></span><span class="wtr-v"><b class="num">'+(t[1]==='debt'?'−':'')+t[3]+'</b><span class="'+t[5]+'">'+t[6].replace('Mortgage · ','')+'</span></span>'+CH+'</button>').join('')+'</div>');
   const ORD=[1,2,3,0,4],AREA=['inv','pen','cash','prop','debt'];
-  document.querySelectorAll('.wtg').forEach(w=>w.innerHTML=ORD.map((ix,k)=>{const t=TY[ix];return '<button type="button" data-g="'+t[0]+'" class="'+AREA[k]+'" style="--c:'+col(t[1])+'"><span class="ty-ic"><svg viewBox="0 0 24 24">'+IC[t[1]]+'</svg></span>'+(t[4]?'<em class="wtg-p">'+t[4]+'</em>':'')+'<small>'+t[2]+'</small><b class="num" data-to="'+t[3].replace(/[£,]/g,'')+'">'+(t[1]==='debt'?'−':'')+t[3]+'</b><span class="'+t[5]+'">'+(k===0?t[6]:t[6].replace(' this month',''))+'</span>'+(k===0?'<svg class="ty-sp" viewBox="0 0 100 24" preserveAspectRatio="none"><path d="'+sp(t[7])+'"/></svg>':'')+(t[4]?'<span class="wtg-sb"><i style="width:'+parseInt(t[4])+'%"></i></span>':'')+'</button>'}).join(''));
+  document.querySelectorAll('.wtg').forEach(w=>w.innerHTML=ORD.map((ix,k)=>{const t=TY[ix];return '<button type="button" data-g="'+t[0]+'" class="'+AREA[k]+'" style="--c:'+col(t[1])+'"><span class="ty-ic"><svg viewBox="0 0 24 24">'+IC[t[1]]+'</svg></span>'+(t[4]?'<em class="wtg-p">'+t[4]+'</em>':'')+'<small>'+t[2]+'</small><b class="num" data-to="'+t[3].replace(/[£,]/g,'')+'">'+(t[1]==='debt'?'−':'')+t[3]+'</b><span class="'+t[5]+'">'+(k===0?t[6]:t[6].replace(' this month',''))+'</span>'+(k===0?'<span class="wtg-x">3 accounts · 8 holdings · +52.3% return</span>':'')+(k===0?'<svg class="ty-sp" viewBox="0 0 100 24" preserveAspectRatio="none"><path d="'+sp(t[7])+'"/></svg>':'')+(t[4]?'<span class="wtg-sb"><i style="width:'+parseInt(t[4])+'%"></i></span>':'')+'</button>'}).join(''));
  })();
 
  /* Rows and Grid replace the Accounts dropdown: a type opens its accounts in place */
