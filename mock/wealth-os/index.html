@@ -1551,9 +1551,7 @@ body.cp-y .c-yl{display:block}
   <div class="t"><b>Wealth OS</b> · phone and desktop · example figures (John Doe)</div>
   <div class="seg" id="sPg"><button type="button" data-v="home" aria-pressed="true">Home</button><button type="button" data-v="wealth" aria-pressed="false">Wealth</button><button type="button" data-v="goals" aria-pressed="false">Goals</button><button type="button" data-v="fc" aria-pressed="false">Forecast</button><button type="button" data-v="cash" aria-pressed="false">Cashflow</button><button type="button" data-v="more" aria-pressed="false">More</button></div>
   <div class="seg" id="sSty" aria-label="Style"><button type="button" data-v="a" aria-pressed="false">A · Quiet bento</button><button type="button" data-v="b" aria-pressed="false">B · Full bento</button><button type="button" data-v="c" aria-pressed="false">C · Quiet</button><button type="button" data-v="d" aria-pressed="false">D · Mix</button><button type="button" data-v="l" aria-pressed="false">Live</button></div>
-  <div class="seg" id="sDn" aria-label="Wealth by type (desktop)"><button type="button" data-v="a" aria-pressed="false">Donut beside</button><button type="button" data-v="b" aria-pressed="false">Bar</button><button type="button" data-v="c" aria-pressed="true">Donut tall</button></div>
   <div class="seg" id="sCi" aria-label="Check-in"><button type="button" data-v="due" aria-pressed="true">Due</button><button type="button" data-v="over" aria-pressed="false">Overdue</button><button type="button" data-v="part" aria-pressed="false">In progress</button><button type="button" data-v="done" aria-pressed="false">Done</button></div>
-  <div class="seg" id="sWho" aria-label="Who is signed in"><button type="button" data-v="c" aria-pressed="true">Client</button><button type="button" data-v="a" aria-pressed="false">Adviser</button></div>
   <div class="seg" id="sDev"><button type="button" data-v="p" aria-pressed="true">Phone</button><button type="button" data-v="d" aria-pressed="false">Desktop</button></div>
 
 </div>
@@ -1907,9 +1905,8 @@ function applyPg(){
   if(window.ciRender)ciRender();
   if(MOTION)requestAnimationFrame(()=>{countAll();armMotion()})}
 function apply(){B.className='cp-'+st.cp+' dev-'+st.dev+(st.who==='a'?' adv-on':'')+' st-'+st.sty+' ci-'+st.ci+' dn-'+st.dn+(rvOpen?' rv-open':'');
-  [['#sSty','sty'],['#sCi','ci'],['#sDn','dn']].forEach(([id,k])=>document.querySelectorAll(id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st[k])));
+  [['#sSty','sty'],['#sCi','ci']].forEach(([id,k])=>document.querySelectorAll(id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st[k])));
   if(window.liveSync)liveSync();
-  document.querySelectorAll('#sWho button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.who));
   document.querySelectorAll('#sDev button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.dev));
   document.querySelectorAll('.ctog button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===st.cp));
   applyPg()}
@@ -1917,9 +1914,8 @@ const go=k=>{pg=k;applyPg()};
 document.querySelectorAll('#sPg button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 [['#tHome','home'],['#tWealth','wealth'],['#tCash','cash'],['#tPlan','goals'],['#tMore','more']].forEach(([id,k])=>$(id).onclick=e=>{e.preventDefault();go(k)});
 document.querySelectorAll('.dkn [data-pg]').forEach(a=>a.onclick=e=>{e.preventDefault();$('.dkmenu').hidden=true;go(a.dataset.pg)});
-[['#sSty','sty'],['#sCi','ci'],['#sDn','dn']].forEach(([id,k])=>document.querySelectorAll(id+' button').forEach(b=>b.onclick=()=>{st[k]=b.dataset.v;apply()}));
+[['#sSty','sty'],['#sCi','ci']].forEach(([id,k])=>document.querySelectorAll(id+' button').forEach(b=>b.onclick=()=>{st[k]=b.dataset.v;apply()}));
 $('#rvFab').onclick=()=>{rvOpen=!rvOpen;B.classList.toggle('rv-open',rvOpen);$('#rvFab').textContent=rvOpen?'Close':'Review'};
-document.querySelectorAll('#sWho button').forEach(b=>b.onclick=()=>{st.who=b.dataset.v;apply()});
 document.querySelectorAll('#sDev button').forEach(b=>b.onclick=()=>{st.dev=b.dataset.v;place();apply();fitDk()});
 document.querySelectorAll('.ctog button').forEach(b=>b.onclick=()=>{st.cp=b.dataset.p;B.classList.toggle('cp-m',st.cp==='m');B.classList.toggle('cp-y',st.cp==='y');document.querySelectorAll('.ctog button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p===st.cp))});
 /* ---------- Home: hero sparkline (last 13 months) ---------- */
