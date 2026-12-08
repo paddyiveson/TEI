@@ -1,10 +1,13 @@
-# Wealth OS "Quiet" mockup: notes for the real build
+# Wealth OS redesign: notes for the real build
 
 Mockup: `mock/wealth-os/index.html` on branch `mock/wealth-os-quiet` (never merged).
 Preview: https://tei-website-git-mock-wealth-os-quiet-tei26.vercel.app/mock/wealth-os/
-Review bar: page, Client / Adviser, Phone / Desktop. Example data only (John Doe, made-up figures).
+Review bar: page, Style (Full bento · **Mix** · Live), Check-in state (Due · Overdue · In progress · Done), Phone / Desktop.
+On a real phone the mockup runs full screen; the review controls sit behind a Review button.
+Example data only (John Doe, made-up figures). "Live" is a snapshot of the current Wealth OS (main, 8 Dec 2026)
+under `mock/wealth-os/live/`, running on the test demo client and a fake database, never real data.
 
-Status (20 Nov 2026): phone and desktop signed off by Paddy. **Build on hold.** Light mode still to discuss.
+Status (updated 2026-12-08): **Mix is the chosen direction** on phone and desktop. Build still on hold. Light mode still to discuss.
 
 The mockup is the visual and layout spec. The real build applies this look to the live Wealth OS
 (`hub/wealth-os.html`, `hub/js/wealth-os/*.js`, `hub/css/wealth-os.css`, `hub/css/wos2-*.css`).
@@ -12,153 +15,148 @@ Live behaviour and data stay; nothing live is removed.
 
 ---
 
-## 1. Rules (final)
+## 1. The direction: Mix
 
-### Genre and layout
-- Quiet genre. Hierarchy by space, shared edges and size. No dividers between sections; thin lines only inside lists.
-- Cards only for things you tap into or tools: Your plan (desktop Home), Next steps, inputs card (Forecast), What if, bento tiles. Never a box around a hero figure or hero chart.
-- Desktop: invisible 12-column grid, 32px gutters, 56px side padding, about 64px between rows, full window width.
-- Phone: 390 design, checked at 360. Safari's bottom bar is 112px; the tab bar and sheets sit above it.
+One style does not fit every page. Each page and section is styled on its own merits, and the phone has
+its own mix so it reads well. The principle:
+
+- **Quiet** (on the ground, hierarchy by space and size) for heroes and for content people read.
+- **Tiles** (bento) for things you tap into, interactive tools, and where a grid organises a busy screen.
+- Tiles are tone, not borders: one step lighter than the ground, a faint inner line, one radius (22px),
+  tight equal gaps. One raised "feature" tile per page at most.
+
+### Page by page (what Mix is)
+| Page | Desktop | Phone |
+|---|---|---|
+| Home | Hero chart quiet; Your plan a card beside it; check-in band (when active); November quiet; Next steps a card | Quiet; check-in card under the hero (when active) |
+| Wealth | Hero (figure, stats, range tabs, chart) in a raised tile; tall donut with type rows beside it; treemap with 1% move quiet; dividends quiet; checks as tiles; accounts open in a card | Quiet; no section headings; accounts open in a card |
+| Goals | Headline goal a raised card (cols 1-8) with Next milestone tile beside it; What if + chart one card (What if left, chart right); Into goals + Coach's corner tiles; goal rings full width in a tile; timeline | Same order stacked; What if + chart one card; rings in a tile; timeline as a vertical list |
+| Forecast | Bento: hero tile, inputs card, How it could go tile (toggle inside), What would move it tile (compact rows), coach | Quiet with soft dividers between blocks, quieter headings |
+| Cashflow | Quiet hero beside the Safety net card (cols 7-12), Debts row under it; What if left, flow right; coach; coming soon | Quiet; Safety net card between hero and flow; What if folds extra detail; Debts row; coach; coming soon |
+| More | Full bento: grouped list on the left, the opened item in a panel on the right | Full bento: each group a tile |
+
+---
+
+## 2. Rules (final)
+
+### Layout
+- Desktop: invisible 12-column grid, 32px gutters, 56px side padding, ~64px between quiet sections, 20-24px between tiles.
+- Phone: 390 design, checked at 360. About 56px between quiet sections, 20px inside blocks, 28px around the hero, 16px between tiles.
+- Headings only where a block does not explain itself.
 - Desktop bottom sheets become a 440px right-hand panel with a close button.
 
 ### Navigation
-- Phone bottom bar: Home, Wealth, Cashflow, Plan, More. Plan = Goals / Forecast text tabs.
-- Desktop top bar: "The Everyday Investor · Wealth OS", Home, Wealth, Cashflow, Goals, Forecast, More ▾, initials. Active = gold underline. No Goals / Forecast toggle on desktop pages.
-- More: Documents, Learning (external to Client Hub), Help, Account. Desktop More shows the four groups as four columns.
-- Adviser only: "All clients" and "Manage this client" at the top of More's Account group (phone and desktop) and the top of the desktop More menu.
+- Phone bottom bar: Home, Wealth, Cashflow, Plan, More (Plan = Goals / Forecast text tabs).
+- Desktop top bar: "The Everyday Investor · Wealth OS", Home, Wealth, Cashflow, Goals, Forecast, More ▾, initials. No Goals / Forecast toggle on desktop pages.
+- More mirrors live Settings at the top level: Your money (Accounts, Holdings, Property and debts, Income and spending, Goals), Plan (Monthly check-in, Plan settings, Documents), About you (Profile, You and investing), Help and learning, Account (Membership, Appearance, Notifications, Security and data, Sign out).
+- Adviser only: "All clients" and "Manage this client" in More's Account group and the desktop More menu.
 
 ### Type
 - Words: Schibsted Grotesk. Figures: Inter. Small labels: Inter small caps.
-- Hero figures: **white** (#F2F5FA), Inter 300, proportional numerals, small £ and % at 0.44em in a muted tone. Same style on every page (Forecast once used Schibsted by mistake; fixed).
-- Section headings 12.5px small caps (+0.12em). A £ figure in a heading is white Inter 14.5px regular.
-- Dropdown / list headers are 15px normal-case rows with a summary on the right.
+- **Hero figures white** (#F2F5FA), Inter 300, proportional numerals, small £ and % at 0.44em in a muted tone.
+- Hero layout everywhere: **figure → three labelled stats → chart**. Wealth's range tabs sit on the stats row, right side, above the chart; "Updated" sits on the top line beside Update.
 - "Wealth conversion" is the one name for the share of take-home going into wealth.
 
 ### Colour (one meaning per colour)
-- Ground: navy, a step lighter than v42 (`--bg #101D33`, card `#18305A`).
-- **Gold** (#E8D3A2) = you and your plan: Into wealth, sliders, primary actions, links, the current period, Free-at marker, "your number".
-- **Sage** (#9CBDA6) = growth only: chart lines and fills, returns, On track, reinvesting, dividend growth.
+- Ground: navy, a step lighter than v42 (`--bg #101D33`).
+- **Gold** (#E8D3A2) = you and your plan: Into wealth, sliders, primary actions, links, the current period, Free-at marker, "your number", the check-in action.
+- **Sage** (#9CBDA6) = growth only: chart lines and fills, returns, On track, reinvesting.
 - **Wealth types**: Property slate #8E98AC, Investments powder #8FA5C6, Pensions light powder #AFBDD4, Cash sand #C8B78F.
-- **Spending** (Essentials, Lifestyle, Surplus): slate tones #7E899E, #66718A, #535D74 so Into wealth is the only bright part.
-- **Status**: On track sage, Behind soft coral (#DDA594), Not yet slate outline.
-- **Treemap exception**: solid ramp from deep green #1E5A3E to pale mint #CFE8D7 (largest to smallest), matching the live treemap. 1% move dots use the same ramp.
-- Dividend details mostly white and grey; gold only for the received bar and this year; payer split stays in the year chart.
+- **Spending**: slate tones #7E899E, #66718A, #535D74, so Into wealth is the only bright part.
+- **Status**: On track sage, Behind soft coral #DDA594, Not yet slate outline.
+- **Treemap**: solid ramp deep green #1E5A3E to pale mint #CFE8D7; 1% move dots use the same ramp.
+- Dividend details mostly white and grey; gold for the received bar and this year; payer split stays in the year chart.
 
-### Bars and controls
-- Bars 12px, radius 6px. Hero conversion bar (Cashflow) and November bar (desktop Home) 24px.
-- Sliders: 12px track, 26px thumb with a soft champagne ring.
-- Text tabs with a gold underline for switches; a pill only for the Forecast growth rate.
-
-### Motion
-- Phone: figures count up and rings/bars fill on page open (as v42).
-- Desktop: every chart grows once as it comes into view (lines and area charts reveal left to right, bars rise, donut sweeps, flow bands drop). Under a second each, once per page open.
+### Charts and motion
+- One hero chart style on every page: 2px line with a soft glow, gradient fill, end dot, mono axis labels.
+- Desktop: each chart grows once as it comes into view (lines reveal, bars rise, donut sweeps). Under a second.
+- Phone: figures count up and rings and bars fill on page open.
 - Reduced motion: nothing moves; end states show.
 
 ---
 
-## 2. Decisions made during the build (19 to 20 Nov)
-- Example data aligned across pages (made-up): take-home £2,450; £620 a month into wealth (25%); net worth £197,098; Forecast pot £36,103, £620 a month, retire 55, £20,000 a year spending, 5%, free at 50; safety net £3,254 of £9,540 (6 x £1,590).
-- Desktop pages built by moving the phone page's DOM into the desktop frame and laying it out with CSS grid: one DOM, one model, behaviour identical on both.
-- Palette trial (Gold vs Colour) won by Colour, then made quieter; hero figures trial (Gold vs White) won by White.
-- Wealth donut centre: shows the hovered or opened type's share; empty otherwise.
-- Coasting from: not shown on desktop Forecast.
-- Last 12 months tile: no mini bars; carries the habits as bullets (phone and desktop). No separate habits row.
-- Home desktop: Your plan is a card that shares the hero's top and bottom edges; wealth conversion folds into the November bar row (no separate block).
+## 3. Check-in (meeting mode): how people reach it
+- **Only shown while active** (due, overdue or in progress):
+  - Desktop Home: a full-width card band between the hero row (chart and Your plan) and November.
+  - Phone Home: a card under the hero.
+  - States: "Your October check-in is ready · Start"; overdue adds a coral dot and "Your numbers are from 30 September"; in progress shows "2 of 5 steps done" with a step bar and Continue.
+- **Once done**: the card goes; a calm line in the November section: "✓ Checked in 3 Nov · View or redo".
+- **Always reachable**: "Monthly check-in" in More (Plan group).
+- **Adviser view**: the same card reads "Start meeting" / "Continue meeting"; the flow carries the meeting notes and next step (as live).
+- The flow itself is the live check-in (`22-check-in.js`), unchanged.
 
 ---
 
-## 3. Page by page: blocks, data and interactions
+## 4. Page details
 
 ### Home
-| Block | Data | Interactions |
-|---|---|---|
-| Greeting | first name, today | none |
-| Hero | net worth, change since last month, growth over 3 years, 12-month net worth series, mix by type (%) | opens Wealth |
-| November (cashflow) | take-home, into wealth, essentials, lifestyle, surplus; wealth conversion %, change on last month, 6-month conversion series | opens Cashflow |
-| Your plan (desktop card) | headline goal (name, saved, target, status, %), Wealth Plan date, safety net months (of 6), next session (date, time, label, questions saved) | each row opens its page |
-| Next steps | up to three steps (title, one line, action link) | Mark as done / Undo; phone opens a sheet listing all three |
+- Hero: net worth; stats Since last month, Over 3 years, Mortgage (desktop); 12-month chart with glow and end dot; mix bar 12px with legend.
+- Your plan (desktop card, shares the hero's top and bottom edges): headline goal ring, Wealth Plan, safety net months, next session with questions saved.
+- November: 24px take-home bar with Into wealth, Essentials, Lifestyle, Surplus labelled under it; under Into wealth: 25% of pay, +2 pts on Oct, small trend line.
+- Next steps (card): three steps with action and Mark as done / Undo.
 
 ### Wealth
-| Block | Data | Interactions |
-|---|---|---|
-| Top line | prices updated time | Update balances, refresh, hide values (eye) |
-| Hero + chart | net worth, growth £ and %, annualised return; net worth and paid-in series by range | 1Y / 3Y / 5Y / All |
-| Wealth by type (desktop) | gross by type, debts | donut segment or row opens that type's accounts full width below |
-| Accounts (expanded) | per account: name, type, value, this month, return %; holding count | account opens its holdings |
-| Holdings (fully open) | units, average price, current price, invested, value, return £ and %, share of account | none |
-| Treemap | holdings (actively managed), value, share | hover or tap shows name, value, share, account; labels adapt to tile size; Set and forget / Earmarked chips |
-| 1% move (desktop) | 1 / holding share | info tip |
-| Dividends strip | p/a, received so far, p/m, months paid, next payment (amount, month, payer), yearly totals | Show / Hide details |
-| Dividend details | reinvest projection, yield vs easy-access, dividend growth, year chart by payer (received, estimate), payers (frequency, amount) | Show if reinvested toggle |
-| Portfolio checks (desktop) | priorities, talking points, on-track checks (concentration, cash drag, spread, pension) with values | rows open detail; On track expands |
-| Phone | v42 layout: composition bar + legend, Accounts dropdown, treemap, dividends | legend opens its accounts group |
-
-### Cashflow
-| Block | Data | Interactions |
-|---|---|---|
-| Hero | month: conversion %, target, £ into wealth; 12 months: average %, 12 monthly % | This month / 12 months; Update month |
-| Flow | take-home split into four groups | segment links; "Decide where the £240 goes" |
-| What if | lifestyle to wealth amount (0 to £400) | slider redraws the flow, conversion bar and Free at, live |
-| Safety net tile | months covered, stages (buffer, stage 2, full), to go | opens sheet / panel |
-| Last 12 months tile | months on target; lifestyle change; total into wealth | opens sheet / panel |
-| Debts row | debts summary | Add |
-| Coach | note, author, date | Ask Paddy |
+- Hero (desktop raised tile): figure; stats Growth, Return, A year; range tabs; chart with paid-in line.
+- Wealth by type (desktop): **tall donut**, no heading; type rows below with totals; the donut centre shows the hovered or opened type's share; a row or segment opens that type's accounts in a card below.
+- Accounts card: per account name, type, value, this month, return; account opens its holdings.
+- Holdings (fully open): units, average price, current price, invested, value, return £ and %, share of account bar.
+- Treemap (bigger: 360px desktop, 260px phone) with 1% move beside it (desktop). Tiles too short for two lines show name and % on one line; very small tiles hide the %; hover or tap shows name, value, share, account.
+- Dividends strip: p/a, received, p/m, months paid, next payment, small year bars; Show details opens below: reinvest projection, yield vs easy-access, dividend growth, year chart by payer with reinvested toggle, payers.
+- Checks as tiles: Priority (feature tile), Talking point, On track (4 ticks); each opens its detail.
 
 ### Goals
-| Block | Data | Interactions |
-|---|---|---|
-| Ring hero | headline goal name, saved, target, status, expected date | none |
-| Milestones timeline | goals and Free-at by date, status | tap opens the goal |
-| Goal rings | each goal's %, status, date | opens goal panel |
-| Goal panel | status, figure, progress vs expected, gap line, linked account | Edit; What if (Monthly / One-off slider) |
+- Headline goal card: ring; title; "£12,400 of £20,000 · On track · plan Dec 2028"; figures To go, Each month, Projected (Saved dropped: the ring line already says it).
+- What if + chart (one card): goal picker, Monthly / One-off, slider, result date and "x months ahead / behind plan". **The chart follows the chosen goal**: title (goal, target, plan), target line, plan-date line, year axis; current path faint dashed, What if path bright, the date the target is reached marked. The headline card stays on the headline goal.
+- Next milestone (countdown and status), Into goals each month (total and split by goal), Coach's corner with "Discuss next session".
+- Goal rings with status and "£x a month"; goal panel with close button.
+- Timeline: year order with dots sized by goal amount (desktop row; phone vertical list).
 
 ### Forecast
-| Block | Data | Interactions |
-|---|---|---|
-| Hero + chart | value at retirement age, vs your number, path by age, Free at | live from inputs |
-| Inputs card | monthly saving, retire age, spending, growth 2/5/8% | sliders redraw everything; Save as my plan / Reset appear once changed; More settings |
-| How it could go | Range (paths percentiles, your number) / Order (good vs bad years first) | Range / Order |
-| What would move it | three levers with result at retirement | first lever applies to inputs |
-| Assumptions | four assumptions | dropdown |
-| Coach | coach forecast note | Ask Paddy |
+- Hero: value at retirement age; stats Above your number, Free at, Your number; chart with Free-at dot and your-number line.
+- Inputs card: growth 2/5/8%, monthly saving, retire at, spending; Save as my plan / Reset once changed; More settings.
+- How it could go: Range / Order toggle inside the card.
+- What would move it: three compact rows.
+- Coach at the bottom; "What this forecast assumes" is a link by the disclaimer that opens the panel.
+
+### Cashflow
+- Hero: This month / 12 months; month: 25%, 24px bar with target; 12 months: average %, 12 bars (sage on target, slate below, gold this month), "£6,470 into wealth over 12 months · 10 of 12 on target".
+- Warning chip under the hero bar: "Lifestyle up three months running · +£206 on October".
+- **Safety net card**: Building tag; "2.0 of 6 months covered"; Cash, Monthly spend, Target; stage bar with Buffer / Stage 2 / Full amounts; "Next: Stage 2 · £1,516 to go · about 7 months at your £240 surplus"; "Held in Monzo and Chase saver".
+- **Last 12 months card removed** (its figures live in the 12 months view and the warning).
+- Flow: take-home into four groups with £ and %; "Decide where the £240 goes".
+- What if: lifestyle to wealth slider redraws the flow live; conversion change, Extra by 55 (in today's money), Free at; See it on Forecast. Phone folds Extra by 55 and the link behind "More detail".
+- Debts row; Coach with "Add to next session"; Coming soon: Debts (repayments, payoff dates), Spending categories.
 
 ### More
-Documents (plan, meeting notes, all documents), Learning (lessons, guides, tools, external), Help (Ask Paddy, How we work), Account (adviser options, settings, profile, sign out). Phone keeps the full "Important" footer here; desktop has it under every page.
+- Phone: each group a tile of rows.
+- Desktop: grouped list on the left (cols 1-4), the opened item in a panel on the right (e.g. Accounts: summary, Update balances, Add account, type rows), as live.
 
 ---
 
-## 4. Live features to keep (not designed in the mockup)
-Apply the rules in section 1; keep behaviour as live.
-- Portfolio Lab (`06-portfolio-lab.js`); the mockup only links to it.
-- Update balances flow (`07-update.js`) and price refresh.
-- Onboarding (`12-onboarding.js`), wealth setup (`wealth-setup.js`).
-- Settings and Library (`10-settings-library.js`), My details page.
-- Adviser tools (`11-adviser.js`): client list, manage client, adviser view of each page.
-- Feedback (`14-feedback.js`), document viewer (`18-doc-viewer.js`), forecast viewer (`17-forecast-viewer.js`), coach notes (`20-coach-notes.js`), wealth board (`15-wealth-board.js`).
-- Households and joint accounts / joint expenses; discrepancy dismiss; last viewed; cash interest; emergency fund account link; auto monthly snapshots.
-- Light theme (`wos2-light.css`); see open questions.
-- Any live feature not listed here: keep it and restyle it.
+## 5. Live features to keep (not designed in the mockup)
+Apply the rules above; keep behaviour as live.
+- Portfolio Lab, Update balances flow and price refresh, onboarding and wealth setup.
+- Every Settings sub-page (accounts, holdings, property and debts, income and spending, goals, profile, you and investing, plan settings incl. pay-cycle month, documents, membership, appearance, notifications, security and data).
+- Check-in flow and meeting notes; adviser tools; feedback; document and forecast viewers; coach notes; wealth board.
+- Households and joint accounts / joint expenses; discrepancy dismiss; last viewed; cash interest; emergency fund account link; auto monthly snapshots; salary sacrifice; spent from savings.
+- Live warnings and states (e.g. "Spending is more than you took home", "No safety net account linked").
+- Light theme (see open questions).
 
----
-
-## 5. Data to check before building (mockup shows, live may not store)
-- Holdings: units, average price, current price, invested amount, for every holding.
+## 6. Data to check before building (the mockup shows, live may not store)
+- Holdings: units, average price, current price, invested.
 - Home: 6-month wealth conversion series; growth over 3 years.
-- Cashflow habits: lifestyle against last month, months on target, total into wealth over 12 months.
-- Wealth by type on gross assets with debts separate; property value.
-- Dividends: reinvest projection, yield vs easy-access, dividend growth per share, received vs estimate by year and payer.
-- Portfolio checks: values for concentration, cash drag, spread, pension contribution.
-- Next session: date, time, label, questions saved.
-Where data is missing: flag it to Paddy, do not invent figures.
+- Goals: monthly amount per goal; projection per goal; next milestone date.
+- Cashflow: months on target and total into wealth over 12 months; lifestyle trend; time to next safety-net stage.
+- Dividends: reinvest projection, yield vs easy-access, dividend growth, received vs estimate by year and payer.
+- Portfolio checks values; next session date, time, label, questions saved.
+Where data is missing: flag it, do not invent figures.
 
----
+## 7. Open questions
+1. **Light mode**: keep and remap to the new scale and meanings, or drop.
+2. Build order (one session per stage, signed off each time): colours, type and shell; Home with check-in; Wealth (largest); Goals; Cashflow; Forecast; More.
+3. Clean-up before the build: the mockup still carries the A and C stylesheets (C is Mix's base, so only A's rules can go) and the Full bento rules if Mix is final.
 
-## 6. Open questions
-1. **Light mode**: keep it and remap its colours to the new scale and meanings, or drop it. To discuss.
-2. Order of the build (suggested, one session per stage, signed off each time): colours and shell; Home; Wealth (largest); Cashflow, Goals, Forecast.
-3. Whether desktop keeps the phone tab-bar Plan grouping anywhere (currently Goals and Forecast are separate in the desktop top bar only).
-
-## 7. How to check each stage
-- Use the demo client (`scripts/wos-demo/demo-client.js`, `fake-supabase.js`); never real client data.
+## 8. How to check each stage
+- Demo client only (`scripts/wos-demo`), never real client data.
 - Playwright at 390x844, 360x780, 1440x900, 1280x800; no console errors; no sideways scroll on phone; reduced motion shows end states; every control exercised.
-- Send Paddy phone and desktop screenshots side by side with the preview link; wait for sign-off before the next stage.
+- Send phone and desktop screenshots side by side with the preview link; wait for sign-off before the next stage.
