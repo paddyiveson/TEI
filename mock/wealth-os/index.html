@@ -1817,6 +1817,39 @@ body.st-e :is(.ac-c .g,.ac-c .l)::before{content:"▲";font-size:.62em;margin-ri
 body.st-e .ac-c .l::before{content:"▼"}
 #sheet2{max-height:calc(100% - 140px);overflow-y:auto}
 
+/* ===== Dropdown hierarchy: three clear levels (type, account, holding) ===== */
+.wtr-c>button{min-height:64px}
+.wtr-n b{font-size:16px!important;font-weight:500!important;color:var(--fg)}
+.wtr-n small{font-size:12px!important}
+.wtr-v b{font-size:17px!important;color:var(--fg)}
+.wtr-v span{font-size:12px!important}
+.wtr-c .wtx{padding:2px 0 14px 18px!important}
+.wtx .accs{border-left:1px solid rgba(232,211,162,.14)!important;padding-left:14px!important}
+.wtx-s .accs,.wtg .wtx .accs{border-left:0!important;padding-left:0!important}
+.pa-hd{display:flex;justify-content:space-between;padding:8px 22px 6px 0;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8494AC}
+.wtx .pa,.acc-col .pa{grid-template-columns:minmax(0,1fr) auto 14px;align-items:center;column-gap:12px;min-height:58px;padding:9px 0}
+.wtx .pa:not(.has),.acc-col .pa:not(.has){grid-template-columns:minmax(0,1fr) auto}
+.wtx .pa-hd+.pa,.acc-col .pa-hd+.pa{border-top:0}
+.pa-n{gap:3px!important}
+.pa-n b{font-size:14.5px!important;font-weight:400!important;color:#D6DDE8}
+.pa-n small{font-size:11.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scroll .wtx .pa-n small .ph{display:none}
+.pa-v{gap:3px!important}
+.pa-v b{font-size:15px!important;color:#D6DDE8}
+.pa-s{flex-direction:row!important;align-items:baseline;gap:6px!important;font-size:11.5px!important}
+.pa-dot{font-style:normal;color:var(--softer)}
+.ac-h .pah-t span b{font-size:14px!important;font-weight:500!important}
+.ac-h .pah-t span small{font-size:12px!important}
+.ac-h .pah-v>b{font-size:14.5px!important}
+.ac-h .pah-rt{font-size:11.5px!important}
+.wxp-h b{font-size:18px;font-weight:500}
+.xr>span:nth-child(1){font-size:14.5px!important;color:#D6DDE8}
+.xr>span:nth-child(1) small{font-size:11.5px}
+.xr>span:nth-child(2){font-size:15px!important;color:#D6DDE8}
+.xr>span:nth-child(3),.xr>span:nth-child(4){font-size:13px!important}
+.xh>span:first-child b{font-size:14px!important;font-weight:500}
+.xh>span:first-child small{font-size:12px!important}
+
 /* ===== Motion ===== */
 
 </style>
@@ -2392,11 +2425,11 @@ document.querySelectorAll('.wcomp-l [data-g]').forEach(b=>b.onclick=()=>{const c
  /* phone: the Accounts dropdown carries the same detail; an account opens to its holdings */
  (function(){const px=x=>'£'+(x>=1000?Math.round(x).toLocaleString('en-GB'):x.toFixed(2));
   document.querySelectorAll('.acc-col .grp').forEach(g=>{const n=g.querySelector('.gh .l').textContent.trim(),t=T.find(q=>q.n===n);if(!t)return;
-   g.querySelector('.accs').innerHTML=t.accs.map(a=>{const ch=a[3]!=null?'<span class="'+(a[3]>0?'g':a[3]<0?'l':'')+'">'+sg(a[3])+' this month</span>':'',rt=a[4]!=null?'<span class="g"><i class="sgn">+</i>'+a[4]+'% return</span>':'';
+   const hasR=t.accs.some(a=>a[4]!=null),hasC=t.accs.some(a=>a[3]!=null);g.querySelector('.accs').innerHTML=(hasC?'<div class="pa-hd"><span>Account</span><span>'+(hasR?'This month · Return':'This month')+'</span></div>':'')+t.accs.map(a=>{const ch=a[3]!=null?'<span class="'+(a[3]>0?'g':a[3]<0?'l':'')+'">'+sg(a[3])+'</span>':'',rt=a[4]!=null?'<span class="g"><i class="sgn">+</i>'+a[4]+'%</span>':'';
     const hs=a[5]?'<div class="pah" hidden>'+a[5].map(h=>{const p=h[2]/a[2]*100,u=h[3]!=null,inv=u?h[3]*h[4]:null,pr=u?h[2]/h[3]:null,r=u?h[2]-inv:null,rp=u?r/inv*100:null;
       const hd=encodeURIComponent(JSON.stringify({t:h[0],n:h[1],v:h[2],u:h[3],a:h[4],acc:a[0],p}));return '<div class="pah-r" data-h="'+hd+'"><div class="pah-t"><i class="mono" data-t="'+h[0]+'">'+h[0].slice(0,4)+'</i><span><b>'+h[0]+'</b><small>'+h[1]+'</small></span><span class="pah-v"><b class="num">'+fm(h[2])+'</b>'+(u?'<span class="pah-rt '+(r>=0?'g':'l')+'">£'+Math.abs(Math.round(r)).toLocaleString('en-GB')+' ('+(rp>=0?'+':'')+rp.toFixed(1)+'%)</span>':'<span class="pah-rt">'+Math.round(p)+'% of account</span>')+'</span></div><div class="pah-bar"><i style="width:'+p.toFixed(1)+'%"></i><em>'+Math.round(p)+'% of account</em></div>'+
        (u?'<div class="pah-g"><span><small>Units</small>'+(h[3]<1?h[3].toFixed(4):h[3].toLocaleString('en-GB'))+'</span><span><small>Avg price</small>'+px(h[4])+'</span><span><small>Price</small>'+px(pr)+'</span><span><small>Invested</small>'+fm(Math.round(inv))+'</span><span><small>Return</small><b class="'+(r>=0?'g':'l')+'">'+(r>=0?'+':'−')+'£'+Math.abs(Math.round(r)).toLocaleString('en-GB')+'</b></span><span><small>Return %</small><b class="'+(r>=0?'g':'l')+'">'+(rp>=0?'+':'')+rp.toFixed(1)+'%</b></span></div>':'')+'</div>'}).join('')+'</div>':'';
-    return '<button type="button" class="pa'+(a[5]?' has':'')+'"'+(a[5]?'':' disabled')+'><span class="pa-n"><b>'+a[0]+'</b><small>'+a[1]+(a[5]?' · '+a[5].length+' holding'+(a[5].length>1?'s':''):'')+'</small></span><span class="pa-v"><b class="num">'+fm(a[2])+'</b><span class="pa-s">'+ch+rt+'</span></span>'+(a[5]?CH:'')+'</button>'+hs}).join('');
+    return '<button type="button" class="pa'+(a[5]?' has':'')+'"'+(a[5]?'':' disabled')+'><span class="pa-n"><b>'+a[0]+'</b><small>'+a[1]+(a[5]?'<span class="ph"> · '+a[5].length+' holding'+(a[5].length>1?'s':'')+'</span>':'')+'</small></span><span class="pa-v"><b class="num">'+fm(a[2])+'</b><span class="pa-s">'+ch+(ch&&rt?'<i class="pa-dot">·</i>':'')+rt+'</span></span>'+(a[5]?CH:'')+'</button>'+hs}).join('');
    g.querySelectorAll('.pa.has').forEach(b=>b.onclick=()=>{const h=b.nextElementSibling,o=h.hidden;h.hidden=!o;b.classList.toggle('open',o)})})})();
  document.querySelectorAll('#wtRows button,#wdSvg circle').forEach(e=>{e.addEventListener('click',()=>show(e.dataset.k));e.addEventListener('mouseenter',()=>{hov=e.dataset.k;centre()});e.addEventListener('mouseleave',()=>{hov=null;centre()})});
  centre();
