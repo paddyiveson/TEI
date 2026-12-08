@@ -85,10 +85,14 @@ def overlay(n):
     return o
 
 HAND = json.load(open(os.path.join(os.path.dirname(__file__), 'note-bull-bear.json')))  # hand-written bull and bear, wins over extraction
+STATS = json.load(open(os.path.join(os.path.dirname(__file__), 'note-stats.json')))  # hand-checked key numbers from each long note
 m = json.load(open(MAN)); made = 0
 for n in m:
     if n.get('overlay') and not n['overlay'].get('lite'): continue
     n['overlay'] = overlay(n); made += 1
     if n['slug'] in HAND: n['overlay'].update(HAND[n['slug']])
+    if n['slug'] in STATS:
+        n['overlay']['stats'] = [{'v': v, 'lab': l, 's': t} for v, l, t in STATS[n['slug']]]
+        n['overlay']['numTitle'] = 'Three numbers worth knowing'
 json.dump(m, open(MAN, 'w'), indent=2, ensure_ascii=False); open(MAN, 'a').write('\n')
 print('overlays built:', made)
