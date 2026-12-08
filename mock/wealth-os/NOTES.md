@@ -2,7 +2,7 @@
 
 Mockup: `mock/wealth-os/index.html` on branch `mock/wealth-os-quiet` (never merged).
 Preview: https://tei-website-git-mock-wealth-os-quiet-tei26.vercel.app/mock/wealth-os/
-Review bar: Cards (Refined · Quiet · Rows · Grid, phone Wealth), Check-in state (Due · Overdue · In progress · Done), Phone / Desktop. Pages are reached through the mockup's own navigation.
+Review bar: Cards (Refined · Quiet · Rows · Grid, phone Wealth), Phone / Desktop. (The check-in shows in its Due state; Overdue, In progress and Done are described in section 3.) Pages are reached through the mockup's own navigation.
 On a real phone the mockup runs full screen; the review controls sit behind a Review button.
 Example data only (John Doe, made-up figures). "Live" is a snapshot of the current Wealth OS (main, 8 Dec 2026)
 under `mock/wealth-os/live/`, running on the test demo client and a fake database, never real data.

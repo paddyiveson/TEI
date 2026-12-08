@@ -1826,7 +1826,6 @@ body.st-e .ac-c .l::before{content:"▼"}
 <div class="rv" role="region" aria-label="Review controls">
   <div class="t"><b>Wealth OS</b> · new design · phone and desktop · example figures (John Doe)</div>
   <div class="seg" id="sTc" aria-label="Type cards (Mix + ideas, phone Wealth)"><button type="button" data-v="r" aria-pressed="false">Cards: refined</button><button type="button" data-v="q" aria-pressed="false">Quiet</button><button type="button" data-v="w" aria-pressed="true">Rows</button><button type="button" data-v="g" aria-pressed="false">Grid</button></div>
-  <div class="seg" id="sCi" aria-label="Check-in"><button type="button" data-v="due" aria-pressed="true">Due</button><button type="button" data-v="over" aria-pressed="false">Overdue</button><button type="button" data-v="part" aria-pressed="false">In progress</button><button type="button" data-v="done" aria-pressed="false">Done</button></div>
   <div class="seg" id="sDev"><button type="button" data-v="p" aria-pressed="true">Phone</button><button type="button" data-v="d" aria-pressed="false">Desktop</button></div>
 
 </div>
@@ -2186,7 +2185,7 @@ function applyPg(){
   if(window.tcRestore)tcRestore();
   if(MOTION)requestAnimationFrame(()=>{countAll();armMotion()})}
 function apply(){B.className='cp-'+st.cp+' dev-'+st.dev+(st.who==='a'?' adv-on':'')+' tc-'+st.tc+' st-'+st.sty+(st.sty==='e'?' st-d':'')+' ci-'+st.ci+' dn-'+st.dn+(rvOpen?' rv-open':'');
-  [['#sCi','ci'],['#sTc','tc']].forEach(([id,k])=>document.querySelectorAll(id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st[k])));
+  [['#sTc','tc']].forEach(([id,k])=>document.querySelectorAll(id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st[k])));
   if(window.liveSync)liveSync();
   document.querySelectorAll('#sDev button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.dev));
   document.querySelectorAll('.ctog button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===st.cp));
@@ -2195,7 +2194,7 @@ const go=k=>{pg=k;applyPg()};
 document.querySelectorAll('#sPg button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 [['#tHome','home'],['#tWealth','wealth'],['#tCash','cash'],['#tPlan','goals'],['#tMore','more']].forEach(([id,k])=>$(id).onclick=e=>{e.preventDefault();go(k)});
 document.querySelectorAll('.dkn [data-pg]').forEach(a=>a.onclick=e=>{e.preventDefault();$('.dkmenu').hidden=true;go(a.dataset.pg)});
-[['#sCi','ci'],['#sTc','tc']].forEach(([id,k])=>document.querySelectorAll(id+' button').forEach(b=>b.onclick=()=>{st[k]=b.dataset.v;apply()}));
+[['#sTc','tc']].forEach(([id,k])=>document.querySelectorAll(id+' button').forEach(b=>b.onclick=()=>{st[k]=b.dataset.v;apply()}));
 $('#rvFab').onclick=()=>{rvOpen=!rvOpen;B.classList.toggle('rv-open',rvOpen);$('#rvFab').textContent=rvOpen?'Close':'Review'};
 document.querySelectorAll('#sDev button').forEach(b=>b.onclick=()=>{st.dev=b.dataset.v;place();apply();fitDk()});
 document.querySelectorAll('.ctog button').forEach(b=>b.onclick=()=>{st.cp=b.dataset.p;B.classList.toggle('cp-m',st.cp==='m');B.classList.toggle('cp-y',st.cp==='y');document.querySelectorAll('.ctog button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p===st.cp))});
