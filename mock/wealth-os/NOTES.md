@@ -2,12 +2,12 @@
 
 Mockup: `mock/wealth-os/index.html` on branch `mock/wealth-os-quiet` (never merged).
 Preview: https://tei-website-git-mock-wealth-os-quiet-tei26.vercel.app/mock/wealth-os/
-Review bar: page, Style (Full bento · **Mix** · Live), Check-in state (Due · Overdue · In progress · Done), Phone / Desktop.
+Review bar: Cards (Refined · Quiet · Rows · Grid, phone Wealth), Check-in state (Due · Overdue · In progress · Done), Phone / Desktop. Pages are reached through the mockup's own navigation.
 On a real phone the mockup runs full screen; the review controls sit behind a Review button.
 Example data only (John Doe, made-up figures). "Live" is a snapshot of the current Wealth OS (main, 8 Dec 2026)
 under `mock/wealth-os/live/`, running on the test demo client and a fake database, never real data.
 
-Status (updated 2026-12-08): **Mix is the chosen direction** on phone and desktop. Build still on hold. Light mode still to discuss.
+Status (updated 2026-12-08): **one design, "the new design"** (formerly "Mix + ideas": Mix plus the eToro-inspired adaptations). The style switch is gone. Build still on hold. Light mode still to discuss.
 
 The mockup is the visual and layout spec. The real build applies this look to the live Wealth OS
 (`hub/wealth-os.html`, `hub/js/wealth-os/*.js`, `hub/css/wealth-os.css`, `hub/css/wos2-*.css`).
@@ -15,7 +15,7 @@ Live behaviour and data stay; nothing live is removed.
 
 ---
 
-## 1. The direction: Mix
+## 1. The direction (formerly Mix, now with the adaptations below)
 
 One style does not fit every page. Each page and section is styled on its own merits, and the phone has
 its own mix so it reads well. The principle:
@@ -132,6 +132,13 @@ its own mix so it reads well. The principle:
 - Desktop: grouped list on the left (cols 1-4), the opened item in a panel on the right (e.g. Accounts: summary, Update balances, Add account, type rows), as live.
 
 ---
+
+## 4b. Adaptations now part of the design
+- Wealth and Home phone heroes: figure, one change line with an arrow, a tall chart without an axis, range buttons under it (1M 3M YTD 1Y 3Y 5Y All); the change line follows the range.
+- Arrows with colour on change figures; no + or − next to an arrow.
+- Wealth phone: wealth by type as Rows (or Grid) that replace the Accounts dropdown; a type opens its accounts in place; an account opens a sheet of its holdings; a holding opens its detail (value, chart, shares @ average, price, invested, return, share of account, 1% move) with a way back to the account.
+- Ticker icons in company colours (real logos in the build if available).
+- Home safety net: Building tag, months covered, three-stage bar in sand, next stage and time; opens Cashflow.
 
 ## 5. Live features to keep (not designed in the mockup)
 Apply the rules above; keep behaviour as live.

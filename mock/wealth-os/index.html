@@ -1799,6 +1799,24 @@ body.st-e.tc-g .scroll .wtg{grid-auto-flow:row dense}
 /* B phone (Your plan as small tiles) */
 body.st-b .v-quiet .q-sec:has(.hp)>.hsn{background:var(--tile);box-shadow:var(--tile-sh);border-radius:18px;padding:14px;min-height:120px}
 
+/* ===== Account detail: one level open on the page; the account opens a sheet ===== */
+.scroll .wtx .pa{border-top:1px solid rgba(232,211,162,.07)}
+.scroll .wtx .pah{display:none!important}
+.ac-t{display:flex;flex-direction:column;font-size:19px}
+.ac-t small{font-size:12.5px;font-weight:400;color:var(--softer);margin-top:2px}
+.ac-s{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:4px}
+.ac-s>b{font-family:var(--figs);font-weight:300;font-size:30px;letter-spacing:-.02em}
+.ac-c{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-family:var(--figs);font-size:12.5px}
+.ac-c .g{color:var(--gain)}.ac-c .l{color:var(--loss)}
+.ac-k{margin:20px 0 4px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#8494AC}
+.ac-h .pah-r{padding:12px 0;border-top:1px solid rgba(232,211,162,.07);cursor:pointer}
+.ac-h .pah-r:first-child{border-top:0}
+.ac-h .pah-bar,.ac-h .pah-g{display:none}
+.hd-back{display:inline-flex;align-items:center;min-height:36px;margin:-6px 0 6px;font-size:14px;color:var(--champ)}
+body.st-e :is(.ac-c .g,.ac-c .l)::before{content:"▲";font-size:.62em;margin-right:4px;vertical-align:.18em}
+body.st-e .ac-c .l::before{content:"▼"}
+#sheet2{max-height:calc(100% - 140px);overflow-y:auto}
+
 /* ===== Motion ===== */
 
 </style>
@@ -1806,9 +1824,8 @@ body.st-b .v-quiet .q-sec:has(.hp)>.hsn{background:var(--tile);box-shadow:var(--
 <body class="cp-m dev-p">
 <button type="button" class="rvfab" id="rvFab" aria-label="Show review controls">Review</button>
 <div class="rv" role="region" aria-label="Review controls">
-  <div class="t"><b>Wealth OS</b> · phone and desktop · example figures (John Doe)</div>
-  <div class="seg" id="sSty" aria-label="Style"><button type="button" data-v="b" aria-pressed="false">Full bento</button><button type="button" data-v="d" aria-pressed="true">Mix</button><button type="button" data-v="e" aria-pressed="false">Mix + ideas</button><button type="button" data-v="l" aria-pressed="false">Live</button></div>
-  <div class="seg" id="sTc" aria-label="Type cards (Mix + ideas, phone Wealth)"><button type="button" data-v="r" aria-pressed="true">Cards: refined</button><button type="button" data-v="q" aria-pressed="false">Quiet</button><button type="button" data-v="w" aria-pressed="false">Rows</button><button type="button" data-v="g" aria-pressed="false">Grid</button></div>
+  <div class="t"><b>Wealth OS</b> · new design · phone and desktop · example figures (John Doe)</div>
+  <div class="seg" id="sTc" aria-label="Type cards (Mix + ideas, phone Wealth)"><button type="button" data-v="r" aria-pressed="false">Cards: refined</button><button type="button" data-v="q" aria-pressed="false">Quiet</button><button type="button" data-v="w" aria-pressed="true">Rows</button><button type="button" data-v="g" aria-pressed="false">Grid</button></div>
   <div class="seg" id="sCi" aria-label="Check-in"><button type="button" data-v="due" aria-pressed="true">Due</button><button type="button" data-v="over" aria-pressed="false">Overdue</button><button type="button" data-v="part" aria-pressed="false">In progress</button><button type="button" data-v="done" aria-pressed="false">Done</button></div>
   <div class="seg" id="sDev"><button type="button" data-v="p" aria-pressed="true">Phone</button><button type="button" data-v="d" aria-pressed="false">Desktop</button></div>
 
@@ -2152,7 +2169,7 @@ body.st-b .v-quiet .q-sec:has(.hp)>.hsn{background:var(--tile);box-shadow:var(--
 const $=s=>document.querySelector(s),B=document.body,MOTION=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ---------- state: page, device, Cashflow period ---------- */
 let rvOpen=false;
-let st={cp:'m',dev:'p',who:'c',sty:'d',ci:'due',dn:'c',tc:'r'},pg='home';
+let st={cp:'m',dev:'p',who:'c',sty:'e',ci:'due',dn:'c',tc:'w'},pg='home';
 function applyPg(){
   ['wealth','goals','cash','fc','more'].forEach(k=>B.classList.toggle('pg-'+k,pg===k));
   document.querySelectorAll('#sPg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===pg));
@@ -2169,7 +2186,7 @@ function applyPg(){
   if(window.tcRestore)tcRestore();
   if(MOTION)requestAnimationFrame(()=>{countAll();armMotion()})}
 function apply(){B.className='cp-'+st.cp+' dev-'+st.dev+(st.who==='a'?' adv-on':'')+' tc-'+st.tc+' st-'+st.sty+(st.sty==='e'?' st-d':'')+' ci-'+st.ci+' dn-'+st.dn+(rvOpen?' rv-open':'');
-  [['#sSty','sty'],['#sCi','ci'],['#sTc','tc']].forEach(([id,k])=>document.querySelectorAll(id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st[k])));
+  [['#sCi','ci'],['#sTc','tc']].forEach(([id,k])=>document.querySelectorAll(id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st[k])));
   if(window.liveSync)liveSync();
   document.querySelectorAll('#sDev button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.dev));
   document.querySelectorAll('.ctog button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===st.cp));
@@ -2178,7 +2195,7 @@ const go=k=>{pg=k;applyPg()};
 document.querySelectorAll('#sPg button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 [['#tHome','home'],['#tWealth','wealth'],['#tCash','cash'],['#tPlan','goals'],['#tMore','more']].forEach(([id,k])=>$(id).onclick=e=>{e.preventDefault();go(k)});
 document.querySelectorAll('.dkn [data-pg]').forEach(a=>a.onclick=e=>{e.preventDefault();$('.dkmenu').hidden=true;go(a.dataset.pg)});
-[['#sSty','sty'],['#sCi','ci'],['#sTc','tc']].forEach(([id,k])=>document.querySelectorAll(id+' button').forEach(b=>b.onclick=()=>{st[k]=b.dataset.v;apply()}));
+[['#sCi','ci'],['#sTc','tc']].forEach(([id,k])=>document.querySelectorAll(id+' button').forEach(b=>b.onclick=()=>{st[k]=b.dataset.v;apply()}));
 $('#rvFab').onclick=()=>{rvOpen=!rvOpen;B.classList.toggle('rv-open',rvOpen);$('#rvFab').textContent=rvOpen?'Close':'Review'};
 document.querySelectorAll('#sDev button').forEach(b=>b.onclick=()=>{st.dev=b.dataset.v;place();apply();fitDk()});
 document.querySelectorAll('.ctog button').forEach(b=>b.onclick=()=>{st.cp=b.dataset.p;B.classList.toggle('cp-m',st.cp==='m');B.classList.toggle('cp-y',st.cp==='y');document.querySelectorAll('.ctog button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p===st.cp))});
@@ -2516,14 +2533,20 @@ document.querySelectorAll('.wimb').forEach(b=>b.onclick=()=>{const o=b.getAttrib
   c.querySelectorAll('.grp').forEach((g,i)=>{const o=i===+b.dataset.g;g.classList.toggle('open',o);g.querySelector('.gh').setAttribute('aria-expanded',o)});c.scrollIntoView({behavior:'smooth',block:'start'})});
  const px=x=>'£'+(x>=1000?Math.round(x).toLocaleString('en-GB'):x.toFixed(2)),tot=24277,HT={BTC:12503,VWRP:4747,TSLA:2937,ETH:2806,ONDS:1284};
  function spark(seed,up){let s=seed,d='',v=50;for(let i=0;i<=30;i++){s=(s*16807)%2147483647;v+=((s/2147483647)-.5)*9+(up?.6:-.3);v=Math.max(8,Math.min(92,v));d+=(i?'L':'M')+(i/30*300).toFixed(1)+' '+(100-v).toFixed(1)}return d}
- document.addEventListener('click',e=>{if(st.sty!=='e')return;const row=e.target.closest('.pah-r[data-h],.xh[data-h]');if(!row)return;e.stopPropagation();const o=JSON.parse(decodeURIComponent(row.dataset.h)),u=o.u!=null;
+ let lastAcc=null;
+ function openAcc(b){lastAcc=b;const n=b.querySelector('.pa-n b').textContent,sub=b.querySelector('.pa-n small').textContent,v=b.querySelector('.pa-v b').outerHTML,ch=b.querySelector('.pa-s').innerHTML,hs=b.nextElementSibling;
+  $('#sh2T').innerHTML='<span class="ac-t">'+n+'<small>'+sub+'</small></span>';
+  $('#sh2B').innerHTML='<div class="ac-s">'+v+'<span class="ac-c">'+ch+'</span></div><p class="ac-k">Holdings</p><div class="ac-h">'+(hs?hs.innerHTML:'')+'</div>';
+  $('#sheet2').hidden=false;$('#scrim2').hidden=false}
+ document.addEventListener('click',e=>{if(st.dev!=='p')return;const b=e.target.closest('.wtx .pa.has');if(!b)return;e.preventDefault();e.stopPropagation();openAcc(b)},true);
+ document.addEventListener('click',e=>{if(st.sty!=='e')return;const row=e.target.closest('.pah-r[data-h],.xh[data-h]');if(!row)return;e.stopPropagation();const fromAcc=!!row.closest('#sh2B');const o=JSON.parse(decodeURIComponent(row.dataset.h)),u=o.u!=null;
   const inv=u?o.u*o.a:null,r=u?o.v-inv:null,rp=u?r/inv*100:null,d=spark(o.t.length*977+o.v,(r||0)>=0),mv=HT[o.t]?(100/(HT[o.t]/tot*100)).toFixed(1)+'%':null;
   $('#sh2T').innerHTML='<span class="hd-t"><i class="mono" data-t="'+o.t+'">'+o.t.slice(0,4)+'</i><span>'+o.t+'<small>'+o.n+' · '+o.acc+'</small></span></span>';
-  $('#sh2B').innerHTML='<div class="hd-v"><b class="num">'+'£'+o.v.toLocaleString('en-GB')+'</b>'+(u?'<span class="'+(r>=0?'g':'l')+'">£'+Math.abs(Math.round(r)).toLocaleString('en-GB')+' ('+(rp>=0?'+':'')+rp.toFixed(1)+'%)</span>':'')+'</div>'
+  $('#sh2B').innerHTML=(fromAcc&&lastAcc?'<button type="button" class="hd-back">‹ '+lastAcc.querySelector('.pa-n b').textContent+'</button>':'')+'<div class="hd-v"><b class="num">'+'£'+o.v.toLocaleString('en-GB')+'</b>'+(u?'<span class="'+(r>=0?'g':'l')+'">£'+Math.abs(Math.round(r)).toLocaleString('en-GB')+' ('+(rp>=0?'+':'')+rp.toFixed(1)+'%)</span>':'')+'</div>'
    +'<svg class="hd-ch" viewBox="0 0 300 100" preserveAspectRatio="none"><path d="'+d+'"/></svg>'
    +'<div class="hd-rows">'+(u?'<div><span>Shares</span><b class="num">'+(o.u<1?o.u.toFixed(4):o.u.toLocaleString('en-GB'))+' @ '+px(o.a)+'</b></div><div><span>Price now</span><b class="num">'+px(o.v/o.u)+'</b></div><div><span>Invested</span><b class="num">'+px(inv)+'</b></div><div><span>Return</span><b class="num '+(r>=0?'g':'l')+'">£'+Math.abs(Math.round(r)).toLocaleString('en-GB')+' ('+(rp>=0?'+':'')+rp.toFixed(1)+'%)</b></div>':'')
    +'<div><span>Share of account</span><b class="num">'+Math.round(o.p)+'%</b></div>'+(mv?'<div><span>1% move</span><b class="num">'+mv+'</b></div>':'')+'</div>';
-  $('#sheet2').hidden=false;$('#scrim2').hidden=false},true);
+  $('#sheet2').hidden=false;$('#scrim2').hidden=false;const bk=$('#sh2B .hd-back');if(bk)bk.onclick=ev=>{ev.stopPropagation();openAcc(lastAcc)}},true);
 })();
 
 /* Home: the safety net row opens Cashflow */
