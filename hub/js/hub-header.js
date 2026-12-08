@@ -5,14 +5,14 @@
  * Put an empty <div data-hub-header data-current="research"></div> where the
  * header goes and load this script straight after it (not deferred), so the
  * header is in place before the page paints. data-current names the section
- * to mark: learn, videos, guides, research or library (empty on Hub home).
+ * to mark: hub (Hub home), learn, videos, guides, research or library.
  *
  * Reading pages (members' articles): add data-back="<href>" (and optionally
  *   data-back-label, default "Back"). On phones the bottom bar goes, so the
  *   article has the screen, and a back chevron sits before Client Hub
  *   (Paddy, 10 Nov 2026). Desktop is unchanged.
  *
- * Desktop: Client Hub (logo, Hub home) · Home (the website) | Learn · Videos ·
+ * Desktop: Client Hub (logo) · Home (the website) | Hub home · Learn · Videos ·
  *   Guides & tools · Research · Library · Open Wealth OS · account menu.
  * 860px and below: logo · house (the website) · account in the header; the
  *   bottom bar has Learn · Guides · Research · Library · Wealth OS. Videos is
@@ -41,6 +41,7 @@
   if (!host || document.getElementById('hubHeader')) return;
 
   var NAV = [
+    { key: 'hub', label: 'Hub home', short: 'Hub', href: '/hub/index.html', icon: 'hubhome' },
     { key: 'learn', label: 'Learn', href: '/hub/education/index.html', icon: 'learn' },
     // Placeholder until Videos joins Learn (Paddy, 2 Nov 2026).
     { key: 'videos', label: 'Videos', href: '/hub/videos.html', icon: 'videos', desktopOnly: true },
@@ -60,6 +61,7 @@
     guides: '<path d="M5 5.5A1.5 1.5 0 0 1 6.5 4H18v14H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H18v-3"/><path d="M9 8h5"/>',
     research: '<path d="M4 19h16"/><path d="M5 15.5l4.5-4.5 3.5 3 6-6.5"/><path d="M15 7.5h4v4"/>',
     library: '<path d="M12 6.5C10.3 5 7.8 4.5 4 4.8v13.4c3.8-.3 6.3.2 8 1.6 1.7-1.4 4.2-1.9 8-1.6V4.8c-3.8-.3-6.3.2-8 1.7z"/><path d="M12 6.5v13.3"/>',
+    hubhome: '<rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8"/>',
     wos: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>',
     user: '<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>',
@@ -113,9 +115,9 @@
       '.hh-menu{left:0;right:0;top:auto;bottom:0;width:auto;padding:12px 16px calc(20px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0}' +
       '.hh-row{min-height:48px;font-size:15px}.hh-row.is-phone{display:flex}' +
       /* A div, not a nav: /assets/mobile-nav.css hides any body > nav on phones. */
-      '.hh-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:50;padding:6px 6px calc(8px + env(safe-area-inset-bottom,0px));background:var(--w-glass);border-top:1px solid var(--w-glass-line);-webkit-backdrop-filter:blur(20px) saturate(140%);backdrop-filter:blur(20px) saturate(140%);font-family:"Geist",system-ui,sans-serif}' +
+      '.hh-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:50;padding:6px 6px calc(8px + env(safe-area-inset-bottom,0px));background:var(--w-glass);border-top:1px solid var(--w-glass-line);-webkit-backdrop-filter:blur(20px) saturate(140%);backdrop-filter:blur(20px) saturate(140%);font-family:"Geist",system-ui,sans-serif}' +
       '.hh-tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:54px;text-decoration:none;font-size:11px;font-weight:500;color:var(--w-muted)}' +
-      '.hh-tabs .hh-pill{display:flex;align-items:center;justify-content:center;width:52px;height:30px;border-radius:999px}' +
+      '.hh-tabs .hh-pill{display:flex;align-items:center;justify-content:center;width:46px;height:30px;border-radius:999px}' +
       '.hh-tabs .hh-ic{width:21px;height:21px}' +
       '.hh-tabs a[aria-current="page"]{color:var(--w-text);font-weight:600}' +
       '.hh-tabs a[aria-current="page"] .hh-pill{background:var(--w-nav-active);color:var(--w-nav-active-text)}' +

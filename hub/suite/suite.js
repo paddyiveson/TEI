@@ -292,6 +292,7 @@
     document.title = n.name + ' -- Research -- Client Hub';
     var l = inCat(n.category), i = l.indexOf(n);
     $('nvId').innerHTML = mark(n) + '<span class="b"><span class="n">' + esc(n.name) + '</span><span class="m">' + esc(n.ticker + ' · ' + n.category + (n.theme ? ' · ' + n.theme : '')) + '</span></span>';
+    var bk = $('nvBack'); bk.href = '/hub/research/note.html?n=' + encodeURIComponent(n.slug); bk.querySelector('span').textContent = 'Company page';
     $('nvPos').textContent = (i + 1) + ' of ' + l.length;
     navBtn($('nvPrev'), l[i - 1], 'Previous note');
     navBtn($('nvNext'), l[i + 1], 'Next note');
@@ -519,11 +520,7 @@
     }
     var h = e.target.closest('#nvToc a');
     if (h) { e.preventDefault(); goHead(Number(h.getAttribute('data-h'))); return; }
-    if (e.target.closest('#nvBack')) {
-      e.preventDefault();
-      if (fromList) history.back();
-      else closeNote(true);
-    }
+    // "Company page" is a plain link to the company's page in /hub/research/.
   });
   document.addEventListener('click', function (e) {
     var j = e.target.closest('[data-jump]');
