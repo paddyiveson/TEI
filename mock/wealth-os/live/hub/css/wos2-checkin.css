@@ -1,0 +1,971 @@
+/* Monthly check-in (master list item 15). Structure and behaviour on shared
+   tokens only (--w-*, hub-tokens.css; the featured-tile tokens for the one
+   lifted card), so the design language can still be restyled in one pass.
+   Direction (agreed 2 Dec 2026): cards for grouping with tonal depth (ground,
+   a card one step up, the active row one more); quiet rows (underlined
+   figures, text actions, ticks); columns on desktop; an "i" for detail;
+   one full-height lifted net worth card beside the steps; the Summary as a
+   full-width card grid; on phones a rounded sheet and one-line rows.
+   Step headings: the house sans, or a serif italic (?serif=on|off).
+   Breakpoints: 860 and 1100. */
+
+html.ci-lock, html.ci-lock body{ overflow:hidden; }
+/* The Debts and dividends panel opens on top of the flow. */
+.wl-panel[hidden], .wl-scrim[hidden]{ display:none !important; }
+html.ci-lock .wl-scrim{ z-index:310; }
+html.ci-lock .wl-panel{ z-index:311; }
+
+.ci-scrim{ position:fixed; inset:0; z-index:299; background:color-mix(in srgb, var(--w-deep) 78%, transparent); }
+.ci-scrim[hidden]{ display:none; }
+
+.ci{ --ci-line:color-mix(in srgb, var(--w-text) 15%, transparent); --ci-card:var(--w-tile); --ci-lift:var(--w-raised);
+  --ci-cols:minmax(0, 1fr) 104px 148px 104px 112px;
+  --ci-wt:var(--w-on-feat-text); --ci-wm:var(--w-on-feat-muted); --ci-wp:var(--w-on-feat-pos); --ci-wn:var(--w-on-feat-neg); --ci-wa:var(--w-on-feat-accent);
+  position:fixed; left:0; right:0; top:var(--ci-ot, 0px); height:var(--ci-vh, 100dvh); z-index:300; display:flex; flex-direction:column;
+  background:var(--w-bg); color:var(--w-text); font-family:var(--wo2-sans, inherit); font-size:15px; line-height:1.5; overflow:clip; }
+#clientApp[data-theme="light"] .ci{ --ci-line:var(--w-line); --ci-card:var(--w-tile); --ci-lift:var(--w-raised); }
+.ci[hidden]{ display:none; }
+.ci *, .ci *::before, .ci *::after{ box-sizing:border-box; }
+.ci button, .ci input, .ci select, .ci textarea, .ci summary{ font:inherit; color:inherit; }
+.ci button{ cursor:pointer; }
+.ci button.hm-btn-primary{ color:var(--w-nav-active-text); }
+.ci :focus-visible{ outline:2px solid var(--w-gold); outline-offset:2px; }
+.ci .num, .ci .fig, .ci input.ci-in, .ci input.ci-payin{ font-family:var(--wo2-figs, inherit); font-variant-numeric:tabular-nums; }
+.ci .up{ color:var(--w-pos); } .ci .dn{ color:var(--w-warn); }
+
+/* header: title, quiet step tabs, notes and close; a hairline shows overall progress */
+.ci-top{ position:relative; flex:none; display:grid; grid-template-columns:auto minmax(0, 1fr) auto; align-items:center; gap:16px; padding:6px 24px; border-bottom:1px solid var(--ci-line); background:var(--w-side); }
+.ci-title{ margin:0; font-size:16px; font-weight:600; letter-spacing:-.01em; }
+.ci-rail{ display:flex; gap:8px; margin:0; padding:0; list-style:none; justify-content:center; }
+.ci-stp{ position:relative; display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 12px; border:0; border-radius:8px; background:none; color:var(--w-muted); font-size:14px; }
+.ci-stp i{ font-style:normal; font-size:13px; }
+.ci-stp[aria-current="step"]{ color:var(--w-text); font-weight:500; }
+.ci-stp[aria-current="step"]::after{ content:""; position:absolute; left:12px; right:12px; bottom:4px; height:2px; border-radius:1px; background:var(--w-gold); }
+.ci-hline{ position:absolute; left:0; right:0; bottom:-1px; height:2px; }
+.ci-hline i{ display:block; width:0; height:100%; background:var(--w-gold); transition:width .3s ease-out; }
+.ci-acts{ display:flex; align-items:center; gap:8px; justify-content:flex-end; }
+.ci-x{ flex:none; display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; border-radius:50%; border:1px solid var(--ci-line); background:var(--ci-card); }
+.ci-x svg{ width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; }
+.ci-notesbtn[hidden]{ display:none; }
+.ci-notesbtn{ display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 16px; border:1px solid var(--ci-line); border-radius:999px; background:none; font-size:14px; }
+
+/* the strip (phones) */
+.ci-strip{ display:none; flex:none; align-items:center; justify-content:space-between; gap:12px; padding:8px 16px; border-bottom:1px solid var(--ci-line); background:var(--w-side); }
+.ci-strip .ci-nw{ font-size:20px; font-weight:500; letter-spacing:-.01em; }
+.ci-strip .ci-chg-short{ font-size:14px; color:var(--w-muted); }
+
+/* body: two columns from 1100, 4 and 8 of 12 */
+.ci-body{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; display:grid; grid-template-columns:repeat(12, minmax(0, 1fr)); column-gap:32px; align-content:start; padding:24px 32px; }
+.ci-side{ grid-column:1 / 5; position:sticky; top:0; align-self:start; height:calc(var(--ci-vh, 100dvh) - var(--ci-hf, 130px) - 48px); min-height:420px; }
+.ci-sidein{ height:100%; }
+.ci-main{ grid-column:5 / 13; min-width:0; padding-bottom:16px; }
+.ci[data-view="summary"] .ci-main{ grid-column:1 / -1; }
+
+/* the one lifted card: full height, the client's side of the screen (nothing editable except the coach's notes) */
+.ci-watch{ height:100%; display:flex; flex-direction:column; gap:0; padding:24px; border:1px solid var(--w-feat-line); border-radius:20px; color:var(--ci-wt); overflow-y:auto;
+  background:linear-gradient(165deg, var(--w-feat), color-mix(in srgb, var(--w-feat) 74%, var(--w-bg))); box-shadow:var(--w-feat-shadow); }
+#clientApp[data-theme="light"] .ci-watch{ background:linear-gradient(165deg, var(--w-feat), color-mix(in srgb, var(--w-feat) 78%, var(--w-bg))); }
+.ci-mo{ margin:0; font-size:12px; color:var(--ci-wm); letter-spacing:.06em; text-transform:uppercase; }
+.ci-nwrow{ margin:4px 0 0; }
+.ci-nw{ font-size:36px; line-height:1.1; font-weight:300; letter-spacing:-.03em; }
+.ci-sparkwrap{ position:relative; margin:16px 0 4px; }
+.ci-spark{ display:block; width:100%; height:56px; overflow:visible; }
+.ci-sl{ fill:none; stroke:var(--ci-wa); stroke-width:1.5; vector-effect:non-scaling-stroke; stroke-linecap:round; stroke-linejoin:round; }
+.ci-sa{ fill:var(--ci-wa); opacity:.12; }
+.ci-spdot{ position:absolute; right:-4px; top:50%; width:8px; height:8px; border-radius:50%; background:var(--ci-wa); transform:translateY(-50%); box-shadow:0 0 0 4px color-mix(in srgb, var(--ci-wa) 25%, transparent); }
+.ci-sparkx{ display:flex; justify-content:space-between; font-size:12px; color:var(--ci-wm); }
+.ci-chg-since{ margin:16px 0 8px; font-size:15px; }
+.ci-watch .up{ color:var(--ci-wp); } .ci-watch .dn{ color:var(--ci-wn); }
+.ci-split{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.ci-split > div{ display:flex; flex-direction:column; padding:10px 12px; border-radius:12px; background:color-mix(in srgb, var(--ci-wt) 9%, transparent); }
+.ci-split b{ font-size:15px; font-weight:500; }
+.ci-split span{ font-size:12px; color:var(--ci-wm); }
+.ci-prog{ margin:16px 0 0; font-size:13px; color:var(--ci-wm); }
+.ci-bar{ display:block; height:4px; margin:6px 0 8px; border-radius:2px; background:color-mix(in srgb, var(--ci-wt) 16%, transparent); overflow:hidden; }
+.ci-bar i{ display:block; height:100%; width:0; background:var(--ci-wa); transition:width .3s ease-out; }
+.ci-stl{ list-style:none; margin:0; padding:0; }
+.ci-stl li{ display:flex; justify-content:space-between; gap:12px; padding:8px 0; font-size:14px; border-top:1px solid color-mix(in srgb, var(--ci-wt) 12%, transparent); color:var(--ci-wm); }
+.ci-stl li.is-on{ color:var(--ci-wt); }
+.ci-stl li.is-done b{ color:var(--ci-wp); }
+.ci-plan-line{ margin:8px 0 0; font-size:13px; color:var(--ci-wm); }
+.ci-mvw{ margin-top:auto; padding-top:16px; }
+.ci-lab{ margin:0 0 4px; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--ci-wm); }
+.ci-mvl{ list-style:none; margin:0; padding:0; }
+.ci-mvl li{ display:flex; justify-content:space-between; gap:12px; padding:6px 0; font-size:14px; border-top:1px solid color-mix(in srgb, var(--ci-wt) 12%, transparent); }
+.ci-mvl li:first-child{ border-top:0; }
+.ci-mvl .is-none{ color:var(--ci-wm); }
+.ci-big{ display:none; margin:0; font-size:14px; color:var(--ci-wm); }
+
+/* notes: in the side card for the coach */
+.ci-notes{ display:flex; flex-direction:column; gap:8px; }
+.ci-watch .ci-notes{ margin-top:16px; padding-top:16px; border-top:1px solid color-mix(in srgb, var(--ci-wt) 12%, transparent); }
+.ci-nh{ display:flex; justify-content:space-between; align-items:baseline; }
+.ci-nh label{ font-size:14px; font-weight:500; }
+.ci-ds{ font-size:12px; color:var(--w-muted); }
+.ci-watch .ci-ds{ color:var(--ci-wm); }
+.ci-ds:empty{ display:none; }
+.ci .ci-ta{ width:100%; min-height:88px; max-height:calc(12 * 1.5em + 24px); padding:12px; border:1px solid var(--ci-line); border-radius:12px; background:var(--w-chip); resize:none; overflow-y:auto; font-size:16px; line-height:1.5; }
+.ci .ci-watch .ci-ta{ border-color:color-mix(in srgb, var(--ci-wt) 20%, transparent); background:color-mix(in srgb, var(--ci-wt) 8%, transparent); color:var(--ci-wt); }
+.ci .ci-watch .ci-ta::placeholder{ color:var(--ci-wm); }
+
+/* step headings: the house sans, or a serif italic to compare */
+#clientApp .ci .ci-h{ margin:0 0 4px; font-family:var(--wo2-sans, inherit); font-size:28px; line-height:1.15; font-weight:500; letter-spacing:-.02em; text-wrap:balance; }
+#clientApp .ci[data-serif="on"] .ci-h{ font-family:var(--wo2-read, Georgia, serif); font-style:italic; font-weight:300; font-size:38px; letter-spacing:-.01em; }
+.ci-intro{ margin:0 0 16px; font-size:15px; color:var(--w-muted); text-wrap:pretty; }
+.ci-note{ margin:0 0 12px; font-size:13px; color:var(--w-muted); }
+
+/* column headings: one sticky line above the cards (desktop) */
+.ci-colhead{ position:sticky; top:0; z-index:3; display:grid; grid-template-columns:var(--ci-cols); column-gap:12px; padding:8px 13px; background:var(--w-bg);
+  font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--w-muted); }
+.ci-colhead span{ text-align:right; }
+.ci-colhead.is-cf, .ci-list.is-cf{ --ci-cols:minmax(0, 1fr) 80px 96px 148px 124px 112px; }
+
+/* cards: tonal, one step above the ground */
+.ci-list{ display:flex; flex-direction:column; gap:12px; }
+.ci-grp, .ci-card{ border:1px solid var(--ci-line); border-radius:16px; background:var(--ci-card); box-shadow:inset 0 1px 0 var(--w-edge); }
+.ci-grp{ padding:0 12px; }
+.ci-card{ padding:16px 20px; }
+.ci-ch{ margin:0 0 12px; font-size:12px; font-weight:500; letter-spacing:.06em; text-transform:uppercase; color:var(--w-muted); }
+.ci-gh{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0; padding:12px 0 2px; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--w-muted); }
+.ci-gh b{ font-size:13px; font-weight:500; letter-spacing:0; color:var(--w-text); }
+.ci-dot{ display:inline-block; width:8px; height:8px; margin-right:8px; border-radius:50%; }
+
+/* rows: name, last month, this month, change, action */
+.ci-row{ display:grid; grid-template-columns:var(--ci-cols); column-gap:12px; align-items:center; min-height:52px; padding:4px 0; }
+.ci-row + .ci-row{ border-top:1px solid var(--ci-line); }
+.ci-row:focus-within{ margin:0 -8px; padding:4px 8px; border-radius:10px; background:var(--ci-lift); border-top-color:transparent; }
+.ci-row:focus-within + .ci-row{ border-top-color:transparent; }
+.ci-rl{ display:flex; flex-wrap:wrap; align-items:center; min-width:0; }
+.ci-rl label{ display:flex; align-items:center; min-width:0; font-size:15px; font-weight:500; }
+.ci-sub{ display:none; flex-basis:100%; font-size:13px; color:var(--w-muted); }
+.ci-sub:empty{ display:none !important; }
+.ci-done{ display:none; }
+.ci-tk{ width:14px; height:14px; flex:none; }
+.ci-row.is-done .ci-done{ display:inline-flex; margin-right:6px; color:var(--w-pos); }
+.ci-col{ font-size:14px; color:var(--w-muted); text-align:right; }
+.ci-box{ position:relative; display:flex; align-items:center; width:100%; }
+.ci-sfx{ position:absolute; right:4px; font-size:13px; color:var(--w-muted); pointer-events:none; }
+.ci .ci-in, .ci .ci-payin{ width:100%; min-height:44px; padding:0 4px; border:0; border-bottom:1px solid transparent; border-radius:0; background:transparent; font-size:16px; font-weight:400; text-align:right; }
+.ci .is-units .ci-in{ padding:0 52px 0 4px; }
+.ci-row:hover .ci-in{ border-bottom-color:var(--ci-line); }
+.ci .ci-in:focus, .ci .ci-in:focus-visible, .ci .ci-payin:focus{ outline:0; border-bottom:2px solid var(--w-gold); }
+.ci-row.is-done .ci-in{ color:var(--w-muted); }
+.ci-delta{ font-size:13px; text-align:right; }
+.ci-act{ display:flex; align-items:center; justify-content:flex-end; min-height:44px; }
+.ci-same{ position:relative; display:inline-flex; align-items:center; justify-content:center; gap:4px; min-height:44px; padding:0 8px; border:0; border-radius:8px; background:none; color:var(--w-gold); font-size:13px; opacity:.55; transition:opacity .15s ease-out; }
+.ci-row:hover .ci-same, .ci-row:focus-within .ci-same, .ci-same:focus-visible{ opacity:1; }
+.ci-same:hover, .ci-undo:hover, .ci-link:hover, .ci-notesbtn:hover, .ci-stp:hover{ background:var(--w-chip); }
+.ci-rs{ display:none; align-items:center; gap:4px; font-size:13px; }
+.ci-row.has-state .ci-rs{ display:inline-flex; }
+.ci-row.has-state .ci-same{ display:none; }
+.ci .ci-rs .wl-upd-state{ grid-column:auto; justify-self:auto; font-size:13px; }
+.ci-undo, .ci-retry, .ci-link{ min-width:44px; white-space:nowrap; min-height:44px; padding:0 8px; border:0; border-radius:8px; background:none; color:var(--w-gold); text-decoration:underline; text-underline-offset:3px; font-size:13px; }
+.ci-bad{ grid-column:1 / -1; margin:0 0 6px; padding:2px 12px; border-radius:10px; background:color-mix(in srgb, var(--w-warn) 14%, transparent); color:var(--w-warn); font-size:13px; }
+.ci-bad[hidden], .ci-typo[hidden]{ display:none; }
+.ci-bad .ci-retry{ color:var(--w-warn); padding:0; }
+.ci-typo{ grid-column:1 / -1; margin:0 0 6px; padding:8px 12px; border-radius:10px; background:var(--w-chip); font-size:13px; }
+
+/* the "i": last month, price per share, a top-up */
+.ci-ib{ position:relative; display:inline-flex; flex:none; }
+.ci-i{ position:relative; display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; margin:-14px -10px -14px -6px; border:0; background:none; color:var(--w-muted); }
+.ci-i > span{ display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border:1px solid var(--ci-line); border-radius:50%; font-size:11px; font-style:italic; font-family:var(--wo2-read, Georgia, serif); }
+.ci-i:hover > span{ border-color:var(--w-muted); color:var(--w-text); }
+.ci-idot{ position:absolute; top:11px; right:10px; width:6px; height:6px; border-radius:50%; background:var(--w-gold); }
+.ci-pop{ position:absolute; left:0; top:calc(100% - 6px); z-index:20; display:flex; flex-direction:column; gap:4px; width:max-content; max-width:260px; padding:10px 12px; border:1px solid var(--ci-line); border-radius:12px; background:var(--w-overlay); font-size:13px; font-weight:400; color:var(--w-text); }
+.ci-pop[hidden]{ display:none; }
+@media (hover:hover){ .ci-ib:hover .ci-pop{ display:flex; } }
+.ci-topline{ font-weight:500; color:var(--w-gold); }
+
+/* step 2: compare, allocation, pay */
+.ci-two{ display:grid; grid-template-columns:minmax(0, 1.3fr) minmax(0, 1fr); gap:12px; margin-top:12px; }
+.ci-stack{ display:flex; flex-direction:column; gap:12px; }
+.ci-cmp .ci-note{ margin:8px 0 0; }
+.ci-cm{ display:grid; grid-template-columns:104px minmax(0, 1fr) 64px; gap:12px; align-items:center; padding:6px 0; font-size:14px; }
+.ci-cn{ color:var(--w-muted); }
+.ci-cm b{ font-weight:500; text-align:right; }
+.ci-ct{ display:block; position:relative; height:8px; border-radius:4px; background:var(--w-track); }
+.ci-cf{ position:absolute; left:0; top:0; bottom:0; border-radius:4px; background:var(--w-gold-fill); transition:width .2s ease-out; }
+.ci-cp{ position:absolute; top:-4px; bottom:-4px; width:2px; background:var(--w-text); opacity:.7; text-decoration:none; }
+.ci-calc{ display:flex; justify-content:space-between; align-items:center; font-size:14px; color:var(--w-muted); }
+.ci-calc b{ color:var(--w-text); font-weight:500; font-size:16px; }
+.ci-pay{ padding:0 20px; }
+.ci-pay summary{ display:flex; align-items:center; min-height:52px; cursor:pointer; font-weight:500; }
+.ci-payrow{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; justify-content:space-between; padding-bottom:8px; }
+.ci-payrow .ci-box{ width:132px; }
+.ci-pay .ci-note{ padding-bottom:8px; margin:0; }
+
+/* summary: a full-width card grid */
+.ci-grid{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; margin-top:16px; }
+.ci-span2{ grid-column:1 / -1; }
+.ci-bignum{ font-size:32px; line-height:1.1; font-weight:300; letter-spacing:-.03em; margin:0 0 8px; }
+.ci-sum-chg{ margin:0 0 12px; font-size:14px; color:var(--w-muted); }
+.ci-nb{ white-space:nowrap; }
+.ci-split.is-card > div{ background:var(--w-chip); }
+.ci-split.is-card span{ color:var(--w-muted); }
+.ci-mv, .ci-miss{ list-style:none; margin:0; padding:0; }
+.ci-mv li{ display:flex; justify-content:space-between; gap:12px; padding:8px 0; }
+.ci-mv li + li{ border-top:1px solid var(--ci-line); }
+.ci-mv small{ margin-left:6px; font-size:13px; font-weight:400; color:var(--w-muted); }
+.ci-miss li{ display:flex; justify-content:space-between; align-items:center; gap:12px; padding:2px 0; font-size:14px; }
+.ci-miss li + li{ border-top:1px solid var(--ci-line); }
+.ci-sec-notes .ci-notes{ margin-bottom:8px; }
+.ci-sec-notes .ci-ta{ min-height:120px; }
+.ci-share{ display:flex; align-items:center; gap:12px; min-height:44px; cursor:pointer; }
+.ci-share input{ width:22px; height:22px; accent-color:var(--w-gold); }
+.ci-sharenote{ margin:0; }
+.ci-ns{ display:grid; grid-template-columns:240px minmax(0, 1fr); gap:12px; }
+.ci-nsl{ display:flex; flex-direction:column; gap:4px; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--w-muted); }
+.ci-nsl select, .ci-nsl input{ width:100%; min-height:44px; padding:0 12px; border:1px solid var(--ci-line); border-radius:10px; background:var(--w-chip); font-size:16px; letter-spacing:0; text-transform:none; color:var(--w-text); }
+.ci-legal{ margin:20px 0 0; font-size:12.5px; color:var(--w-muted); }
+
+/* footer: a secondary link on the left, one primary button on the right */
+.ci-foot{ flex:none; border-top:1px solid var(--ci-line); background:var(--w-side); padding:12px 32px calc(12px + env(safe-area-inset-bottom)); }
+.ci.kb-open .ci-foot{ padding-bottom:12px; }
+.ci.kb-open .ci-body{ padding-bottom:45vh; }
+.ci-footin{ display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.ci-fl{ display:flex; }
+.ci-err{ flex:1; text-align:right; font-size:13px; color:var(--w-warn); }
+.ci-err[hidden]{ display:none; }
+.ci-next{ min-width:180px; }
+
+/* the notes sheet (phones and tablets) */
+.ci-sheet{ position:absolute; inset:0; z-index:5; display:flex; align-items:flex-end; background:color-mix(in srgb, var(--w-bg) 80%, transparent); }
+.ci-sheet[hidden]{ display:none; }
+.ci-sheetin{ width:100%; max-height:80%; display:flex; flex-direction:column; gap:8px; padding:16px 16px calc(16px + env(safe-area-inset-bottom)); border-top:1px solid var(--ci-line); border-radius:20px 20px 0 0; background:var(--w-side); }
+.ci-sh-h{ display:flex; justify-content:space-between; align-items:center; }
+.ci .ci-sheetbody .ci-ta{ min-height:160px; }
+
+/* 1100 to 1279: the Plan column moves into the "i" */
+@media (max-width:1279px){
+  .ci-colhead.is-cf, .ci-list.is-cf{ --ci-cols:minmax(0, 1fr) 84px 140px 116px 104px; }
+  .ci-colhead.is-cf span:nth-child(2), .ci-row.is-cf .ci-plan{ display:none; }
+}
+@media (min-width:1100px){
+  .ci-notesbtn, .ci-notesbtn[hidden]{ display:none; }
+  .ci-sheet{ display:none; }
+  .ci[data-view="summary"] .ci-side{ display:none; }
+}
+
+/* 861 to 1099: one column; the watch side becomes a strip; last month goes under the name */
+@media (max-width:1099px){
+  .ci{ --ci-wt:var(--w-text); --ci-wm:var(--w-muted); --ci-wp:var(--w-pos); --ci-wn:var(--w-warn); --ci-wa:var(--w-gold); }
+  .ci-body{ display:block; padding:16px 24px; }
+  .ci-side{ position:sticky; top:-16px; z-index:4; height:auto; min-height:0; margin:-16px -24px 16px; padding:12px 24px; border-bottom:1px solid var(--ci-line); background:var(--w-side); }
+  .ci-sidein{ height:auto; }
+  .ci .ci-watch{ height:auto; flex-direction:row; flex-wrap:wrap; align-items:baseline; gap:4px 24px; padding:0; border:0; border-radius:0; background:none; box-shadow:none; overflow:visible; }
+  .ci-nw{ font-size:28px; }
+  .ci-side .ci-big{ display:block; }
+  .ci-side .ci-sparkwrap, .ci-side .ci-sparkx, .ci-side .ci-split, .ci-side .ci-bar, .ci-side .ci-stl, .ci-side .ci-plan-line, .ci-side .ci-mvw, .ci-side .ci-notes{ display:none; }
+  .ci-chg-since, .ci-prog{ margin:0; }
+  .ci-colhead, .ci-col{ display:none; }
+  .ci-sub{ display:block; }
+  .ci-row, .ci-row.is-cf{ grid-template-columns:minmax(0, 1fr) 148px 104px 112px; }
+  .ci-row.is-cf{ grid-template-columns:minmax(0, 1fr) 148px 132px 112px; }
+  .ci-grid{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+}
+
+/* phones: a rounded sheet, the strip pinned, the Next bar above the keyboard.
+   A row is one line: name, figure, and a tick for Same; change only when there is one. */
+@media (max-width:860px){
+  .ci{ top:calc(var(--ci-ot, 0px) + 10px); height:calc(var(--ci-vh, 100dvh) - 10px); border:1px solid var(--ci-line); border-bottom:0; border-radius:20px 20px 0 0; overflow:clip; }
+  .ci-top{ grid-template-columns:minmax(0, 1fr) auto; padding:2px 8px 2px 8px; gap:8px; }
+  .ci-title{ display:none; }
+  .ci-rail{ justify-content:flex-start; gap:0; }
+  .ci-stp{ min-width:44px; justify-content:center; padding:0 10px; }
+  .ci-stp span{ display:none; }
+  .ci-stp[aria-current="step"] span{ display:inline; }
+  .ci-stp[aria-current="step"]::after{ left:10px; right:10px; }
+  .ci-strip{ display:none; }
+  .ci.show-strip .ci-strip{ display:flex; }
+  .ci[data-view="summary"] .ci-strip{ display:none !important; }
+  .ci-body{ padding:12px 16px 16px; }
+  #clientApp .ci .ci-h{ font-size:24px; }
+  #clientApp .ci[data-serif="on"] .ci-h{ font-size:32px; }
+  .ci-colhead, .ci-col, .ci-sub{ display:none; }
+  .ci-list{ gap:16px; }
+  .ci-grp{ padding:0 14px; }
+  .ci-gh{ padding:14px 0 4px; }
+  .ci-row, .ci-row.is-cf{ grid-template-columns:minmax(0, 1fr) 104px auto; grid-template-areas:"rl rc act" "delta rc act" "bad bad bad" "typo typo typo"; column-gap:8px; row-gap:0; min-height:56px; padding:6px 0; scroll-margin-top:4px; }
+  .ci-rl{ grid-area:rl; flex-wrap:nowrap; } .ci-rc{ grid-area:rc; } .ci-act{ grid-area:act; } .ci-bad{ grid-area:bad; } .ci-typo{ grid-area:typo; }
+  .ci-delta{ grid-area:delta; text-align:left; font-size:12px; margin:0; align-self:start; }
+  .ci-delta:empty{ display:none; }
+  .ci-same{ padding:0; min-width:44px; opacity:1; }
+  .ci-same span{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .ci-row:focus-within .ci-same span{ position:static; width:auto; height:auto; overflow:visible; clip:auto; }
+  .ci-row.is-done .ci-same{ opacity:.6; }
+  .ci-rs .ci-state:not(:empty){ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  .ci-foot{ padding:12px 16px calc(12px + env(safe-area-inset-bottom)); }
+  .ci-footin{ flex-direction:row-reverse; }
+  .ci-next{ flex:1; }
+  .ci-fl{ flex:none; }
+  .ci-nw{ font-size:20px; }
+  .ci-grid{ grid-template-columns:minmax(0, 1fr); }
+  .ci-two{ grid-template-columns:minmax(0, 1fr); }
+  .ci-ns{ grid-template-columns:minmax(0, 1fr); }
+  .ci-card{ padding:14px 16px; }
+}
+@media (hover:none){ .ci-same{ opacity:1; } .ci-row.is-done .ci-same{ opacity:.6; } }
+@media (prefers-reduced-motion:reduce){
+  .ci *{ transition:none !important; animation:none !important; scroll-behavior:auto !important; }
+}
+
+
+/* ================================================================
+   Review round 3: Inter for figures and small-caps labels, an accordion
+   of accounts on phones, a headline card with an "i", step 2 as bars,
+   and the Summary as a set of lifted cards.
+   ================================================================ */
+.ci .ci-mo, .ci .ci-lab, .ci .ci-ch, .ci .ci-gh, .ci .ci-colhead, .ci .ci-nsl, .ci .ci-split span, .ci .ci-sparkx{ font-family:var(--wo2-figs, inherit); }
+.ci .ci-gh, .ci .ci-ch, .ci .ci-mo, .ci .ci-lab{ font-weight:500; }
+
+/* account headers are buttons (an accordion on phones, plain headings above that) */
+.ci button.ci-gh{ width:100%; min-height:44px; padding:8px 0 2px; border:0; border-radius:0; background:none; text-align:left; cursor:pointer; color:var(--w-muted); }
+.ci button.ci-gh[disabled]{ cursor:default; opacity:1; color:var(--w-muted); }
+.ci-gn{ display:flex; align-items:center; flex:1; min-width:0; }
+.ci-gc, .ci-gchev{ display:none; }
+.ci-nm{ min-width:0; }
+.ci-pn{ display:none; }
+.ci-mini{ display:none; }
+.ci-hi{ display:none; }
+.ci-infobody{ --ci-wt:var(--w-text); --ci-wm:var(--w-muted); --ci-wp:var(--w-pos); --ci-wn:var(--w-warn); --ci-wa:var(--w-gold); display:flex; flex-direction:column; gap:12px; overflow-y:auto; }
+.ci-infobody .ci-chg-since{ margin:0; }
+.ci-infobody .ci-plan-line{ margin:0; }
+.ci-infobody .ci-mvw{ margin-top:0; padding-top:0; }
+
+/* the Summary: lifted cards, each with a small picture of its own */
+.ci-card.is-lift{ --ci-wt:var(--w-on-feat-text); --ci-wm:var(--w-on-feat-muted); --ci-wp:var(--w-on-feat-pos); --ci-wn:var(--w-on-feat-neg); --ci-wa:var(--w-on-feat-accent);
+  color:var(--ci-wt); border-color:var(--w-feat-line); box-shadow:inset 0 1px 0 color-mix(in srgb, var(--ci-wt) 14%, transparent);
+  background:linear-gradient(165deg, var(--w-feat), color-mix(in srgb, var(--w-feat) 74%, var(--w-bg))); }
+#clientApp[data-theme="light"] .ci-card.is-lift{ background:linear-gradient(165deg, var(--w-feat), color-mix(in srgb, var(--w-feat) 78%, var(--w-bg))); }
+.ci-card.is-hero{ box-shadow:var(--w-feat-shadow); }
+.ci-card.is-lift .ci-ch, .ci-card.is-lift .ci-note, .ci-card.is-lift small, .ci-card.is-lift .ci-sparkx{ color:var(--ci-wm); }
+.ci-card.is-lift .up{ color:var(--ci-wp); } .ci-card.is-lift .dn{ color:var(--ci-wn); }
+.ci-card.is-lift .ci-split > div{ background:color-mix(in srgb, var(--ci-wt) 9%, transparent); }
+.ci-card.is-lift .ci-split span{ color:var(--ci-wm); }
+.ci-card.is-lift .ci-link{ color:var(--ci-wa); }
+.ci-card.is-lift .ci-link:hover{ background:color-mix(in srgb, var(--ci-wt) 10%, transparent); }
+.ci-card.is-lift .ci-chg-since{ margin:12px 0 8px; }
+.ci-card.is-lift .ci-mv li + li, .ci-card.is-lift .ci-miss li + li{ border-color:color-mix(in srgb, var(--ci-wt) 12%, transparent); }
+.ci-mv.is-bars li{ display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:6px 12px; padding:10px 0; }
+.ci-mb{ grid-column:1 / -1; height:6px; border-radius:3px; background:color-mix(in srgb, var(--ci-wt) 14%, transparent); }
+.ci-mb i{ display:block; height:100%; border-radius:3px; background:var(--ci-wp); }
+.ci-mb i.is-dn{ background:var(--ci-wn); }
+.ci-cm2{ padding:6px 0; }
+.ci-cm2h{ display:flex; justify-content:space-between; gap:12px; margin-bottom:6px; font-size:14px; }
+.ci-cm2h b{ font-weight:500; }
+.ci-cm2h small{ margin-left:6px; font-weight:400; }
+.ci-card.is-lift .ci-ct{ background:color-mix(in srgb, var(--ci-wt) 16%, transparent); }
+.ci-card.is-lift .ci-cf{ background:var(--ci-wa); }
+.ci-card.is-lift .ci-cp{ background:var(--ci-wt); }
+.ci-cnt{ display:flex; align-items:baseline; gap:8px; margin:0 0 8px; }
+.ci-cnt b{ font-size:32px; font-weight:300; letter-spacing:-.03em; line-height:1.1; }
+.ci-cnt span{ font-size:14px; color:var(--ci-wm); }
+
+/* phones (to 860): the headline card, one account open at a time, one-line names, step 2 as bars */
+@media (max-width:860px){
+  .ci{ --ci-wt:var(--w-on-feat-text); --ci-wm:var(--w-on-feat-muted); --ci-wp:var(--w-on-feat-pos); --ci-wn:var(--w-on-feat-neg); --ci-wa:var(--w-on-feat-accent); }
+  .ci-side{ display:block; position:static; height:auto; min-height:0; margin:0 0 16px; padding:0; border:0; background:none; }
+  .ci[data-view="summary"] .ci-side{ display:none; }
+  .ci-sidein{ height:auto; }
+  .ci .ci-watch{ position:relative; display:flex; flex-direction:column; flex-wrap:nowrap; align-items:stretch; gap:0; height:auto; margin:0; padding:16px; overflow:visible;
+    border:1px solid var(--w-feat-line); border-radius:16px; box-shadow:var(--w-feat-shadow);
+    background:linear-gradient(165deg, var(--w-feat), color-mix(in srgb, var(--w-feat) 74%, var(--w-bg))); }
+  #clientApp[data-theme="light"] .ci .ci-watch{ background:linear-gradient(165deg, var(--w-feat), color-mix(in srgb, var(--w-feat) 78%, var(--w-bg))); }
+  .ci-side .ci-nw{ font-size:34px; }
+  .ci-side .ci-bar{ display:block; margin:10px 0 0; }
+  .ci-side .ci-chg-since{ margin:6px 0 0; font-size:14px; }
+  .ci-side .ci-prog{ margin:10px 0 0; font-size:13px; }
+  .ci-side .ci-big{ display:none; }
+  .ci-side .ci-hi{ position:absolute; top:4px; right:4px; display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; border:0; background:none; color:var(--ci-wm); }
+  .ci-hi > span{ display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border:1px solid color-mix(in srgb, var(--ci-wt) 40%, transparent); border-radius:50%; font-size:12px; font-style:italic; font-family:var(--wo2-read, Georgia, serif); }
+  .ci-strip .ci-nw{ font-size:20px; }
+  /* accordion */
+  .ci-gh .ci-gc{ display:inline; margin:0 8px; font-size:12px; color:var(--w-muted); }
+  .ci-gh .ci-gchev{ display:block; width:16px; height:16px; color:var(--w-muted); transition:transform .15s ease-out; }
+  .ci-gh[aria-expanded="true"] .ci-gchev{ transform:rotate(180deg); }
+  .ci-grp.is-complete .ci-gc{ color:var(--w-pos); }
+  .ci-grp.is-collapsed .ci-row{ display:none; }
+  .ci-grp.is-collapsed .ci-gh{ padding-bottom:8px; }
+  /* one-line names; the full name is in the "i" */
+  .ci-rl label{ display:flex; min-width:0; flex:1 1 auto; font-size:15px; }
+  .ci-nm{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ci-pn{ display:block; font-weight:500; }
+  .ci-rl{ min-width:0; }
+  /* step 2: the plan is a thin bar under the name, the difference a small note under the figure */
+  .ci-two > .ci-card:first-child{ display:none; }
+  .ci-row.is-cf{ grid-template-columns:minmax(0, 1fr) 96px auto; grid-template-areas:"rl rc act" "mini mini delta" "bad bad bad" "typo typo typo"; }
+  .ci-row.is-cf .ci-done{ display:none; }
+  .ci-row.is-cf .ci-mini{ display:block; grid-area:mini; position:relative; height:6px; margin:0 0 8px; border-radius:3px; background:var(--w-track); }
+  .ci-mf{ position:absolute; left:0; top:0; bottom:0; border-radius:3px; background:var(--w-gold-fill); }
+  .ci-mpl{ position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--w-text); opacity:.7; text-decoration:none; }
+  .ci-row.is-cf .ci-delta{ margin:-4px 0 6px; }
+  .ci-undo{ color:var(--w-muted); text-decoration:none; }
+}
+
+
+/* ================================================================
+   Review round 4: matched figure fonts, a quiet accordion, a Summary
+   with more life (glow, texture, real stats) and more detail.
+   ================================================================ */
+/* every figure in a row is the same face, size and weight */
+.ci .ci-col, .ci .ci-in, .ci .ci-delta, .ci .ci-gh b{ font-family:var(--wo2-figs, inherit); font-size:15px; font-weight:400; letter-spacing:0; font-variant-numeric:tabular-nums; }
+.ci .ci-delta{ font-size:13px; }
+
+/* cards with life: a soft glow from a corner and a fine grain, on every lifted surface */
+.ci{ --ci-grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"); }
+.ci-card.is-lift, .ci .ci-watch{ position:relative; isolation:isolate; overflow:hidden; box-shadow:var(--w-feat-shadow); }
+.ci-card.is-lift::before, .ci .ci-watch::before{ content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; border-radius:inherit;
+  background:radial-gradient(120% 90% at var(--gx, 0%) var(--gy, 0%), color-mix(in srgb, var(--ci-wa) 24%, transparent), transparent 58%),
+    radial-gradient(90% 80% at calc(100% - var(--gx, 0%)) calc(100% - var(--gy, 0%)), color-mix(in srgb, var(--ci-wm) 16%, transparent), transparent 62%); }
+.ci-card.is-lift::after, .ci .ci-watch::after{ content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; border-radius:inherit; background-image:var(--ci-grain); opacity:.07; mix-blend-mode:overlay; }
+.ci-grid > .ci-card.is-lift:nth-child(1){ --gx:0%; --gy:0%; }
+.ci-grid > .ci-card.is-lift:nth-child(2){ --gx:100%; --gy:0%; }
+.ci-grid > .ci-card.is-lift:nth-child(3){ --gx:0%; --gy:100%; }
+.ci-grid > .ci-card.is-lift:nth-child(4){ --gx:100%; --gy:100%; }
+.ci-card.is-hero::before{ background:radial-gradient(120% 100% at 0% 0%, color-mix(in srgb, var(--ci-wa) 34%, transparent), transparent 60%), radial-gradient(90% 80% at 100% 100%, color-mix(in srgb, var(--ci-wm) 16%, transparent), transparent 62%); }
+
+/* where things stand: a grid of stats */
+.ci-stats{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; margin-top:12px; }
+.ci-st{ display:flex; flex-direction:column; gap:1px; padding:10px 12px; border-radius:12px; background:color-mix(in srgb, var(--ci-wt) 9%, transparent); box-shadow:inset 0 1px 0 color-mix(in srgb, var(--ci-wt) 8%, transparent); }
+.ci-st span{ font-family:var(--wo2-figs, inherit); font-size:12px; letter-spacing:.04em; color:var(--ci-wm); }
+.ci-st b{ font-size:17px; font-weight:500; letter-spacing:-.01em; }
+.ci-st small{ font-size:12px; color:var(--ci-wm); }
+.ci-card.is-lift .ci-st .up{ color:var(--ci-wp); } .ci-card.is-lift .ci-st .dn{ color:var(--ci-wn); }
+.ci-lead{ margin:0 0 6px; font-size:15px; }
+.ci-lead b{ font-size:22px; font-weight:400; letter-spacing:-.02em; }
+.ci-lead span{ margin-left:6px; font-size:13px; color:var(--ci-wm); }
+.ci-miss li{ padding:4px 0; }
+.ci-miss li > span{ font-size:15px; }
+
+/* phones: the accordion is just a quiet name and a chevron */
+@media (max-width:860px){
+  .ci .ci-gh b, .ci .ci-gh .ci-gc{ display:none; }
+  .ci button.ci-gh{ font-size:12px; }
+  .ci .ci-gh .ci-gn{ font-size:12px; letter-spacing:.06em; }
+  .ci .ci-in{ font-size:16px; }
+  .ci-grp.is-complete .ci-gh .ci-gn{ color:var(--w-muted); }
+  .ci-stats{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width:1099px) and (min-width:861px){ .ci-stats{ grid-template-columns:repeat(3, minmax(0, 1fr)); } }
+
+@media (max-width:860px){
+  .ci-row .ci-rl{ align-self:center; }
+  .ci-row.has-delta:not(.is-cf) .ci-rl{ align-self:end; }
+}
+@media (max-width:860px){
+  .ci-row:not(.has-delta):not(.is-cf) .ci-rl{ grid-area:auto; grid-column:1; grid-row:1 / 3; }
+}
+
+
+/* ================================================================
+   Review round 5: three button shapes, the "i" in a fixed slot, step 2
+   tidied on phones, "Not yet allocated" as a pill, lighter surfaces,
+   and the client's own Summary (next step, latest shared note).
+   ================================================================ */
+/* one champagne pill (primary), one outlined pill (secondary), quiet text inside rows */
+.ci .ci-btn2{ display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 18px; border:1px solid var(--ci-line); border-radius:999px; background:none; color:var(--w-text); font-size:14px; font-weight:500; text-decoration:none; }
+.ci .ci-btn2:hover{ background:var(--w-chip); }
+.ci .hm-btn, .ci .ci-notesbtn{ border-radius:999px; }
+
+/* the "i" sits in the last slot of the name column, so it lines up down every card */
+.ci-rl{ display:grid; grid-template-columns:minmax(0, 1fr) 28px; align-items:center; }
+.ci-rl label{ grid-column:1; }
+.ci-ib{ grid-column:2; justify-self:end; }
+.ci-sub{ grid-column:1 / -1; }
+@media (max-width:860px){
+  .ci-rl{ flex-wrap:nowrap; }
+}
+
+/* Not yet allocated: its own pill */
+.ci-pillrow{ display:flex; margin-top:12px; }
+.ci-pill{ display:inline-flex; align-items:center; gap:10px; min-height:36px; padding:0 16px; border:1px solid var(--ci-line); border-radius:999px; background:var(--w-chip); font-size:14px; color:var(--w-muted); }
+.ci-pill b{ font-size:15px; font-weight:500; color:var(--w-text); }
+.ci-pill.is-over{ border-color:color-mix(in srgb, var(--w-warn) 55%, transparent); color:var(--w-warn); }
+.ci-pill.is-over b{ color:var(--w-warn); }
+.ci-two{ grid-template-columns:minmax(0, 1.3fr) minmax(0, 1fr); align-items:start; }
+.ci-popundo{ align-self:flex-start; padding:0; min-height:36px; }
+
+/* the client's Summary */
+.ci-nstext{ margin:0 0 8px; font-size:17px; line-height:1.4; text-wrap:pretty; }
+.ci-nslink{ margin:0; }
+.ci-nslink .hm-link{ display:inline-flex; align-items:center; min-height:44px; color:var(--w-gold); }
+.ci-notehead{ margin:0 0 6px; font-size:15px; }
+.ci-notebody{ margin:0 0 8px; white-space:pre-line; font-size:15px; line-height:1.55; color:var(--w-text); }
+
+/* phones: step 2 is a name, a figure and, beneath, the bar with one small difference chip */
+@media (max-width:860px){
+  .ci-row.is-cf{ grid-template-columns:minmax(0, 1fr) 96px auto; grid-template-areas:"rl rc act" "mini mini mini" "chip chip chip" "bad bad bad" "typo typo typo"; }
+  .ci-row.is-cf .ci-rs{ display:none !important; }
+  .ci-row.is-cf.has-state .ci-same{ display:none; }
+  .ci-row.is-cf .ci-mini{ grid-area:mini; margin:2px 0 6px; }
+  .ci-row.is-cf .ci-delta{ grid-area:chip; justify-self:start; align-self:center; margin:0 0 6px; padding:2px 10px; border-radius:999px; background:var(--w-chip); font-size:12px; text-align:left; }
+  .ci-row.is-cf .ci-delta:empty{ display:none; }
+  .ci-pillrow{ margin-top:12px; }
+  .ci-ns .ci-nsl{ width:100%; }
+}
+
+/* ================================================================
+   Review round 5b: step 2's cards stack on phones, the "i" popover stays on screen,
+   and the side card's chart grows to fill the height instead of leaving a gap.
+   ================================================================ */
+@media (max-width:860px){
+  .ci-two{ grid-template-columns:minmax(0, 1fr); }
+  .ci-pop{ max-width:min(260px, calc(100vw - 32px)); }
+}
+@media (min-width:1100px){
+  .ci-side .ci-sparkwrap{ flex:1 1 auto; min-height:72px; max-height:300px; margin:16px 0 4px; }
+  .ci-side .ci-spark{ height:100%; }
+}
+
+/* ================================================================
+   Review round 6: the side card is capped (it no longer stretches), a lighter phone,
+   smaller unit words, more air on phones, and a round Same/Undo control to compare.
+   ================================================================ */
+@media (min-width:1100px){
+  .ci-side{ height:auto; min-height:0; max-height:min(640px, calc(var(--ci-vh, 100dvh) - var(--ci-hf, 130px) - 48px)); }
+  .ci-sidein{ height:auto; max-height:inherit; }
+  .ci .ci-watch{ height:auto; max-height:min(640px, calc(var(--ci-vh, 100dvh) - var(--ci-hf, 130px) - 48px)); }
+  .ci-side .ci-sparkwrap{ flex:none; height:150px; min-height:0; max-height:none; }
+  .ci-side .ci-mvw{ margin-top:16px; }
+}
+/* the unit word ("shares") is small and quiet wherever it follows a number */
+.ci-u{ margin-left:1px; font-size:11px; font-weight:400; color:var(--w-muted); letter-spacing:0; }
+.ci-sfx{ font-size:11px; }
+.ci-circ{ display:none; }
+@media (max-width:860px){
+  /* one step lighter on dark: the sheet, then the cards above it */
+  #clientApp[data-theme="dark"] .ci{ background:var(--w-side); --ci-card:color-mix(in srgb, var(--w-raised) 62%, var(--w-tile)); --ci-lift:var(--w-raised); }
+  /* air: roomier cards and rows; names wrap to two lines instead of being cut */
+  .ci-list{ gap:20px; }
+  .ci-grp{ padding:0 16px; }
+  .ci-gh{ padding:16px 0 6px; }
+  .ci-row, .ci-row.is-cf{ min-height:64px; padding:10px 0; }
+  .ci-nm{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; white-space:normal; overflow:hidden; text-overflow:clip; }
+  /* the round control: empty circle = Same, gold tick = confirmed (tap again to undo) */
+  .ci[data-ctl="round"] .ci-same, .ci[data-ctl="round"] .ci-rs, .ci[data-ctl="round"] .ci-done{ display:none !important; }
+  .ci[data-ctl="round"] .ci-circ{ position:relative; display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; padding:0; border:0; background:none; }
+  .ci-circ::before{ content:""; position:absolute; width:26px; height:26px; border:1.5px solid var(--w-muted); border-radius:50%; transition:background .15s ease-out, border-color .15s ease-out; }
+  .ci-circ svg{ position:relative; width:14px; height:14px; color:transparent; }
+  .ci-circ[aria-pressed="true"]::before{ background:var(--w-gold); border-color:var(--w-gold); }
+  .ci-circ[aria-pressed="true"] svg{ color:var(--w-nav-active-text); }
+  .ci-circ[disabled]{ opacity:.7; }
+}
+
+/* review round 6b: the change column fits "+2 shares · +£517", and the capped side card keeps its top in view */
+.ci{ --ci-cols:minmax(0, 1fr) 104px 148px 148px 112px; }
+.ci-delta{ white-space:nowrap; }
+@media (min-width:861px) and (max-width:1099px){
+  .ci-row:not(.is-cf){ grid-template-columns:minmax(0, 1fr) 148px 148px 112px; }
+}
+@media (min-width:1100px){
+  .ci .ci-watch{ overflow:hidden; }
+  .ci-side .ci-sparkwrap{ height:120px; }
+  .ci-watch .ci-notes{ flex:1 1 auto; min-height:0; }
+  .ci .ci-watch .ci-ta{ flex:1 1 auto; min-height:72px; height:auto; max-height:none; }
+}
+
+/* review round 6c: the capped card shrinks its chart first, and never scrolls its top out of view */
+@media (min-width:1100px){
+  .ci-side{ max-height:min(720px, calc(var(--ci-vh, 100dvh) - var(--ci-hf, 130px) - 48px)); }
+  .ci .ci-watch{ max-height:min(720px, calc(var(--ci-vh, 100dvh) - var(--ci-hf, 130px) - 48px)); overflow:clip; }
+  .ci-side .ci-sparkwrap{ flex:0 1 100px; height:auto; min-height:44px; }
+  .ci-side .ci-spark{ height:100%; }
+  .ci.is-coach .ci-plan-line{ display:none; }
+  .ci.is-coach .ci-mvl li:nth-child(n+3){ display:none; }
+  .ci .ci-watch .ci-ta{ min-height:48px; }
+}
+
+/* ================================================================
+   Review round 7: phones as flat sections (?cards=flat, the default) instead of a card per
+   account. Only the headline card and the Summary cards stay lifted; warnings keep their tint.
+   ================================================================ */
+@media (max-width:860px){
+  .ci[data-cards="flat"] .ci-list{ gap:0; }
+  .ci[data-cards="flat"] .ci-grp{ padding:0; border:0; border-radius:0; background:none; box-shadow:none; border-top:1px solid var(--ci-line); }
+  .ci[data-cards="flat"] .ci-list > .ci-grp:first-child{ border-top:0; }
+  .ci[data-cards="flat"] .ci-gh{ padding:16px 0 8px; }
+  .ci[data-cards="flat"] .ci-grp.is-collapsed .ci-gh{ padding-bottom:16px; }
+  .ci[data-cards="flat"] .ci-row, .ci[data-cards="flat"] .ci-row.is-cf{ padding:10px 0; }
+  .ci[data-cards="flat"] .ci-pay{ padding:0; border:0; border-top:1px solid var(--ci-line); border-radius:0; background:none; box-shadow:none; }
+  .ci[data-cards="flat"] .ci-two{ margin-top:4px; }
+  .ci[data-cards="flat"] .ci-colhead{ display:none; }
+}
+@media (max-width:860px){
+  .ci[data-cards="flat"] .ci-row:focus-within, .ci[data-cards="flat"] .ci-row.is-cf:focus-within{ margin:0 -10px; padding:10px 10px; }
+}
+
+/* ================================================================
+   Review round 8: the design reset, phone first (?look=spec, the default; ?look=current for before).
+   One family (Inter) for the working screens, Newsreader only for page headings.
+   Sizes: 12 caps labels, 13 secondary, 15 text, 20 figures, 34 the one big number.
+   Three surfaces: sheet, card, lifted row. Two text levels. One accent (champagne): the primary
+   action and what is confirmed. Green and red only for money changes. One focus per screen: the figures.
+   ================================================================ */
+@media (max-width:860px){
+  /* surfaces */
+  #clientApp .ci[data-look="spec"]{ background:var(--w-side); --ci-card:var(--w-tile); --ci-lift:var(--w-raised); font-family:var(--wo2-figs, inherit); font-size:15px; }
+  #clientApp .ci[data-look="spec"] .ci-top, #clientApp .ci[data-look="spec"] .ci-foot, #clientApp .ci[data-look="spec"] .ci-strip{ background:var(--w-side); }
+  /* one family; headings in the serif italic */
+  #clientApp .ci[data-look="spec"] :is(button, input, select, textarea, p, span, label, b, small, li, h3, div, summary, em, a){ font-family:var(--wo2-figs, inherit); }
+  #clientApp .ci[data-look="spec"] .ci-h{ font-family:var(--wo2-read, Georgia, serif); font-style:italic; font-weight:300; font-size:34px; line-height:1.1; letter-spacing:-.01em; margin-bottom:8px; }
+  #clientApp .ci[data-look="spec"] .ci-intro{ font-size:15px; margin-bottom:20px; }
+  /* sizes: the figure is the hero of every row */
+  #clientApp .ci[data-look="spec"] .ci-rl label{ font-size:15px; font-weight:400; color:var(--w-text); }
+  #clientApp .ci[data-look="spec"] .ci-in{ font-size:20px; font-weight:500; letter-spacing:-.01em; color:var(--w-text); }
+  #clientApp .ci[data-look="spec"] .ci-row.is-done .ci-in{ color:var(--w-text); }
+  #clientApp .ci[data-look="spec"] :is(.ci-sub, .ci-delta, .ci-note, .ci-ds, .ci-prog){ font-size:13px; }
+  #clientApp .ci[data-look="spec"] .ci-u, #clientApp .ci[data-look="spec"] .ci-sfx{ font-size:12px; }
+  #clientApp .ci[data-look="spec"] :is(.ci-mo, .ci-lab, .ci-ch, .ci-gh, .ci-gh .ci-gn, .ci-nsl){ font-size:12px; font-weight:500; letter-spacing:.06em; }
+  #clientApp .ci[data-look="spec"] :is(.hm-btn, .ci-btn2, .ci-stp, .ci-notesbtn){ font-size:15px; }
+  #clientApp .ci[data-look="spec"] .ci-stp i{ font-size:15px; }
+  /* rhythm: a 4px base, 20px card padding, fixed 64px rows, a steady left edge */
+  #clientApp .ci[data-look="spec"] .ci-body{ padding:16px 16px 24px; }
+  #clientApp .ci[data-look="spec"] .ci-list{ gap:16px; }
+  #clientApp .ci[data-look="spec"] .ci-grp{ padding:0 20px; }
+  #clientApp .ci[data-look="spec"] .ci-gh{ padding:16px 0 8px; }
+  #clientApp .ci[data-look="spec"] .ci-row, #clientApp .ci[data-look="spec"] .ci-row.is-cf{ min-height:64px; padding:12px 0; }
+  #clientApp .ci[data-look="spec"] .ci-done{ display:none !important; }
+  /* subtract: no account dots, no second progress bar */
+  #clientApp .ci[data-look="spec"] .ci-dot{ display:none; }
+  #clientApp .ci[data-look="spec"] .ci-side .ci-bar{ display:none; }
+  /* the headline card: the same navy family as everything else, no glow or grain */
+  #clientApp .ci[data-look="spec"] .ci-watch{ padding:20px; box-shadow:none; border-color:var(--ci-line); }
+  #clientApp .ci[data-look="spec"] .ci-watch::before, #clientApp .ci[data-look="spec"] .ci-watch::after{ display:none; }
+  #clientApp[data-theme="dark"] .ci[data-look="spec"] .ci-watch{ background:linear-gradient(160deg, var(--w-raised), var(--w-tile)); }
+  #clientApp[data-theme="light"] .ci[data-look="spec"] .ci-watch{ background:var(--w-feat); }
+  #clientApp .ci[data-look="spec"] .ci-side .ci-nw{ font-size:34px; font-weight:300; }
+  #clientApp .ci[data-look="spec"] .ci-side .ci-chg-since{ font-size:15px; margin-top:8px; }
+  #clientApp .ci[data-look="spec"] .ci-side .ci-prog{ margin-top:4px; }
+  /* one accent: champagne for the primary action and what is confirmed; links are plain text */
+  #clientApp .ci[data-look="spec"] .ci-link, #clientApp .ci[data-look="spec"] .ci-card .ci-link{ color:var(--w-text); }
+  #clientApp .ci[data-look="spec"] .ci-stp[aria-current="step"]::after{ background:var(--w-text); }
+}
+
+/* ================================================================
+   Review round 9: on phones the steps move from the header to the bottom, above the Next
+   button, as three segments. The header is just a title, Notes (coach) and the X.
+   ================================================================ */
+.ci-stepnav{ display:none; }
+@media (max-width:860px){
+  .ci .ci-railwrap, .ci .ci-hline{ display:none; }
+  .ci .ci-top{ grid-template-columns:minmax(0, 1fr) auto; padding:2px 8px 2px 16px; }
+  .ci .ci-title{ display:block; font-size:15px; font-weight:500; }
+  .ci-stepnav{ display:flex; gap:8px; padding:0 0 10px; }
+  .ci-sn{ flex:1 1 0; min-width:0; min-height:44px; display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-end; gap:8px; padding:0; border:0; border-radius:0; background:none; text-align:left; font-size:13px; color:var(--w-muted); }
+  .ci-sn i{ display:block; width:100%; height:3px; border-radius:2px; background:var(--ci-line); }
+  .ci-sn.is-past i, .ci-sn[aria-current="step"] i{ background:var(--w-text); }
+  .ci-sn[aria-current="step"]{ color:var(--w-text); font-weight:500; }
+  .ci-sn span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+  .ci .ci-foot{ padding:8px 16px calc(12px + env(safe-area-inset-bottom)); }
+  .ci.kb-open .ci-stepnav{ display:none; }
+}
+
+/* ================================================================
+   Review round 10: smaller headings with their info in an "i" (phones), the headline card
+   brought back to life (glow, grain, trend), and a lighter dark mode on phones.
+   ================================================================ */
+.ci-hd{ display:flex; align-items:center; gap:2px; margin:0 0 4px; }
+.ci-hd .ci-h{ margin:0; }
+.ci-hib{ display:none; }
+#clientApp .ci[data-serif="on"] .ci-h{ font-size:32px; }
+@media (max-width:860px){
+  .ci-hib{ display:inline-flex; }
+  .ci-intro, .ci-main > .ci-note{ display:none; }
+  .ci-hd{ margin-bottom:12px; }
+  #clientApp .ci .ci-h{ font-size:22px; }
+  #clientApp .ci[data-serif="on"] .ci-h{ font-size:26px; }
+  #clientApp .ci[data-look="spec"] .ci-h{ font-size:26px; margin-bottom:0; }
+  .ci-hib .ci-pop{ left:0; min-width:220px; }
+
+  /* the headline card: glow, grain and a trend line again */
+  #clientApp .ci[data-look="spec"] .ci-watch{ box-shadow:var(--w-feat-shadow); border-color:var(--w-feat-line); }
+  #clientApp .ci[data-look="spec"] .ci-watch::before, #clientApp .ci[data-look="spec"] .ci-watch::after{ display:block; }
+  #clientApp[data-theme="dark"] .ci[data-look="spec"] .ci-watch{ background:linear-gradient(165deg, var(--w-feat), color-mix(in srgb, var(--w-feat) 74%, var(--w-bg))); }
+  #clientApp[data-theme="light"] .ci[data-look="spec"] .ci-watch{ background:linear-gradient(165deg, var(--w-feat), color-mix(in srgb, var(--w-feat) 78%, var(--w-bg))); }
+  #clientApp .ci[data-look="spec"] .ci-side .ci-bar{ display:block; }
+  .ci-side .ci-sparkwrap{ display:block; height:44px; margin:12px 0 2px; }
+  .ci-side .ci-spark{ height:100%; }
+  .ci-side .ci-sparkx{ display:flex; }
+
+  /* dark mode, lighter: the sheet, then the cards, then the focused row */
+  #clientApp[data-theme="dark"] .ci[data-look="spec"]{ --ci-sheet:#22252C; --ci-card:#2D3139; --ci-lift:#383D47; --ci-line:rgba(255,255,255,.09); --w-muted:#9EA3AD; --w-text:#F4F3EF; --w-edge:rgba(255,255,255,.06); background:var(--ci-sheet); }
+  /* graphite, not navy: cards separate by lightness alone, no outline */
+  #clientApp[data-theme="dark"] .ci[data-look="spec"] :is(.ci-grp, .ci-card){ border-color:transparent; }
+  #clientApp[data-theme="dark"] .ci[data-look="spec"] :is(.ci-top, .ci-foot, .ci-strip){ background:var(--ci-sheet); }
+  /* account names: stronger white, semibold, so they stand out from the card */
+  #clientApp[data-theme="dark"] .ci[data-look="spec"] .ci-rl label{ color:#fff; font-weight:600; }
+  /* quieter top: the title steps back, the pinned figure sits directly under it with no rule between */
+  #clientApp .ci[data-look="spec"] .ci-title{ font-size:13px; font-weight:400; color:var(--w-muted); }
+  #clientApp .ci[data-look="spec"].show-strip .ci-top{ border-bottom-color:transparent; }
+  #clientApp .ci[data-look="spec"] .ci-strip{ padding-top:0; border-bottom-color:transparent; }
+  #clientApp .ci[data-look="spec"] .ci-strip .ci-chg-short{ font-size:13px; }
+  /* and quieten what sits around the name, so the name is what the eye lands on */
+  #clientApp[data-theme="dark"] .ci[data-look="spec"] .ci-sub{ color:color-mix(in srgb, var(--w-text) 52%, transparent); }
+  /* account headings: full strength, bright white on dark and dark on light */
+  #clientApp .ci[data-look="spec"] :is(button.ci-gh, .ci-gh .ci-gn, .ci-grp.is-complete .ci-gh .ci-gn){ color:var(--w-text); }
+  #clientApp[data-theme="dark"] .ci[data-look="spec"] :is(button.ci-gh, .ci-gh .ci-gn, .ci-grp.is-complete .ci-gh .ci-gn){ color:#fff; }
+  /* account headings: sentence case, a little larger */
+  #clientApp .ci[data-look="spec"] :is(button.ci-gh, .ci-gh .ci-gn){ text-transform:none; letter-spacing:-.005em; font-size:14px; font-weight:600; }
+}
+
+@media (max-width:860px){
+  /* the pinned strip carries the running net worth only; the change lives on the top card */
+  .ci-strip .ci-chg-short{ display:none; }
+}
+
+@media (max-width:860px){
+  .ci .ci-strip, .ci.show-strip .ci-strip{ display:none !important; }
+}
+
+@media (max-width:860px){
+  /* graphite: every heading at full strength, section headings in sentence case */
+  #clientApp[data-theme="dark"] .ci[data-look="spec"] :is(.ci-h, .ci-ch, .ci-lab, .ci-mo){ color:#fff; }
+  #clientApp .ci[data-look="spec"] :is(.ci-ch, .ci-lab){ color:var(--w-text); text-transform:none; letter-spacing:-.005em; font-size:14px; font-weight:600; }
+  #clientApp[data-theme="dark"] .ci[data-look="spec"] :is(.ci-ch, .ci-lab){ color:#fff; }
+}
+
+@media (max-width:860px){
+  /* three clear levels: page heading, account heading, row name */
+  #clientApp .ci[data-look="spec"] .ci-h{ font-size:32px; font-weight:600; letter-spacing:-.025em; line-height:1.1; }
+  #clientApp .ci[data-look="spec"][data-serif="on"] .ci-h{ font-size:36px; font-weight:400; }
+  #clientApp .ci[data-look="spec"] :is(button.ci-gh, .ci-gh .ci-gn, .ci-ch){ font-size:17px; font-weight:600; letter-spacing:-.01em; }
+  #clientApp .ci[data-look="spec"] .ci-rl label{ font-size:15px; font-weight:500; }
+  #clientApp[data-theme="dark"] .ci[data-look="spec"] .ci-rl label{ font-weight:500; }
+}
+
+@media (max-width:860px){
+  /* softer: page heading 30px, nothing semibold */
+  #clientApp .ci[data-look="spec"] .ci-h{ font-size:30px; font-weight:500; }
+  #clientApp .ci[data-look="spec"][data-serif="on"] .ci-h{ font-size:34px; font-weight:400; }
+  #clientApp .ci[data-look="spec"] :is(button.ci-gh, .ci-gh .ci-gn, .ci-ch, .ci-lab){ font-weight:500; }
+}
+
+/* graphite and the heading levels, on every screen size (previously phone only) */
+#clientApp[data-theme="dark"] .ci[data-look="spec"]{ --ci-sheet:#22252C; --ci-card:#2D3139; --ci-lift:#383D47; --ci-line:rgba(255,255,255,.09); --w-muted:#9EA3AD; --w-text:#F4F3EF; --w-edge:rgba(255,255,255,.06); background:var(--ci-sheet); }
+#clientApp[data-theme="dark"] .ci[data-look="spec"] :is(.ci-top, .ci-foot, .ci-strip){ background:var(--ci-sheet); }
+#clientApp[data-theme="dark"] .ci[data-look="spec"] :is(.ci-grp, .ci-card){ border-color:transparent; }
+#clientApp .ci[data-look="spec"] .ci-h{ font-size:30px; font-weight:500; letter-spacing:-.025em; line-height:1.1; }
+#clientApp .ci[data-look="spec"][data-serif="on"] .ci-h{ font-size:34px; font-weight:400; }
+#clientApp .ci[data-look="spec"] :is(button.ci-gh, .ci-gh .ci-gn, .ci-ch, .ci-lab){ color:var(--w-text); text-transform:none; letter-spacing:-.01em; font-size:17px; font-weight:500; }
+#clientApp .ci[data-look="spec"] .ci-rl label{ font-size:15px; font-weight:500; }
+#clientApp[data-theme="dark"] .ci[data-look="spec"] :is(.ci-h, .ci-ch, .ci-lab, button.ci-gh, .ci-gh .ci-gn, .ci-rl label){ color:#fff; }
+
+/* the sticky column header sits on the sheet, not on the older navy page colour */
+#clientApp .ci[data-look="spec"] .ci-colhead{ background:var(--ci-sheet, var(--w-side)); }
+#clientApp[data-theme="light"] .ci[data-look="spec"] .ci-colhead{ background:var(--w-bg); }
+/* headings inside the blue side card stay light on every theme */
+#clientApp .ci[data-look="spec"] .ci-side :is(.ci-ch, .ci-lab, .ci-gh){ color:#fff; }
+
+/* desktop: give the account name the room (narrower figure columns), so long names stay on one line */
+@media (min-width:861px){
+  .ci{ --ci-cols:minmax(0, 1fr) 96px 124px 132px 100px; }
+  .ci-colhead.is-cf, .ci-list.is-cf{ --ci-cols:minmax(0, 1fr) 80px 96px 148px 124px 112px; }
+}
+/* the sticky header covers the gap above it, so rows never peek out over the top edge */
+#clientApp .ci[data-look="spec"] .ci-colhead{ box-shadow:0 -24px 0 0 var(--ci-sheet, var(--w-side)); }
+#clientApp[data-theme="light"] .ci[data-look="spec"] .ci-colhead{ box-shadow:0 -24px 0 0 var(--w-bg); }
+/* light mode: headings inside the blue cards were dark navy on blue; keep them light */
+#clientApp .ci[data-look="spec"] .ci-card.is-lift :is(.ci-ch, .ci-lab, .ci-h){ color:var(--ci-wt); }
+
+/* add money to a cash account: a quiet text button under the figure */
+.ci .ci-rc{ display:flex; flex-direction:column; align-items:stretch; }
+.ci .ci-add{ align-self:flex-end; min-height:24px; padding:0 4px; border:0; background:none; font:inherit; font-size:12px; color:var(--w-muted); cursor:pointer; text-decoration:underline; text-underline-offset:2px; }
+.ci .ci-add:hover, .ci .ci-add:focus-visible{ color:var(--w-text); }
+@media (max-width:860px){
+  .ci .ci-add{ min-height:28px; }
+  /* the figure gets room for pence on a phone (the name gives way, it already clamps) */
+  .ci-row, .ci-row.is-cf{ grid-template-columns:minmax(0, 1fr) 132px auto; }
+}
+/* the heading block stays above the sticky header's cover, and italics are not clipped at the edge */
+#clientApp .ci .ci-hd, #clientApp .ci .ci-intro, #clientApp .ci .ci-main > .ci-note{ position:relative; z-index:4; }
+#clientApp .ci .ci-h{ padding-left:2px; overflow:visible; }
+@media (max-width:860px){ .ci .ci-add{ min-height:44px; min-width:44px; margin-block:-10px; } }
+
+/* ---------- quiz flow: a question, one line of context, the rows, what the section added up to ---------- */
+.ci .ci-say{ margin:0 0 16px; font-size:14px; line-height:1.4; color:var(--w-muted); }
+.ci .ci-say:empty{ display:none; }
+.ci .ci-say2{ margin:0 0 8px; }
+.ci .ci-h2{ margin:20px 0 2px; font-size:17px; font-weight:500; letter-spacing:-.01em; color:var(--w-text); }
+.ci .ci-sameall{ margin:8px 0 4px; text-align:center; }
+.ci .ci-linkbtn{ min-height:44px; padding:0 12px; border:0; background:none; font:inherit; font-size:13px; color:var(--w-muted); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+.ci .ci-linkbtn:hover, .ci .ci-linkbtn:focus-visible{ color:var(--w-text); }
+.ci .ci-res{ margin:12px 0 0; padding:16px; }
+.ci .ci-res:empty{ display:none; }
+.ci .ci-rbig{ margin:0 0 4px; font-size:22px; font-weight:500; letter-spacing:-.01em; color:var(--ci-wt, #fff); }
+.ci .ci-rbig span{ font-size:14px; font-weight:400; color:var(--ci-wm, rgba(255,255,255,.72)); }
+.ci .ci-rbig.up{ color:var(--ci-wp); } .ci .ci-rbig.dn{ color:var(--ci-wn); }
+.ci .ci-res .ci-split{ margin-top:10px; }
+.ci .ci-res .ci-split .up{ color:var(--ci-wp); } .ci .ci-res .ci-split .dn{ color:var(--ci-wn); }
+.ci .ci-bar2{ display:flex; height:6px; margin:8px 0 2px; border-radius:3px; overflow:hidden; background:rgba(255,255,255,.14); }
+.ci .ci-bar2 i{ display:block; } .ci .ci-bar2 .a{ background:var(--ci-wa); } .ci .ci-bar2 .b{ background:var(--ci-wp); }
+.ci .ci-add{ display:none; }
+@media (min-width:861px){ .ci .ci-res{ max-width:560px; } }
+#clientApp .ci .ci-say, #clientApp .ci .ci-h2, #clientApp .ci .ci-say2{ position:relative; z-index:4; }
+@media (min-width:861px){ .ci{ --ci-cols:minmax(0, 1fr) 96px 124px 112px 96px; } .ci-colhead.is-cf, .ci-list.is-cf{ --ci-cols:minmax(0, 1fr) 80px 96px 148px 124px 112px; } }
+
+/* phone quiz: the question leads, so the headline card is left out of the four sections (the Summary brings it together) */
+@media (max-width:860px){
+  .ci:not([data-view="summary"]) .ci-side{ display:none; }
+}
+.ci .ci-barkey{ display:flex; align-items:center; gap:6px; margin:6px 0 0; font-size:12px; color:var(--ci-wm); }
+.ci .ci-barkey .k{ display:inline-block; width:8px; height:8px; border-radius:50%; margin-left:8px; } .ci .ci-barkey .k:first-child{ margin-left:0; }
+.ci .ci-barkey .k.a{ background:var(--ci-wa); } .ci .ci-barkey .k.b{ background:var(--ci-wp); }
+@media (max-width:860px){ .ci-row.is-cf{ grid-template-columns:minmax(0, 1fr) 96px auto; } }
+.ci .ci-flag{ margin:6px 0 8px; padding:10px 12px; border-radius:10px; border-left:3px solid var(--w-warn); background:var(--w-chip); font-size:13px; line-height:1.4; color:var(--w-text); }
+.ci .ci-flag[hidden]{ display:none; }
+.ci .ci-flag .ci-linkbtn{ min-height:32px; padding:0; margin-left:4px; font-size:13px; color:var(--w-text); }
+
+/* ---------- intro screen: calm, one screen ---------- */
+.ci[data-view="intro"] .ci-side, .ci[data-view="intro"] .ci-railwrap, .ci[data-view="intro"] .ci-stepnav, .ci[data-view="intro"] .ci-hline{ display:none; }
+.ci[data-view="intro"] .ci-main{ grid-column:1 / -1; }
+.ci .ci-intro-screen{ max-width:560px; margin:0 auto; padding-top:4vh; }
+.ci .ci-kick{ margin:0 0 8px; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--w-muted); }
+.ci .ci-isteps{ display:flex; flex-wrap:wrap; gap:8px; margin:0 0 20px; padding:0; list-style:none; }
+.ci .ci-isteps li{ display:inline-flex; align-items:center; gap:8px; padding:7px 12px; border:1px solid var(--ci-line); border-radius:999px; font-size:13px; color:var(--w-text); }
+.ci .ci-isteps li i{ font-style:normal; font-size:12px; color:var(--w-muted); }
+.ci .ci-intro-screen .ci-card{ margin:0 0 12px; padding:14px 16px; }
+.ci .ci-intro-screen .ci-card ul{ margin:0; padding-left:18px; font-size:14px; line-height:1.6; color:var(--w-text); }
+.ci .ci-intro-screen .ci-card p{ margin:0; font-size:15px; color:var(--w-text); }
+.ci .ci-intro-screen .ci-legal{ margin-top:16px; }
+.ci .ci-gsub{ grid-column:1 / -1; display:block; margin-top:4px; font-size:12px; color:var(--ci-wm); }
+
+/* intro: the same lifted, glowing surface as the Summary, warm and inviting */
+.ci .ci-intro-screen .ci-ihero{ padding:22px 20px 20px; margin:0 0 12px; }
+.ci .ci-intro-screen .ci-ihero .ci-kick{ color:var(--ci-wm); }
+.ci .ci-intro-screen .ci-ihero .ci-h{ margin:0 0 8px; color:var(--ci-wt); font-size:34px; }
+.ci .ci-intro-screen .ci-ihero .ci-say{ margin:0 0 16px; font-size:15px; color:var(--ci-wm); }
+.ci .ci-intro-screen .ci-ihero .ci-isteps{ margin:0; }
+.ci .ci-intro-screen .ci-ihero .ci-isteps li{ border-color:rgba(255,255,255,.26); background:rgba(255,255,255,.08); color:var(--ci-wt); }
+.ci .ci-intro-screen .ci-ihero .ci-isteps li i{ color:var(--ci-wm); }
+.ci .ci-intro-screen .ci-card.is-lift ul, .ci .ci-intro-screen .ci-card.is-lift p{ color:var(--ci-wt); }
+.ci .ci-intro-screen .ci-card.is-lift .ci-note{ color:var(--ci-wm); }
+/* goals: a completion ring each */
+.ci .ci-gl{ margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:14px; }
+.ci .ci-gl li{ display:flex; align-items:center; gap:14px; }
+.ci .ci-gr{ position:relative; flex:none; width:58px; height:58px; }
+.ci .ci-gr svg{ width:100%; height:100%; transform:rotate(-90deg); }
+.ci .ci-gr circle{ fill:none; stroke-width:3.4; }
+.ci .ci-gr .t{ stroke:rgba(255,255,255,.18); }
+.ci .ci-gr .p{ stroke:var(--ci-wa); stroke-linecap:round; stroke-dasharray:calc(var(--pc) * 1px) 100; animation:ciRing .9s cubic-bezier(.2,.8,.2,1) both; }
+.ci .ci-gr.is-done .p{ stroke:var(--ci-wp); }
+.ci .ci-gr b{ position:absolute; inset:0; display:grid; place-items:center; font-size:14px; font-weight:500; color:var(--ci-wt); }
+.ci .ci-gt{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.ci .ci-gt .ci-mn{ font-size:16px; font-weight:500; color:var(--ci-wt); }
+.ci .ci-gt small{ font-size:13px; color:var(--ci-wm); }
+.ci .ci-gm{ flex:none; font-size:15px; font-weight:500; }
+.ci .ci-gm.up{ color:var(--ci-wp); } .ci .ci-gm.dn{ color:var(--ci-wn); }
+@keyframes ciRing{ from{ stroke-dasharray:0 100; } }
+@media (prefers-reduced-motion:reduce){ .ci .ci-gr .p{ animation:none; } }
+.ci .ci-intro-screen .ci-ihero .ci-kick{ font-size:12px; }
+
+/* ---------- intro, from first principles: the whole screen is the welcome ---------- */
+.ci[data-view="intro"]{ --ci-wt:#fff; --ci-wm:rgba(255,255,255,.74); --ci-wa:#E9D8A6; }
+#clientApp .ci[data-view="intro"], #clientApp[data-theme] .ci[data-look][data-view="intro"]{
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='.10'/></svg>"),
+    radial-gradient(1.2px 1.2px at 22px 38px, rgba(255,255,255,.55), transparent 60%),
+    radial-gradient(1px 1px at 96px 120px, rgba(233,216,166,.6), transparent 60%),
+    radial-gradient(1.4px 1.4px at 150px 64px, rgba(255,255,255,.4), transparent 60%),
+    radial-gradient(720px 420px at 50% 16%, rgba(233,216,166,.22), transparent 64%),
+    radial-gradient(640px 460px at 88% 88%, rgba(70,110,190,.5), transparent 70%),
+    linear-gradient(165deg, #1B3F78 0%, #112A52 46%, #0A1A33 100%);
+  background-size:160px 160px, 210px 210px, 170px 170px, 250px 250px, auto, auto, auto;
+  color:#fff;
+}
+#clientApp[data-theme="light"] .ci[data-look][data-view="intro"]{
+  --ci-wt:var(--w-text); --ci-wm:var(--w-muted); --ci-wa:var(--w-text); color:var(--w-text);
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='.07'/></svg>"),
+    radial-gradient(760px 440px at 50% 14%, rgba(233,216,166,.7), transparent 66%),
+    radial-gradient(640px 460px at 90% 90%, rgba(140,170,225,.3), transparent 70%),
+    linear-gradient(180deg, #FBFAF6 0%, #F1EBDD 100%);
+  background-size:160px 160px, auto, auto, auto;
+}
+.ci[data-view="intro"] :is(.ci-top, .ci-foot){ background:transparent !important; border-color:transparent !important; }
+.ci[data-view="intro"] .ci-title{ color:var(--ci-wm); }
+.ci[data-view="intro"] .ci-footin{ justify-content:center; }
+.ci[data-view="intro"] .ci-next{ min-width:240px; min-height:52px; font-size:16px; box-shadow:0 10px 30px -10px rgba(233,216,166,.55); }
+.ci[data-view="intro"] .ci-x{ background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.22); color:var(--ci-wt); }
+.ci[data-view="intro"] .ci-main{ display:flex; align-items:center; justify-content:center; min-height:calc(100% - 8px); }
+.ci .ci-intro-screen{ width:100%; max-width:600px; margin:0 auto; padding:0; text-align:center; }
+.ci .ci-intro-screen > *{ animation:ciRise .7s cubic-bezier(.2,.8,.2,1) both; }
+.ci .ci-intro-screen > :nth-child(2){ animation-delay:.07s; } .ci .ci-intro-screen > :nth-child(3){ animation-delay:.14s; }
+.ci .ci-intro-screen > :nth-child(4){ animation-delay:.22s; } .ci .ci-intro-screen > :nth-child(5){ animation-delay:.3s; }
+.ci .ci-intro-screen > :nth-child(6){ animation-delay:.38s; } .ci .ci-intro-screen > :nth-child(7){ animation-delay:.46s; }
+@keyframes ciRise{ from{ opacity:0; transform:translateY(10px); } }
+.ci .ci-greet{ margin:0 0 10px; font-size:14px; letter-spacing:.02em; color:var(--ci-wa); }
+#clientApp .ci .ci-intro-screen .ci-h{ margin:0 0 12px; font-size:40px; line-height:1.08; color:var(--ci-wt); text-wrap:balance; }
+.ci .ci-intro-screen .ci-say{ margin:0 auto 30px; max-width:30em; font-size:16px; line-height:1.5; color:var(--ci-wm); }
+.ci .ci-path{ position:relative; display:flex; justify-content:space-between; margin:0 auto 30px; padding:0; max-width:480px; list-style:none; }
+.ci .ci-path::before{ content:""; position:absolute; top:5px; left:10%; right:10%; height:1px; background:linear-gradient(90deg, transparent, var(--ci-wm), transparent); opacity:.5; }
+.ci .ci-path li{ position:relative; flex:1; display:flex; flex-direction:column; align-items:center; gap:8px; font-size:12px; color:var(--ci-wm); }
+.ci .ci-path li i{ width:11px; height:11px; border-radius:50%; background:var(--ci-wa); box-shadow:0 0 0 4px rgba(233,216,166,.18), 0 0 14px rgba(233,216,166,.55); }
+.ci .ci-hand{ margin:0 auto 18px; max-width:30em; font-size:14px; line-height:1.5; color:var(--ci-wm); }
+.ci .ci-hand b{ display:block; margin-bottom:2px; font-weight:500; color:var(--ci-wt); }
+.ci .ci-lastq{ margin:0 auto 18px; max-width:30em; padding:12px 16px; text-align:left; border-left:2px solid var(--ci-wa); background:rgba(255,255,255,.08); border-radius:0 12px 12px 0; }
+#clientApp[data-theme="light"] .ci .ci-lastq{ background:rgba(255,255,255,.6); }
+.ci .ci-lastq small{ display:block; margin-bottom:3px; font-size:12px; color:var(--ci-wm); }
+.ci .ci-lastq span{ font-size:15px; color:var(--ci-wt); }
+.ci .ci-intro-screen .ci-legal{ margin-top:22px; color:var(--ci-wm); opacity:.8; }
+@media (prefers-reduced-motion:reduce){ .ci .ci-intro-screen > *{ animation:none; } }
+@media (max-width:860px){ #clientApp .ci .ci-intro-screen .ci-h{ font-size:34px; } .ci .ci-path li{ font-size:11px; } }
+/* goal rings: before (dim), gained (bright), lost (warm) */
+.ci .ci-gr .p0, .ci .ci-gr .p1, .ci .ci-gr .p2{ stroke-linecap:butt; stroke-dasharray:calc(var(--len) * 1px) 100; stroke-dashoffset:calc(var(--off) * 1px); }
+.ci .ci-gr .p0{ stroke:var(--ci-wa); opacity:.55; }
+.ci .ci-gr .p1{ stroke:var(--ci-wp); }
+.ci .ci-gr .p2{ stroke:var(--ci-wn); }
+.ci .ci-gr.is-done .p0{ stroke:var(--ci-wp); opacity:.7; }
+.ci .ci-gr .p0, .ci .ci-gr .p1, .ci .ci-gr .p2{ animation:none; }
+.ci .ci-gwas{ font-size:13px; color:var(--ci-wt); }
+.ci[data-view="intro"] .ci-body{ display:flex; align-items:center; justify-content:center; min-height:0; }
+.ci[data-view="intro"] .ci-main{ flex:1; min-height:0; padding-bottom:40px; }
+.ci[data-view="intro"] .ci-title{ visibility:hidden; }
+/* intro: the long wording on wide screens, a short line on a phone */
+.ci .ci-intro-screen .ci-p{ display:none; }
+@media (max-width:860px){
+  .ci .ci-intro-screen .ci-d{ display:none; }
+  .ci .ci-intro-screen .ci-p{ display:inline; }
+  .ci .ci-intro-screen .ci-say{ margin-bottom:24px; }
+}
+.ci .ci-intro-screen .ci-say:not(:has(*)){ display:none; }
+@media (max-width:860px){ .ci .ci-intro-screen .ci-say:not(:has(.ci-p)){ display:none; } }
+#clientApp .ci .ci-intro-screen .ci-h{ margin-bottom:22px; }
+.ci .ci-intro-screen .ci-say{ margin-top:-8px; }
+
+/* intro: which month, and the pay-cycle setting */
+.ci .ci-cycle{ margin:0 auto 14px; font-size:13px; color:var(--ci-wm); }
+.ci .ci-cycle .ci-linkbtn, .ci .ci-switch .ci-linkbtn{ min-height:36px; color:var(--ci-wm); }
+.ci .ci-switch{ margin:0 auto 14px; }
+.ci .ci-switch .ci-linkbtn{ color:var(--ci-wa); }
+.ci .ci-cycle-edit{ margin:0 auto 14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; font-size:14px; color:var(--ci-wt); }
+.ci .ci-cycle-edit[hidden]{ display:none; }
+.ci .ci-cycle-edit select{ min-height:40px; padding:0 10px; border-radius:10px; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.1); color:inherit; font:inherit; }
+#clientApp[data-theme="light"] .ci .ci-cycle-edit select{ background:rgba(255,255,255,.7); border-color:var(--ci-line); }
+.ci .ci-cycle-note{ flex-basis:100%; margin:0; font-size:12px; color:var(--ci-wm); }
+
+/* the month-start picker: readable closed and open, in both themes */
+.ci .ci-cycle-edit select{ color-scheme:dark; background-color:rgba(255,255,255,.14); color:#fff; border:1px solid rgba(255,255,255,.34); font-size:16px; }
+.ci .ci-cycle-edit select option{ background-color:#14305F; color:#fff; }
+.ci .ci-cycle-edit select:focus-visible{ outline:2px solid var(--ci-wa); outline-offset:2px; }
+#clientApp[data-theme="light"] .ci .ci-cycle-edit select{ color-scheme:light; background-color:#fff; color:#13213A; border-color:rgba(19,33,58,.28); }
+#clientApp[data-theme="light"] .ci .ci-cycle-edit select option{ background-color:#fff; color:#13213A; }
+.ci .ci-cycle-edit label{ color:var(--ci-wt); }
+
+/* definitions, hints, add a holding */
+.ci .ci-defs{ margin:10px 0 0; max-width:42em; }
+.ci .ci-addh{ margin:2px 0 8px; text-align:left; }
+.ci .ci-addh .ci-linkbtn{ min-height:36px; padding:0 4px; color:var(--w-muted); }
+.ci .ci-hold{ display:flex; flex-direction:column; gap:14px; }
+.ci .ci-hf{ display:flex; flex-direction:column; gap:6px; font-size:13px; color:var(--w-muted); }
+.ci .ci-hf[hidden]{ display:none; }
+.ci .ci-hf input, .ci .ci-hf select{ min-height:48px; padding:0 12px; border:1px solid var(--ci-line); border-radius:10px; background:var(--w-chip); color:var(--w-text); font:inherit; font-size:16px; }
+.ci .ci-holdacts{ display:flex; justify-content:flex-end; gap:10px; margin-top:4px; }
+.ci .ci-holdmsg:empty{ display:none; }
+/* the add-a-holding sheet shows on desktop too (the other sheets are phone-only) */
+.ci #ciHold:not([hidden]){ display:flex; }
+@media (min-width:861px){
+  .ci #ciHold{ align-items:center; justify-content:center; }
+  .ci #ciHold .ci-sheetin{ width:min(480px, calc(100% - 32px)); max-height:calc(100% - 48px); border-radius:20px; }
+}
+.ci .ci-addh .ci-linkbtn{ min-height:44px; margin-block:-4px; }
+.ci .ci-flag .ci-linkbtn{ min-height:44px; margin-block:-8px 0; }

@@ -1,0 +1,2093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<!-- Mockup only: a snapshot of the live Wealth OS (main, 8 Dec 2026) running on the test demo client and a fake database. Never real data. -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wealth OS · TEI Client Hub</title>
+<script src="hub/js/tei-theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;500;600;700&family=Schibsted+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@1,6..72,300;1,6..72,400&family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="hub/css/hub-tokens.css">
+<link rel="stylesheet" href="hub/css/wealth-os.css">
+<!-- TEI Launch v2: Wealth OS shell and type, then the three pages. -->
+<link rel="stylesheet" href="hub/css/wos2-shell.css">
+<link rel="stylesheet" href="hub/css/wos2-wealth.css">
+<link rel="stylesheet" href="hub/css/wos2-forecast.css">
+<link rel="stylesheet" href="hub/css/wos2-cashflow.css">
+<link rel="stylesheet" href="hub/css/wos2-light.css">
+<link rel="stylesheet" href="hub/css/wos2-checkin.css">
+</head>
+<body>
+
+<!-- Loading screen while the sign-in and the client load resolve, in the
+     board style (B1.2) and the saved theme, so nothing half-built shows.
+     Removed by TEI.wealthOS.hideBoot() once a view or an error is ready. -->
+<div id="woBoot" data-tei-theme role="status" aria-live="polite">
+  <div class="wb-in">
+    <div class="wb-mark">
+      <svg width="56" height="56" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><circle cx="13" cy="13" r="11.5" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="1"/><circle cx="13" cy="13" r="6" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1"/><circle cx="13" cy="13" r="2.4" fill="currentColor"/></svg>
+      <svg class="wb-spin" width="56" height="56" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><path d="M13 1.5a11.5 11.5 0 0 1 11.5 11.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </div>
+    <p class="wb-name">Wealth OS</p>
+    <p class="wb-sub">Loading your figures&hellip;</p>
+  </div>
+</div>
+<script>window.TeiTheme && TeiTheme.paint();</script>
+
+<!-- Adviser landing page: shown instead of any client's dashboard until an
+     adviser picks (or creates) a client. Clients never see this -- their
+     login goes straight into #clientApp. -->
+<div id="clientListApp" class="cla" data-theme="light" data-tei-theme style="display:none;">
+<script>/* Same saved theme as the client app (B1.5). */
+window.TeiTheme && TeiTheme.paint();</script>
+  <header class="cla-bar">
+    <a class="cla-brand" href="/index.html" aria-label="The Everyday Investor, website home"><svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><circle cx="13" cy="13" r="11.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="13" cy="13" r="6" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.2"/><circle cx="13" cy="13" r="2.4" fill="currentColor"/></svg><span>Wealth OS</span></a>
+    <nav class="cla-links" aria-label="Adviser">
+      <a href="/hub/index.html">Client Hub</a>
+      <a href="/index.html">Website</a>
+      <button type="button" id="clientListSignOutBtn">Sign out</button>
+    </nav>
+  </header>
+  <main class="cla-wrap">
+    <div class="cla-head">
+      <div>
+        <p class="cla-kicker">Adviser</p>
+        <h1 class="cla-title">Your clients</h1>
+      </div>
+      <div class="cla-actions">
+        <button type="button" class="cla-btn" id="feedbackInboxToggleBtn" aria-controls="feedbackInboxCard">Feedback <span class="cla-badge" id="feedbackBadge" style="display:none;">0</span></button>
+        <button type="button" class="cla-btn cla-btn--primary" id="addNewClientBtn">Add new client</button>
+      </div>
+    </div>
+    <div id="clientListError" class="cla-error" style="display:none;"></div>
+
+    <!-- Cross-client feedback inbox: everything reported by every client,
+         in one place, before an adviser picks who to open. Collapsed by
+         default; the badge on the toggle flags that something is waiting. -->
+    <section class="cla-tile" id="feedbackInboxCard" style="display:none;">
+      <div class="cla-tile-head">
+        <h2>Client feedback</h2>
+        <div class="cla-seg" role="group" aria-label="Filter feedback">
+          <button type="button" class="fi-filter-btn active" data-feedback-filter="open">Open</button>
+          <button type="button" class="fi-filter-btn" data-feedback-filter="all">All</button>
+        </div>
+      </div>
+      <div id="feedbackInboxRows"></div>
+    </section>
+
+    <section class="cla-tile">
+      <div class="cla-tile-head">
+        <label class="cla-search"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="text" id="clientListSearch" placeholder="Search clients" aria-label="Search clients"></label>
+        <span class="cla-count" id="clientListCount"></span>
+      </div>
+      <div id="clientListRows"></div>
+    </section>
+  </main>
+</div>
+
+<!-- Set up Wealth OS (B13): full-screen gap flow, built by hub/js/wealth-setup.js. -->
+<div id="setupApp" class="su" data-theme="light" data-tei-theme role="dialog" aria-modal="true" aria-label="Finish setting up" hidden></div>
+
+<div id="clientApp" data-theme="light" data-tei-theme>
+<script>/* Saved theme before first paint (B1.5). Dark is the default. */
+window.TeiTheme && TeiTheme.paint();</script>
+
+<!-- Adviser-only bar: real navigation (not the old role-blind "Preview"
+     toggle) -- hidden entirely for client-role logins, so a client's
+     dashboard has no banner of any kind above it. -->
+<div class="mode-bar" id="advDashboardBar" style="display:none;">
+  <span>Adviser view</span>
+  <button type="button" class="btn-ghost" id="backToClientListBtn">← All clients</button>
+  <button type="button" class="btn-ghost" id="startCheckInBtn">Start check-in</button>
+  <button type="button" class="btn-ghost" id="openAdviserWorkspaceBtn">Manage this client →</button>
+</div>
+
+<div class="scrim" id="sidebarScrim"></div>
+
+<!-- Client feedback widget: persistent floating button + compose panel,
+     lives outside every .page div and the .app-shell so showPage() never
+     touches or recreates it -- same reasoning that already keeps #toast
+     alive across page swaps. Hidden entirely when an adviser is "Managing
+     this client" (see TEI.feedback.refresh / applyRoleChrome) -- feedback
+     is a client-only affordance, the inverse of advDashboardBar. -->
+<button type="button" class="feedback-fab" id="feedbackFabBtn" aria-label="Send feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9h8"/><path d="M8 13h6"/><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12z"/></svg></button>
+<div class="feedback-panel" id="feedbackPanel">
+  <div class="fp-head">
+    <div class="fp-title">Something not right?</div>
+    <button type="button" class="fp-close" id="feedbackCloseBtn" aria-label="Close">&times;</button>
+  </div>
+  <div class="fp-sub">Send a quick note straight to your coach. It is not a live chat; your coach will follow up.</div>
+  <label class="form-field on-light" style="margin:12px 0 8px;">
+    <span>What's this about?</span>
+    <select id="feedbackArea">
+      <option value="general">General</option>
+      <option value="portfolio">Portfolio</option>
+      <option value="goals">Goals</option>
+      <option value="cashflow">Cashflow</option>
+      <option value="deposits">Deposits / Update</option>
+      <option value="documents">Documents</option>
+    </select>
+  </label>
+  <label class="form-field on-light">
+    <span>Message</span>
+    <textarea id="feedbackMessage" rows="3" maxlength="1000" placeholder="e.g. Portfolio value is not updating after I add a deposit"></textarea>
+  </label>
+  <div class="fp-actions">
+    <button type="button" class="btn-primary" id="feedbackSubmitBtn" style="width:100%;">Send</button>
+  </div>
+  <div class="fp-history" id="feedbackHistory"></div>
+</div>
+
+<!-- Mobile-only bottom tab bar (<=860px; hidden above that by CSS). Wired in
+     wireMobileTabs(); active tab follows showPage() via syncMobileTabs(). -->
+<div class="m-tabs" id="mTabs" role="navigation" aria-label="Primary">
+  <button type="button" class="m-tab on" data-mtab="home">
+    <span class="tab-pill"><svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10.5 12 4l8 6.5"/><path d="M6 9v10a1 1 0 0 0 1 1h3.5v-5.5h3V20H17a1 1 0 0 0 1-1V9"/></svg></span>
+    <span>Home</span>
+  </button>
+  <button type="button" class="m-tab" data-mtab="wealth">
+    <span class="tab-pill"><svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 19h16"/><path d="M5 15.5l4.5-4.5 3.5 3 6-6.5"/><path d="M15 7.5h4v4"/></svg></span>
+    <span>Wealth</span>
+  </button>
+  <button type="button" class="m-tab" data-mtab="plan">
+    <span class="tab-pill"><svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r="0.9" fill="currentColor" stroke="none"/></svg></span>
+    <span>Plan</span>
+  </button>
+  <button type="button" class="m-tab" data-mtab="library">
+    <span class="tab-pill"><svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6.5C10.3 5 7.8 4.5 4 4.8v13.4c3.8-.3 6.3.2 8 1.6 1.7-1.4 4.2-1.9 8-1.6V4.8c-3.8-.3-6.3.2-8 1.7z"/><path d="M12 6.5v13.3"/></svg></span>
+    <span>Library</span>
+  </button>
+  <button type="button" class="m-tab" data-mtab="menu">
+    <span class="tab-pill"><svg class="tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/></svg></span>
+    <span>Me</span>
+  </button>
+</div>
+
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <button type="button" class="sidebar-close" id="sidebarCloseBtn" aria-label="Close menu">&times;</button>
+    <a href="/hub/index.html" class="w-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Client Hub</a>
+    <a href="#" class="sidebar-brand" id="navBrandLink"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11.5" fill="none" stroke-width="1.4" style="stroke:var(--w-gold)"/><circle cx="13" cy="13" r="6" fill="none" stroke-opacity=".5" stroke-width="1.2" style="stroke:var(--w-gold)"/><circle cx="13" cy="13" r="2.4" style="fill:var(--w-gold)"/></svg><span>Wealth OS</span></a>
+    <nav class="sidebar-nav" aria-label="Wealth OS">
+      <a href="#" class="navlink" data-page="home"><span class="w-dot" aria-hidden="true"></span>Home</a>
+      <a href="#" class="navlink" data-page="progress"><span class="w-dot" aria-hidden="true"></span>Wealth</a>
+      <a href="#" class="navlink" data-page="goals"><span class="w-dot" aria-hidden="true"></span>Goals</a>
+      <a href="#" class="navlink" data-page="planning"><span class="w-dot" aria-hidden="true"></span>Forecast</a>
+      <a href="#" class="navlink" data-page="cashflow"><span class="w-dot" aria-hidden="true"></span>Cashflow</a>
+      <a href="#" class="navlink" data-page="mydetails"><span class="w-dot" aria-hidden="true"></span>Settings</a>
+    </nav>
+    <!-- Set up Wealth OS (B13): shown while anything is still missing. -->
+    <button type="button" class="w-setup-cta" id="sideSetupBtn" hidden><span class="w-setup-ring" aria-hidden="true"></span><span><b>Finish setting up</b><small id="sideSetupSub"></small></span></button>
+    <div class="sidebar-spacer"></div>
+    <div class="sidebar-foot">
+      <div class="nav-menu-wrap">
+        <button type="button" class="nav-avatar" id="avatarBtn" aria-label="Account menu" data-toggle-dropdown="avatarDropdown">–</button>
+        <div class="nav-dropdown nav-dropdown-up" id="avatarDropdown">
+          <div class="dd-head"><div class="dd-name" id="avatarDdName">–</div><div class="dd-sub">TEI Client</div></div>
+          <a href="#" data-avatar-action="profile">Profile</a>
+          <a href="#" data-avatar-action="notifications">Notifications</a>
+          <a href="#" data-avatar-action="preferences">Preferences</a>
+          <a href="#" data-avatar-action="help">Help &amp; Support</a>
+          <a href="#" class="dd-danger" data-avatar-action="signout">Sign Out</a>
+        </div>
+      </div>
+      <div class="sidebar-who">
+        <div class="who-name" id="sidebarWhoName">–</div>
+        <div class="who-role">TEI Client</div>
+        <!-- Sign out in plain sight (QA Sweep 1: only behind the avatar before). -->
+        <a href="#" class="who-out" data-avatar-action="signout">Sign out</a>
+      </div>
+      <div class="nav-menu-wrap">
+        <button type="button" class="nav-icon-btn" id="notifBtn" aria-label="Notifications" data-toggle-dropdown="notifDropdown">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/></svg><span class="notif-dot" id="notifDot" style="display:none;"></span>
+        </button>
+        <div class="nav-dropdown notif-panel nav-dropdown-up" id="notifDropdown">
+          <div class="nd-empty">No new notifications</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <button type="button" class="menu-btn" id="sidebarMenuBtn" aria-label="Open menu">&#9776;</button>
+    <div class="main-inner">
+
+<div id="loadError" style="display:none; background:var(--oxblood-bg); color:#D68992; text-align:center; padding:16px 20px; font-size:13px;">
+  Could not load this client's dashboard. <span id="loadErrorDetail" style="opacity:0.85;"></span>
+</div>
+
+<!-- ============================= HOME ============================= -->
+<!-- Redesign B12.3 (spec B4, boards Main and Mobile). Filled by TEI.render.home. -->
+<div id="page-home" class="page active">
+<div class="hm">
+  <header class="hm-head">
+    <div>
+      <p class="hm-date" id="whDate"></p>
+      <h1 class="hm-title" id="heroTitle">Welcome to your Wealth OS</h1>
+    </div>
+  </header>
+
+  <section class="hm-tile hm-setup" id="whSetup" hidden>
+    <div>
+      <p class="hm-label">Finish setting up</p>
+      <h2 class="hm-h3" id="whSetupTitle"></h2>
+      <p class="hm-muted" id="whSetupText"></p>
+    </div>
+    <div class="hm-setup-side">
+      <div class="hm-bar"><span class="hm-grow" id="whSetupBar"></span></div>
+      <a href="#" class="hm-btn hm-btn-primary" id="whSetupBtn">Continue setup</a>
+    </div>
+  </section>
+
+  <div class="hm-grid">
+
+    <section class="hm-tile hm-feat hm-t-wealth" aria-labelledby="whWealthLabel">
+      <div class="hm-row"><p class="hm-label" id="whWealthLabel">Total wealth</p><span class="hm-asof" id="whWealthAsOf"></span></div>
+      <p class="hm-big" id="whWealthTotal">£0</p>
+      <p class="hm-sub" id="whWealthChange"></p>
+      <div class="hm-sparkwrap">
+        <svg class="hm-spark" id="whSpark" viewBox="0 0 600 130" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <span class="hm-spark-dot" id="whSparkDot" aria-hidden="true" hidden></span>
+      </div>
+      <div class="hm-comp" id="whComp"></div>
+      <a href="#" class="hm-link hm-feat-link" data-hm-page="progress">See your wealth<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
+    </section>
+
+    <section class="hm-tile hm-champ hm-t-step">
+      <p class="hm-label hm-gold" id="whStepLabel">Next step</p>
+      <h2 class="hm-h2" id="whStepTitle"></h2>
+      <p class="hm-muted hm-step-why" id="whStepWhy"></p>
+      <a href="#" class="hm-link" id="whStepLesson" hidden></a>
+      <div class="hm-actions">
+        <span class="hm-step-go-wrap" id="whStepGo" hidden></span>
+        <button type="button" class="hm-btn" id="whStepDone">Mark as done</button>
+        <button type="button" class="hm-btn" id="whStepRead" hidden>Read why</button>
+      </div>
+    </section>
+
+    <section class="hm-tile hm-t-goal">
+      <div class="hm-ringwrap">
+        <svg viewBox="0 0 112 112" role="img" id="whGoalRingSvg" aria-label="Headline goal progress">
+          <circle class="hm-ring-track" cx="56" cy="56" r="48"></circle>
+          <circle class="hm-ring-fill" id="whGoalRing" cx="56" cy="56" r="48" stroke-dasharray="301.6" stroke-dashoffset="301.6" transform="rotate(-90 56 56)"></circle>
+        </svg>
+        <span class="hm-ring-pct" id="whGoalPct">0%</span>
+      </div>
+      <div class="hm-goal-text">
+        <p class="hm-label">Headline goal</p>
+        <h2 class="hm-h3" id="whGoalName"></h2>
+        <p class="hm-muted" id="whGoalStatus"></p>
+        <a href="#" class="hm-link" data-hm-page="goals">See your goals</a>
+      </div>
+    </section>
+
+    <section class="hm-tile hm-powder hm-t-safety">
+      <div class="hm-row"><p class="hm-label">Safety net</p><span class="hm-tick" id="whSafetyTick" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span></div>
+      <h2 class="hm-h1" id="whSafetyStage"></h2>
+      <div>
+        <div class="hm-bar hm-bar-lg"><span class="hm-grow hm-fill-navy" id="whSafetyBar"></span></div>
+        <p class="hm-muted hm-mt" id="whSafetyMonths"></p>
+      </div>
+      <ul class="hm-sn-stages" id="whSafetyStages"></ul>
+      <p class="hm-muted hm-small hm-sn-held" id="whSafetyHeld"></p>
+      <p class="hm-foot" id="whSafetyNote"></p>
+      <div class="hm-sn-link" id="whSafetyLink" hidden><p class="hm-sn-warn" id="whSafetyLinkMsg"></p><button type="button" class="hm-btn hm-btn-primary" id="whSafetyLinkBtn"></button></div>
+      <a href="#" class="hm-cover" data-hm-page="cashflow" aria-label="Safety net: open Cashflow"></a>
+    </section>
+
+    <section class="hm-tile hm-t-cashflow">
+      <div class="hm-row"><p class="hm-label" id="whCfLabel">Cashflow</p><span class="cf-health" id="whCfHealth" hidden></span></div>
+      <div class="hm-pair">
+        <div class="hm-chipbox"><p>Take-home</p><b id="whCfIncome">–</b></div>
+        <div class="hm-chipbox"><p>Into wealth</p><b id="whCfInto">–</b></div>
+        <!-- Desktop only for now (quick wins Q5); phones keep the wealth
+             conversion line below until their own pass. -->
+        <div class="hm-chipbox hm-cfx"><p>Savings rate<button type="button" class="hm-info" aria-label="About savings rate"><span aria-hidden="true">i</span><span class="hm-bub" role="tooltip">Money saved and invested this month as a share of your take-home pay.</span></button></p><b id="whCfSave">–</b><span class="hm-cfd" id="whCfSaveD" hidden></span></div>
+        <div class="hm-chipbox hm-cfx"><p>Surplus<button type="button" class="hm-info" aria-label="About surplus"><span aria-hidden="true">i</span><span class="hm-bub" role="tooltip">What's left after your bills, spending and planned saving.</span></button></p><b id="whCfSurplus">–</b><span class="hm-cfd" id="whCfSurplusD" hidden></span></div>
+      </div>
+      <div class="hm-cf-conv">
+        <div class="hm-row hm-row-tight"><span>Wealth conversion</span><span><b id="whCfRate">–</b> <span class="hm-muted hm-small" id="whCfTarget"></span></span></div>
+        <div class="hm-bar hm-bar-tick"><span class="hm-grow hm-fill-gold" id="whCfBar"></span><i class="hm-tickmark" id="whCfTick" aria-hidden="true" hidden></i></div>
+      </div>
+      <a href="#" class="hm-link hm-link-foot" data-hm-page="cashflow">Open cashflow</a>
+    </section>
+
+    <section class="hm-tile hm-t-session">
+      <p class="hm-label">Next session</p>
+      <h2 class="hm-h3" id="whSessionTitle">Not booked yet</h2>
+      <p class="hm-muted" id="whSessionText">Book a time with your coach and it will show here.</p>
+      <button type="button" class="hm-btn hm-btn-block" id="whSessionBtn" data-wo-request="book">Book a session</button>
+      <button type="button" class="hm-cover hm-m-only" id="whSessionCover" data-wo-request="book" aria-label="Next session: book a session with your coach"></button>
+    </section>
+
+    <section class="hm-tile hm-powder hm-t-learn">
+      <div class="hm-play" aria-hidden="true"><div class="hm-play-ring"></div><div class="hm-play-core"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg></div></div>
+      <div class="hm-learn-text">
+        <p class="hm-label">Continue learning</p>
+        <h2 class="hm-h3" id="whLearnTitle">Pick up where you left off</h2>
+        <p class="hm-muted hm-small" id="whLearnMeta">Lessons at your own pace, in the Client Hub.</p>
+      </div>
+      <a href="/hub/education/index.html" class="hm-btn hm-btn-primary">Resume</a>
+      <a href="/hub/education/index.html" class="hm-cover hm-m-only" aria-label="Continue learning"></a>
+    </section>
+
+    <section class="hm-tile hm-t-note">
+      <div class="hm-row"><p class="hm-label" id="whNoteLabel">Latest meeting note</p><span id="whNoteOpen"></span></div>
+      <h2 class="hm-h3" id="whNoteTitle">No meeting notes yet</h2>
+      <p class="hm-muted" id="whNoteText">Notes from each session appear here.</p>
+    </section>
+
+  </div>
+
+</div>
+</div>
+<!-- ============================= PROGRESS ============================= -->
+<!-- Redesign B12.4 (spec B5, boards Wealth and WealthMobile): Wealth and the
+     old Portfolio page in one. Element ids are unchanged, so the existing
+     renderers (TEI.render.progress and TEI.render.portfolio) fill it. -->
+<div id="page-progress" class="page">
+<!-- Wealth v13.2 (TEI Launch v2, brief 3.1). Drawn by 15-wealth-board.js;
+     styles in /hub/css/wos2-wealth.css. No page title (Paddy, 8 Nov). -->
+<div class="wo2 wo2-wealth serif-h t-a fw-300">
+  <div class="wrap">
+    <section class="row1">
+      <article class="hero" aria-label="Net worth">
+        <div class="htop">
+          <span class="lbl hlab">Net worth</span>
+          <button class="icb" type="button" data-wo2-eye aria-pressed="false" aria-label="Hide figures"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M4 4l16 16" style="display:none"/></svg></button>
+          <div class="hright">
+            <button type="button" class="obtn" id="wlUpdateBtn">Update balances</button>
+            <span class="asof"></span>
+            <button class="icb" id="whRefreshPricesBtn" type="button" aria-label="Refresh prices" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg></button>
+          </div>
+          <div class="ranges" role="group" aria-label="Range"></div>
+        </div>
+        <div class="numrow"><div class="big num fig x-nw"></div><div class="rng2" role="group" aria-label="Range"></div></div>
+        <div class="stats num x-stats"></div>
+        <div class="chart">
+          <svg viewBox="0 0 800 200" preserveAspectRatio="none" aria-hidden="true">
+            <defs><linearGradient id="w2ar" class="x-ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8D3A2" stop-opacity=".34"/><stop offset="1" stop-color="#E8D3A2" stop-opacity="0"/></linearGradient></defs>
+            <g stroke="rgba(190,208,236,.08)"><line x1="0" y1="50" x2="800" y2="50" vector-effect="non-scaling-stroke"/><line x1="0" y1="100" x2="800" y2="100" vector-effect="non-scaling-stroke"/><line x1="0" y1="150" x2="800" y2="150" vector-effect="non-scaling-stroke"/></g>
+            <path class="x-area" fill="url(#w2ar)"/>
+            <path class="x-paid" fill="none" stroke="#AEBBD0" stroke-opacity=".6" stroke-width="1.3" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
+            <path class="x-line" fill="none" stroke="#E8D3A2" stroke-width="2" vector-effect="non-scaling-stroke"/>
+          </svg>
+          <div class="vline"></div><div class="endpt"></div><div class="tip"></div>
+        </div>
+        <div class="axis x-axis"></div>
+        <p class="wl-sr" id="whPricesStatus" aria-live="polite"></p>
+      </article>
+      <section class="where" id="accounts" aria-label="Where it is">
+        <div class="donut"><svg viewBox="0 0 42 42" class="x-donut" role="img" aria-label="Share of your assets by group"></svg></div>
+        <button type="button" class="wtog" aria-expanded="false">Accounts and debts<svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button>
+        <div class="grows"></div>
+      </section>
+    </section>
+    <div class="x-panelslot"></div>
+  </div>
+  <section class="band b-hold" aria-label="What it holds">
+    <div class="wrap">
+      <section class="sec x-holds">
+        <div class="hold3">
+          <div class="hbar"><p class="hsub"></p><div class="htog"></div></div>
+          <div class="tree2" aria-label="Holdings treemap"></div>
+          <div class="hlist">
+            <div class="hlh"><span>Holding</span><span class="mvh">1% move<button type="button" class="info rt" aria-label="What the 1% move means"><span aria-hidden="true">i</span><span class="bub" role="tooltip">How far a holding's price would need to change to move this view by 1%.</span></button></span></div>
+            <ul class="x-hlist"></ul>
+            <button type="button" class="hmore" hidden></button>
+          </div>
+          <div class="labgo"><a href="#" class="labgo-a x-labgo">Model changes in Portfolio Lab<span aria-hidden="true">→</span></a></div>
+        </div>
+        <p class="hm-note wl-warn" id="poDiscrepancy" style="display:none;"></p>
+        <p class="hm-note wl-sr" id="poPricesStatus"></p>
+        <div class="x-divslot"></div>
+      </section>
+    </div>
+  </section>
+  <section class="band x-review" aria-label="Review">
+    <div class="wrap"><div class="x-rvslot"></div>
+      <p class="foot">Past returns do not tell you what future returns will be. TEI provides financial coaching and education, not regulated financial advice.</p>
+    </div>
+  </section>
+</div>
+
+  <!-- Update balances: a side panel on desktop, a bottom sheet on phones (B5). -->
+  <div class="wl-scrim" id="wlUpdScrim" hidden></div>
+  <div class="wl-panel" id="wlUpdPanel" role="dialog" aria-modal="true" aria-labelledby="wlUpdTitle" hidden>
+    <div class="wl-panel-head">
+      <div><p class="hm-label" id="wlUpdMonth"></p><h2 class="hm-h3" id="wlUpdTitle">Debts and dividends</h2></div>
+      <button type="button" class="wl-x" id="wlUpdClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg></button>
+    </div>
+    <p class="hm-muted hm-small">Your debts and dividends. Balances and share counts are in the monthly check-in.</p>
+    <div class="wl-upd-list" id="wlUpdList"></div>
+    <div class="wl-prices"><p class="hm-note" id="wlUpdPrices"></p><button type="button" class="wl-refresh" id="wlUpdRefreshBtn" aria-label="Refresh US prices now" title="Refresh US prices now" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button></div>
+    <a href="#" class="hm-link" id="wlUpdMore">Money paid in and earlier months</a>
+  </div>
+</div>
+
+<!-- ============================= PORTFOLIO LAB ============================= -->
+<!-- Portfolio Lab on its own screen (spec B5.4): the planning tool, working
+     as before and filled by TEI.render.portfolio. Its visual redesign waits
+     for its own design round. -->
+<div id="page-lab" class="page">
+<div class="hm wl lab-page">
+  <header class="hm-head">
+    <div>
+      <a href="#" class="wl-back" data-wl-back><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>Wealth</a>
+      <h1 class="hm-title">Portfolio Lab</h1>
+    </div>
+  </header>
+  <div class="hm-grid wl-grid">
+
+    <section class="hm-tile wl-lab" id="wlLab">
+      <div class="wl-lab-top">
+        <div class="wl-lab-head">
+          <p class="hm-label">Portfolio Lab</p>
+          <h2 class="wl-lab-title" id="labSectionLabel">Portfolio analysis and optimisation</h2>
+        </div>
+      </div>
+      <div class="wl-lab-body">
+        <div class="wl-lab-left">
+          <div class="wl-tm-head">
+            <span class="wl-tm-title" id="wlTmTitle">Everything you own</span>
+            <!-- Set-and-forget / Earmarked switches. See renderLabFilters(). -->
+            <div id="labFilterRow" class="lab-filter-row" hidden><div class="lab-filter-chips" id="labFilterChips"></div></div>
+          </div>
+          <div id="labTopRow" style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            <!-- Only shown once >=2 accounts have holdings (see TEI.render.portfolio):
+                 scopes the Lab, the coach's note and the portfolio insights to one account. -->
+            <div id="analysisScopeRow" style="display:none;">
+              <div class="k-pill-toggle" id="analysisScopeToggle"></div>
+            </div>
+            <button type="button" class="btn-primary lab-cta" id="labCta" hidden>Model a change in the Lab</button>
+          </div>
+          <p class="hm-note lab-filter-note" id="labFilterNote"></p>
+          <div id="labTreemapEmpty"></div>
+          <div id="labTreemapHost" class="lab-treemap-host">
+            <div class="lab-tm-tooltip" id="labTmTooltip"></div>
+          </div>
+          <div class="lab-tm-legend" id="labTmLegend"></div>
+        </div>
+        <!-- The stages sit under the treemap, above the panel they open. -->
+        <nav class="lab-stepper wl-lab-steps" id="labStepper" aria-label="Lab stages"></nav>
+        <div class="lab-stepper-wrap wl-lab-panel" id="labStepperWrap">
+          <div class="m-lab-head"><span class="m-lab-title">Portfolio Lab<span class="m-lab-step" id="labWizStep"></span></span><button type="button" class="m-lab-close" id="labCloseBtn">Close</button><div class="m-lab-prog" aria-hidden="true"><span id="labWizBar"></span></div></div>
+          <div id="labStageBody"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Saved scenarios (B5.4 rule "Save scenario"): saved from the Lab's
+         Results, newest first. A client's save also emails the coach. -->
+    <section class="hm-tile wl-saved" id="labSaved" hidden>
+      <p class="hm-label">Saved scenarios</p>
+      <ul class="wl-sv-list" id="labSavedList"></ul>
+    </section>
+
+  </div>
+  <p class="wl-past">Scenarios show the mechanics of a change, not a recommendation to make it.</p>
+</div>
+</div>
+
+<!-- ============================= GOALS ============================= -->
+<!-- Redesign B12.6 (spec B6, boards Goals and GoalsMobile). Filled by
+     TEI.render.goals. Add a goal and Edit open the goal panel below, which
+     holds the goal form that used to sit on the Update page (same ids, so
+     the Update module still saves it). -->
+<div id="page-goals" class="page">
+<div class="hm gl">
+  <header class="hm-head gl-head">
+    <div>
+      <p class="hm-date">Plan</p>
+      <h1 class="hm-title"><span class="hm-greet-d">Goals</span><span class="hm-greet-m">Plan</span></h1>
+    </div>
+    <button type="button" class="hm-btn hm-btn-primary gl-add-btn" id="glAddBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add a goal</button>
+  </header>
+
+  <div class="hm-grid gl-grid">
+
+    <section class="hm-tile hm-feat gl-hero" id="glHero" aria-labelledby="glHeroName">
+      <div class="hm-orbit hm-spin" aria-hidden="true"></div>
+      <div class="gl-hero-top">
+        <div class="gl-ringwrap">
+          <svg viewBox="0 0 112 112" role="img" id="glRingSvg" aria-label="Headline goal progress">
+            <circle class="gl-ring-track" cx="56" cy="56" r="48"></circle>
+            <circle class="gl-ring-fill" id="glRing" cx="56" cy="56" r="48" stroke-dasharray="301.6" stroke-dashoffset="301.6" transform="rotate(-90 56 56)"></circle>
+          </svg>
+          <div class="gl-ring-text"><span id="glRingPct">0%</span><small>of target</small></div>
+        </div>
+        <div class="gl-hero-text">
+          <p class="hm-label" id="glHeroLabel">Headline goal</p>
+          <h2 class="gl-hero-name" id="glHeroName"></h2>
+          <p class="gl-hero-sub" id="glHeroSub"></p>
+        </div>
+      </div>
+      <svg class="gl-chart" id="glChart" viewBox="0 0 600 200" preserveAspectRatio="none" role="img" aria-label="Projected path to your target"></svg>
+      <div class="gl-axis" id="glAxis"></div>
+      <div class="gl-legend" id="glLegend"></div>
+      <p class="gl-hero-note" id="glHeroNote" hidden></p>
+    </section>
+
+    <section class="hm-tile hm-champ gl-whatif" id="glWhatIf">
+      <p class="hm-label hm-gold">What if?</p>
+      <label class="gl-field gl-pick" id="glPickWrap"><span>For which goal</span><select id="glPick"></select></label>
+      <label for="glPmt" class="gl-q">If I put away <strong id="glPmtFmt"></strong> a month</label>
+      <input id="glPmt" class="gl-range" type="range" min="0" max="2500" step="50" value="1000">
+      <div class="gl-ends" aria-hidden="true"><span>£0</span><span>£2,500</span></div>
+      <div class="gl-result">
+        <p class="hm-muted hm-small gl-result-k">You would reach your target</p>
+        <p class="gl-result-v" id="glHit" aria-live="polite"></p>
+        <p class="gl-result-d" id="glDiff"></p>
+      </div>
+      <p class="hm-note gl-whatif-foot">Illustrative. Assumes 5% a year growth. Real returns vary.</p>
+    </section>
+
+    <div class="gl-cards" id="glCards"></div>
+
+    <button type="button" class="gl-addcard" id="glAddCard">
+      <span class="gl-addcard-ring" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+      <span class="gl-addcard-t">Add a goal</span>
+      <span class="gl-addcard-s">Name it, set a target and date, link the accounts that fund it.</span>
+    </button>
+
+    <section class="hm-tile gl-miles" id="glMiles">
+      <p class="hm-label">Milestones</p>
+      <h2 class="hm-h3" id="glMilesTitle">The road ahead</h2>
+      <div class="gl-tl" id="glTl">
+        <ol class="gl-tl-list" id="glMilesList"></ol>
+      </div>
+      <p class="hm-note">Evenly spaced, not to scale.</p>
+    </section>
+
+    <section class="hm-tile hm-feat gl-coach" id="glCoach">
+      <div class="hm-orbit hm-orbit-low" aria-hidden="true"></div>
+      <p class="hm-label">Coach's corner</p>
+      <p class="gl-coach-msg" id="glCoachMsg"></p>
+      <button type="button" class="hm-btn gl-coach-btn" data-wo-request="session">Discuss next session</button>
+      <p class="hm-note wo-req-state" aria-live="polite"></p>
+    </section>
+
+  </div>
+  <p class="hm-note gl-foot">Projections are illustrative and for education only. TEI provides financial coaching and education, not regulated financial advice.</p>
+
+  <!-- Add or edit a goal: a side panel on desktop, a bottom sheet on phones. -->
+  <div class="wl-scrim" id="glPanelScrim" hidden></div>
+  <div class="wl-panel gl-panel" id="glPanel" role="dialog" aria-modal="true" aria-labelledby="clGoalFormTitle" hidden>
+    <div class="wl-panel-head">
+      <div><p class="hm-label">Goals</p><h2 class="hm-h3" id="clGoalFormTitle">Add a goal</h2></div>
+      <button type="button" class="wl-x" id="glPanelClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg></button>
+    </div>
+    <p class="hm-muted hm-small">A goal saved as an amount tracks what is in the accounts you link to it, so link at least one.</p>
+    <div class="gl-form">
+      <label class="gl-field"><span>Goal type</span><select id="clNewGoalType">
+        <option value="Build Wealth">Build Wealth</option><option value="Buy a Home">Buy a Home</option><option value="Retirement">Retirement</option>
+        <option value="Financial Independence">Freedom fund</option><option value="Improve Tax Efficiency">Improve Tax Efficiency</option>
+        <option value="Build a Business">Build a Business</option>
+        <option value="Education">Education</option><option value="Lifestyle">Lifestyle</option><option value="Other">Other</option>
+      </select></label>
+      <label class="gl-field"><span>Name</span><input type="text" id="clNewGoalName" placeholder="For example, house deposit"></label>
+      <label class="gl-field"><span>Target date</span><input type="month" id="clNewGoalDate"></label>
+      <label class="gl-field"><span>Track progress by</span><select id="clNewGoalProgressType">
+        <option value="monetary">Amount saved (£)</option><option value="income">Income level</option><option value="completion">Done / not done</option>
+      </select></label>
+      <label class="gl-field" id="clGoalTargetAmountField"><span>Target £</span><input type="number" inputmode="decimal" id="clNewGoalTargetAmount" placeholder="0"></label>
+      <label class="gl-field" id="clGoalTargetIncomeField" style="display:none;"><span>Target yearly income £</span><input type="number" inputmode="decimal" id="clNewGoalTargetIncome" placeholder="0"></label>
+      <label class="gl-field" id="clGoalLinkedIncomeField" style="display:none;"><span>Which income?</span><select id="clNewGoalLinkedIncome"><option value="">Whole household income</option></select></label>
+      <div class="gl-field" id="clGoalLinkedAccountsField"><span>Linked accounts</span><div id="clNewGoalLinkedAccounts" class="gl-checks"></div></div>
+    </div>
+    <div class="gl-panel-actions">
+      <button type="button" class="hm-btn hm-btn-primary" id="clAddGoalBtn">Add goal</button>
+      <button type="button" class="hm-btn" id="clCancelGoalEditBtn" style="display:none;">Cancel</button>
+      <button type="button" class="hm-btn gl-remove" id="glRemoveBtn" hidden>Remove goal</button>
+    </div>
+    <div id="clGoalsList" hidden></div>
+  </div>
+</div>
+</div>
+<!-- ============================= PLANNING TOOLS ============================= -->
+<div id="page-planning" class="page">
+<!-- Forecast v3.1 with the v3.2 range-labels fix (TEI Launch v2, brief 3.2).
+     Drawn by 08-forecast.js; styles in /hub/css/wos2-forecast.css. -->
+<div class="wo2 wo2-fc">
+  <div class="wrap">
+    <section class="row1">
+      <article class="hero" id="forecast-inputs" aria-label="Wealth projection">
+        <div class="htop">
+          <div class="modes" role="group" aria-label="Chart view">
+            <button type="button" data-m="plan" aria-pressed="true">Your plan</button>
+            <button type="button" data-m="whatif" aria-pressed="false">What if</button>
+            <button type="button" data-m="order" aria-pressed="false">Order of returns</button>
+          </div>
+          <button class="icb" type="button" data-wo2-eye aria-pressed="false" aria-label="Hide figures"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M4 4l16 16" style="display:none"/></svg></button>
+        </div>
+        <div class="big x-big"></div>
+        <div class="stats x-stats"></div>
+        <div class="chart">
+          <svg class="x-csvg" viewBox="0 0 800 220" preserveAspectRatio="none" role="img"></svg>
+          <div class="x-clabs"></div>
+          <div class="vline"></div><div class="endpt"></div><div class="tip"></div>
+        </div>
+        <div class="axis x-axis" aria-hidden="true"></div>
+        <div class="x-ckey"></div>
+        <div class="hbot">
+          <div class="rates" role="group" aria-label="Growth a year after costs and inflation">
+            <button type="button" data-r="0.02" aria-pressed="false">2%</button><button type="button" data-r="0.05" aria-pressed="true">5%</button><button type="button" data-r="0.08" aria-pressed="false">8%</button>
+          </div>
+          <span class="rlab">a year after costs and inflation</span>
+          <button type="button" class="adjbtn" aria-expanded="false"><span class="dirty x-dirty" hidden></span>Adjust<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
+        </div>
+      </article>
+
+      <section class="close" aria-label="How close you are">
+        <div class="leadg"><div class="lead"><b class="num x-fiage"></b><span class="mark" role="img"></span></div>
+        <p class="leadsub x-fisub"></p></div>
+        <div class="rds">
+          <div class="rd"><span class="rk">Of the way<span class="x-fiinfo"></span></span><b class="num x-fipct"></b><div class="track"><i class="x-fibar"></i></div></div>
+          <div class="rd"><span class="rk"><span class="x-coastk">Coasting from</span><span class="x-coastinfo"></span></span><b class="num x-coastv"></b><div class="track"><i class="x-coastbar"></i></div></div>
+          <div class="rd tnum"><span class="rk">Your number<span class="x-numinfo"></span></span><b class="fig x-finum"></b></div>
+        </div>
+        <div class="retire">
+          <label for="fc2Ret"><span>Retire at</span><b class="num x-retval"></b></label>
+          <input type="range" class="range x-ret" id="fc2Ret" min="55" max="68" step="1">
+          <div class="ends x-ends" aria-hidden="true"></div>
+        </div>
+        <p class="leadsub x-noage" hidden>Add your date of birth in Settings to see this by your own age. Until then it assumes you are 40.</p>
+      </section>
+    </section>
+
+    <div class="scrim" hidden></div>
+    <section class="adj" aria-label="Adjust forecast" hidden>
+      <div class="adj-sh"><i></i><div><b>Adjust forecast</b><span class="fig x-adjend"></span></div></div>
+      <div class="fields">
+        <label class="fld" for="fc2Pmt">Monthly saving<span class="money"><span>£</span><input class="x-inpmt" id="fc2Pmt" type="number" inputmode="decimal" min="0" step="50"></span></label>
+        <label class="fld" for="fc2P0">Starting pot<span class="money"><span>£</span><input class="x-inp0" id="fc2P0" type="number" inputmode="decimal" min="0" step="1000"></span></label>
+        <label class="fld" for="fc2Ys">Yearly spending in retirement<span class="money"><span>£</span><input class="x-inys" id="fc2Ys" type="number" inputmode="decimal" min="5000" step="500"></span></label>
+        <label class="fld" for="fc2Rise">Saving rises a year<span class="money"><input class="x-inrise" id="fc2Rise" type="number" inputmode="decimal" min="0" max="10" step="0.5"><span>%</span></span></label>
+        <div class="fld"><span>Show figures in</span><div class="vals" role="group" aria-label="Money values"><button type="button" data-v="1" aria-pressed="true">Today's money</button><button type="button" data-v="0" aria-pressed="false">Future money</button></div></div>
+      </div>
+      <div class="adj-row">
+        <p class="note">One-off money in or out, such as a house deposit or an inheritance</p>
+        <label class="fld" for="fc2OoAge">At age<span class="money"><input class="x-ooage" id="fc2OoAge" type="number" inputmode="numeric" step="1"></span></label>
+        <label class="fld" for="fc2OoAmt">Amount<span class="money"><span>£</span><input class="x-ooamt" id="fc2OoAmt" type="number" inputmode="decimal" min="0" step="1000" value="15000"></span></label>
+        <div class="dir" role="group" aria-label="Money in or out"><button type="button" data-d="out" aria-pressed="true">Money out</button><button type="button" data-d="in" aria-pressed="false">Money in</button></div>
+        <button type="button" class="addoo x-ooadd">Add a one-off</button>
+        <div class="oolist x-oolist"></div>
+      </div>
+      <div class="adj-foot">
+        <p>Changes here are a what if. Save as my plan keeps them as your plan.</p>
+        <div class="btns"><button type="button" class="gbtn x-reset">Reset to my figures</button><button type="button" class="cbtn x-save">Save as my plan</button></div>
+      </div>
+      <button type="button" class="done x-done">Done</button>
+    </section>
+  </div>
+
+  <section class="band" aria-label="How sure, and what moves it">
+    <div class="wrap">
+      <div class="b3">
+        <div class="rbox">
+          <p class="bl x-rnglead"></p>
+          <p class="bs x-rngsub"></p>
+          <div class="dens x-dens" aria-hidden="true"></div>
+          <div class="dmk x-dmk"></div>
+        </div>
+        <div class="know">
+          <p class="klab">Things to know</p>
+          <ul class="x-know"></ul>
+        </div>
+      </div>
+      <div class="steps x-steps"></div>
+    </div>
+  </section>
+
+  <section class="x-closing" aria-label="From your coach">
+    <div class="wrap">
+      <div class="x-noteslot"></div>
+      <p class="foot">Projections are illustrative and for education only. Returns are not guaranteed and investments can fall as well as rise. TEI provides financial coaching and education, not regulated financial advice.</p>
+    </div>
+  </section>
+</div>
+</div>
+
+<!-- ============================= CASHFLOW ============================= -->
+<div id="page-cashflow" class="page">
+<!-- Cashflow v3.3 with the phone fold (TEI Launch v2, brief 3.3). Drawn by
+     09-cashflow.js; styles in /hub/css/wos2-cashflow.css. -->
+<div class="wo2 wo2-cf">
+  <div class="wrap">
+    <section class="grid">
+      <article class="tile hero" id="month-update" aria-label="Wealth conversion rate">
+        <div class="htop">
+          <p class="eb">Wealth conversion rate</p>
+          <div class="modes" role="group" aria-label="View">
+            <button type="button" data-m="month" aria-pressed="true">This month</button>
+            <button type="button" data-m="year" aria-pressed="false">12 months</button>
+          </div>
+          <button class="icb" type="button" data-wo2-eye aria-pressed="false" aria-label="Hide figures"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M4 4l16 16" style="display:none"/></svg></button>
+        </div>
+        <div class="hrow">
+          <div><div class="big fig x-big"></div><p class="bigsub x-bigsub"></p></div>
+          <div class="stat x-stat"></div>
+        </div>
+        <div class="hbody x-hbody"></div>
+        <div class="hbot">
+          <p class="x-hfoot"></p>
+          <button type="button" class="upbtn" aria-expanded="false"><span class="dirty x-dirty" hidden></span>Update this month<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
+        </div>
+      </article>
+      <article class="tile cool x-sn" id="safety-net" aria-label="Safety net"></article>
+    </section>
+
+    <div class="scrim" hidden></div>
+    <section class="upd" aria-label="Update this month" hidden>
+      <div class="upd-sh"><i></i><div><b class="x-updmonth">Update this month</b><span class="fig x-updrate"></span></div></div>
+      <div class="fields">
+        <label class="fld" for="cf2Th"><span class="k">Take-home pay</span><span class="money"><span>£</span><input class="x-inth" id="cf2Th" type="number" inputmode="decimal" min="0" step="50"></span></label>
+        <label class="fld" for="cf2Es"><span class="k"><i style="background:var(--ess)"></i>Essentials</span><span class="money"><span>£</span><input class="x-ines" id="cf2Es" type="number" inputmode="decimal" min="0" step="25"></span></label>
+        <label class="fld" for="cf2Li"><span class="k"><i style="background:var(--life)"></i>Lifestyle</span><span class="money"><span>£</span><input class="x-inli" id="cf2Li" type="number" inputmode="decimal" min="0" step="25"></span></label>
+        <label class="fld" for="cf2We"><span class="k"><i style="background:var(--wlth)"></i>Wealth building</span><span class="money"><span>£</span><input class="x-inwe" id="cf2We" type="number" inputmode="decimal" min="0" step="25"></span></label>
+        <div class="calc"><span>Not yet allocated</span><b class="fig x-calcu"></b></div>
+      </div>
+      <p class="err x-upderr" hidden></p>
+      <div class="upd-foot">
+        <p>Saves as you type. Debt repayments sit inside essentials and lifestyle.</p>
+        <a href="#" class="hm-link x-fullci" data-ci-open="month">Do the full check-in ›</a>
+        <div class="btns"><button type="button" class="gbtn x-undo">Undo changes</button><button type="button" class="cbtn x-done">Done</button></div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="tile lift x-scn" id="what-if" aria-label="Scenario corner"></article>
+      <article class="tile x-hab" aria-label="Your habits"></article>
+    </section>
+
+    <!-- Debts is behind TEI.flags.cashflowDebts (09-cashflow.js). While it is
+         off, the coming soon card takes its place and, from 1121px, Spending
+         categories tucks under it beside Coach's corner. -->
+    <section class="grid x-dsrow">
+      <article class="tile lift x-debts" aria-label="Debts"></article>
+      <article class="tile soon soonrow x-debtsoon" aria-label="Debts, coming soon" hidden>
+        <div>
+          <p class="eb">Coming soon</p>
+          <p class="hd">Debts</p>
+          <p class="t">What each mortgage, loan and card costs you a month, and when each one clears.</p>
+          <div class="tags"><span>Repayments</span><span>Payoff dates</span></div>
+        </div>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
+      </article>
+      <article class="tile coach x-noteslot" aria-label="Coach's corner"></article>
+    <article class="tile soon soonrow x-spendsoon" aria-label="Spending categories, coming soon">
+      <div>
+        <p class="eb">Coming soon</p>
+        <p class="hd">Spending categories</p>
+        <p class="t">Where lifestyle money goes: food, transport, subscriptions and more. Unlocks once itemised spending can be added.</p>
+        <div class="tags"><span>Itemised spending</span><span>Monthly</span></div>
+      </div>
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
+    </article>
+    </section>
+
+    <p class="foot">Figures are what you enter each month. Projections are illustrative and for education only. TEI provides financial coaching and education, not regulated financial advice.</p>
+  </div>
+</div>
+</div>
+
+<!-- Spec B10 (board LibraryMobile), built 20 Oct 2026. The Library tab on
+     phones: a switch over Plan | Learn | Meeting notes (one page, three
+     views; #clientApp[data-mview] picks the view). On desktop the same
+     content lives in the Client Hub. Filled by TEI.render.library. -->
+<div id="page-library" class="page lib-page">
+  <header class="hm-head lib-head"><div><p class="hm-date">Library</p><h1 class="hm-title">Your library</h1></div></header>
+  <div class="hm lib">
+    <div class="lib-view" data-lib="plan">
+      <section class="hm-tile hm-feat lib-plan" id="libPlan"></section>
+      <section class="hm-tile st-card">
+        <h2 class="hm-h3">Agreed next steps</h2>
+        <ul class="st-list lib-steps" id="libSteps"></ul>
+      </section>
+      <section class="hm-tile st-card" id="libEarlierWrap" hidden>
+        <h2 class="hm-h3">Earlier versions</h2>
+        <ul class="st-list" id="libEarlier"></ul>
+      </section>
+    </div>
+    <div class="lib-view" data-lib="learn">
+      <section class="hm-tile hm-powder lib-learn">
+        <p class="hm-label">Continue learning</p>
+        <h2 class="hm-h3">Pick up where you left off</h2>
+        <p class="hm-muted hm-small" id="libLearnMeta"></p>
+        <a class="hm-btn hm-btn-primary" href="/hub/education/index.html">Resume</a>
+      </section>
+      <section class="hm-tile st-card lib-shelf">
+        <div class="hm-row"><h2 class="hm-h3">Guides</h2><a class="hm-link" href="/hub/guides.html?show=Guides">See all</a></div>
+        <ul class="st-list">
+          <li><a href="/guides/tax.html?from=hub">The Tax Wrapper Guide</a></li>
+          <li><a href="/guides/stages.html?from=hub">The Five Stages</a></li>
+          <li><a href="/guides/principles.html?from=hub">TEI Principles</a></li>
+        </ul>
+      </section>
+      <section class="hm-tile st-card lib-shelf">
+        <div class="hm-row"><h2 class="hm-h3">Tools</h2><a class="hm-link" href="/hub/guides.html?show=Tools">See all</a></div>
+        <ul class="st-list">
+          <li><a href="/guides/cost-of-waiting.html?from=hub">Cost of Waiting</a></li>
+          <li class="st-empty" aria-disabled="true">Property Calculator<small>Coming soon</small></li>
+          <li><a href="#" data-lib-page="planning">Wealth Forecast</a></li>
+        </ul>
+      </section>
+      <section class="hm-tile hm-powder st-card lib-shelf">
+        <div class="hm-row"><h2 class="hm-h3">Members' articles</h2><a class="hm-link" href="/hub/suite/index.html?cat=Deep%20dives">See all</a></div>
+        <ul class="st-list" id="libArticles" hidden></ul>
+        <p class="hm-muted hm-small" id="libArticlesEmpty">Themes and company deep dives.</p>
+      </section>
+      <section class="hm-tile hm-champ st-card lib-shelf">
+        <div class="hm-row"><h2 class="hm-h3">Investment suite</h2><a class="hm-link" href="/hub/suite/index.html">See all</a></div>
+        <ul class="st-list" id="libSuite"><li><a href="/hub/suite/index.html">How to read a note</a></li></ul>
+      </section>
+      <section class="hm-tile st-card lib-know">
+        <h2 class="hm-h3">Knowledge library</h2>
+        <form action="/hub/knowledge/glossary.html" method="get" class="lib-search" role="search">
+          <label class="gl-sr" for="libKnowQ">Search the glossary</label>
+          <input id="libKnowQ" name="q" type="search" placeholder="For example, compounding" autocomplete="off">
+        </form>
+        <div class="lib-chips">
+          <a href="/hub/knowledge/glossary.html">Glossary</a><a href="/hub/knowledge/mental-models.html">Mental models</a>
+          <a href="/hub/knowledge/quote-library.html">Quote library</a><a href="/hub/knowledge/book-library.html">Book library</a>
+        </div>
+      </section>
+    </div>
+    <div class="lib-view" data-lib="notes">
+      <div class="lib-chips lib-filter" role="group" aria-label="Show">
+        <button type="button" data-lib-docs="notes" aria-pressed="true">Meeting notes</button>
+        <button type="button" data-lib-docs="all" aria-pressed="false">All documents</button>
+      </div>
+      <ul class="lib-notes" id="libNotes"></ul>
+    </div>
+    <p class="hm-note">Coaching and education, not regulated financial advice.</p>
+  </div>
+</div>
+
+<!-- ============================= MY DETAILS ============================= -->
+<!-- Reuses the Adviser Workspace's Manual Entry forms rather than a
+     duplicated copy -- see mountMyDetailsPanel. Personal/contact, accounts,
+     income, holdings, wealth, cashflow and goals are all editable here;
+     risk profile stays adviser-set (hidden via #mRiskField for client-role
+     sessions). Every save already goes through TEI.calc.stampEdit(record,
+     client.meta.role), so client edits surface in the adviser's Client
+     Updates tab exactly like they do today for accounts/holdings/goals. -->
+<div id="page-mydetails" class="page">
+<!-- Redesign B12.9 (spec B9, boards Settings, MeMobile, MeAccountsMobile,
+     MeDocumentsMobile). Settings on desktop: a sub-nav with five groups.
+     On phones each section opens from Me as its own screen with "‹ Me".
+     The My details sections hold the Manual Entry panels (the same forms and
+     save code the coach uses, moved in by TEI.settings); the rest are built
+     by TEI.settings. -->
+<div class="hm st" id="stRoot">
+  <header class="hm-head st-head">
+    <div>
+      <p class="hm-date">Settings</p>
+      <h1 class="hm-title">Settings</h1>
+      <p class="hm-muted fc-sub">Everything here feeds your Wealth OS. Changes save as you go.</p>
+    </div>
+  </header>
+  <button type="button" class="st-back" id="stBack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Me</button>
+
+  <div class="st-layout">
+    <nav class="st-nav" aria-label="Settings sections">
+      <div><p class="hm-label">Your money</p>
+        <button type="button" data-st="accounts">Accounts</button>
+        <button type="button" data-st="holdings">Holdings</button>
+        <button type="button" data-st="property">Property and debts</button>
+        <button type="button" data-st="income">Income and spending</button>
+        <button type="button" data-st="goals">Goals</button>
+      </div>
+      <div><p class="hm-label">About you</p>
+        <button type="button" data-st="profile">Profile</button>
+        <button type="button" data-st="you">You and investing</button>
+      </div>
+      <div><p class="hm-label">Plan</p>
+        <button type="button" data-st="plan">Plan settings</button>
+      </div>
+      <div><p class="hm-label">Documents</p>
+        <button type="button" data-st="documents">Documents<span class="st-badge" id="stDocBadge" hidden></span></button>
+      </div>
+      <div><p class="hm-label">Account</p>
+        <button type="button" data-st="membership">Membership</button>
+        <button type="button" data-st="appearance">Appearance</button>
+        <button type="button" data-st="notifications">Notifications</button>
+        <button type="button" data-st="security">Security and data</button>
+      </div>
+      <div><p class="hm-label">Help</p>
+        <button type="button" data-st="help">Help and learning</button>
+      </div>
+    </nav>
+
+    <div class="st-body">
+      <h2 class="st-title" id="stTitle"></h2>
+
+      <!-- My details: hosts for the Manual Entry panels -->
+      <div class="st-sec" data-st-sec="profile">
+        <div data-st-host="profile"></div>
+        <section class="hm-tile st-coach">
+          <span class="st-coach-mark" aria-hidden="true">PI</span>
+          <div><p class="hm-label">Your coach</p><p class="st-coach-name">Paddy Iveson</p><p class="hm-muted hm-small">Message Paddy from Help and learning.</p></div>
+        </section>
+      </div>
+      <div class="st-sec" data-st-sec="accounts">
+        <p class="hm-muted st-intro" id="stAcctSummary"></p>
+        <div data-st-host="accounts"></div>
+        <!-- Money paid in: the deposits log that used to sit on the old Update page (same ids, same save code). -->
+        <div class="card" data-sl-card="deposits">
+          <div class="st-dep-head">
+            <h3>Money paid in</h3>
+            <label class="st-dep-month">Month <input type="month" id="depositsMonthPicker"></label>
+          </div>
+          <p class="note">What you paid into each account in a month, separate from its balance, so your growth can be split into new money and performance.</p>
+          <div id="depositsMonthlyFields" class="form-grid"></div>
+          <button type="button" class="btn-primary" id="depositsMonthlySaveBtn">Save this month</button>
+          <p class="note" id="depositsTotalSummary"></p>
+          <div id="depositsMonthlyHistory"></div>
+        </div>
+        <p class="hm-note">This month's balances are quickest in Update balances. Use Earlier months to add or correct a past month.</p>
+      </div>
+      <div class="st-sec" data-st-sec="holdings">
+        <p class="hm-muted st-intro">US tickers price automatically. Others: enter the value from your statement.</p>
+        <div data-st-host="holdings"></div>
+      </div>
+      <div class="st-sec" data-st-sec="property">
+        <div data-st-host="property"></div>
+        <section class="st-locked"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span><strong>Mortgage details coming soon.</strong> <span class="fc-muted">Rate, fix end date, payment, early repayment charges and overpayment allowance.</span></span></section>
+      </div>
+      <div class="st-sec" data-st-sec="income">
+        <p class="hm-muted st-intro" id="stSpendSummary"></p>
+        <div data-st-host="income"></div>
+      </div>
+      <div class="st-sec" data-st-sec="goals">
+        <section class="hm-tile st-card">
+          <div class="hm-row hm-row-wrap"><div><h3 class="hm-h3">Goals</h3><p class="hm-muted hm-small">Money goals track progress from the accounts you link.</p></div><a href="#" class="hm-link" id="stGoalsLink">See them on Goals</a></div>
+          <ul class="st-list" id="stGoals"></ul>
+          <button type="button" class="hm-btn st-add" id="stGoalAdd">Add a goal</button>
+        </section>
+      </div>
+
+      <!-- You and investing (B13.3): family, State Pension, protection, attitudes and investment profile -->
+      <div class="st-sec" data-st-sec="you">
+        <p class="hm-muted st-intro">Your own words, for how your coach and Wealth OS talk to you. Change them any time.</p>
+        <div id="stYouHost"></div>
+      </div>
+
+      <!-- Documents (B9.3) -->
+      <div class="st-sec" data-st-sec="documents">
+        <section class="hm-tile st-card">
+          <h3 class="hm-h3">Send something to your coach</h3>
+          <p class="hm-muted hm-small">Statements, screenshots or PDFs. Your coach checks each one before any figures change.</p>
+          <label class="st-drop" for="stUpFile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><span id="stUpLabel">Choose a file</span><small>PDF, PNG, JPG, CSV or Excel · up to 20 MB</small></label>
+          <input type="file" id="stUpFile" class="gl-sr" accept=".pdf,.png,.jpg,.jpeg,.csv,.xls,.xlsx,image/*">
+          <div class="st-f2">
+            <label class="gl-field"><span>What is it?</span><select id="stUpType"><option value="statement">Statement</option><option value="screenshot">Screenshot</option><option value="payslip">Payslip</option><option value="other">Other</option></select></label>
+            <label class="gl-field"><span>Which account? (optional)</span><select id="stUpAcct"></select></label>
+          </div>
+          <button type="button" class="hm-btn hm-btn-primary" id="stUpSend">Send to coach</button>
+          <p class="hm-note" id="stUpState" aria-live="polite"></p>
+          <ul class="st-list" id="stUploads"></ul>
+        </section>
+        <section class="hm-tile st-card">
+          <div class="hm-row hm-row-wrap"><div><h3 class="hm-h3">From your coach</h3><p class="hm-muted hm-small">Plans, forecasts, meeting notes, statements and reports. Notes and plans are also in your Library.</p></div><a href="/hub/index.html" class="hm-link" id="stLibLink">Open Library</a></div>
+          <ul class="st-list" id="stShared"></ul>
+        </section>
+      </div>
+
+      <!-- Plan settings (B9.4) -->
+      <div class="st-sec" data-st-sec="plan">
+        <section class="hm-tile st-card">
+          <h3 class="hm-h3">Your plan settings</h3>
+          <p class="hm-muted hm-small">These shape your Forecast, Goals and Cashflow pages.</p>
+          <div class="st-sliders">
+            <div><label for="stRet" class="fc-ret-l"><span>Planned retirement age</span><strong id="stRetV"></strong></label><input type="range" class="gl-range" id="stRet" min="55" max="68" step="1"></div>
+            <div><label for="stYs" class="fc-ret-l"><span>Yearly spending in independence</span><strong id="stYsV"></strong></label><p class="hm-note" id="stYsNote"></p><input type="range" class="gl-range" id="stYs" min="15000" max="60000" step="1000"></div>
+            <div><label for="stWc" class="fc-ret-l"><span>Wealth conversion target</span><strong id="stWcV"></strong></label><p class="hm-note">The share of take-home pay you aim to put into wealth each month.</p><input type="range" class="gl-range" id="stWc" min="5" max="60" step="1"></div>
+            <div><label for="stSn" class="fc-ret-l"><span>Safety net target</span><strong id="stSnV"></strong></label><p class="hm-note">Months of spending kept in cash. TEI default 6.</p><input type="range" class="gl-range" id="stSn" min="3" max="12" step="1"></div>
+          </div>
+          <label class="gl-field st-ef"><span>Where your safety net is kept</span><select id="stEf"></select><small class="hm-note">The cash account counted towards your safety net on Home and Cashflow.</small></label>
+          <label class="gl-field st-msd"><span>Your month starts on</span><select id="stMsd"></select><small class="hm-note" id="stMsdNote">Paid on the 28th? Pick the 28th and your month runs from the 28th to the 27th. The check-in and every page follow it.</small></label>
+          <p class="hm-note" id="stPlanState" aria-live="polite"></p>
+        </section>
+        <section class="hm-tile st-card st-locked-rows">
+          <div class="hm-row"><p class="hm-label">Set by your coach</p><svg class="cf-lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+          <div class="st-f3">
+            <div class="fc-box"><p>Growth scenarios</p><b>2% · 5% · 8%</b></div>
+            <div class="fc-box"><p>Inflation</p><b>2.5% a year</b></div>
+            <div class="fc-box"><p>Safe withdrawal</p><b>4% (25×)</b></div>
+          </div>
+          <p class="hm-note">The same rates for every TEI client. Use the toggles on Forecast to see different returns.</p>
+        </section>
+      </div>
+
+      <!-- Appearance (B1.5): follows the device unless the client picks one -->
+      <div class="st-sec" data-st-sec="appearance">
+        <section class="hm-tile st-card">
+          <h3 class="hm-h3">Light or dark</h3>
+          <p class="hm-muted hm-small">Used in Wealth OS, the Client Hub and Sign in, on every device you use.</p>
+          <div class="st-appear" role="group" aria-label="Theme">
+            <button type="button" data-w-theme="system" aria-pressed="true"><span class="st-sw st-sw-sys" aria-hidden="true"></span><b>Match my device</b><small>Light or dark, as your phone or computer is set</small></button>
+            <button type="button" data-w-theme="light" aria-pressed="false"><span class="st-sw st-sw-light" aria-hidden="true"></span><b>Light</b><small>Always light</small></button>
+            <button type="button" data-w-theme="dark" aria-pressed="false"><span class="st-sw st-sw-dark" aria-hidden="true"></span><b>Dark</b><small>Always dark</small></button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Membership (B9.5, C6) -->
+      <div class="st-sec" data-st-sec="membership">
+        <section class="hm-tile hm-feat st-member">
+          <div><p class="hm-label">Your membership</p><p class="st-member-tier" id="stTier"></p><p class="st-member-sub" id="stTierSub"></p></div>
+          <div><p class="hm-label">Payments</p><p class="st-member-sub">Direct Debit via GoCardless.</p></div>
+        </section>
+        <div class="st-tiers" id="stTiers"></div>
+        <section class="hm-tile st-card">
+          <h3 class="hm-h3">Changing tier or cancelling</h3>
+          <p class="hm-muted hm-small">Change tier any time, with a month's notice. Cancelling needs one month's notice; in your first three months (setup) the minimum term applies. Either way, your coach gets in touch to sort it with you.</p>
+          <div class="hm-actions"><button type="button" class="hm-btn" id="stCancel">Ask to cancel</button></div>
+          <p class="hm-note" id="stMemberState" aria-live="polite"></p>
+        </section>
+      </div>
+
+      <!-- Notifications (B9.5) -->
+      <div class="st-sec" data-st-sec="notifications">
+        <section class="hm-tile st-card">
+          <h3 class="hm-h3">Notifications</h3>
+          <p class="hm-muted hm-small">Email works now. Phone alerts turn on when you add Wealth OS to your home screen.</p>
+          <div class="st-notif-head" aria-hidden="true"><span>Type</span><span>Email</span><span>Phone</span></div>
+          <ul class="st-notif" id="stNotif"></ul>
+          <p class="hm-note" id="stNotifState" aria-live="polite"></p>
+        </section>
+        <section class="hm-tile st-card st-row-card">
+          <span><strong>Add Wealth OS to your home screen</strong><br><span class="fc-muted">Opens like an app and lets us send phone alerts.</span></span>
+          <button type="button" class="hm-btn" id="stA2hs" aria-expanded="false">Show me how</button>
+          <p class="hm-muted hm-small st-a2hs" id="stA2hsText" hidden>On an iPhone, open Wealth OS in Safari, tap Share, then Add to Home Screen. On Android, open it in Chrome, tap the menu, then Add to Home screen.</p>
+        </section>
+      </div>
+
+      <!-- Security and data (B9.5) -->
+      <div class="st-sec" data-st-sec="security">
+        <div class="st-grid2">
+          <section class="hm-tile st-card">
+            <h3 class="hm-h3">Change password</h3>
+            <p class="hm-muted hm-small">At least 8 characters.</p>
+            <label class="gl-field"><span>New password</span><input type="password" id="stPw1" autocomplete="new-password"></label>
+            <label class="gl-field"><span>Type it again</span><input type="password" id="stPw2" autocomplete="new-password"></label>
+            <button type="button" class="hm-btn hm-btn-primary" id="stPwSave">Change password</button>
+            <p class="hm-note" id="stPwState" aria-live="polite"></p>
+          </section>
+          <section class="hm-tile st-card">
+            <h3 class="hm-h3">Sign out of all devices</h3>
+            <p class="hm-muted hm-small">Signs you out everywhere, including here.</p>
+            <button type="button" class="hm-btn" id="stSignOutAll">Sign out everywhere</button>
+          </section>
+          <section class="hm-tile st-card">
+            <h3 class="hm-h3">Download my data</h3>
+            <p class="hm-muted hm-small">A spreadsheet of your accounts, holdings, cashflow and goals.</p>
+            <button type="button" class="hm-btn" id="stDownload">Download</button>
+          </section>
+          <section class="hm-tile st-card st-warn-card">
+            <h3 class="hm-h3">Close my account</h3>
+            <p class="hm-muted hm-small">Sends a request to your coach, who gets in touch before anything is closed.</p>
+            <button type="button" class="hm-btn st-warn-btn" id="stClose">Ask to close my account</button>
+            <p class="hm-note" id="stCloseState" aria-live="polite"></p>
+          </section>
+        </div>
+      </div>
+
+      <!-- Help and learning (B9.6) -->
+      <div class="st-sec" data-st-sec="help">
+        <div class="st-grid2">
+          <section class="hm-tile hm-feat st-card">
+            <p class="hm-label">Ask your coach</p>
+            <p class="gl-coach-msg">Stuck on something, or want to talk a number through? Message Paddy and he will come back to you.</p>
+            <button type="button" class="hm-btn gl-coach-btn" id="stMessage">Message your coach</button>
+          </section>
+          <section class="hm-tile st-card">
+            <p class="hm-label">Set up Wealth OS</p>
+            <p class="hm-muted hm-small">Fill in anything still missing from your session, and tell us about you and investing. Skip anything you do not know.</p>
+            <button type="button" class="hm-btn hm-btn-primary" id="stSetupOpen">Open set up</button>
+          </section>
+          <section class="hm-tile hm-champ st-card">
+            <p class="hm-label hm-gold">Getting started</p>
+            <h3 class="hm-h3">How Wealth OS works</h3>
+            <details class="st-how"><summary>What each page shows</summary>
+              <ul>
+                <li><b>Home:</b> your total wealth, your next step and a summary of everything else.</li>
+                <li><b>Wealth:</b> every account and holding, and the Portfolio Lab. Update balances lives here.</li>
+                <li><b>Goals:</b> each goal, what it needs a month and the road to your headline goal.</li>
+                <li><b>Forecast:</b> where today's money and habits lead, with your own what-ifs.</li>
+                <li><b>Cashflow:</b> how your monthly money turns into wealth. Update this month lives here.</li>
+                <li><b>Settings:</b> the details behind all of it.</li>
+              </ul>
+            </details>
+          </section>
+        </div>
+        <section class="hm-tile st-card">
+          <div class="hm-row hm-row-wrap"><div><h3 class="hm-h3">Guides and articles</h3><p class="hm-muted hm-small">In your Client Hub.</p></div><a href="/hub/guides.html" class="hm-link">All guides and tools</a></div>
+          <div class="st-guides">
+            <a href="/guides/tax.html?from=hub"><span class="mono">Guide</span>The Tax Wrapper Guide</a>
+            <a href="/guides/stages.html?from=hub"><span class="mono">Guide</span>The Five Stages</a>
+            <a href="/guides/principles.html?from=hub"><span class="mono">Guide</span>TEI Principles</a>
+            <a href="/guides/cost-of-waiting.html?from=hub"><span class="mono">Tool</span>Cost of Waiting</a>
+            <a href="/articles/how-wealth-compounds.html?from=hub"><span class="mono">Article</span>How wealth compounds</a>
+            <a href="/hub/knowledge/index.html"><span class="mono">Articles</span>All articles</a>
+          </div>
+        </section>
+        <section class="hm-tile st-card">
+          <h3 class="hm-h3">Questions people ask</h3>
+          <details class="st-faq"><summary>Where do my figures come from?</summary><p>From what you and your coach enter: your accounts, balances, income and spending. US-listed shares are priced automatically; everything else is the value you enter from your statements.</p></details>
+          <details class="st-faq"><summary>What should I update each month?</summary><p>Your balances (Update balances on Wealth) and how the month went (Update this month on Cashflow). It takes a few minutes and keeps every projection worth trusting.</p></details>
+          <details class="st-faq"><summary>Is any of this financial advice?</summary><p>No. Wealth OS shows the mechanics of your money so you can make your own decisions. Projections are illustrative, not predictions or recommendations.</p></details>
+        </section>
+        <p class="hm-note">The Everyday Investor provides financial coaching and education. We do not give regulated financial advice, and nothing in Wealth OS is a personal recommendation. If you need advice, we can point you to a regulated adviser.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Kept for the old header strip's renderer; not shown (redesign B12.9). -->
+<div hidden><span id="setOnboardingStatus"></span><a id="setOnboardingLink"></a><span id="setClientId"></span><span id="setLastUpdated"></span><div id="mydetailsHost"></div></div>
+</div>
+
+<!-- ============================= ME (mobile only) =============================
+     Redesign B12.9 (board MeMobile). Reached from the bottom bar's Me tab.
+     Each row opens its Settings section as a full screen with "‹ Me". -->
+<div id="page-menu" class="page">
+<div class="hm me">
+  <header class="hm-head"><div><h1 class="hm-title">Me</h1></div></header>
+  <section class="hm-tile hm-feat me-card">
+    <span class="me-avatar" id="mMenuAvatar" aria-hidden="true">–</span>
+    <div class="me-who"><p class="me-name" id="mMenuName">–</p><p class="me-sub" id="mMenuSub">Coach Paddy Iveson</p></div>
+    <button type="button" class="me-edit" data-me="profile" aria-label="Edit profile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+  </section>
+  <div id="meGroups"></div>
+  <section class="me-group">
+    <p class="hm-label">Appearance</p>
+    <div class="me-theme"><span>Theme</span><div class="hb-seg-me" role="group" aria-label="Theme"><button type="button" data-w-theme="system" aria-pressed="true">Device</button><button type="button" data-w-theme="light" aria-pressed="false">Light</button><button type="button" data-w-theme="dark" aria-pressed="false">Dark</button></div></div>
+  </section>
+  <button type="button" class="me-signout" data-mact="signout">Sign out</button>
+  <p class="hm-note me-foot">Coaching and education, not regulated financial advice.</p>
+</div>
+</div>
+
+<!-- Hub boundary wording. Same wording as hub/js/hub-boundary.js, which does not add its own footer on this page. -->
+<div class="disclaimer" id="disclaimerBar">
+  <strong>Important:</strong> The Everyday Investor provides financial coaching and education, not regulated financial advice.
+  We are not authorised or regulated by the Financial Conduct Authority and do not make personal recommendations.
+  Everything here is educational. The decisions you make are yours.
+  <a href="/about.html#how-we-work">How we work</a>
+</div>
+<footer><p>&copy; The Everyday Investor</p></footer>
+<div class="toast" id="toast"></div>
+
+    </div>
+  </main>
+</div>
+
+</div>
+<div id="onboardingApp" style="display:none;">
+
+
+<div class="wizard-header">
+  <div class="wrap">
+    <span class="brand">The Everyday<span> Investor</span></span>
+    <div style="display:flex; gap:14px; align-items:center;">
+      <button type="button" class="btn-ghost" id="skipOnboardingLink">Skip for now →</button>
+    </div>
+  </div>
+</div>
+
+<div class="wizard-shell" id="wizardShell">
+  <div class="wizard-progress" id="wizardDots"></div>
+  <div class="wizard-step-label" id="wizardStepLabel"></div>
+
+  <!-- STEP 1: CLIENT PROFILE -->
+  <div class="wizard-step" data-step="1">
+    <h2>Let's start with the basics</h2>
+    <div class="wizard-sub">Nothing here is regulated financial advice, it just helps your dashboard speak to you directly.</div>
+    <div class="card-light">
+      <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+        <label class="form-field on-light"><span>First name</span><input type="text" id="obFirstName"></label>
+        <label class="form-field on-light"><span>Last name</span><input type="text" id="obLastName"></label>
+        <label class="form-field on-light"><span>Date of birth</span><input type="date" id="obDob"></label>
+        <label class="form-field on-light"><span>Email</span><input type="email" id="obEmail"></label>
+      </div>
+      <div class="form-grid" style="grid-template-columns:1fr 1fr; margin-top:6px;">
+        <label class="form-field on-light"><span>Employment status</span>
+          <select id="obEmployment">
+            <option value="">Select…</option>
+            <option value="Employed">Employed</option>
+            <option value="Self-employed">Self-employed</option>
+            <option value="Retired">Retired</option>
+            <option value="Business Owner">Business Owner</option>
+            <option value="Student">Student</option>
+            <option value="Not Currently Working">Not Currently Working</option>
+          </select>
+        </label>
+        <label class="form-field on-light"><span>Relationship status</span>
+          <select id="obRelationship">
+            <option value="">Select…</option>
+            <option value="Single">Single</option>
+            <option value="Partnered">Partnered</option>
+            <option value="Married">Married</option>
+          </select>
+        </label>
+      </div>
+      <label class="form-field on-light" style="margin-top:6px;"><span>How would you describe your attitude to risk?</span>
+        <select id="obRisk">
+          <option value="">Not sure yet, that is OK</option>
+          <option value="Cautious">Cautious, I'd rather grow slowly than see big swings</option>
+          <option value="Balanced">Balanced, a mix of steady and growth-focused</option>
+          <option value="Growth">Growth, I am comfortable with ups and downs for better long-run returns</option>
+          <option value="Aggressive">Aggressive, I want maximum growth and can ride out volatility</option>
+        </select>
+        <span style="font-size:11.5px; color:var(--ink-soft2); margin-top:2px;">This is just for how your dashboard talks to you, it is not a formal risk assessment.</span>
+      </label>
+
+      <div class="conditional-block" id="obPartnerBlock">
+        <h3 style="margin:18px 0 4px; font-size:15px; font-family:'Playfair Display',serif;">Your partner</h3>
+        <div class="note" style="margin:0 0 12px;">Enter your own individual accounts and income in this onboarding, not combined household figures. Once your partner also has a TEI profile, your coach can link the two into a household, and shared costs (rent, bills, anything you both pay for) can then be tagged as joint so they are counted once at the household level, not duplicated or missed on either dashboard.</div>
+        <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+          <label class="form-field on-light"><span>Partner's name</span><input type="text" id="obPartnerName"></label>
+          <label class="form-field on-light"><span>Partner's employment status</span>
+            <select id="obPartnerEmployment">
+              <option value="">Select…</option>
+              <option value="Employed">Employed</option>
+              <option value="Self-employed">Self-employed</option>
+              <option value="Retired">Retired</option>
+              <option value="Business Owner">Business Owner</option>
+              <option value="Student">Student</option>
+              <option value="Not Currently Working">Not Currently Working</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: CASHFLOW FOUNDATION -->
+  <div class="wizard-step" data-step="2">
+    <h2>Money in, money out</h2>
+    <div class="wizard-sub">Rough numbers are fine for now, detailed budgeting comes later. This is what your dashboard and financial-freedom target are built from.</div>
+
+    <div class="card-light" style="margin-bottom:16px;">
+      <h3 style="margin:0 0 4px; font-size:15px; font-family:'Playfair Display',serif;">Your month</h3>
+      <div class="wizard-sub" style="margin-top:0; margin-bottom:10px;">Most people's month is the calendar month. If you are paid on a set day, such as the 28th, pick it and your month will run from that day.</div>
+      <label class="form-field on-light"><span>My month starts on</span><select id="obMonthStart"></select></label>
+      <div class="wizard-sub" id="obMonthStartNote" style="margin-top:6px;"></div>
+    </div>
+
+    <div class="card-light" style="margin-bottom:16px;">
+      <h3 style="margin:0 0 4px; font-size:15px; font-family:'Playfair Display',serif;">Income</h3>
+      <div class="wizard-sub" style="margin-top:0; margin-bottom:10px;">Take-home pay (after tax and any salary sacrifice), not gross salary.</div>
+      <div id="obIncomeList"></div>
+      <div class="mini-form">
+        <label class="form-field on-light"><span>Whose income?</span><select id="obNewIncomeOwner"><option value="client">Me</option><option value="partner">Partner</option></select></label>
+        <label class="form-field on-light"><span>Type</span>
+          <select id="obNewIncomeType">
+            <option value="Salary">Salary</option>
+            <option value="Bonus">Bonus</option>
+            <option value="Pension">Pension</option>
+            <option value="Dividend Income">Dividend Income</option>
+            <option value="Rental Income">Rental Income</option>
+            <option value="Self-Employed">Self-Employed</option>
+            <option value="Business Venture Income">Business Venture Income</option>
+            <option value="Other">Other</option>
+          </select>
+        </label>
+        <label class="form-field on-light"><span>Amount £</span><input type="number" id="obNewIncomeAmount" placeholder="0"></label>
+        <label class="form-field on-light"><span>Frequency</span>
+          <select id="obNewIncomeFrequency">
+            <option value="monthly">Monthly</option>
+            <option value="annual">Annual</option>
+            <option value="weekly">Weekly</option>
+            <option value="fourweekly">Every 4 weeks</option>
+          </select>
+        </label>
+        <button type="button" class="btn-primary" id="obAddIncomeBtn">Add</button>
+      </div>
+    </div>
+
+    <div class="card-light" style="margin-bottom:16px;">
+      <h3 style="margin:0 0 4px; font-size:15px; font-family:'Playfair Display',serif;">Fixed expenses</h3>
+      <div class="wizard-sub" style="margin-bottom:10px;">Mortgage/rent, utilities, insurance, the costs that do not change month to month.</div>
+      <div id="obFixedList"></div>
+      <div class="mini-form" style="grid-template-columns:2fr 1fr auto;">
+        <label class="form-field on-light"><span>What is it?</span><input type="text" id="obNewFixedLabel" placeholder="e.g. Mortgage"></label>
+        <label class="form-field on-light"><span>£/month</span><input type="number" id="obNewFixedAmount" placeholder="0"></label>
+        <button type="button" class="btn-primary" id="obAddFixedBtn">Add</button>
+      </div>
+    </div>
+
+    <div class="card-light" style="margin-bottom:16px;">
+      <h3 style="margin:0 0 4px; font-size:15px; font-family:'Playfair Display',serif;">Variable expenses</h3>
+      <div class="wizard-sub" style="margin-bottom:10px;">Lifestyle spending, general spending, anything else that moves around.</div>
+      <div id="obVariableList"></div>
+      <div class="mini-form" style="grid-template-columns:2fr 1fr auto;">
+        <label class="form-field on-light"><span>What is it?</span><input type="text" id="obNewVariableLabel" placeholder="e.g. Everyday spending"></label>
+        <label class="form-field on-light"><span>£/month</span><input type="number" id="obNewVariableAmount" placeholder="0"></label>
+        <button type="button" class="btn-primary" id="obAddVariableBtn">Add</button>
+      </div>
+    </div>
+
+    <div class="card-light">
+      <h3 style="margin:0 0 4px; font-size:15px; font-family:'Playfair Display',serif;">Emergency fund</h3>
+      <div class="wizard-sub" style="margin-bottom:10px;">A cash buffer before anything else gets invested. Most people aim for 3–6 months of essential costs. Set your target here, once you have added a cash account (next), link it in Cashflow settings so "currently have" always matches its real balance.</div>
+      <div class="form-grid" style="grid-template-columns:1fr; max-width:260px;">
+        <label class="form-field on-light"><span>Target £</span><input type="number" id="obEfTarget"></label>
+      </div>
+    </div>
+    <div class="wizard-sub" style="margin-top:16px; margin-bottom:0;">Your monthly saving &amp; investing rate is calculated automatically from the accounts you add next, no need to enter it separately.</div>
+  </div>
+  <!-- STEP 3: WEALTH FOUNDATION -->
+  <div class="wizard-step" data-step="3">
+    <h2>What do you own and owe?</h2>
+    <div class="wizard-sub">Approximate figures are fine, this becomes your net worth picture.</div>
+
+    <div class="card-light" style="margin-bottom:16px;">
+      <h3 style="margin:0 0 4px; font-size:15px; font-family:'Playfair Display',serif;">Property</h3>
+      <div class="wizard-sub" style="margin-bottom:10px;">Do you own property?</div>
+      <div class="yn-toggle">
+        <button type="button" data-yn="ownsProperty" data-val="yes">Yes</button>
+        <button type="button" data-yn="ownsProperty" data-val="no">No</button>
+      </div>
+      <div class="conditional-block" id="obPropertyBlock">
+        <label class="form-field on-light" style="max-width:260px; margin-top:14px;"><span>Current property value £</span><input type="number" id="obPropertyValue"></label>
+      </div>
+    </div>
+
+    <div class="card-light" style="margin-bottom:16px;">
+      <h3 style="margin:0 0 4px; font-size:15px; font-family:'Playfair Display',serif;">Other assets</h3>
+      <div class="wizard-sub" style="margin-bottom:10px;">Anything you own that is not held in an investment account, vehicles, collectibles, business interests, and so on. Cash, ISAs, GIAs and pensions are captured as accounts on the next step.</div>
+      <div id="obAssetsList"></div>
+      <div class="mini-form">
+        <label class="form-field on-light"><span>Type</span>
+          <select id="obNewAssetType">
+            <option value="vehicle">Vehicle</option>
+            <option value="collectibles">Collectibles</option>
+            <option value="business">Business Interests</option>
+            <option value="other">Other</option>
+          </select>
+        </label>
+        <label class="form-field on-light"><span>Value £</span><input type="number" id="obNewAssetValue" placeholder="0"></label>
+        <label class="form-field on-light"><span>Notes (optional)</span><input type="text" id="obNewAssetNotes"></label>
+        <button type="button" class="btn-primary" id="obAddAssetBtn">Add</button>
+      </div>
+    </div>
+
+    <div class="card-light">
+      <h3 style="margin:0 0 4px; font-size:15px; font-family:'Playfair Display',serif;">Liabilities</h3>
+      <div class="wizard-sub" style="margin-bottom:10px;">Mortgage, loans, credit, what you owe.</div>
+      <div id="obLiabilitiesList"></div>
+      <div class="mini-form">
+        <label class="form-field on-light"><span>Type</span>
+          <select id="obNewLiabType">
+            <option value="mortgage">Mortgage</option>
+            <option value="loan">Loan</option>
+            <option value="credit">Credit</option>
+            <option value="other">Other</option>
+          </select>
+        </label>
+        <label class="form-field on-light"><span>Balance £</span><input type="number" id="obNewLiabBalance" placeholder="0"></label>
+        <label class="form-field on-light"><span>Linked to (optional)</span><select id="obNewLiabLinkedAsset"><option value="">None</option></select></label>
+        <button type="button" class="btn-primary" id="obAddLiabBtn">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4: INVESTMENT ACCOUNTS -->
+  <div class="wizard-step" data-step="4">
+    <h2>Your investment accounts</h2>
+    <div class="wizard-sub">Do you have any investment accounts, such as an ISA, pension, GIA or LISA?</div>
+    <div class="card-light">
+      <div class="yn-toggle">
+        <button type="button" data-yn="hasAccounts" data-val="yes">Yes</button>
+        <button type="button" data-yn="hasAccounts" data-val="no">No</button>
+      </div>
+      <div class="conditional-block" id="obAccountsBlock" style="margin-top:16px;">
+        <div id="obAccountsList"></div>
+        <div class="mini-form">
+          <label class="form-field on-light"><span>Wrapper type</span><select id="obNewAcctType"><option value="isa">ISA</option><option value="gia">GIA</option><option value="lisa">Stocks &amp; Shares LISA</option><option value="cash_lisa">Cash LISA</option><option value="pension">Pension</option><option value="cash">Current / Deposit Account</option><option value="cash_isa">Cash ISA</option><option value="crypto">Crypto</option><option value="other">Other</option></select></label>
+          <label class="form-field on-light"><span>Provider</span><input type="text" id="obNewAcctProvider" placeholder="e.g. Vanguard"></label>
+          <label class="form-field on-light"><span>Current value £</span><input type="number" id="obNewAcctBalance" placeholder="0"></label>
+          <label class="form-field on-light" id="obAcctContribField"><span>Add £/month, if any</span><input type="number" id="obNewAcctContrib" placeholder="0"></label>
+          <label class="form-field on-light" id="obAcctContribPersonalField" style="display:none;"><span>Personal contribution £/mo</span><input type="number" id="obNewAcctContribPersonal" placeholder="0"></label>
+          <label class="form-field on-light" id="obAcctContribEmployerField" style="display:none;"><span>Employer / salary sacrifice £/mo</span><input type="number" id="obNewAcctContribEmployer" placeholder="0"></label>
+          <label class="form-field on-light" id="obAcctInterestRateField" style="display:none;"><span>Interest rate % AER</span><input type="number" step="0.01" id="obNewAcctInterestRate" placeholder="0.00"></label>
+          <label class="form-field on-light" id="obAcctRateTypeField" style="display:none;"><span>Rate type</span><select id="obNewAcctRateType"><option value="variable">Variable</option><option value="fixed">Fixed</option></select></label>
+          <label class="form-field on-light" id="obAcctMaturityField" style="display:none;"><span>Maturity date</span><input type="date" id="obNewAcctMaturityDate"></label>
+          <button type="button" class="btn-primary" id="obAddAcctBtn">Add</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 5: HOLDINGS (optional, only if accounts exist) -->
+  <div class="wizard-step" data-step="5">
+    <h2>What's inside those accounts?</h2>
+    <div class="wizard-sub">Entirely optional, skip this if you are not sure yet or do not have it to hand. You (or your coach) can add it at any time.</div>
+    <div class="card-light">
+      <div id="obHoldingsList"></div>
+      <div class="mini-form">
+        <label class="form-field on-light"><span>Which account</span><select id="obNewHoldingAccount"></select></label>
+        <label class="form-field on-light"><span>Fund or share name</span><input type="text" id="obNewHoldingName" placeholder="e.g. Global tracker fund"></label>
+        <label class="form-field on-light"><span>Ticker (optional)</span><input type="text" id="obNewHoldingTicker"></label>
+        <label class="form-field on-light"><span>Quantity</span><input type="number" id="obNewHoldingQty" placeholder="0"></label>
+        <label class="form-field on-light"><span>Current value £</span><input type="number" id="obNewHoldingValue" placeholder="0"></label>
+        <label class="form-field on-light"><span>Cost basis £ (optional)</span><input type="number" id="obNewHoldingCost"></label>
+        <button type="button" class="btn-primary" id="obAddHoldingBtn">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 6: GOALS -->
+  <div class="wizard-step" data-step="6">
+    <h2>What are you working towards?</h2>
+    <div class="wizard-sub">A house deposit, financial independence, a tax-efficiency action, whatever it is. Add one or a few.</div>
+    <div class="card-light">
+      <div id="obGoalsList"></div>
+      <div class="mini-form">
+        <label class="form-field on-light"><span>Goal type</span>
+          <select id="obNewGoalType">
+            <option value="Build Wealth">Build Wealth</option>
+            <option value="Buy a Home">Buy a Home</option>
+            <option value="Retirement">Retirement</option>
+            <option value="Financial Independence">Freedom fund</option>
+            <option value="Improve Tax Efficiency">Improve Tax Efficiency</option>
+            <option value="Build a Business">Build a Business</option>
+            <option value="Education">Education</option>
+            <option value="Lifestyle">Lifestyle</option>
+            <option value="Other">Other</option>
+          </select>
+        </label>
+        <label class="form-field on-light"><span>Goal name</span><input type="text" id="obNewGoalName" placeholder="e.g. House deposit"></label>
+        <label class="form-field on-light"><span>Roughly when?</span><input type="month" id="obNewGoalDate"></label>
+        <label class="form-field on-light"><span>Track progress by</span>
+          <select id="obNewGoalProgressType">
+            <option value="monetary">Amount saved (£)</option>
+            <option value="income">Income level</option>
+            <option value="completion">Done / not done</option>
+          </select>
+        </label>
+        <label class="form-field on-light" id="obGoalTargetAmountField"><span>Target £</span><input type="number" id="obNewGoalTargetAmount" placeholder="0"></label>
+        <label class="form-field on-light" id="obGoalTargetIncomeField" style="display:none;"><span>Target annual income £</span><input type="number" id="obNewGoalTargetIncome" placeholder="0"></label>
+        <label class="form-field on-light" id="obGoalLinkedIncomeField" style="display:none;"><span>Which income?</span><select id="obNewGoalLinkedIncome"><option value="">Whole household income</option></select></label>
+        <div class="form-field on-light" id="obGoalLinkedAccountsField" style="grid-column:1/-1;"><span>Linked account(s)</span><div id="obNewGoalLinkedAccounts" class="checkbox-list"></div></div>
+        <button type="button" class="btn-primary" id="obAddGoalBtn">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 7: DOCUMENTS -->
+  <div class="wizard-step" data-step="7">
+    <h2>Any documents to keep handy?</h2>
+    <div class="wizard-sub">Statements, reports, anything worth having on file. Entirely optional, skip if you do not have anything to hand.</div>
+    <div class="card-light">
+      <div id="obDocumentsList"></div>
+      <div class="mini-form">
+        <label class="form-field on-light"><span>Name</span><input type="text" id="obNewDocName" placeholder="e.g. Latest pension statement"></label>
+        <label class="form-field on-light"><span>Type</span><select id="obNewDocType"><option value="statement">Statement</option><option value="report">Report</option><option value="other">Other</option></select></label>
+        <label class="form-field on-light"><span>Date (optional)</span><input type="date" id="obNewDocDate"></label>
+        <button type="button" class="btn-primary" id="obAddDocBtn">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 8: REVIEW & LAUNCH -->
+  <div class="wizard-step" data-step="8">
+    <h2>Review your Client Foundation</h2>
+    <div class="wizard-sub">Here's everything so far. Nothing is locked in, edit any section, or carry on with gaps and fill them in later.</div>
+    <div class="completion-bar-wrap">
+      <div class="completion-bar-head"><span class="wizard-sub" style="margin:0;">Foundation complete</span><b id="obCompletionPercent">0%</b></div>
+      <div class="completion-rail"><div class="completion-fill" id="obCompletionFill" style="width:0%;"></div></div>
+    </div>
+    <div id="obReviewSections"></div>
+    <div class="card-light" id="obMissingCard" style="margin-top:4px;">
+      <h3 style="margin:0 0 8px; font-size:14px; font-family:'Playfair Display',serif;">Missing</h3>
+      <ul class="missing-list" id="obMissingList"></ul>
+    </div>
+  </div>
+
+  <!-- STEP 9: COMPLETE -->
+  <div class="wizard-step" data-step="9">
+    <div class="wizard-complete-icon">✓</div>
+    <h2>You are set up</h2>
+    <div class="wizard-sub">Here's a quick summary. You can change any of this later, nothing is locked in.</div>
+    <div class="card range-stats" id="obSummaryStats" style="margin-bottom:20px;"></div>
+    <div class="card-light" style="margin-bottom:20px;">
+      Everything you entered here has been saved to your account.
+    </div>
+    <div class="form-actions">
+      <button type="button" class="btn-primary" id="finishBtn">Finish</button>
+      <a href="#" id="goToDashboardLink" class="btn-ghost" style="text-decoration:none;">View my dashboard →</a>
+    </div>
+  </div>
+
+  <div class="wizard-nav" id="wizardNav">
+    <button type="button" class="btn-ghost on-light" id="backBtn">← Back</button>
+    <div class="wizard-nav-right">
+      <button type="button" class="wizard-skip-step" id="skipStepBtn">Skip this step</button>
+      <button type="button" class="btn-primary" id="nextBtn">Continue</button>
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+<div id="adviserApp" class="adv-shell" style="display:none;">
+
+
+<div class="adv-header">
+  <div class="wrap">
+    <div>
+      <h1 class="adv-title">Adviser Workspace, <span id="advClientName">New Client</span></h1>
+      <div class="adv-sub">Edits here save straight to this client's real record, use "Preview dashboard" to see them as they will.</div>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <button type="button" class="btn-ghost" id="advOnboardingLink">Run onboarding →</button>
+      <button type="button" class="btn-ghost" id="advPreviewLink">Preview dashboard →</button>
+    </div>
+  </div>
+</div>
+
+<section class="wrap" id="advBody">
+  <!-- Was 7 tabs (Overview/Client Updates/Insights/Manual Entry/Import/
+       Upload/Export) -- Insights folded into Overview as one more card
+       (see renderOverview -> renderInsightsTab), and Import/Upload/Export
+       merged into one "Tools" tab (#tab-tools) since each was only ever
+       1-2 cards on its own; those cards are collapsible on mobile the
+       same as everywhere else (see enhanceMobileCollapse). -->
+  <div class="adv-tabs">
+    <button data-tab="overview" class="active" type="button">Overview</button>
+    <button data-tab="updates" type="button">Client Updates</button>
+    <button data-tab="manual" type="button">Manual Entry</button>
+    <button data-tab="tools" type="button">Tools</button>
+    <button data-tab="setup" type="button">Setup</button>
+  </div>
+
+  <!-- ===================== SETUP (B13.4) ===================== -->
+  <div class="tab-panel" id="tab-setup"><div id="advSetupHost" data-theme="dark"></div></div>
+
+  <!-- ===================== OVERVIEW ===================== -->
+  <div class="tab-panel active" id="tab-overview">
+    <div class="card" style="margin-bottom:16px;">
+      <h3 style="margin:0 0 4px; color:var(--cream); font-family:'Playfair Display',serif;" id="ovClientName">Client</h3>
+      <div class="note" style="margin-top:0;" id="ovLastUpdated">–</div>
+      <div class="completion-bar-wrap" style="margin:18px 0 0;">
+        <div class="completion-bar-head"><span class="wizard-sub" style="margin:0; color:var(--cream-soft);">Foundation complete</span><b id="ovCompletionPercent" style="color:var(--cream);">0%</b></div>
+        <div class="completion-rail" style="background:rgba(247,244,237,0.14);"><div class="completion-fill" id="ovCompletionFill" style="width:0%;"></div></div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:16px; display:none;" id="advHouseholdCard">
+      <h3 style="margin:0 0 4px; color:var(--cream); font-family:'Playfair Display',serif;">Household, <span id="advHouseholdMembers"></span></h3>
+      <div class="note" style="margin-top:0;">Combined across every linked member. Each person's own figures below stay individual, this is the household-level rollup only.</div>
+      <div style="display:flex; gap:24px; flex-wrap:wrap; margin-top:10px;">
+        <div><div class="wizard-sub" style="margin:0; color:var(--cream-soft);">Household net worth</div><b id="advHouseholdNetWorth" style="color:var(--cream); font-size:20px;">–</b></div>
+        <div><div class="wizard-sub" style="margin:0; color:var(--cream-soft);">Household income /mo</div><b id="advHouseholdIncome" style="color:var(--cream); font-size:20px;">–</b></div>
+        <div><div class="wizard-sub" style="margin:0; color:var(--cream-soft);">Household expenditure /mo</div><b id="advHouseholdExpenditure" style="color:var(--cream); font-size:20px;">–</b></div>
+      </div>
+      <div id="advHouseholdJointAccounts" style="margin-top:12px;"></div>
+    </div>
+    <div class="card" style="margin-bottom:16px;">
+      <h3 style="margin:0 0 8px; color:var(--cream); font-family:'Playfair Display',serif;">Missing information</h3>
+      <ul class="missing-list" id="ovMissingList" style="margin:0;"></ul>
+    </div>
+    <div class="card" style="margin-bottom:16px;">
+      <h3 style="margin:0 0 8px; color:var(--cream); font-family:'Playfair Display',serif;">Key opportunities</h3>
+      <ul class="missing-list" id="ovOpportunitiesList" style="margin:0;"></ul>
+    </div>
+    <!-- Was its own "Insights" tab -- folded in here (see renderOverview). -->
+    <div class="card">
+      <h3 style="margin:0 0 8px; color:var(--cream); font-family:'Playfair Display',serif;">Insights</h3>
+      <div class="note" style="margin-top:0; margin-bottom:14px;">Generated observations pulled from across the Client Foundation, only shown where there is something worth flagging.</div>
+      <div id="insightsList"></div>
+    </div>
+  </div>
+
+  <!-- ===================== CLIENT UPDATES ===================== -->
+  <div class="tab-panel" id="tab-updates">
+    <div class="card" style="margin-bottom:16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h3 style="margin:0 0 4px; color:var(--cream); font-family:'Playfair Display',serif;">What's changed</h3>
+          <div class="note" style="margin-top:0;" id="upSinceLabel">Showing everything on file, nothing has been marked reviewed yet.</div>
+        </div>
+        <button type="button" class="btn-ghost" id="markReviewedBtn">Mark all reviewed</button>
+      </div>
+    </div>
+    <div class="card">
+      <div id="updatesList"></div>
+    </div>
+  </div>
+
+  <!-- ===================== MANUAL ENTRY ===================== -->
+  <!-- tabManualAnchor marks tab-manual's home inside the Adviser Workspace.
+       The client-facing "My Details" page (#page-mydetails) reparents this
+       whole panel out to its own host div when a client-role session opens
+       it (see mountMyDetailsPanel/restoreMyDetailsPanel) so both roles share
+       one set of forms/handlers instead of a duplicated copy -- an adviser
+       previewing the client dashboard and clicking back into their real
+       workspace is what triggers the restore, via the anchor. -->
+  <div id="tabManualAnchor" style="display:none;"></div>
+  <div class="tab-panel" id="tab-manual">
+
+    <div class="adv-subtabs">
+      <button data-subtab="profile" class="active" type="button">Profile</button>
+      <button data-subtab="accounts" type="button">Accounts &amp; Balances</button>
+      <button data-subtab="holdings" type="button">Holdings &amp; Dividends</button>
+      <button data-subtab="wealth" type="button">Wealth</button>
+      <button data-subtab="goals" type="button">Goals</button>
+      <button data-subtab="cashflow" type="button">Cashflow</button>
+      <button data-subtab="documents" type="button">Documents</button>
+    </div>
+
+    <div class="subtab-panel active" id="subtab-profile">
+    <!-- Coach's notes per page (TEI Launch v2, D38): the letter on Wealth,
+         Forecast and Cashflow. Saved by 20-coach-notes.js. -->
+    <div class="card adv-notes-card" style="margin-bottom:16px;" data-adviser-only>
+      <h3 style="margin:0 0 6px; color:var(--cream); font-family:'Playfair Display',serif;">Coach's notes</h3>
+      <p style="margin:0 0 12px; font-size:13px; color:var(--cream-soft);">Each page shows its own note as a letter from you. Leave one empty and the page says a note comes after the next session.</p>
+      <div class="adv-notes" id="advNotes"></div>
+    </div>
+    <div class="card" style="margin-bottom:16px;">
+      <h3 style="margin:0 0 14px; color:var(--cream); font-family:'Playfair Display',serif;">Personal</h3>
+      <div class="form-grid">
+        <label class="form-field"><span>First name</span><input type="text" id="mFirstName"></label>
+        <label class="form-field"><span>Last name</span><input type="text" id="mLastName"></label>
+        <label class="form-field"><span>Email</span><input type="email" id="mEmail"></label>
+        <label class="form-field"><span>Date of birth</span><input type="date" id="mDob"><span class="st-hint">Your age drives your Forecast.</span></label>
+        <label class="form-field"><span>Employment status</span>
+          <select id="mEmployment"><option value="">Not set</option><option>Employed</option><option>Self-employed</option><option>Retired</option><option>Business Owner</option><option>Student</option><option>Not Currently Working</option></select>
+        </label>
+        <label class="form-field"><span>Relationship status</span>
+          <select id="mRelationship"><option value="">Not set</option><option>Single</option><option>Partnered</option><option>Married</option></select>
+          <span data-adviser-only style="font-size:11.5px; color:var(--cream-soft2); margin-top:2px;">Partnered/Married clients still keep their own individual accounts and income here, link the two client records into a household from the client list to get a combined household rollup and tag shared costs as joint.</span>
+        </label>
+        <label class="form-field" id="mRiskField"><span>How you feel about risk (self-reported)</span>
+          <select id="mRisk"><option value="">Not set</option><option>Cautious</option><option>Balanced</option><option>Growth</option><option value="Aggressive">Adventurous</option></select>
+          <span class="st-hint">Your coach talks this through with you; it does not change any figures.</span>
+        </label>
+        <label class="form-field" data-adviser-only><span>Membership tier</span>
+          <select id="mTier"><option value="">Not set</option><option value="core">Core £25</option><option value="momentum">Momentum £40</option><option value="inner_circle">Inner Circle £50</option></select>
+        </label>
+        <label class="form-field" data-adviser-only><span>Member since</span><input type="date" id="mMemberSince"></label>
+        <label class="form-field" data-adviser-only><span>Onboarding complete?</span>
+          <select id="mOnboarding"><option value="false">No</option><option value="true">Yes</option></select>
+        </label>
+      </div>
+      <label class="form-field" style="margin-bottom:0;" data-adviser-only><span>Notes</span><textarea id="mNotes" rows="2"></textarea></label>
+    </div>
+
+    <div class="card" data-adviser-only>
+      <h3 style="margin:0 0 4px; color:var(--cream); font-family:'Playfair Display',serif;">Investor stage</h3>
+      <div class="note" style="margin-top:0;">Wealth OS suggests a stage automatically from portfolio size, holdings and accounts. Override it here if needed.</div>
+      <div class="form-grid" style="grid-template-columns:1fr; max-width:260px; margin-bottom:0;">
+        <label class="form-field"><span>Override</span><select id="investorStageOverride">
+          <option value="">Use automatic suggestion</option>
+          <option value="starting">Starting Investor</option>
+          <option value="building">Building Investor</option>
+          <option value="confident">Confident Investor</option>
+        </select></label>
+      </div>
+    </div>
+    </div>
+
+    <div class="subtab-panel" id="subtab-accounts">
+    <div class="card" style="margin-bottom:16px;">
+      <h3 style="margin:0 0 4px; color:var(--cream); font-family:'Playfair Display',serif;">Accounts</h3>
+      <div class="note" style="margin-top:0;">ISA, GIA, pension, LISA, Cash ISA, current/deposit or other. Current value seeds this month's balance automatically, adjust it below for later months.</div>
+      <div id="accountsList"></div>
+      <div class="mini-form">
+        <label class="form-field"><span>Type</span><select id="newAcctType"><option value="isa">ISA</option><option value="gia">GIA</option><option value="pension">Pension</option><option value="lisa">Stocks &amp; Shares LISA</option><option value="cash_lisa">Cash LISA</option><option value="cash">Current / Deposit Account</option><option value="cash_isa">Cash ISA</option><option value="crypto">Crypto</option><option value="other">Other</option></select></label>
+        <label class="form-field"><span>Current value £</span><input type="number" id="newAcctBalance" placeholder="0"></label>
+        <label class="form-field" id="advAcctContribField"><span>Contribution £/mo</span><input type="number" id="newAcctContrib" placeholder="0"></label>
+        <label class="form-field" id="advAcctContribPersonalField" style="display:none;"><span>Personal contribution £/mo</span><input type="number" id="newAcctContribPersonal" placeholder="0"></label>
+        <label class="form-field" id="advAcctContribEmployerField" style="display:none;"><span>Employer / salary sacrifice £/mo</span><input type="number" id="newAcctContribEmployer" placeholder="0"></label>
+        <label class="form-field"><span>Provider</span><input type="text" id="newAcctProvider" placeholder="e.g. Vanguard"></label>
+        <label class="form-field"><span>Contributions before tracking started £ (optional)</span><input type="number" id="newAcctOpeningContrib" placeholder="0"><small class="field-help" id="newAcctOpeningHelp" style="color:var(--cream-soft2); font-size:11px; line-height:1.4;">Only needed if monthly history does not go back to the start.</small></label>
+        <label class="form-field"><span>Cash balance £ (optional)</span><input type="number" id="newAcctCashBalance" placeholder="0"></label>
+        <label class="form-field" id="advAcctInterestRateField" style="display:none;"><span>Interest rate % AER</span><input type="number" step="0.01" id="newAcctInterestRate" placeholder="0.00"></label>
+        <label class="form-field" id="advAcctRateTypeField" style="display:none;"><span>Rate type</span><select id="newAcctRateType"><option value="variable">Variable</option><option value="fixed">Fixed</option></select></label>
+        <label class="form-field" id="advAcctMaturityField" style="display:none;"><span>Maturity date</span><input type="date" id="newAcctMaturityDate"></label>
+        <label class="form-field" id="advAcctIsaAllowanceField" style="display:none;"><span>ISA allowance left this tax year £ (optional)</span><input type="number" min="0" step="1" id="newAcctIsaAllowance" placeholder="0"><small class="field-help" id="newAcctIsaAllowanceHelp"></small></label>
+        <label class="form-field" id="advAcctJointField" style="display:none; flex-direction:row; align-items:center; gap:6px;"><input type="checkbox" id="newAcctIsJoint" style="width:auto;"><span>Joint account</span></label>
+        <details class="acct-more" id="acctMoreOptions">
+          <summary>More options</summary>
+          <div class="acct-more-body">
+            <label class="acct-yn">
+              <input type="checkbox" id="newAcctSetAndForget">
+              <span class="track" aria-hidden="true"></span>
+              <span><span class="q">Is this account set-and-forget?</span><span class="h">Like a workplace pension: money goes in and you do not really look at it. It still counts in your total wealth, but you can hide it when reviewing what to rebalance.</span></span>
+            </label>
+            <label class="acct-yn">
+              <input type="checkbox" id="newAcctEarmarked">
+              <span class="track" aria-hidden="true"></span>
+              <span><span class="q">Is this money earmarked for something soon?</span><span class="h">For example, a LISA you will use for a house deposit. It still counts in your total wealth, but you can hide it to see your long-term portfolio.</span></span>
+            </label>
+            <label class="acct-yn" id="advAcctSafetyNetField" style="display:none;">
+              <input type="checkbox" id="newAcctSafetyNet">
+              <span class="track" aria-hidden="true"></span>
+              <span><span class="q">Is this your safety net?</span><span class="h">Your emergency fund: the cash kept for the unexpected. Home and Cashflow measure your safety net from this account. Only one account can hold it.</span></span>
+            </label>
+          </div>
+        </details>
+        <button type="button" class="btn-primary" id="addAcctBtn">Add account</button>
+      </div>
+      <div class="note">Total contributions to date is calculated from monthly deposits plus any contributions before tracking started. Cash balance = uninvested cash, added on top of holdings so totals reconcile. Interest rate (Cash ISA/Deposit only) accrues monthly, Fixed + Maturity date stops it at term. Joint account appears once linked to a household; stays edited here, read-only elsewhere. <span id="advAcctPensionNote" style="display:none;">Pension splits personal/salary-sacrifice.</span></div>
+    </div>
+
+    <!-- Recurring contribution rules. The editor opens from an account
+         card's "Recurring contribution rule" toggle / "Edit rule" button;
+         adviser-only (clients see each rule read-only on its account card). -->
+    <div class="card" style="margin-bottom:16px;" id="contribRuleCard" data-adviser-only="1" hidden>
+      <h3 style="margin:0 0 4px; color:var(--cream); font-family:'Playfair Display',serif;">Recurring contribution, <span id="crAcctName"></span></h3>
+      <div class="note" style="margin-top:0;" id="crIntro">Applied automatically on the day each month: each fund's value and cost basis rise by its share. Statement values entered later replace the value. No back-dating, a change applies from the next run date.</div>
+      <div id="crFlags"></div>
+      <div class="mini-form" style="margin-top:8px;">
+        <label class="form-field"><span>Basis</span><select id="crBasis"><option value="fixed">Fixed amount</option><option value="salary_derived">Salary-derived</option></select></label>
+        <label class="form-field" id="crDestField"><span>Pay into</span><select id="crDest"><option value="cash">The account's cash</option><option value="funds">Funds</option></select></label>
+        <label class="form-field"><span>Split by</span><select id="crMethod"><option value="percentage">Percentage</option><option value="manual">Manual amounts (£)</option></select></label>
+        <label class="form-field" id="crTotalField"><span>Monthly total £</span><input type="number" step="0.01" id="crTotal" placeholder="0.00"></label>
+        <label class="form-field"><span>Day of month (1–28)</span><input type="number" min="1" max="28" id="crDay" placeholder="1"></label>
+        <label class="form-field"><span>Annual uplift %</span><input type="number" step="0.01" min="0" id="crUplift" placeholder="0"><small class="field-help" style="color:var(--cream-soft2); font-size:11px; line-height:1.4;">Only used in a year with no income-driven review.</small></label>
+        <label class="form-field" id="crPersonalMethodField"><span>Paid by</span><select id="crPersonalMethod"><option value="">Client directly (no relief)</option><option value="relief_at_source">Relief at source</option><option value="salary_sacrifice">Salary sacrifice</option></select></label>
+      </div>
+      <div id="crSalaryFields" hidden>
+        <div class="note" style="margin:4px 0 0;">Enter from the client's fact find. Use gross salary.</div>
+        <div class="mini-form" style="margin-top:8px;">
+          <label class="form-field"><span>Gross annual salary £</span><input type="number" step="0.01" id="crGross" placeholder="0"></label>
+          <label class="form-field"><span>Pensionable pay</span><select id="crPensionable"><option value="full_salary">Full salary</option><option value="qualifying_earnings">Qualifying earnings</option></select></label>
+          <label class="form-field"><span>Employee %</span><input type="number" step="0.01" min="0" id="crEmployeePct" placeholder="0"></label>
+          <label class="form-field"><span>Employer core %</span><input type="number" step="0.01" min="0" id="crEmployerPct" placeholder="0"></label>
+          <label class="form-field"><span>Employer matches up to %</span><input type="number" step="0.01" min="0" id="crMatchCap" placeholder="0"></label>
+          <label class="form-field"><span>Contribution method</span><select id="crSalaryMethod"><option value="relief_at_source">Relief at source</option><option value="salary_sacrifice">Salary sacrifice</option></select></label>
+          <label class="form-field" id="crNiPassonField"><span>Employer passes on NI saving %</span><input type="number" step="1" min="0" max="100" id="crNiPasson" placeholder="0"><small class="field-help" style="color:var(--cream-soft2); font-size:11px; line-height:1.4;">Share of the employer's NI saving added to the pension, 100 if all of it, 0 if they keep it.</small></label>
+          <label class="form-field"><span>Link to income</span><select id="crLinkedIncome"></select><small class="field-help" style="color:var(--cream-soft2); font-size:11px; line-height:1.4;">Used only to flag when income changes.</small></label>
+        </div>
+      </div>
+      <div class="form-field" style="margin-top:10px;"><span>Funds</span><div id="crFunds" class="cr-funds"></div><small class="field-help" id="crFundsTotal" style="color:var(--cream-soft2); font-size:11px;"></small></div>
+      <div id="crBreakdown" class="cr-breakdown">Fill in the figures to see the monthly breakdown.</div>
+      <div class="small" id="crAppliesFrom" style="margin-top:8px; color:var(--gold);"></div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+        <button type="button" class="btn-primary" id="crSaveBtn">Save rule</button>
+        <button type="button" class="btn-ghost" id="crCancelBtn">Close</button>
+        <button type="button" class="btn-ghost" id="crEndBtn" hidden>End rule</button>
+      </div>
+      <h4 style="margin:18px 0 0; color:var(--cream); font-size:14px;">Contribution history</h4>
+      <div id="crRuns" class="cr-runs"></div>
+      <h4 style="margin:18px 0 0; color:var(--cream); font-size:14px;">Rule versions</h4>
+      <div id="crVersions" class="small" style="color:var(--cream-soft2); margin-top:6px; line-height:1.6;"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;" id="contribFlagsCard" data-adviser-only="1" hidden>
+      <h3 style="margin:0 0 4px; color:var(--cream); font-family:'Playfair Display',serif;">Pension contribution flags, all clients</h3>
+      <div class="note" style="margin-top:0;">Income changed on a client with a salary-derived rule. The annual uplift is held until each is resolved.</div>
+      <div id="contribFlagsAll"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:4px;">
+        <h3 style="margin:0; color:var(--cream); font-family:'Playfair Display',serif;">Log a month's balances</h3>
+        <label class="month-badge" style="gap:8px;">Logging for <input type="month" id="curMonthPicker" style="background:var(--card-dark2); border:1px solid rgba(247,244,237,0.25); border-radius:4px; color:var(--cream); font-family:'Inter',sans-serif; font-size:12px; padding:2px 6px; color-scheme:dark;"></label>
+      </div>
+      <div class="note" style="margin-top:0;">Building this up month by month is what powers Progress and the projections. Pick any month, past or present, to add or correct it.</div>
+      <div id="monthlyBalanceFields" class="form-grid"></div>
+      <button type="button" class="btn-primary" id="saveMonthBtn">Save this month</button>
+      <div id="monthlyBalanceHistory"></div>
+    </div>
+    </div>
+    <div class="subtab-panel" id="subtab-holdings">
+    <div class="card" style="margin-bottom:16px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
+        <h3 style="margin:0 0 4px; color:var(--cream); font-family:'Playfair Display',serif;">Holdings</h3>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;" data-adviser-only="1">
+          <label style="display:flex; align-items:center; gap:5px; font-size:11px; color:var(--cream-soft2); white-space:nowrap;">
+            <input type="checkbox" id="skipRecentlyPricedCheckbox"> Skip holdings priced in the last hour
+          </label>
+          <button type="button" class="btn-ghost" id="refreshLivePricesBtn" style="padding:5px 12px; font-size:11px; white-space:nowrap;" title="Reprices Auto (US) holdings now -- the same holdings the weekday schedule prices">Refresh live prices</button>
+        </div>
+      </div>
+      <div class="note" style="margin-top:0;">What sits inside each account. For bulk entry use CSV / Spreadsheet Import instead. Holdings set to <b>Auto (US)</b> are repriced automatically each weekday at 15:00, 17:00, 19:00 and 21:15 UK time, everything else keeps the value entered by hand.</div>
+      <div class="small" id="livePricesStatus" style="margin:-4px 0 10px; color:var(--cream-soft2);" data-adviser-only="1"></div>
+      <div id="holdingsList"></div>
+      <div class="mini-form">
+        <label class="form-field"><span>Account</span><select id="newHoldingAccount"></select></label>
+        <label class="form-field"><span>Name</span><input type="text" id="newHoldingName" placeholder="e.g. VWRP"></label>
+        <label class="form-field"><span>Ticker (optional)</span><input type="text" id="newHoldingTicker" placeholder="e.g. AAPL"></label>
+        <label class="form-field" data-adviser-only="1"><span>Pricing</span><select id="newHoldingPriceSource">
+          <option value="manual">Manual</option><option value="auto_us">Auto (US), needs a US ticker + units</option>
+        </select></label>
+        <label class="form-field"><span>Units (optional)</span><input type="number" id="newHoldingUnits" placeholder="0" step="any"></label>
+        <label class="form-field"><span id="newHoldingAvgOpenLabel">Avg open price £ (optional)</span><input type="number" id="newHoldingAvgOpen" placeholder="0" step="any"></label>
+        <label class="form-field"><span>Value £ (optional if units + ticker or avg open given)</span><input type="number" id="newHoldingValue" placeholder="0"><small class="field-help" id="newHoldingValueHelp" style="color:var(--cream-soft2); font-size:11px; line-height:1.4;" hidden>Statement value, replaces the current figure, it is not added on top.</small></label>
+        <label class="form-field" id="newHoldingAsAtField" hidden><span>Value as at</span><input type="date" id="newHoldingAsAt"></label>
+        <label class="form-field" id="newHoldingCostBasisField"><span>Cost basis £ (optional)</span><input type="number" id="newHoldingCostBasis" placeholder="0"></label>
+        <label class="form-field"><span>Asset class</span><select id="newHoldingAssetClass"><option value="">Not set</option><option value="shares">Shares</option><option value="cash">Cash</option><option value="bonds">Bonds</option><option value="other">Other</option></select></label>
+        <label class="form-field"><span>Sector (optional)</span><select id="newHoldingSector">
+          <option value="">–</option><option>Communication Services</option><option>Consumer Discretionary</option><option>Financials</option><option>Health Care</option><option>Industrials</option><option>Information Technology</option><option>Other</option>
+        </select></label>
+        <label class="form-field"><span>Theme (optional)</span><input type="text" id="newHoldingTheme" placeholder="e.g. AI Infrastructure, Semiconductors"></label>
+        <button type="button" class="btn-primary" id="addHoldingBtn">Add holding</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;" data-collapse-always>
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:4px;">
+        <h3 style="margin:0; color:var(--cream); font-family:'Playfair Display',serif;">Log a month's holdings</h3>
+        <label class="month-badge" style="gap:8px;">Logging for <input type="month" id="curMonthPickerHoldings" style="background:var(--card-dark2); border:1px solid rgba(247,244,237,0.25); border-radius:4px; color:var(--cream); font-family:'Inter',sans-serif; font-size:12px; padding:2px 6px; color-scheme:dark;"></label>
+      </div>
+      <div class="note" style="margin-top:0;">Same monthly pattern as account balances, extended to individual holdings. Pick any month, past or present, to add or correct it.</div>
+      <div id="monthlyHoldingFields" class="form-grid"></div>
+      <button type="button" class="btn-primary" id="saveHoldingMonthBtn">Save this month</button>
+      <div id="monthlyHoldingHistory"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <h3 style="margin:0 0 4px; color:var(--cream); font-family:'Playfair Display',serif;">Dividend history</h3>
+      <div class="note" style="margin-top:0;">Actual dividend income received, by year. Powers the historical chart and growth rate on Portfolio.</div>
+      <div id="dividendHistoryList"></div>
+      <div class="mini-form">
+        <label class="form-field"><span>Year</span><input type="number" id="newDivHistYear" placeholder="2025"></label>
+        <label class="form-field"><span>Amount £</span><input type="number" id="newDivHistAmount" placeholder="0"></label>
+        <button type="button" class="btn-primary" id="addDivHistBtn">Add year</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 4px; color:var(--cream); font-family:'Playfair Display',serif;">Dividend holdings</h3>
+      <div id="dividendList"></div>
+      <div class="mini-form">
+        <label class="form-field"><span>Name</span><input type="text" id="newDivName" placeholder="e.g. VHYL"></label>
+        <label class="form-field"><span>Yield %</span><input type="number" id="newDivYield" step="0.1" placeholder="0"></label>
+        <label class="form-field"><span>Growth %/yr</span><input type="number" id="newDivGrowth" step="0.1" placeholder="0"></label>
+        <label class="form-field"><span>Amount invested £</span><input type="number" id="newDivAmount" placeholder="0"></label>
+        <label class="form-field"><span>Pays</span><select id="newDivFrequency"><option value="annual">Annually</option><option value="semiannual">Semi-annually</option><option value="quarterly">Quarterly</option><option value="monthly">Monthly</option></select></label>
+        <button type="button" class="btn-primary" id="addDivBtn">Add holding</button>
+      </div>
+    </div>
+    </div>
+
+    <div class="subtab-panel" id="subtab-wealth">
+    <div class="card" style="margin-bottom:16px;">
+      <h3 style="margin:0 0 4px; color:var(--cream); font-family:'Playfair Display',serif;"><span>Property <span class="amp">&amp;</span> other assets</span></h3>
+      <div class="note" style="margin-top:0;">Property is stored as an asset (type: property). Cash, ISAs, GIAs and pensions belong in Accounts, not here.</div>
+      <div id="advAssetsList"></div>
+      <div class="mini-form">
+        <label class="form-field"><span>Type</span><select id="advNewAssetType">
+          <option value="property">Property</option><option value="vehicle">Vehicle</option><option value="collectibles">Collectibles</option>
+          <option value="business">Business Interests</option><option value="other">Other</option>
+        </select></label>
+        <label class="form-field"><span>Value £</span><input type="number" id="advNewAssetValue" placeholder="0"></label>
+        <label class="form-field"><span>Notes</span><input type="text" id="advNewAssetNotes"></label>
+        <button type="button" class="btn-primary" id="advAddAssetBtn">Add</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 4px; color:var(--cream); font-family:'Playfair Display',serif;">Debts</h3>
+      <div id="advLiabilitiesList"></div>
+      <div class="mini-form">
+        <label class="form-field"><span>Type</span><select id="advNewLiabType"><option value="mortgage">Mortgage</option><option value="loan">Loan</option><option value="credit">Credit</option><option value="other">Other</option></select></label>
+        <label class="form-field"><span>Balance £</span><input type="number" id="advNewLiabBalance" placeholder="0"></label>
+        <label class="form-field"><span>Linked to (optional)</span><select id="advNewLiabLinkedAsset"><option value="">None</option></select></label>
+        <button type="button" class="btn-primary" id="advAddLiabBtn">Add</button>
+      </div>
+    </div>
+    </div>
+
+    <div class="subtab-panel" id="subtab-goals">
+    <div class="card" style="margin-bottom:16px;">
+      <h3 style="margin:0 0 4px; color:var(--cream); font-family:'Playfair Display',serif;">Goals</h3>
+      <div id="goalsList"></div>
+      <div class="mini-form">
+        <label class="form-field"><span>Goal type</span><select id="newGoalType">
+          <option value="Build Wealth">Build Wealth</option><option value="Buy a Home">Buy a Home</option><option value="Retirement">Retirement</option>
+          <option value="Financial Independence">Freedom fund</option><option value="Improve Tax Efficiency">Improve Tax Efficiency</option>
+          <option value="Build a Business">Build a Business</option>
+          <option value="Education">Education</option><option value="Lifestyle">Lifestyle</option><option value="Other">Other</option>
+        </select></label>
+        <label class="form-field"><span>Name</span><input type="text" id="newGoalName" placeholder="e.g. House deposit"></label>
+        <label class="form-field"><span>Target date</span><input type="month" id="newGoalDate"></label>
+        <label class="form-field"><span>Track progress by</span><select id="newGoalProgressType">
+          <option value="monetary">Amount saved (£)</option><option value="income">Income level</option><option value="completion">Done / not done</option>
+        </select></label>
+        <label class="form-field" id="advGoalTargetAmountField"><span>Target £</span><input type="number" id="newGoalTargetAmount" placeholder="0"></label>
+        <label class="form-field" id="advGoalTargetIncomeField" style="display:none;"><span>Target annual income £</span><input type="number" id="newGoalTargetIncome" placeholder="0"></label>
+        <label class="form-field" id="advGoalLinkedIncomeField" style="display:none;"><span>Which income?</span><select id="newGoalLinkedIncome"><option value="">Whole household income</option></select></label>
+        <div class="form-field" id="advGoalLinkedAccountsField" style="grid-column:1/-1;"><span>Linked account(s)</span><div id="newGoalLinkedAccounts" class="checkbox-list on-dark"></div></div>
+        <label class="form-field"><span>Status</span><select id="newGoalStatus">
+          <option value="active">Active</option><option value="paused">Paused</option><option value="completed">Completed</option>
+        </select></label>
+        <button type="button" class="btn-primary" id="addGoalBtn">Add goal</button>
+      </div>
+    </div>
+    </div>
+    <div class="subtab-panel" id="subtab-cashflow">
+      <h3 style="margin:0 0 4px; color:var(--cream); font-family:'Playfair Display',serif;">Cashflow, Income</h3>
+      <div class="note" style="margin-top:0;">Take-home pay (after tax and any salary sacrifice), not gross salary.</div>
+      <div id="advIncomeList"></div>
+      <div class="mini-form">
+        <label class="form-field"><span>Owner</span><select id="advNewIncomeOwner"><option value="client">Client</option><option value="partner">Partner</option></select></label>
+        <label class="form-field"><span>Type</span><select id="advNewIncomeType">
+          <option value="Salary">Salary</option><option value="Bonus">Bonus</option><option value="Pension">Pension</option>
+          <option value="Dividend Income">Dividend Income</option><option value="Rental Income">Rental Income</option>
+          <option value="Self-Employed">Self-Employed</option><option value="Business Venture Income">Business Venture Income</option>
+          <option value="Other">Other</option>
+        </select></label>
+        <label class="form-field"><span>Amount £</span><input type="number" id="advNewIncomeAmount" placeholder="0"></label>
+        <label class="form-field"><span>Frequency</span><select id="advNewIncomeFrequency">
+          <option value="monthly">Monthly</option><option value="annual">Annual</option><option value="weekly">Weekly</option><option value="fourweekly">Every 4 weeks</option>
+        </select></label>
+        <button type="button" class="btn-primary" id="advAddIncomeBtn">Add</button>
+      </div>
+      <div id="advIncomeFlagPrompt"></div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <h3 style="margin:0 0 14px; color:var(--cream); font-family:'Playfair Display',serif;">Cashflow, Expenses</h3>
+      <div class="note" style="margin-top:0;">Fixed</div>
+      <div id="advFixedList"></div>
+      <div class="mini-form" style="grid-template-columns:2fr 1fr 1fr auto;">
+        <label class="form-field"><span>What is it?</span><input type="text" id="advNewFixedLabel" placeholder="e.g. Mortgage"></label>
+        <label class="form-field"><span>£/month</span><input type="number" id="advNewFixedAmount" placeholder="0"></label>
+        <label class="form-field" id="advNewFixedOwnerField" style="display:none;"><span>Whose cost?</span><select id="advNewFixedOwner"><option value="client">Individual</option><option value="joint">Joint / shared</option></select></label>
+        <label class="form-field"><span>Essential or lifestyle?</span><select id="advNewFixedSpend"><option value="essential">Essential</option><option value="lifestyle">Lifestyle</option></select></label>
+        <button type="button" class="btn-primary" id="advAddFixedBtn">Add</button>
+      </div>
+      <div class="note">Variable</div>
+      <div id="advVariableList"></div>
+      <div class="mini-form" style="grid-template-columns:2fr 1fr 1fr auto;">
+        <label class="form-field"><span>What is it?</span><input type="text" id="advNewVariableLabel" placeholder="e.g. Everyday spending"></label>
+        <label class="form-field"><span>£/month</span><input type="number" id="advNewVariableAmount" placeholder="0"></label>
+        <label class="form-field" id="advNewVariableOwnerField" style="display:none;"><span>Whose cost?</span><select id="advNewVariableOwner"><option value="client">Individual</option><option value="joint">Joint / shared</option></select></label>
+        <label class="form-field"><span>Essential or lifestyle?</span><select id="advNewVariableSpend"><option value="essential">Essential</option><option value="lifestyle" selected>Lifestyle</option></select></label>
+        <button type="button" class="btn-primary" id="advAddVariableBtn">Add</button>
+      </div>
+      <div class="note">One-off costs, irregular items (e.g. car repair, annual insurance renewal) included in this month's plan only while enabled. Untick to keep the record without counting it.</div>
+      <div id="advOneOffList"></div>
+      <div class="mini-form" style="grid-template-columns:2fr 1fr auto auto;">
+        <label class="form-field"><span>What is it?</span><input type="text" id="advNewOneOffLabel" placeholder="e.g. Car repair"></label>
+        <label class="form-field"><span>£</span><input type="number" id="advNewOneOffAmount" placeholder="0"></label>
+        <label class="form-field" style="flex-direction:row; align-items:center; gap:6px;"><input type="checkbox" id="advNewOneOffEnabled" checked style="width:auto;"><span>Include</span></label>
+        <button type="button" class="btn-primary" id="advAddOneOffBtn">Add</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <h3 style="margin:0 0 4px; color:var(--cream); font-family:'Playfair Display',serif;"><span>Cashflow, Saving, Emergency Fund <span class="amp">&amp;</span> Preferences</span></h3>
+      <div class="note" style="margin-top:0;">Monthly savings and investing are calculated from account contribution fields, not typed here, see Accounts. Personal pension contributions count as investing; employer/salary sacrifice counts as neither, since it never touches take-home pay.</div>
+      <div class="range-stats" style="margin-top:0; margin-bottom:16px;" id="cfCalculatedSavingStats"></div>
+      <div class="form-grid">
+        <label class="form-field"><span>FI multiple</span><input type="number" id="cfFiMultiple" value="25"></label>
+        <label class="form-field"><span>Emergency fund target £</span><input type="number" id="cfEfTarget"></label>
+        <label class="form-field"><span>Emergency fund account</span><select id="cfEfAccount"><option value="">Select a cash account…</option></select></label>
+        <label class="form-field"><span>Wealth conversion target %</span><input type="number" id="cfWcTarget" value="20"></label>
+      </div>
+      <button type="button" class="btn-primary" id="saveCashflowBtn">Save cashflow</button>
+    </div>
+    </div>
+
+    <div class="subtab-panel" id="subtab-documents">
+    <div class="card">
+      <h3 style="margin:0 0 4px; color:var(--cream); font-family:'Playfair Display',serif;"><span>Documents <span class="amp">&amp;</span> meeting notes</span></h3>
+      <div id="documentsListAdv"></div>
+      <div class="mini-form doc-form">
+        <label class="form-field"><span>Name</span><input type="text" id="newDocName" placeholder="e.g. Q3 review notes"></label>
+        <label class="form-field"><span>Type</span><select id="newDocType"><option value="statement">Statement</option><option value="report">Report</option><option value="note">Meeting note</option><option value="forecast" data-adviser-only="1">Wealth Plan forecast (.html)</option><option value="other">Other</option></select></label>
+        <label class="form-field" id="newDocFileField" data-adviser-only="1"><span>File (uploads to the client's documents)</span><input type="file" id="newDocFile" accept=".docx,.pdf,.xlsx,.xls,.csv,.html,.htm,.png,.jpg,.jpeg,.webp,.doc,.pptx,.ppt,.txt,.rtf,.odt"><small class="doc-file-hint">Word, Excel, CSV, PDF, images or HTML, up to 20 MB. Word, Excel and CSV open as a page; other types are download-only.</small></label>
+        <label class="form-field" id="newDocDateField"><span>Date</span><input type="date" id="newDocDate"></label>
+        <label class="form-field" id="newDocUrlField"><span>Link (optional)</span><input type="text" id="newDocUrl" placeholder="https://…"></label>
+        <button type="button" class="btn-primary" id="addDocBtn">Add document</button>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <!-- ===================== TOOLS ===================== -->
+  <!-- Was three separate tabs (CSV Import / Document Upload / Review &
+       Export) -- each was only ever 1-2 cards, so folded into one "Tools"
+       tab; every card here still opens on its own <h3> as a collapsible
+       section on mobile (see enhanceMobileCollapse), same as everywhere
+       else, so nothing about reachability was lost by merging the tabs. -->
+  <div class="tab-panel" id="tab-tools">
+    <div class="card" style="margin-bottom:16px;">
+      <h3 style="margin:0 0 8px; color:var(--cream); font-family:'Playfair Display',serif;">Holdings CSV import</h3>
+      <div class="note" style="margin-top:0;">Broker export with Ticker, Units, Average price (or Book cost/Value) columns. Replaces that account's holdings list.</div>
+      <div class="form-grid" style="grid-template-columns:1fr 1fr; margin-top:14px;">
+        <label class="form-field"><span>Account to import into</span><select id="csvAccountSelect"></select></label>
+        <label class="form-field"><span>CSV file</span><input type="file" accept=".csv" id="csvFileInput"></label>
+      </div>
+      <button type="button" class="btn-primary" id="csvImportBtn">Import holdings</button>
+      <div class="note" id="csvImportResult"></div>
+    </div>
+    <div class="card" style="margin-bottom:16px;">
+      <h3 style="margin:0 0 8px; color:var(--cream); font-family:'Playfair Display',serif;">Upload statements, screenshots or PDFs</h3>
+      <div class="note" style="margin-top:0; margin-bottom:16px;">
+        There is no automated OCR or PDF extraction in this build, no backend to run it against. Files queue here for manual
+        review: open the file, key the figures into Manual Entry, then mark it approved. This keeps the audit trail honest
+        rather than pretending to extract data that was never actually read.
+      </div>
+      <label class="upload-zone" id="uploadZone" for="uploadInput">
+        <div class="uz-icon">⤒</div>
+        <div class="uz-title">Drop files here, or click to choose</div>
+        <div class="uz-sub">PDF, PNG, JPG, XLSX, CSV, CSVs can be parsed directly via Holdings CSV import above</div>
+        <input type="file" id="uploadInput" multiple accept=".pdf,.png,.jpg,.jpeg,.xlsx,.xls,.csv">
+      </label>
+    </div>
+    <div class="card" style="margin-bottom:16px;">
+      <h3 style="margin:0 0 4px; color:var(--cream); font-family:'Playfair Display',serif;">Review queue</h3>
+      <div id="uploadQueueList"></div>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 8px; color:var(--cream); font-family:'Playfair Display',serif;"><span>Review <span class="amp">&amp;</span> export</span></h3>
+      <div class="note" style="margin-top:0;">
+        Every save on this page already goes straight to this client's account. Exporting just downloads a snapshot
+        <code id="exportFilename">client.json</code> for your own records or to hand to a colleague.
+      </div>
+      <div class="range-stats" id="exportSummaryStats" style="margin-top:16px;"></div>
+      <div class="form-actions" style="margin-top:16px;">
+        <button type="button" class="btn-primary" id="exportBtn">Download updated client JSON</button>
+        <span class="form-meta" id="exportLastAction"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+</div>
+<!-- Chart.js v4.4.0 UMD build, loaded from CDN (matches the pattern already used in hub/guides/portfolio.html elsewhere in this repo) rather than inlined -- avoids embedding ~150KB of minified library source by hand. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+
+<!-- Supabase auth (config/client/hub-auth) -- same three tags used across the rest of the hub (see hub/index.html), loaded before TEI.wealthOS / TEI.app so window.teiSupabase, TeiAuth and TeiHubAuth exist by the time those scripts run. -->
+<script src="hub/js/supabase-config.js"></script>
+<script src="hub/js/supabase-client.js"></script>
+<script src="hub/js/hub-auth.js"></script>
+<script src="hub/js/hub-boundary.js" data-footer="manual"></script>
+<script src="hub/js/wealth-os/01-data.js"></script>
+<script src="hub/js/wealth-os/02-charts.js"></script>
+<script src="hub/js/wealth-os/19-v2-shared.js"></script>
+<script src="hub/js/wealth-os/03-home.js"></script>
+<script src="hub/js/wealth-os/04-wealth.js"></script>
+<script src="hub/js/wealth-os/05-goals.js"></script>
+<script src="hub/js/wealth-os/06-portfolio-lab.js"></script>
+<script src="hub/js/wealth-os/07-update.js"></script>
+<script src="hub/js/wealth-os/08-forecast.js"></script>
+<script src="hub/js/wealth-os/09-cashflow.js"></script>
+<script src="hub/js/wealth-os/10-settings-library.js"></script>
+<script src="hub/js/wealth-os/11-adviser.js"></script>
+<script src="hub/js/wealth-os/12-onboarding.js"></script>
+<script src="hub/js/wealth-os/13-supabase.js"></script>
+<script src="hub/js/wealth-os/14-feedback.js"></script>
+<script src="hub/js/wealth-os/15-wealth-board.js"></script>
+<script src="hub/js/wealth-os/21-step-links.js"></script>
+<script src="hub/js/wealth-os/22-check-in.js"></script>
+<script src="hub/js/wealth-os/16-app.js"></script>
+<script src="hub/js/wealth-os/20-coach-notes.js"></script>
+<script src="hub/js/wealth-os/17-forecast-viewer.js"></script>
+<script src="hub/js/wealth-os/18-doc-viewer.js"></script>
+<script src="hub/js/wealth-setup.js"></script>
+</body>
+</html>

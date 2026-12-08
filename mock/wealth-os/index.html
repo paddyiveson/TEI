@@ -988,20 +988,45 @@ body.adv-on .mr.adv,body.adv-on .dkmenu a.adv{display:flex!important}
 .nv-lab .w em.cv svg{width:50px;height:14px;overflow:visible}
 .nv-lab .w em.cv path{fill:none;stroke:var(--champ);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .nv-lab .w em.cv circle{fill:var(--champ)}
+/* ===== Review: phone full screen, style switch, live frame ===== */
+.rvfab{display:none}
+.lvf{display:block;border:0;background:var(--bg);width:100%}
+.lvf[hidden]{display:none!important}
+@media (max-width:519px){
+  /* on a real phone: no fake status or Safari bars, review controls behind a button */
+  .rvfab{display:block;position:fixed;top:calc(8px + env(safe-area-inset-top));right:8px;z-index:60;min-height:32px;padding:0 12px;border-radius:999px;background:rgba(5,11,21,.82);border:1px solid var(--line-2);color:var(--soft);font-size:12px;backdrop-filter:blur(8px)}
+  .rv{position:fixed;left:0;right:0;top:0;transform:translateY(-110%);transition:transform .2s;box-shadow:0 20px 40px -20px rgba(0,0,0,.9);padding-right:76px}
+  body.rv-open .rv{transform:none}
+  .sbar,.saf{display:none!important}
+  .tabbar{bottom:0!important;height:calc(62px + env(safe-area-inset-bottom))!important;padding-bottom:calc(4px + env(safe-area-inset-bottom))!important}
+  .scroll{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+  .sheet{bottom:0!important;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+  body.st-l .lvf{position:fixed;inset:0;height:100dvh;z-index:45}
+}
+@media (min-width:520px){
+  body.st-l .phone .lvf{flex:1;min-height:0}
+}
+body.st-l .scroll,body.st-l .phone>.tabbar{display:none!important}
+body.st-l .dkb{display:none!important}
+body.st-l .dkf .lvf{flex:1;min-height:0}
+
 /* ===== Motion ===== */
 
 </style>
 </head>
 <body class="cp-m dev-p">
+<button type="button" class="rvfab" id="rvFab" aria-label="Show review controls">Review</button>
 <div class="rv" role="region" aria-label="Review controls">
   <div class="t"><b>Wealth OS</b> · phone and desktop · example figures (John Doe)</div>
   <div class="seg" id="sPg"><button type="button" data-v="home" aria-pressed="true">Home</button><button type="button" data-v="wealth" aria-pressed="false">Wealth</button><button type="button" data-v="goals" aria-pressed="false">Goals</button><button type="button" data-v="fc" aria-pressed="false">Forecast</button><button type="button" data-v="cash" aria-pressed="false">Cashflow</button><button type="button" data-v="more" aria-pressed="false">More</button></div>
+  <div class="seg" id="sSty" aria-label="Style"><button type="button" data-v="a" aria-pressed="true">A · Quiet bento</button><button type="button" data-v="b" aria-pressed="false">B · Full bento</button><button type="button" data-v="c" aria-pressed="false">C · Quiet</button><button type="button" data-v="l" aria-pressed="false">Live</button></div>
+  <div class="seg" id="sCi" aria-label="Check-in"><button type="button" data-v="due" aria-pressed="true">Due</button><button type="button" data-v="over" aria-pressed="false">Overdue</button><button type="button" data-v="part" aria-pressed="false">In progress</button><button type="button" data-v="done" aria-pressed="false">Done</button></div>
   <div class="seg" id="sWho" aria-label="Who is signed in"><button type="button" data-v="c" aria-pressed="true">Client</button><button type="button" data-v="a" aria-pressed="false">Adviser</button></div>
   <div class="seg" id="sDev"><button type="button" data-v="p" aria-pressed="true">Phone</button><button type="button" data-v="d" aria-pressed="false">Desktop</button></div>
 
 </div>
 
-<div class="stage"><div class="phone"><div class="sbar" aria-hidden="true"><span>9:41</span><span class="di"></span><span class="ics"><svg viewBox="0 0 18 12" style="width:18px"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12" style="width:16px"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.2-1.3A10.3 10.3 0 0 0 8 .4C5.2.4 2.7 1.5.8 3.3L2 4.6a8.5 8.5 0 0 1 6-2.4zm0 3.6c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.6 6.6 0 0 0 8 4c-1.8 0-3.4.7-4.6 1.8l1.2 1.3c.9-.8 2.1-1.3 3.4-1.3zm0 3.5c-.4 0-.8.2-1.1.4L8 11l1.1-1.3A1.7 1.7 0 0 0 8 9.3z"/></svg><svg viewBox="0 0 27 13" style="width:27px;height:13px"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="18" height="9" rx="2"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z" fill-opacity=".4"/></svg></span></div><div class="scroll" id="scroll">
+<div class="stage"><div class="phone"><div class="sbar" aria-hidden="true"><span>9:41</span><span class="di"></span><span class="ics"><svg viewBox="0 0 18 12" style="width:18px"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12" style="width:16px"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.2-1.3A10.3 10.3 0 0 0 8 .4C5.2.4 2.7 1.5.8 3.3L2 4.6a8.5 8.5 0 0 1 6-2.4zm0 3.6c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.6 6.6 0 0 0 8 4c-1.8 0-3.4.7-4.6 1.8l1.2 1.3c.9-.8 2.1-1.3 3.4-1.3zm0 3.5c-.4 0-.8.2-1.1.4L8 11l1.1-1.3A1.7 1.7 0 0 0 8 9.3z"/></svg><svg viewBox="0 0 27 13" style="width:27px;height:13px"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="18" height="9" rx="2"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z" fill-opacity=".4"/></svg></span></div><iframe class="lvf" id="lvP" title="Live Wealth OS, demo copy" hidden></iframe><div class="scroll" id="scroll">
 
 
 
@@ -1244,6 +1269,7 @@ body.adv-on .mr.adv,body.adv-on .dkmenu a.adv{display:flex!important}
 
 <div class="dk" id="dk"><div class="dkw" id="dkw"><div class="dkf">
  <div class="dkt"><span class="dots"><i></i><i></i><i></i></span><span class="url">theeverydayinvestor.uk/hub/wealth</span></div>
+ <iframe class="lvf" id="lvD" title="Live Wealth OS, demo copy" hidden></iframe>
  <div class="dkb">
   <nav class="dkn" aria-label="Wealth OS"><span class="lg">The Everyday Investor<small>Wealth OS</small></span><span class="dkl"><a data-pg="home" class="on">Home</a><a data-pg="wealth">Wealth</a><a data-pg="cash">Cashflow</a><a data-pg="goals">Goals</a><a data-pg="fc">Forecast</a></span><span class="dkr"><button type="button" class="mo" aria-haspopup="true">More<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6l4 4 4-4"/></svg></button><span class="av" aria-label="John Doe">JD</span><span class="dkmenu" hidden><a data-pg="more" class="adv">All clients</a><a data-pg="more" class="adv adv-l">Manage this client</a><a data-pg="more">Documents</a><a data-pg="more">Learning</a><a data-pg="more">Help</a><a data-pg="more">Settings</a><a data-pg="more" class="so">Sign out</a></span></span></nav>
   <main class="dkm"><div class="dkc">
@@ -1296,7 +1322,8 @@ body.adv-on .mr.adv,body.adv-on .dkmenu a.adv{display:flex!important}
 (function(){
 const $=s=>document.querySelector(s),B=document.body,MOTION=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ---------- state: page, device, Cashflow period ---------- */
-let st={cp:'m',dev:'p',who:'c'},pg='home';
+let rvOpen=false;
+let st={cp:'m',dev:'p',who:'c',sty:'a',ci:'due'},pg='home';
 function applyPg(){
   ['wealth','goals','cash','fc','more'].forEach(k=>B.classList.toggle('pg-'+k,pg===k));
   document.querySelectorAll('#sPg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===pg));
@@ -1308,8 +1335,11 @@ function applyPg(){
   $('.dkr .mo').classList.toggle('on',pg==='more');
   $('#scroll').scrollTop=0;window.scrollTo(0,0);
   requestAnimationFrame(()=>{if(window.fitTree)fitTree()});
+  if(window.liveSync)liveSync();
   if(MOTION)requestAnimationFrame(()=>{countAll();armMotion()})}
-function apply(){B.className='cp-'+st.cp+' dev-'+st.dev+(st.who==='a'?' adv-on':'');
+function apply(){B.className='cp-'+st.cp+' dev-'+st.dev+(st.who==='a'?' adv-on':'')+' st-'+st.sty+' ci-'+st.ci+(rvOpen?' rv-open':'');
+  [['#sSty','sty'],['#sCi','ci']].forEach(([id,k])=>document.querySelectorAll(id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st[k])));
+  if(window.liveSync)liveSync();
   document.querySelectorAll('#sWho button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.who));
   document.querySelectorAll('#sDev button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.dev));
   document.querySelectorAll('.ctog button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===st.cp));
@@ -1318,6 +1348,8 @@ const go=k=>{pg=k;applyPg()};
 document.querySelectorAll('#sPg button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 [['#tHome','home'],['#tWealth','wealth'],['#tCash','cash'],['#tPlan','goals'],['#tMore','more']].forEach(([id,k])=>$(id).onclick=e=>{e.preventDefault();go(k)});
 document.querySelectorAll('.dkn [data-pg]').forEach(a=>a.onclick=e=>{e.preventDefault();$('.dkmenu').hidden=true;go(a.dataset.pg)});
+[['#sSty','sty'],['#sCi','ci']].forEach(([id,k])=>document.querySelectorAll(id+' button').forEach(b=>b.onclick=()=>{st[k]=b.dataset.v;apply()}));
+$('#rvFab').onclick=()=>{rvOpen=!rvOpen;B.classList.toggle('rv-open',rvOpen);$('#rvFab').textContent=rvOpen?'Close':'Review'};
 document.querySelectorAll('#sWho button').forEach(b=>b.onclick=()=>{st.who=b.dataset.v;apply()});
 document.querySelectorAll('#sDev button').forEach(b=>b.onclick=()=>{st.dev=b.dataset.v;place();apply();fitDk()});
 document.querySelectorAll('.ctog button').forEach(b=>b.onclick=()=>{st.cp=b.dataset.p;B.classList.toggle('cp-m',st.cp==='m');B.classList.toggle('cp-y',st.cp==='y');document.querySelectorAll('.ctog button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p===st.cp))});
@@ -1535,6 +1567,15 @@ function armMotion(){if(!MOTION||st.dev!=='d')return;if(mzIO)mzIO.disconnect();
   MZ.forEach(([sel,t,kids])=>document.querySelectorAll('.dk '+sel).forEach(el=>{if(!el.getClientRects().length)return;el.classList.remove('mz-on');el.classList.add('mz-'+t);
     if(kids)[...el.querySelectorAll(kids)].forEach((k,i)=>{k.classList.add('mz-b');k.style.setProperty('--i',i)});void el.offsetWidth;
     const w=el.parentElement;if(!map.has(w))map.set(w,[]);map.get(w).push(el);mzIO.observe(w)}))}
+
+/* Live: the current Wealth OS (demo copy on a fake database) in a frame, on the same page */
+(function(){const MAP={home:'home',wealth:'progress',goals:'goals',fc:'planning',cash:'cashflow',more:'mydetails'};let who=null;
+ window.liveSync=function(){const on=st.sty==='l';['#lvP','#lvD'].forEach(id=>$(id).hidden=!on);if(!on)return;
+  const src='live/index.html?demo=checkin'+(st.who==='a'?',coach':'');if(who!==st.who){who=st.who;['#lvP','#lvD'].forEach(id=>{const f=$(id);f.removeAttribute('src');f.dataset.ready=''})}
+  const f=st.dev==='d'?$('#lvD'):$('#lvP');
+  const go=()=>{try{f.contentWindow.TEI.app.showPage(MAP[pg]||'home')}catch(e){}};
+  if(!f.getAttribute('src')){f.onload=()=>{f.dataset.ready='1';setTimeout(go,400)};f.src=src}else if(f.dataset.ready)go()};
+})();
 (document.fonts?document.fonts.ready:Promise.resolve()).then(apply);apply();
 })();
 </script>
