@@ -154,7 +154,9 @@ Where data is missing: flag it, do not invent figures.
 ## 7. Open questions
 1. **Light mode**: keep and remap to the new scale and meanings, or drop.
 2. Build order (one session per stage, signed off each time): colours, type and shell; Home with check-in; Wealth (largest); Goals; Cashflow; Forecast; More.
-3. Clean-up before the build: the mockup still carries the A and C stylesheets (C is Mix's base, so only A's rules can go) and the Full bento rules if Mix is final.
+3. **Portfolio screen** (to do, Paddy 8 Dec): bring back a Portfolio screen. Scope to discuss first: holdings across accounts, treemap and 1% move, sectors and concentration, Portfolio Lab link, where it sits in the navigation, and what moves off Wealth.
+4. Safety net line on Home: proposal made (status tag, months covered with the three-stage bar in sand, next stage and time, opens Cashflow); waiting on Paddy.
+5. Clean-up before the build: the mockup still carries the A and C stylesheets (C is Mix's base, so only A's rules can go) and the Full bento rules if Mix is final.
 
 ## 8. How to check each stage
 - Demo client only (`scripts/wos-demo`), never real client data.
