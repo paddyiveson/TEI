@@ -2147,6 +2147,45 @@ body.cc-t .wtg>button{background:color-mix(in srgb,var(--c) 11%,#13203A)!importa
 body.cc-t .wtg>.inv{background:color-mix(in srgb,var(--c) 16%,#13203A)!important}
 body:is(.cc-l,.cc-t) .wtg>button.on{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 75%,transparent)!important}
 
+/* ===== Asset cards A: the site's own card surface, no outlines, no share bars ===== */
+body.cc-a .wtg>button{background:linear-gradient(180deg,rgba(190,208,236,.075),rgba(190,208,236,.03))!important;box-shadow:none!important}
+body.cc-a .wtg>.inv{background:linear-gradient(180deg,rgba(190,208,236,.12),rgba(190,208,236,.055))!important}
+body.cc-a .wtg-sb{display:none!important}
+/* ===== Asset cards C: solid, no outlines, a short straight mark on Investments ===== */
+body.cc-c .wtg>button{background:#14223A!important;box-shadow:none!important}
+body.cc-c .wtg>.inv{background:#1B2B46!important}
+body.cc-c .wtg>.inv::before{content:"";position:absolute;top:0;left:18px;width:32px;height:2px;border-radius:0 0 2px 2px;background:var(--k-inv)}
+body.cc-c .scroll .wtg>.inv::before{left:14px}
+body:is(.cc-a,.cc-c) .wtg>button.on{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 75%,transparent)!important}
+/* ===== What if, closed: summary row or invitation ===== */
+.scroll .gwx.cl .gw-hd{flex-wrap:nowrap;align-items:center}
+.scroll .gwx.cl .gw-hd .tk{display:none}
+.scroll .gwx.cl .gw-sl{order:0;flex:1 1 auto;min-width:0;font-size:inherit}
+.scroll .gwx.cl .gw-tg{order:2;margin:0 -8px 0 4px}
+.gws{display:none;align-items:center;gap:14px;width:100%}
+body.wp-s .gws.s,body.wp-i .gws.i{display:flex}
+.gws-l{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 auto}
+.gws-l b{font-size:16px;font-weight:500;color:var(--fg)}
+.gws-l small{font-size:12.5px;color:var(--softer);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gws-r{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none}
+.gws-r b{font-family:var(--figs);font-weight:300;font-size:20px;letter-spacing:-.01em;color:var(--fg)}
+.gws-r small{font-size:12px;white-space:nowrap}
+.gws-r .g{color:var(--gain)}.gws-r .l{color:var(--loss)}
+.gws.i .gws-l b{font-size:15px;line-height:1.35}
+.gws-cta{flex:none;font-size:13.5px;color:var(--champ);padding:7px 14px;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(232,211,162,.35)}
+body.wp-i .scroll .gwx.cl .gw-tg{display:none}
+
+.gws-l small{white-space:normal!important;line-height:1.35}
+.gws-r b{font-size:19px!important}
+.scroll .gwx.cl{padding:14px 16px!important}
+.scroll .gwx.cl .gw{padding:0!important}
+
+.gws-l small>span{white-space:nowrap}
+
+.gws-l small{overflow:visible!important;text-overflow:clip!important}
+
+.gws-l small{display:flex;flex-wrap:wrap;column-gap:4px}
+
 /* ===== Motion ===== */
 @media (prefers-reduced-motion:no-preference){
  @keyframes wRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -2176,7 +2215,8 @@ body:is(.cc-l,.cc-t) .wtg>button.on{box-shadow:inset 0 0 0 1.5px color-mix(in sr
 <div class="rv" role="region" aria-label="Review controls">
   <div class="t"><b>Wealth OS</b> · new design · phone and desktop · example figures (John Doe)</div>
   <div class="seg" id="sTc" aria-label="Type cards (Mix + ideas, phone Wealth)"><button type="button" data-v="r" aria-pressed="false">Cards: swipe</button><button type="button" data-v="q" aria-pressed="false">Quiet</button><button type="button" data-v="w" aria-pressed="false">Rows</button><button type="button" data-v="g" aria-pressed="true">Grid</button></div>
-  <div class="seg" id="sCc" aria-label="Asset card colour"><button type="button" data-v="l" aria-pressed="true">Colour: lead</button><button type="button" data-v="t" aria-pressed="false">Tint</button></div>
+  <div class="seg" id="sCc" aria-label="Asset cards"><button type="button" data-v="a" aria-pressed="true">Asset cards: A</button><button type="button" data-v="c" aria-pressed="false">C</button></div>
+  <div class="seg" id="sWp" aria-label="What if preview (phone Goals)"><button type="button" data-v="s" aria-pressed="true">What if: summary</button><button type="button" data-v="i" aria-pressed="false">Invite</button></div>
   <div class="seg" id="sDev"><button type="button" data-v="p" aria-pressed="true">Phone</button><button type="button" data-v="d" aria-pressed="false">Desktop</button></div>
 
 </div>
@@ -2520,7 +2560,7 @@ body:is(.cc-l,.cc-t) .wtg>button.on{box-shadow:inset 0 0 0 1.5px color-mix(in sr
 const $=s=>document.querySelector(s),B=document.body,MOTION=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ---------- state: page, device, Cashflow period ---------- */
 let rvOpen=false;
-let st={cp:'m',dev:'p',who:'c',sty:'e',ci:'due',dn:'c',tc:'g',cc:'l',dt:'d'},pg='home';
+let st={cp:'m',dev:'p',who:'c',sty:'e',ci:'due',dn:'c',tc:'g',cc:'a',wp:'s',dt:'d'},pg='home';
 function applyPg(){
   ['wealth','goals','cash','fc','more'].forEach(k=>B.classList.toggle('pg-'+k,pg===k));
   document.querySelectorAll('#sPg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===pg));
@@ -2537,8 +2577,8 @@ function applyPg(){
   if(window.wealthEnter)requestAnimationFrame(()=>wealthEnter());
   if(window.tcRestore)tcRestore();
   if(MOTION)requestAnimationFrame(()=>{countAll();armMotion()})}
-function apply(){B.className='cp-'+st.cp+' dev-'+st.dev+(st.who==='a'?' adv-on':'')+' tc-'+st.tc+' cc-'+st.cc+' dt-'+st.dt+' st-'+st.sty+(st.sty==='e'?' st-d':'')+' ci-'+st.ci+' dn-'+st.dn+(rvOpen?' rv-open':'');
-  [['#sTc','tc'],['#sCc','cc']].forEach(([id,k])=>document.querySelectorAll(id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st[k])));
+function apply(){B.className='cp-'+st.cp+' dev-'+st.dev+(st.who==='a'?' adv-on':'')+' tc-'+st.tc+' cc-'+st.cc+' wp-'+st.wp+' dt-'+st.dt+' st-'+st.sty+(st.sty==='e'?' st-d':'')+' ci-'+st.ci+' dn-'+st.dn+(rvOpen?' rv-open':'');
+  [['#sTc','tc'],['#sCc','cc'],['#sWp','wp']].forEach(([id,k])=>document.querySelectorAll(id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st[k])));
   if(window.liveSync)liveSync();
   document.querySelectorAll('#sDev button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.dev));
   document.querySelectorAll('.ctog button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===st.cp));
@@ -2547,7 +2587,7 @@ const go=k=>{pg=k;applyPg()};
 document.querySelectorAll('#sPg button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 [['#tHome','home'],['#tWealth','wealth'],['#tCash','cash'],['#tPlan','goals'],['#tMore','more']].forEach(([id,k])=>$(id).onclick=e=>{e.preventDefault();go(k)});
 document.querySelectorAll('.dkn [data-pg]').forEach(a=>a.onclick=e=>{e.preventDefault();$('.dkmenu').hidden=true;go(a.dataset.pg)});
-[['#sTc','tc'],['#sCc','cc']].forEach(([id,k])=>document.querySelectorAll(id+' button').forEach(b=>b.onclick=()=>{st[k]=b.dataset.v;apply()}));
+[['#sTc','tc'],['#sCc','cc'],['#sWp','wp']].forEach(([id,k])=>document.querySelectorAll(id+' button').forEach(b=>b.onclick=()=>{st[k]=b.dataset.v;apply()}));
 $('#rvFab').onclick=()=>{rvOpen=!rvOpen;B.classList.toggle('rv-open',rvOpen);$('#rvFab').textContent=rvOpen?'Close':'Review'};
 document.querySelectorAll('#sDev button').forEach(b=>b.onclick=()=>{st.dev=b.dataset.v;place();apply();fitDk()});
 document.querySelectorAll('.ctog button').forEach(b=>b.onclick=()=>{st.cp=b.dataset.p;B.classList.toggle('cp-m',st.cp==='m');B.classList.toggle('cp-y',st.cp==='y');document.querySelectorAll('.ctog button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p===st.cp))});
@@ -2819,7 +2859,8 @@ function armMotion(){if(!MOTION||st.dev!=='d')return;if(mzIO)mzIO.disconnect();
   else{$('#gwQ').innerHTML='If I add <b class="num">'+gb(a)+'</b> as a one-off';m=Math.ceil(Math.max(0,rem-a)/g.pm)}
   if(!isFinite(m)){$('#gwDate').textContent='Not reached';$('#gwDiff').textContent='Add a monthly amount';$('#gwDiff').className='bh'}
   else{const when=T0+m,df=g.plan-when;$('#gwDate').textContent=m<=0?'Reached now':md(when);$('#gwDiff').textContent=df===0?'Right on plan':df>0?df+' month'+(df>1?'s':'')+' ahead':(-df)+' month'+(df<-1?'s':'')+' behind';$('#gwDiff').className=df<0?'bh':''}
-  $('#gwSl').innerHTML=g.n+' · '+(mode==='m'?gb(a)+' a month':gb(a)+' one-off')+' → <b>'+$('#gwDate').textContent+'</b>';
+  const dEl=$('#gwDiff');$('#gwSl').innerHTML='<span class="gws s"><span class="gws-l"><b>What if</b><small><span>'+g.n+' ·</span><span>'+(mode==='m'?gb(a)+' a month':gb(a)+' one-off')+'</span></small></span><span class="gws-r"><b class="num">'+$('#gwDate').textContent+'</b><small class="'+(dEl.className==='bh'?'l':'g')+'">'+dEl.textContent+'</small></span></span>'
+   +'<span class="gws i"><span class="gws-l"><b>What if you saved more for '+g.n.toLowerCase().replace(/^first/,'your first')+'?</b><small>See how the date moves</small></span><span class="gws-cta">Try it</span></span>';
   chart(g,{m:mode==='m',a})}
  function setMode(m){mode=m;document.querySelectorAll('.gwt button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m));const g=GG[gi];
   if(m==='m'){r.min=0;r.max=1000;r.step=25;r.value=g.pm}else{const mx=Math.ceil((g.t-g.s)/100)*100;r.min=0;r.max=mx;r.step=mx>3000?250:50;r.value=0}
