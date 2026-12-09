@@ -2319,6 +2319,22 @@ body.cc-r .ac-f{align-items:center!important}
 body.cc-p .dk .wq-q>.q-sec:first-of-type>.wtg{gap:0!important;row-gap:0!important}
 .scroll .g2up>.gc{order:-1}
 
+/* ===== Rings: the share sits inside the ring ===== */
+body.cc-r .ac-r{transform:none!important;width:40px!important;height:40px!important;overflow:visible}
+body.cc-r .ac-r circle{stroke-width:2.6!important}
+body.cc-r .ac-r text{fill:var(--soft);font-family:var(--figs);font-size:9.5px;text-anchor:middle;dominant-baseline:middle}
+body.cc-r :is(.dk,.scroll) .wtg>button:not(.inv) .ac-r{margin-top:6px!important}
+body.cc-r .wtg>.inv .ac-r{width:40px!important;height:40px!important;margin-top:6px!important}
+body.cc-r .scroll .ac-r{width:36px!important;height:36px!important}
+body.cc-r .scroll .ac-r text{font-size:10px}
+body.cc-r .scroll .wtg>.inv .ac-x{max-width:none}
+body.cc-r .wtg>.inv .ac-x{white-space:nowrap}
+/* ===== Into goals: a two-column key ===== */
+.gi-l{display:grid!important;grid-template-columns:1fr 1fr;column-gap:12px;row-gap:6px}
+.gi-l>span{white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+
+.dk .gi-l{grid-template-columns:repeat(4,minmax(0,1fr))}
+
 /* ===== Motion ===== */
 @media (prefers-reduced-motion:no-preference){
  @keyframes wRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -2348,7 +2364,6 @@ body.cc-p .dk .wq-q>.q-sec:first-of-type>.wtg{gap:0!important;row-gap:0!importan
 <div class="rv" role="region" aria-label="Review controls">
   <div class="t"><b>Wealth OS</b> · new design · phone and desktop · example figures (John Doe)</div>
   <div class="seg" id="sTc" aria-label="Type cards (Mix + ideas, phone Wealth)"><button type="button" data-v="w" aria-pressed="false">Cards: rows</button><button type="button" data-v="g" aria-pressed="true">Grid</button></div>
-  <div class="seg" id="sCc" aria-label="Asset cards"><button type="button" data-v="p" aria-pressed="true">Asset cards: panel</button><button type="button" data-v="r" aria-pressed="false">Rings</button></div>
   <div class="seg" id="sWp" aria-label="What if preview (phone Goals)"><button type="button" data-v="s" aria-pressed="false">What if: summary</button><button type="button" data-v="i" aria-pressed="true">Invite</button></div>
   <div class="seg" id="sDev"><button type="button" data-v="p" aria-pressed="true">Phone</button><button type="button" data-v="d" aria-pressed="false">Desktop</button></div>
 
@@ -2693,7 +2708,7 @@ body.cc-p .dk .wq-q>.q-sec:first-of-type>.wtg{gap:0!important;row-gap:0!importan
 const $=s=>document.querySelector(s),B=document.body,MOTION=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ---------- state: page, device, Cashflow period ---------- */
 let rvOpen=false;
-let st={cp:'m',dev:'p',who:'c',sty:'e',ci:'due',dn:'c',tc:'g',cc:'p',wp:'i',dt:'d'},pg='home';
+let st={cp:'m',dev:'p',who:'c',sty:'e',ci:'due',dn:'c',tc:'g',cc:'r',wp:'i',dt:'d'},pg='home';
 function applyPg(){
   ['wealth','goals','cash','fc','more'].forEach(k=>B.classList.toggle('pg-'+k,pg===k));
   document.querySelectorAll('#sPg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===pg));
@@ -3051,7 +3066,7 @@ document.querySelectorAll('.wimb').forEach(b=>b.onclick=()=>{const o=b.getAttrib
   const ORD=[1,2,3,0,4],AREA=['inv','pen','cash','prop','debt'];
   document.querySelectorAll('.wtg').forEach(w=>w.innerHTML=ORD.map((ix,k)=>{const t=TY[ix],inv=k===0,ch=t[1]==='debt'?t[6]:(t[5]?'£'+t[6].replace(/^£/,''):t[6]);
    return '<button type="button" data-g="'+t[0]+'" class="'+AREA[k]+'" style="--c:'+col(t[1])+'"><span class="ac-h"><span class="ty-ic"><svg viewBox="0 0 24 24">'+IC[t[1]]+'</svg></span><small>'+t[2]+'</small>'+(t[4]?'<em class="ac-p">'+t[4]+'</em>':'')+CH+'</span>'
-    +'<span class="ac-m"><b class="num" data-to="'+t[3].replace(/[£,]/g,'')+'">'+(t[1]==='debt'?'−':'')+t[3]+'</b>'+(t[4]?'<svg class="ac-r" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.9"/><circle cx="18" cy="18" r="15.9" stroke-dasharray="'+Math.max(2,parseInt(t[4]))+' 100"/></svg>':'')+'<span class="ac-f"><span class="ac-c '+t[5]+'">'+ch+'</span>'+(inv?'<span class="ac-x">'+t[4]+' of assets · 3 accounts</span>':(t[4]?'<em class="ac-p">'+t[4]+'</em>':''))+'</span></span></button>'}).join(''));
+    +'<span class="ac-m"><b class="num" data-to="'+t[3].replace(/[£,]/g,'')+'">'+(t[1]==='debt'?'−':'')+t[3]+'</b>'+(t[4]?'<svg class="ac-r" viewBox="0 0 36 36" aria-label="'+t[4]+' of assets"><circle cx="18" cy="18" r="15.9"/><circle cx="18" cy="18" r="15.9" transform="rotate(-90 18 18)" stroke-dasharray="'+Math.max(2,parseInt(t[4]))+' 100"/><text x="18" y="18.6">'+t[4]+'</text></svg>':'')+'<span class="ac-f"><span class="ac-c '+t[5]+'">'+ch+'</span>'+(inv?'<span class="ac-x">3 accounts · 11 holdings</span>':(t[4]?'<em class="ac-p">'+t[4]+'</em>':''))+'</span></span></button>'}).join(''));
  })();
 
  /* Rows and Grid replace the Accounts dropdown: a type opens its accounts in place */
