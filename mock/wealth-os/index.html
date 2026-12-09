@@ -2120,6 +2120,33 @@ body:is(.st-a,.st-b,.st-d) .scroll .gwx>.gfc{border-top:0!important;padding-top:
 
 .dk .wtg>button{column-gap:12px!important;row-gap:2px!important}
 
+/* ===== Goals What if folds on the phone: closed shows a live summary ===== */
+.gw-sl,.gw-tg{display:none}
+.scroll .gw-hd{flex-wrap:wrap;row-gap:4px}
+.scroll .gw-tg{display:grid;place-items:center;width:32px;height:32px;margin:-6px -8px -6px 0;color:var(--soft)}
+.scroll .gw-tg svg{width:14px;height:14px;transform:rotate(180deg);transition:transform .2s}
+.scroll .gw-hd .tk{margin-right:auto!important}
+.scroll .gwx.cl .gw-tg svg{transform:none}
+.scroll .gwx.cl .gw-hd{cursor:pointer}
+.scroll .gwx.cl .gw-pk{display:none}
+.scroll .gwx.cl .gw-sl{display:block;order:3;flex-basis:100%;font-size:14px;color:var(--soft)}
+.scroll .gw-sl b{font-weight:400;color:var(--fg)}
+.scroll .gwx.cl .gw>:not(.gw-hd),.scroll .gwx.cl>.gfc{display:none!important}
+.scroll .gwx.cl{padding-bottom:16px!important}
+.scroll .gwx.cl .gw{padding-bottom:0!important}
+/* ===== Asset cards: icon straight on the card ===== */
+.wtg>button .ty-ic{background:none!important;width:auto!important;height:auto!important;border-radius:0!important;color:var(--c)}
+.wtg>button .ty-ic svg{width:17px!important;height:17px!important;stroke-width:1.7}
+.dk .wtg>button,.dk .wtg>.inv{grid-template-columns:18px minmax(0,1fr) auto!important}
+.scroll .wtg>button{grid-template-columns:18px minmax(0,1fr)!important}
+/* ===== Asset card colour, option C + D: solid cards, only Investments lifted ===== */
+body.cc-l .wtg>button{background:#14223A!important;box-shadow:inset 0 0 0 1px rgba(190,208,236,.07)!important}
+body.cc-l .wtg>.inv{background:#1B2B46!important;box-shadow:inset 0 2px 0 var(--k-inv),inset 0 0 0 1px rgba(190,208,236,.1)!important}
+/* ===== option B + D: solid cards with a faint wash of each type's colour ===== */
+body.cc-t .wtg>button{background:color-mix(in srgb,var(--c) 11%,#13203A)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 18%,transparent)!important}
+body.cc-t .wtg>.inv{background:color-mix(in srgb,var(--c) 16%,#13203A)!important}
+body:is(.cc-l,.cc-t) .wtg>button.on{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 75%,transparent)!important}
+
 /* ===== Motion ===== */
 @media (prefers-reduced-motion:no-preference){
  @keyframes wRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -2149,6 +2176,7 @@ body:is(.st-a,.st-b,.st-d) .scroll .gwx>.gfc{border-top:0!important;padding-top:
 <div class="rv" role="region" aria-label="Review controls">
   <div class="t"><b>Wealth OS</b> · new design · phone and desktop · example figures (John Doe)</div>
   <div class="seg" id="sTc" aria-label="Type cards (Mix + ideas, phone Wealth)"><button type="button" data-v="r" aria-pressed="false">Cards: swipe</button><button type="button" data-v="q" aria-pressed="false">Quiet</button><button type="button" data-v="w" aria-pressed="false">Rows</button><button type="button" data-v="g" aria-pressed="true">Grid</button></div>
+  <div class="seg" id="sCc" aria-label="Asset card colour"><button type="button" data-v="l" aria-pressed="true">Colour: lead</button><button type="button" data-v="t" aria-pressed="false">Tint</button></div>
   <div class="seg" id="sDev"><button type="button" data-v="p" aria-pressed="true">Phone</button><button type="button" data-v="d" aria-pressed="false">Desktop</button></div>
 
 </div>
@@ -2293,9 +2321,9 @@ body:is(.st-a,.st-b,.st-d) .scroll .gwx>.gfc{border-top:0!important;padding-top:
       
         <div class="hst gfs"><span><small>To go</small><b class="num">£7,600</b></span><span><small>Each month</small><b class="num">£350</b></span><span><small>Projected</small><b class="num up">Sep 2028</b></span></div>
       </div>
-      <div class="gwx">
+      <div class="gwx cl">
       <div class="gw tile tool">
-        <div class="gw-hd"><span class="tk">What if</span><label class="gw-pk"><span class="vh">Goal</span><select id="gwSel"><option value="0">First home</option><option value="1">Thailand</option><option value="2">Safety net</option><option value="3">Wedding</option></select></label></div>
+        <div class="gw-hd"><span class="tk">What if</span><span class="gw-sl" id="gwSl"></span><label class="gw-pk"><span class="vh">Goal</span><select id="gwSel"><option value="0">First home</option><option value="1">Thailand</option><option value="2">Safety net</option><option value="3">Wedding</option></select></label><button type="button" class="gw-tg" id="gwTg" aria-expanded="false" aria-label="Show What if"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6l4 4 4-4"/></svg></button></div>
         <div class="wtabs gwt" role="tablist" aria-label="What if"><button type="button" role="tab" data-m="m" aria-selected="true">Monthly</button><button type="button" role="tab" data-m="l" aria-selected="false">One-off</button></div>
         <div class="gw-q" id="gwQ">If I put away <b class="num">£350</b> a month</div>
         <input type="range" class="sc-r" id="gwR" min="0" max="1000" step="25" value="350" aria-label="Amount">
@@ -2492,7 +2520,7 @@ body:is(.st-a,.st-b,.st-d) .scroll .gwx>.gfc{border-top:0!important;padding-top:
 const $=s=>document.querySelector(s),B=document.body,MOTION=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ---------- state: page, device, Cashflow period ---------- */
 let rvOpen=false;
-let st={cp:'m',dev:'p',who:'c',sty:'e',ci:'due',dn:'c',tc:'g',dt:'d'},pg='home';
+let st={cp:'m',dev:'p',who:'c',sty:'e',ci:'due',dn:'c',tc:'g',cc:'l',dt:'d'},pg='home';
 function applyPg(){
   ['wealth','goals','cash','fc','more'].forEach(k=>B.classList.toggle('pg-'+k,pg===k));
   document.querySelectorAll('#sPg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===pg));
@@ -2509,8 +2537,8 @@ function applyPg(){
   if(window.wealthEnter)requestAnimationFrame(()=>wealthEnter());
   if(window.tcRestore)tcRestore();
   if(MOTION)requestAnimationFrame(()=>{countAll();armMotion()})}
-function apply(){B.className='cp-'+st.cp+' dev-'+st.dev+(st.who==='a'?' adv-on':'')+' tc-'+st.tc+' dt-'+st.dt+' st-'+st.sty+(st.sty==='e'?' st-d':'')+' ci-'+st.ci+' dn-'+st.dn+(rvOpen?' rv-open':'');
-  [['#sTc','tc']].forEach(([id,k])=>document.querySelectorAll(id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st[k])));
+function apply(){B.className='cp-'+st.cp+' dev-'+st.dev+(st.who==='a'?' adv-on':'')+' tc-'+st.tc+' cc-'+st.cc+' dt-'+st.dt+' st-'+st.sty+(st.sty==='e'?' st-d':'')+' ci-'+st.ci+' dn-'+st.dn+(rvOpen?' rv-open':'');
+  [['#sTc','tc'],['#sCc','cc']].forEach(([id,k])=>document.querySelectorAll(id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st[k])));
   if(window.liveSync)liveSync();
   document.querySelectorAll('#sDev button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.dev));
   document.querySelectorAll('.ctog button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===st.cp));
@@ -2519,7 +2547,7 @@ const go=k=>{pg=k;applyPg()};
 document.querySelectorAll('#sPg button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 [['#tHome','home'],['#tWealth','wealth'],['#tCash','cash'],['#tPlan','goals'],['#tMore','more']].forEach(([id,k])=>$(id).onclick=e=>{e.preventDefault();go(k)});
 document.querySelectorAll('.dkn [data-pg]').forEach(a=>a.onclick=e=>{e.preventDefault();$('.dkmenu').hidden=true;go(a.dataset.pg)});
-[['#sTc','tc']].forEach(([id,k])=>document.querySelectorAll(id+' button').forEach(b=>b.onclick=()=>{st[k]=b.dataset.v;apply()}));
+[['#sTc','tc'],['#sCc','cc']].forEach(([id,k])=>document.querySelectorAll(id+' button').forEach(b=>b.onclick=()=>{st[k]=b.dataset.v;apply()}));
 $('#rvFab').onclick=()=>{rvOpen=!rvOpen;B.classList.toggle('rv-open',rvOpen);$('#rvFab').textContent=rvOpen?'Close':'Review'};
 document.querySelectorAll('#sDev button').forEach(b=>b.onclick=()=>{st.dev=b.dataset.v;place();apply();fitDk()});
 document.querySelectorAll('.ctog button').forEach(b=>b.onclick=()=>{st.cp=b.dataset.p;B.classList.toggle('cp-m',st.cp==='m');B.classList.toggle('cp-y',st.cp==='y');document.querySelectorAll('.ctog button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p===st.cp))});
@@ -2791,12 +2819,15 @@ function armMotion(){if(!MOTION||st.dev!=='d')return;if(mzIO)mzIO.disconnect();
   else{$('#gwQ').innerHTML='If I add <b class="num">'+gb(a)+'</b> as a one-off';m=Math.ceil(Math.max(0,rem-a)/g.pm)}
   if(!isFinite(m)){$('#gwDate').textContent='Not reached';$('#gwDiff').textContent='Add a monthly amount';$('#gwDiff').className='bh'}
   else{const when=T0+m,df=g.plan-when;$('#gwDate').textContent=m<=0?'Reached now':md(when);$('#gwDiff').textContent=df===0?'Right on plan':df>0?df+' month'+(df>1?'s':'')+' ahead':(-df)+' month'+(df<-1?'s':'')+' behind';$('#gwDiff').className=df<0?'bh':''}
+  $('#gwSl').innerHTML=g.n+' · '+(mode==='m'?gb(a)+' a month':gb(a)+' one-off')+' → <b>'+$('#gwDate').textContent+'</b>';
   chart(g,{m:mode==='m',a})}
  function setMode(m){mode=m;document.querySelectorAll('.gwt button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m));const g=GG[gi];
   if(m==='m'){r.min=0;r.max=1000;r.step=25;r.value=g.pm}else{const mx=Math.ceil((g.t-g.s)/100)*100;r.min=0;r.max=mx;r.step=mx>3000?250:50;r.value=0}
   $('#gwMin').textContent='£0';$('#gwMax').textContent=gb(+r.max);calc()}
  $('#gwSel').onchange=e=>{gi=+e.target.value;setMode(mode)};document.querySelectorAll('.gwt button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));r.addEventListener('input',calc);
  setMode('m');
+ const gx=$('.gwx'),tg=$('#gwTg'),fold=()=>{const o=gx.classList.toggle('cl');tg.setAttribute('aria-expanded',!o);tg.setAttribute('aria-label',o?'Show What if':'Hide What if');if(!o&&window.fitTree)fitTree()};
+ tg.onclick=e=>{e.stopPropagation();fold()};$('.gw-hd').addEventListener('click',e=>{if(st.dev!=='p'||e.target.closest('select,.gw-tg'))return;if(gx.classList.contains('cl'))fold()});
  const PM={0:'£100 a month',2:'£120 a month',3:'£50 a month'};document.querySelectorAll('.rg[data-i]').forEach(b=>{if(PM[b.dataset.i]){const s=document.createElement('span');s.className='rm';s.textContent=PM[b.dataset.i];b.appendChild(s)}});
  const SZ={'Thailand · J10':9,'Safety net':12,'First home':17,'Wedding':15};document.querySelectorAll('.tlp').forEach(t=>{const z=SZ[t.querySelector('b').textContent];if(z){const i=t.querySelector('i');i.style.width=i.style.height=z+'px';i.style.marginTop=(11-z)/2+'px'}});
 })();
