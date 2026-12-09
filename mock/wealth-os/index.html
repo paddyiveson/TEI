@@ -2091,6 +2091,35 @@ body:is(.st-a,.st-b,.st-d) .scroll .gwx>.gfc{border-top:0!important;padding-top:
 .scroll .wtg-p{top:15px!important}
 
 .gf-lb.c{transform:translate(-50%,130%)!important}
+/* ===== Asset grid: icon and name share a line on desktop; more room on phone ===== */
+.dk .wtg>button{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;grid-template-rows:none!important;grid-auto-rows:auto;column-gap:10px;align-items:center;align-content:start}
+.dk .wtg>button>*{grid-column:1/-1}
+.dk .wtg>button>.ty-ic{grid-column:1!important;grid-row:1!important;margin:0!important;display:grid!important}
+.dk .wtg>button>small{grid-column:2!important;grid-row:1!important}
+.dk .wtg>button>.wtg-p{position:static!important;grid-column:3!important;grid-row:1!important}
+.dk .wtg>button>b{margin-top:10px!important}
+.dk .wtg>button>.wtg-sb{align-self:end;margin-top:12px!important}
+.dk .wtg>.inv{grid-template-columns:auto minmax(0,1fr) auto!important}
+.dk .wtg>.inv>.wtg-x{grid-column:2/4!important;grid-row:4!important;justify-self:end}
+.dk .wtg>.inv>span:not(.ty-ic):not(.wtg-x):not(.wtg-sb){grid-column:1/3!important;grid-row:4!important}
+.dk .wtg>.inv>b{grid-row:3}
+.scroll .wtg>button{column-gap:10px!important;padding:14px!important}
+.scroll .wtg>button>.ty-ic{width:26px!important;height:26px!important;border-radius:8px!important}
+.scroll .wtg>button>.ty-ic svg{width:14px!important;height:14px!important}
+.scroll .wtg>button>b{margin-top:10px!important}
+.scroll .wtg-p{top:19px!important;right:14px!important}
+
+.dk .wtg>.inv>small{justify-self:start;text-align:left}
+.dk .wtg>.inv>b{grid-row:2!important}
+.dk .wtg>.inv>span:not(.ty-ic):not(.wtg-x):not(.wtg-sb){grid-row:3!important}
+.dk .wtg>.inv>.wtg-x{grid-row:3!important}
+.dk .wtg>.inv>.wtg-sb{grid-row:4!important;grid-column:1/-1!important}
+
+.dk .wtg>button,.dk .wtg>.inv{grid-template-columns:28px minmax(0,1fr) auto!important}
+.dk .wtg>button>.ty-ic{width:28px;height:28px}
+
+.dk .wtg>button{column-gap:12px!important;row-gap:2px!important}
+
 /* ===== Motion ===== */
 @media (prefers-reduced-motion:no-preference){
  @keyframes wRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -2832,7 +2861,7 @@ document.querySelectorAll('.wimb').forEach(b=>b.onclick=()=>{const o=b.getAttrib
  })();
  document.querySelectorAll('.wty button').forEach(b=>b.onclick=()=>{if(st.sty==='e'&&window.tcToggle){tcToggle(b,'strip');return}const c=document.querySelector('.scroll .acc-col')||document.querySelector('.acc-col');c.classList.remove('closed');c.querySelector('.sh').setAttribute('aria-expanded',true);
   c.querySelectorAll('.grp').forEach((g,i)=>{const o=i===+b.dataset.g;g.classList.toggle('open',o);g.querySelector('.gh').setAttribute('aria-expanded',o)});c.scrollIntoView({behavior:'smooth',block:'start'})});
- const px=x=>'£'+(x>=1000?Math.round(x).toLocaleString('en-GB'):x.toFixed(2)),tot=24277,HT={BTC:12503,VWRP:4747,TSLA:2937,ETH:2806,ONDS:1284};
+ const px=x=>'£'+(x>=1000?Math.round(x).toLocaleString('en-GB'):x.toFixed(2)),tot=25317,HT={BTC:12503,VWRP:4747,TSLA:2937,ETH:2806,ONDS:1284};
  function spark(seed,up){let s=seed,d='',v=50;for(let i=0;i<=30;i++){s=(s*16807)%2147483647;v+=((s/2147483647)-.5)*9+(up?.6:-.3);v=Math.max(8,Math.min(92,v));d+=(i?'L':'M')+(i/30*300).toFixed(1)+' '+(100-v).toFixed(1)}return d}
  let lastAcc=null;
  function tmap(items){const tot=items.reduce((a,x)=>a+x.o.v,0),out=[];
@@ -2866,7 +2895,7 @@ document.querySelectorAll('.hsn[data-go],.sh2 a[data-go]').forEach(a=>a.onclick=
   document.querySelectorAll('#wcc button').forEach(b=>b.onclick=()=>{window.wtShow&&wtShow(b.dataset.k);document.querySelectorAll('#wcc button').forEach(x=>x.classList.toggle('on',x===b&&!x.classList.contains('on')))})})();
 
 /* ---------- main treemap: each tile opens its holding detail ---------- */
-(function(){const D={BTC:{n:'Bitcoin',v:12503,acc:'Trading 212 · eToro'},VWRP:{n:'Vanguard FTSE All-World',v:4747,u:39.6,a:104.1,acc:'Hargreaves Lansdown'},TSLA:{n:'Tesla',v:2937,u:9,a:268.4,acc:'Trading 212'},ETH:{n:'Ethereum',v:2806,u:1.12,a:1720,acc:'eToro'},ONDS:{n:'Ondas',v:1284,u:240,a:3.1,acc:'Trading 212'}},tot=24277;
+(function(){const D={BTC:{n:'Bitcoin',v:12503,acc:'Trading 212 · eToro'},VWRP:{n:'Vanguard FTSE All-World',v:4747,u:39.6,a:104.1,acc:'Hargreaves Lansdown'},TSLA:{n:'Tesla',v:2937,u:9,a:268.4,acc:'Trading 212'},ETH:{n:'Ethereum',v:2806,u:1.12,a:1720,acc:'eToro'},ONDS:{n:'Ondas',v:1284,u:240,a:3.1,acc:'Trading 212'}},tot=25317;
  document.querySelectorAll('#qtree .qt').forEach(q=>{const t=q.querySelector('span').textContent,d=D[t];if(!d)return;q.dataset.h=encodeURIComponent(JSON.stringify({t,n:d.n,v:d.v,u:d.u,a:d.a,acc:d.acc,p:d.v/tot*100,pl:'Share of investments'}))})})();
 /* ---------- desktop: the 1% move list starts and ends with the treemap ---------- */
 (function(){const t=$('#qtree'),m=document.querySelector('.tmx>.mv1');if(!t||!m||!window.ResizeObserver)return;
@@ -2887,20 +2916,20 @@ document.querySelectorAll('.hsn[data-go],.sh2 a[data-go]').forEach(a=>a.onclick=
 })();
 
 /* ---------- treemap: filter by account (tiles, totals, 1% move and details follow) ---------- */
-(function(){const ACC={all:{n:'All accounts',h:[['BTC','Bitcoin',12503,null,null,'Trading 212 · eToro'],['VWRP','Vanguard FTSE All-World',4747,39.6,104.1,'Hargreaves Lansdown'],['TSLA','Tesla',2937,9,268.4,'Trading 212'],['ETH','Ethereum',2806,1.12,1720,'eToro'],['ONDS','Ondas',1284,240,3.1,'Trading 212']]},
-  t212:{n:'Trading 212',h:[['BTC','Bitcoin ETP',7200,100,48.5],['TSLA','Tesla',2937,9,268.4],['ONDS','Ondas',1284,240,3.1]]},
-  etoro:{n:'eToro',h:[['BTC','Bitcoin',5303,0.0712,41200],['ETH','Ethereum',2806,1.12,1720]]},
+(function(){const ACC={all:{n:'All accounts',h:[['BTC','Bitcoin',12503,null,null,'Trading 212 · eToro'],['VWRP','Vanguard FTSE All-World',4747,39.6,104.1,'Hargreaves Lansdown'],['TSLA','Tesla',2937,9,268.4,'Trading 212'],['ETH','Ethereum',2806,1.12,1720,'eToro'],['ONDS','Ondas',1284,240,3.1,'Trading 212'],['Cash','Uninvested',1040,null,null,'Trading 212 · eToro']]},
+  t212:{n:'Trading 212',h:[['BTC','Bitcoin ETP',7200,100,48.5],['TSLA','Tesla',2937,9,268.4],['ONDS','Ondas',1284,240,3.1],['Cash','Uninvested',1029,null,null]]},
+  etoro:{n:'eToro',h:[['BTC','Bitcoin',5303,0.0712,41200],['ETH','Ethereum',2806,1.12,1720],['Cash','Uninvested',11,null,null]]},
   hl:{n:'Hargreaves Lansdown',h:[['VWRP','Vanguard FTSE All-World',4747,39.6,104.1]]}};
  const TM=['#1E5A3E','#2E7852','#4E9670','#88BF9C','#CFE8D7'],box=$('#qtree'),tip=box.querySelector('.qtip');
  function split(it,x,y,w,h,out){if(it.length===1){out.push(Object.assign({},it[0],{x,y,w,ht:h}));return}const tot=it.reduce((q,i)=>q+i.v,0);let acc=0,k=1,best=1e9;
   for(let i=0;i<it.length-1;i++){acc+=it[i].v;const d=Math.abs(acc-tot/2);if(d<best){best=d;k=i+1}}const a=it.slice(0,k),b=it.slice(k),f=a.reduce((q,i)=>q+i.v,0)/tot;
   if(w>=h*1.2){split(a,x,y,w*f,h,out);split(b,x+w*f,y,w*(1-f),h,out)}else{split(a,x,y,w,h*f,out);split(b,x,y+h*f,w,h*(1-f),out)}}
- function draw(key){const A=ACC[key],tot=A.h.reduce((a,h)=>a+h[2],0),items=A.h.slice().sort((a,b)=>b[2]-a[2]).map((h,i)=>({h,v:h[2],i})),out=[];split(items,0,0,100,100,out);
+ function draw(key){const A=ACC[key],tot=A.h.reduce((a,h)=>a+h[2],0),srt=A.h.slice().sort((a,b)=>b[2]-a[2]);let ci=0;const items=srt.map(h=>({h,v:h[2],i:h[0]==='Cash'?'c':ci++})),out=[];split(items.filter(t=>t.v/tot>=.01),0,0,100,100,out);const bg=i=>i==='c'?'#3A4A62':TM[i],fg=i=>i!=='c'&&i>2?'#12301F':'#F2F5FA';
   box.querySelectorAll('.qt').forEach(q=>q.remove());
   box.insertAdjacentHTML('afterbegin',out.map(t=>{const h=t.h,s=h[2]/tot*100,d=encodeURIComponent(JSON.stringify({t:h[0],n:h[1],v:h[2],u:h[3],a:h[4],acc:key==='all'?h[5]:A.n,p:s,pl:key==='all'?'Share of investments':'Share of account'}));
-   return '<div class="qt" data-t="'+t.i+'" data-h="'+d+'" style="left:'+t.x+'%;top:'+t.y+'%;width:'+t.w+'%;height:'+t.ht+'%"><div style="background:'+TM[t.i]+';color:'+(t.i>2?'#12301F':'#F2F5FA')+'"><span>'+h[0]+'</span><em>'+s.toFixed(1)+'%</em></div></div>'}).join(''));
+   return '<div class="qt" data-t="'+t.i+'" data-h="'+d+'" style="left:'+t.x+'%;top:'+t.y+'%;width:'+t.w+'%;height:'+t.ht+'%"><div style="background:'+bg(t.i)+';color:'+fg(t.i)+'"><span>'+h[0]+'</span><em>'+s.toFixed(1)+'%</em></div></div>'}).join(''));
   $('#tmTot').textContent='£'+tot.toLocaleString('en-GB');
-  $('#mv1').innerHTML=items.map((t,i)=>'<div class="mv1-r"><span><i style="background:'+TM[i]+'"></i>'+t.h[0]+'</span><b class="num">'+(100/(t.v/tot*100)).toFixed(1)+'%</b></div>').join('');
+  $('#mv1').innerHTML=items.filter(t=>t.i!=='c').map((t,i)=>'<div class="mv1-r"><span><i style="background:'+TM[i]+'"></i>'+t.h[0]+'</span><b class="num">'+(100/(t.v/tot*100)).toFixed(1)+'%</b></div>').join('');
   if(window.fitTree)fitTree();
   document.querySelectorAll('.tmf button').forEach(b=>b.classList.toggle('on',b.dataset.a===key))}
  document.querySelectorAll('.tmf button').forEach(b=>b.onclick=()=>draw(b.dataset.a));
