@@ -2264,6 +2264,15 @@ body .dk .wtg>.inv .ac-m>b{font-size:24px!important}
 body .dk .wtg>button:not(.inv) .ac-m>b{margin-top:auto!important}
 body .dk .wtg>button:not(.inv) .ac-f{margin-top:auto!important}
 
+/* ===== 1% move: top six, then show all ===== */
+.mv1:not(.all) .mv1-r.mx{display:none!important}
+.mv1-more{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:44px;margin-top:4px;border-top:1px solid rgba(232,211,162,.08);font-size:13px;color:var(--soft)}
+.mv1-more svg{width:12px;height:12px;transition:transform .2s}
+.mv1.all .mv1-more svg{transform:rotate(180deg)}
+.mv1-more[hidden]{display:none}
+.dk #mv1>.mv1-r:last-child{border-bottom:0}
+.dk .mv1.all #mv1>.mv1-r{flex:0 0 auto;min-height:44px}
+
 /* ===== Motion ===== */
 @media (prefers-reduced-motion:no-preference){
  @keyframes wRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -2292,8 +2301,7 @@ body .dk .wtg>button:not(.inv) .ac-f{margin-top:auto!important}
 <button type="button" class="rvfab" id="rvFab" aria-label="Show review controls">Review</button>
 <div class="rv" role="region" aria-label="Review controls">
   <div class="t"><b>Wealth OS</b> · new design · phone and desktop · example figures (John Doe)</div>
-  <div class="seg" id="sTc" aria-label="Type cards (Mix + ideas, phone Wealth)"><button type="button" data-v="r" aria-pressed="false">Cards: swipe</button><button type="button" data-v="q" aria-pressed="false">Quiet</button><button type="button" data-v="w" aria-pressed="false">Rows</button><button type="button" data-v="g" aria-pressed="true">Grid</button></div>
-  <div class="seg" id="sCc" aria-label="Asset cards"><button type="button" data-v="f" aria-pressed="true">Asset cards: fixed</button><button type="button" data-v="v" aria-pressed="false">Value first</button></div>
+  <div class="seg" id="sTc" aria-label="Type cards (Mix + ideas, phone Wealth)"><button type="button" data-v="w" aria-pressed="false">Cards: rows</button><button type="button" data-v="g" aria-pressed="true">Grid</button></div>
   <div class="seg" id="sWp" aria-label="What if preview (phone Goals)"><button type="button" data-v="s" aria-pressed="false">What if: summary</button><button type="button" data-v="i" aria-pressed="true">Invite</button></div>
   <div class="seg" id="sDev"><button type="button" data-v="p" aria-pressed="true">Phone</button><button type="button" data-v="d" aria-pressed="false">Desktop</button></div>
 
@@ -2782,7 +2790,7 @@ document.querySelectorAll('.dk .dn').forEach(b=>b.onclick=()=>{const d=b.closest
  const C='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg>',X='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 3h7v7M13 3L5 11"/></svg>';
  const row=(ic,t,s,ext,cls)=>'<a class="mr'+(cls?' '+cls:'')+'" href="#"><span class="ico'+(ic==='doc'?' d':'')+'"><svg viewBox="0 0 24 24">'+I[ic]+'</svg></span><span class="tx"><span><b>'+t+'</b>'+(s?'<small>'+s+'</small>':'')+'</span>'+(ext?X:C)+'</span></a>';
  const sec=(h,r)=>'<section class="q-sec"><h2>'+h+'</h2>'+r.join('')+'</section>';
- $('#moreP').innerHTML='<div class="mq-l">'+sec('Your money',[row('wallet','Accounts','9 accounts · £147,098'),row('tool','Holdings','8 holdings'),row('home','Property and debts','Home, mortgage'),row('cal','Income and spending','£2,450 take-home'),row('target','Goals','5 goals')])
+ $('#moreP').innerHTML='<div class="mq-l">'+sec('Your money',[row('wallet','Accounts','9 accounts · £147,098'),row('tool','Holdings','11 holdings'),row('home','Property and debts','Home, mortgage'),row('cal','Income and spending','£2,450 take-home'),row('target','Goals','5 goals')])
  +sec('Plan',[row('cal','Monthly check-in','Balances, the month and your goals',0,'ci-row'),row('sliders','Plan settings','Pay day, targets, growth'),row('doc','Documents','Wealth Plan, 2 meeting notes')])
  +sec('About you',[row('person','Profile',''),row('guide','You and investing','Experience and attitude to risk')])
  +sec('Help and learning',[row('chat','Ask Paddy','Add a question for your next session'),row('book','Lessons and guides','In the Client Hub',1),row('info','How we work','Coaching and education, not advice')])
@@ -2838,7 +2846,7 @@ document.querySelectorAll('.wcomp-l [data-g]').forEach(b=>b.onclick=()=>{const c
 (function(){
  const T=[
   {k:'prop',n:'Property',v:250000,c:'--k-prop',accs:[['Home','Estimated value',250000,0,null]]},
-  {k:'inv',n:'Investments',v:25317,c:'--k-inv',accs:[['Trading 212','Stocks & Shares ISA',12450,-620,48.2,[['BTC','Bitcoin ETP',7200,100,48.5],['TSLA','Tesla',2937,9,268.4],['ONDS','Ondas',1284,240,3.1],['Cash','Uninvested',1029]]],['eToro','General investment',8120,-402,61.0,[['BTC','Bitcoin',5303,0.0712,41200],['ETH','Ethereum',2806,1.12,1720],['Cash','Uninvested',11]]],['Hargreaves Lansdown','Lifetime ISA',4747,-33,12.4,[['VWRP','Vanguard FTSE All-World',4747,39.6,104.1]]]]},
+  {k:'inv',n:'Investments',v:25317,c:'--k-inv',accs:[['Trading 212','Stocks & Shares ISA',12450,-620,48.2,[['BTC','Bitcoin ETP',5400,75,48.5],['TSLA','Tesla',2237,7,268.4],['PLTR','Palantir',1320,8,62],['ONDS','Ondas',1284,240,3.1],['NBIS','Nebius',980,10,41],['ZETA','Zeta Global',700,35,17.5],['Cash','Uninvested',529]]],['eToro','General investment',8120,-402,61.0,[['BTC','Bitcoin',4103,0.055,41200],['ETH','Ethereum',1806,0.72,1720],['SOFI','SoFi',1250,52,9.8],['ASTS','AST SpaceMobile',950,20,24],['Cash','Uninvested',11]]],['Hargreaves Lansdown','Lifetime ISA',4747,-33,12.4,[['VWRP','Vanguard FTSE All-World',4747,39.6,104.1]]]]},
   {k:'pen',n:'Pensions',v:17017,c:'--k-pen',accs:[['Aviva','Workplace pension',14210,380,19.1],['PensionBee','SIPP',2807,32,14.6]]},
   {k:'cash',n:'Cash',v:4764,c:'--k-cash',accs:[['Monzo','Current account',1264,6,null],['Chase','Easy-access saver',3500,0,null]]},
   {k:'debt',n:'Debts',v:-100000,c:null,accs:[['Nationwide','Mortgage · 4.1%',-100000,null,null]]}];
@@ -2888,7 +2896,7 @@ document.querySelectorAll('.wcomp-l [data-g]').forEach(b=>b.onclick=()=>{const c
  $('#dvdSw').onclick=()=>{const on=$('#dvdSw').getAttribute('aria-pressed')!=='true';$('#dvdSw').setAttribute('aria-pressed',on);chart(on)};
  $('#dvxT').onclick=()=>{const d=$('#dvd'),o=d.hidden;d.hidden=!o;$('#dvxT').setAttribute('aria-expanded',o);$('#dvxT span').textContent=o?'Hide details':'Show details'};
  /* checks: each tile opens its detail */
- const CD=[['Safety net','<p class="cip-n" style="font-size:14px;color:var(--soft)">Priority. You have 2.0 months of spending in cash, against 6. Stage 2 needs £1,516 more.</p>'],['Sectors','<p class="cip-n" style="font-size:14px;color:var(--soft)">Talking point. About 64% of your investments sit in technology, mostly Bitcoin and Tesla.</p>'],['On track','<ol class="cip"><li class="f"><i>✓</i>Concentration · largest five 92%</li><li class="f"><i>✓</i>Cash drag · none above your safety net</li><li class="f"><i>✓</i>Spread · 8 holdings</li><li class="f"><i>✓</i>Pension · 12% of income</li></ol>']];
+ const CD=[['Safety net','<p class="cip-n" style="font-size:14px;color:var(--soft)">Priority. You have 2.0 months of spending in cash, against 6. Stage 2 needs £1,516 more.</p>'],['Sectors','<p class="cip-n" style="font-size:14px;color:var(--soft)">Talking point. About 64% of your investments sit in technology, mostly Bitcoin and Tesla.</p>'],['On track','<ol class="cip"><li class="f"><i>✓</i>Concentration · largest five 92%</li><li class="f"><i>✓</i>Cash drag · none above your safety net</li><li class="f"><i>✓</i>Spread · 11 holdings</li><li class="f"><i>✓</i>Pension · 12% of income</li></ol>']];
  document.querySelectorAll('.ct[data-c]').forEach(t=>t.onclick=()=>{const d=CD[+t.dataset.c];$('#sh2T').textContent=d[0];$('#sh2B').innerHTML=d[1];$('#sheet2').hidden=false;$('#scrim2').hidden=false});
 })();
 
@@ -3015,7 +3023,7 @@ document.querySelectorAll('.wimb').forEach(b=>b.onclick=()=>{const o=b.getAttrib
  })();
  document.querySelectorAll('.wty button').forEach(b=>b.onclick=()=>{if(st.sty==='e'&&window.tcToggle){tcToggle(b,'strip');return}const c=document.querySelector('.scroll .acc-col')||document.querySelector('.acc-col');c.classList.remove('closed');c.querySelector('.sh').setAttribute('aria-expanded',true);
   c.querySelectorAll('.grp').forEach((g,i)=>{const o=i===+b.dataset.g;g.classList.toggle('open',o);g.querySelector('.gh').setAttribute('aria-expanded',o)});c.scrollIntoView({behavior:'smooth',block:'start'})});
- const px=x=>'£'+(x>=1000?Math.round(x).toLocaleString('en-GB'):x.toFixed(2)),tot=25317,HT={BTC:12503,VWRP:4747,TSLA:2937,ETH:2806,ONDS:1284};
+ const px=x=>'£'+(x>=1000?Math.round(x).toLocaleString('en-GB'):x.toFixed(2)),tot=25317,HT={BTC:9503,VWRP:4747,TSLA:2237,ETH:1806,PLTR:1320,ONDS:1284,SOFI:1250,NBIS:980,ASTS:950,ZETA:700};
  function spark(seed,up){let s=seed,d='',v=50;for(let i=0;i<=30;i++){s=(s*16807)%2147483647;v+=((s/2147483647)-.5)*9+(up?.6:-.3);v=Math.max(8,Math.min(92,v));d+=(i?'L':'M')+(i/30*300).toFixed(1)+' '+(100-v).toFixed(1)}return d}
  let lastAcc=null;
  function tmap(items){const tot=items.reduce((a,x)=>a+x.o.v,0),out=[];
@@ -3049,11 +3057,11 @@ document.querySelectorAll('.hsn[data-go],.sh2 a[data-go]').forEach(a=>a.onclick=
   document.querySelectorAll('#wcc button').forEach(b=>b.onclick=()=>{window.wtShow&&wtShow(b.dataset.k);document.querySelectorAll('#wcc button').forEach(x=>x.classList.toggle('on',x===b&&!x.classList.contains('on')))})})();
 
 /* ---------- main treemap: each tile opens its holding detail ---------- */
-(function(){const D={BTC:{n:'Bitcoin',v:12503,acc:'Trading 212 · eToro'},VWRP:{n:'Vanguard FTSE All-World',v:4747,u:39.6,a:104.1,acc:'Hargreaves Lansdown'},TSLA:{n:'Tesla',v:2937,u:9,a:268.4,acc:'Trading 212'},ETH:{n:'Ethereum',v:2806,u:1.12,a:1720,acc:'eToro'},ONDS:{n:'Ondas',v:1284,u:240,a:3.1,acc:'Trading 212'}},tot=25317;
+(function(){const D={},tot=25317;
  document.querySelectorAll('#qtree .qt').forEach(q=>{const t=q.querySelector('span').textContent,d=D[t];if(!d)return;q.dataset.h=encodeURIComponent(JSON.stringify({t,n:d.n,v:d.v,u:d.u,a:d.a,acc:d.acc,p:d.v/tot*100,pl:'Share of investments'}))})})();
 /* ---------- desktop: the 1% move list starts and ends with the treemap ---------- */
 (function(){const t=$('#qtree'),m=document.querySelector('.tmx>.mv1');if(!t||!m||!window.ResizeObserver)return;
- const fit=()=>{if(st.dev!=='d'||!t.offsetHeight){m.style.removeProperty('padding-top');$('#mv1').style.height='';return}
+ const fit=()=>{if(st.dev!=='d'||!t.offsetHeight||m.classList.contains('all')){if(m.classList.contains('all')&&st.dev==='d'){$('#mv1').style.height='';return}m.style.removeProperty('padding-top');$('#mv1').style.height='';return}
   const h=m.querySelector('.mv1-h'),top=t.getBoundingClientRect().top-m.parentElement.getBoundingClientRect().top;
   m.style.setProperty('padding-top',Math.max(0,top-h.offsetHeight)+'px','important');$('#mv1').style.height=t.offsetHeight+'px'};
  new ResizeObserver(fit).observe(t);window.mvFit=fit})();
@@ -3070,20 +3078,26 @@ document.querySelectorAll('.hsn[data-go],.sh2 a[data-go]').forEach(a=>a.onclick=
 })();
 
 /* ---------- treemap: filter by account (tiles, totals, 1% move and details follow) ---------- */
-(function(){const ACC={all:{n:'All accounts',h:[['BTC','Bitcoin',12503,null,null,'Trading 212 · eToro'],['VWRP','Vanguard FTSE All-World',4747,39.6,104.1,'Hargreaves Lansdown'],['TSLA','Tesla',2937,9,268.4,'Trading 212'],['ETH','Ethereum',2806,1.12,1720,'eToro'],['ONDS','Ondas',1284,240,3.1,'Trading 212'],['Cash','Uninvested',1040,null,null,'Trading 212 · eToro']]},
-  t212:{n:'Trading 212',h:[['BTC','Bitcoin ETP',7200,100,48.5],['TSLA','Tesla',2937,9,268.4],['ONDS','Ondas',1284,240,3.1],['Cash','Uninvested',1029,null,null]]},
-  etoro:{n:'eToro',h:[['BTC','Bitcoin',5303,0.0712,41200],['ETH','Ethereum',2806,1.12,1720],['Cash','Uninvested',11,null,null]]},
+(function(){const ACC={all:{n:'All accounts',h:[['BTC','Bitcoin',9503,null,null,'Trading 212 · eToro'],['VWRP','Vanguard FTSE All-World',4747,39.6,104.1,'Hargreaves Lansdown'],['TSLA','Tesla',2237,7,268.4,'Trading 212'],['ETH','Ethereum',1806,0.72,1720,'eToro'],['PLTR','Palantir',1320,8,62,'Trading 212'],['ONDS','Ondas',1284,240,3.1,'Trading 212'],['SOFI','SoFi',1250,52,9.8,'eToro'],['NBIS','Nebius',980,10,41,'Trading 212'],['ASTS','AST SpaceMobile',950,20,24,'eToro'],['ZETA','Zeta Global',700,35,17.5,'Trading 212'],['Cash','Uninvested',540,null,null,'Trading 212 · eToro']]},
+  t212:{n:'Trading 212',h:[['BTC','Bitcoin ETP',5400,75,48.5],['TSLA','Tesla',2237,7,268.4],['PLTR','Palantir',1320,8,62],['ONDS','Ondas',1284,240,3.1],['NBIS','Nebius',980,10,41],['ZETA','Zeta Global',700,35,17.5],['Cash','Uninvested',529,null,null]]},
+  etoro:{n:'eToro',h:[['BTC','Bitcoin',4103,0.055,41200],['ETH','Ethereum',1806,0.72,1720],['SOFI','SoFi',1250,52,9.8],['ASTS','AST SpaceMobile',950,20,24],['Cash','Uninvested',11,null,null]]},
   hl:{n:'Hargreaves Lansdown',h:[['VWRP','Vanguard FTSE All-World',4747,39.6,104.1]]}};
  const TM=['#1E5A3E','#2E7852','#4E9670','#88BF9C','#CFE8D7'],box=$('#qtree'),tip=box.querySelector('.qtip');
  function split(it,x,y,w,h,out){if(it.length===1){out.push(Object.assign({},it[0],{x,y,w,ht:h}));return}const tot=it.reduce((q,i)=>q+i.v,0);let acc=0,k=1,best=1e9;
   for(let i=0;i<it.length-1;i++){acc+=it[i].v;const d=Math.abs(acc-tot/2);if(d<best){best=d;k=i+1}}const a=it.slice(0,k),b=it.slice(k),f=a.reduce((q,i)=>q+i.v,0)/tot;
   if(w>=h*1.2){split(a,x,y,w*f,h,out);split(b,x+w*f,y,w*(1-f),h,out)}else{split(a,x,y,w,h*f,out);split(b,x,y+h*f,w,h*(1-f),out)}}
- function draw(key){const A=ACC[key],tot=A.h.reduce((a,h)=>a+h[2],0),srt=A.h.slice().sort((a,b)=>b[2]-a[2]);let ci=0;const items=srt.map(h=>({h,v:h[2],i:h[0]==='Cash'?'c':ci++})),out=[];split(items.filter(t=>t.v/tot>=.01),0,0,100,100,out);const bg=i=>i==='c'?'#3A4A62':TM[i],fg=i=>i!=='c'&&i>2?'#12301F':'#F2F5FA';
+ function draw(key){const A=ACC[key],tot=A.h.reduce((a,h)=>a+h[2],0),srt=A.h.slice().sort((a,b)=>b[2]-a[2]);let ci=0;const items=srt.map(h=>({h,v:h[2],i:h[0]==='Cash'?'c':ci++})),out=[];
+  const hold=items.filter(t=>t.i!=='c'),many=hold.length>7,small=many?hold.filter(t=>t.v/tot<.03):[],keep=items.filter(t=>!small.includes(t)&&t.v/tot>=.01);
+  if(small.length>1){const ov=small.reduce((a,t)=>a+t.v,0);keep.push({h:['Other',small.map(t=>t.h[0]).join(', '),ov],v:ov,i:'o'});keep.sort((a,b)=>b.v-a.v)}else keep.push(...small);
+  split(keep,0,0,100,100,out);const n=Math.max(1,hold.length-1),rgb=i=>{const t=Math.min(1,i/n),a=[30,90,62],b=[207,232,215];return 'rgb('+a.map((x,k)=>Math.round(x+(b[k]-x)*t)).join(',')+')'};
+  const bg=i=>i==='c'?'#3A4A62':i==='o'?'#2E3D55':rgb(i),fg=i=>typeof i==='number'&&i/n>.45?'#12301F':'#F2F5FA';
   box.querySelectorAll('.qt').forEach(q=>q.remove());
   box.insertAdjacentHTML('afterbegin',out.map(t=>{const h=t.h,s=h[2]/tot*100,d=encodeURIComponent(JSON.stringify({t:h[0],n:h[1],v:h[2],u:h[3],a:h[4],acc:key==='all'?h[5]:A.n,p:s,pl:key==='all'?'Share of investments':'Share of account'}));
-   return '<div class="qt" data-t="'+t.i+'" data-h="'+d+'" style="left:'+t.x+'%;top:'+t.y+'%;width:'+t.w+'%;height:'+t.ht+'%"><div style="background:'+bg(t.i)+';color:'+fg(t.i)+'"><span>'+h[0]+'</span><em>'+s.toFixed(1)+'%</em></div></div>'}).join(''));
+   return '<div class="qt" data-t="'+t.i+'"'+(t.i==='o'?' title="'+h[1]+'"':' data-h="'+d+'"')+' style="left:'+t.x+'%;top:'+t.y+'%;width:'+t.w+'%;height:'+t.ht+'%"><div style="background:'+bg(t.i)+';color:'+fg(t.i)+'"><span>'+h[0]+'</span><em>'+s.toFixed(1)+'%</em></div></div>'}).join(''));
   $('#tmTot').textContent='£'+tot.toLocaleString('en-GB');
-  $('#mv1').innerHTML=items.filter(t=>t.i!=='c').map((t,i)=>'<div class="mv1-r"><span><i style="background:'+TM[i]+'"></i>'+t.h[0]+'</span><b class="num">'+(100/(t.v/tot*100)).toFixed(1)+'%</b></div>').join('');
+  $('#mv1').innerHTML=hold.map((t,i)=>'<div class="mv1-r'+(i>=6?' mx':'')+'"><span><i style="background:'+rgb(t.i)+'"></i>'+t.h[0]+'</span><b class="num">'+(100/(t.v/tot*100)).toFixed(1)+'%</b></div>').join('');
+  const mv=$('#mv1').parentElement;mv.classList.remove('all');let mb=mv.querySelector('.mv1-more');if(!mb){mb=document.createElement('button');mb.type='button';mb.className='mv1-more';mv.appendChild(mb);mb.onclick=()=>{const o=mv.classList.toggle('all');mb.innerHTML=(o?'Show fewer':'Show all '+mb.dataset.n)+'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6l4 4 4-4"/></svg>';mb.setAttribute('aria-expanded',o);if(window.mvFit)mvFit()}}
+  mb.dataset.n=hold.length;mb.hidden=hold.length<=6;mb.setAttribute('aria-expanded','false');mb.innerHTML='Show all '+hold.length+'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6l4 4 4-4"/></svg>';if(window.mvFit)mvFit();
   if(window.fitTree)fitTree();
   document.querySelectorAll('.tmf button').forEach(b=>b.classList.toggle('on',b.dataset.a===key))}
  document.querySelectorAll('.tmf button').forEach(b=>b.onclick=()=>draw(b.dataset.a));
