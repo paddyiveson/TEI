@@ -2242,6 +2242,12 @@ body .dk .wtg>.debt::after{content:none!important;display:none!important}
 .gws.s .gws-l b .num{font-family:var(--figs);font-weight:400}
 .gws-l small .g{color:var(--gain)}.gws-l small .l{color:var(--loss)}
 
+/* desktop asset grid: cards fit their content instead of stretching to the chart */
+body .dk .wq-q>.q-sec:first-of-type>.wtg{grid-template-rows:auto auto auto!important;align-content:start!important;flex:0 0 auto!important}
+.dk .wtg>button .ac-m>b{margin-top:12px!important}
+.dk .wtg>button .ac-f{margin-top:0!important;padding-top:10px}
+.dk .wtg>button:not(.inv){padding:16px 18px 15px!important}
+
 /* ===== Motion ===== */
 @media (prefers-reduced-motion:no-preference){
  @keyframes wRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
@@ -2893,7 +2899,7 @@ function armMotion(){if(!MOTION||st.dev!=='d')return;if(mzIO)mzIO.disconnect();
 
 /* ---------- Goals: headline projection, What if, monthly amounts, sized milestones ---------- */
 (function(){const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],T0=2026*12+10;
- const GG=[{n:'First home',s:12400,t:20000,pm:350,plan:2028*12+11},{n:'Thailand',s:1200,t:2000,pm:100,plan:2026*12+11},{n:'Safety net',s:3254,t:9540,pm:120,plan:2027*12+11},{n:'Wedding',s:2100,t:15000,pm:50,plan:2029*12+5}];
+ const GG=[{n:'First home',q:'What if you saved more for your first home?',s:12400,t:20000,pm:350,plan:2028*12+11},{n:'Thailand',q:'What if you saved more for Thailand?',sub:['About £100 more a month','makes December'],s:1200,t:2000,pm:100,plan:2026*12+11},{n:'Safety net',q:'What if you built your safety net faster?',sub:['Another £50 a month:','Stage 2 in 6 months, not 7'],s:3254,t:9540,pm:120,plan:2027*12+11},{n:'Wedding',q:'What if you saved more for your wedding?',s:2100,t:15000,pm:50,plan:2029*12+5}];
  const md=m=>MON[m%12]+' '+Math.floor(m/12),gb=v=>'£'+Math.round(v).toLocaleString('en-GB');
  let gi=0,mode='m';const r=$('#gwR');
  function chart(g,wi){/* current path faint, What if path bright; target and plan lines for the chosen goal */
@@ -2915,9 +2921,10 @@ function armMotion(){if(!MOTION||st.dev!=='d')return;if(mzIO)mzIO.disconnect();
   else{$('#gwQ').innerHTML='If I add <b class="num">'+gb(a)+'</b> as a one-off';m=Math.ceil(Math.max(0,rem-a)/g.pm)}
   if(!isFinite(m)){$('#gwDate').textContent='Not reached';$('#gwDiff').textContent='Add a monthly amount';$('#gwDiff').className='bh'}
   else{const when=T0+m,df=g.plan-when;$('#gwDate').textContent=m<=0?'Reached now':md(when);$('#gwDiff').textContent=df===0?'Right on plan':df>0?df+' month'+(df>1?'s':'')+' ahead':(-df)+' month'+(df<-1?'s':'')+' behind';$('#gwDiff').className=df<0?'bh':''}
-  const dEl=$('#gwDiff'),dd=$('#gwDate').textContent,sm=Math.ceil(rem/g.pm),sm2=Math.ceil(rem/(g.pm+50)),nm=g.n.toLowerCase().replace(/^first/,'your first');
+  const dEl=$('#gwDiff'),dd=$('#gwDate').textContent,sm=Math.ceil(rem/g.pm),sm2=Math.ceil(rem/(g.pm+50)),left=g.plan-T0,need=left>0?Math.ceil((rem/left-g.pm)/10)*10:0;
+  const inv=g.sub||(T0+sm<=g.plan?['Another £50 a month:',md(T0+sm)+' → '+md(T0+sm2)]:['About '+gb(need)+' more a month','makes '+md(g.plan)]);
   $('#gwSl').innerHTML='<span class="gws s"><span class="gws-l"><b>'+g.n+' by <span class="num">'+dd+'</span></b><small><span>'+(mode==='m'?'Saving '+gb(a)+' a month':'Adding '+gb(a)+' once')+' ·</span><span class="'+(dEl.className==='bh'?'l':'g')+'">'+dEl.textContent+(/ahead|behind/.test(dEl.textContent)?' of plan':'')+'</span></small></span></span>'
-   +'<span class="gws i"><span class="gws-l"><b>What if you saved more for '+nm+'?</b><small><span>Another £50 a month:</span><span>'+md(T0+sm)+' → '+md(T0+sm2)+'</span></small></span><span class="gws-cta">Try it</span></span>';
+   +'<span class="gws i"><span class="gws-l"><b>'+g.q+'</b><small><span>'+inv[0]+'</span><span>'+inv[1]+'</span></small></span><span class="gws-cta">Try it</span></span>';
   chart(g,{m:mode==='m',a})}
  function setMode(m){mode=m;document.querySelectorAll('.gwt button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m));const g=GG[gi];
   if(m==='m'){r.min=0;r.max=1000;r.step=25;r.value=g.pm}else{const mx=Math.ceil((g.t-g.s)/100)*100;r.min=0;r.max=mx;r.step=mx>3000?250:50;r.value=0}
