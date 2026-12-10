@@ -418,8 +418,8 @@ TEI.render = TEI.render || {};
      yet (TODO(H2 #12)), so the strip shows the yearly and monthly figures
      and the bars (asked in the PR). */
   let divOpen = false, reinv = false, animNext = false, divArm = true;
-  const PCOL_D = ['#E8D3A2', '#9FC7AE', '#9DBBE6', '#C6B7E0', '#8E9DB8', '#F0B38E'];
-  const PCOL_L = ['#5370A8', '#3E6F8E', '#8FA3C7', '#7F8CA3', '#C9822B', '#9AA6BA'];
+  const PCOL_D = ['#E8D3A2', '#8FA5C6', '#8E98AC', '#C6B7E0', '#6E7A90', '#F0B38E'];
+  const PCOL_L = ['#3E63A8', '#9DB0CF', '#7A8597', '#1B3360', '#C9822B', '#C5CCD6'];
   const recCol = ()=> isLight() ? '#1B3360' : '#E8D3A2';
   function divModel(client){
     const hold = (client.dividendHoldings||[]).filter(h=> (Number(h.amount)||0)*(Number(h.yield)||0) > 0);
@@ -512,7 +512,7 @@ TEI.render = TEI.render || {};
         const r = D.rec[i], x = reinv ? D.extra[i] : 0, t = tot(i) + x; let segs = '';
         if(x) segs += '<div class="x" style="height:' + (x/mx*Hh) + 'px"></div>';
         D.payers.slice().reverse().forEach((p, j)=>{ const e = D.byPayer[D.payers.length - 1 - j][i]; if(e) segs += '<div class="e" style="height:' + (e/mx*Hh) + 'px;background:' + p.col + '"></div>'; });
-        if(r) segs += '<div class="r" style="height:' + (r/mx*Hh) + 'px;background:linear-gradient(to top,' + recCol() + 'aa,' + recCol() + ')"></div>';
+        if(r) segs += '<div class="r" style="height:' + (r/mx*Hh) + 'px;background:' + recCol() + '"></div>';
         const lab = i === D.NOWI || i === D.YRS.length - 1;
         return '<div class="b2' + (i === D.NOWI ? ' now' : '') + '" data-i="' + i + '" tabindex="0" aria-label="' + y + ', ' + fmt(t) + '"><span class="val num fig' + (lab ? '' : ' vh') + '" style="bottom:' + (t/mx*Hh) + 'px">' + fmt(t) + '</span><div class="stk" style="animation-delay:' + (i*40) + 'ms">' + segs + '</div></div>';
       }).join('') + '<div class="btip x-btip"></div></div>';
