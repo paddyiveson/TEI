@@ -1,0 +1,137 @@
+/* Wealth OS, the quiet design: Home (Paddy, Dec 2026).
+   Brings Home in line with the signed-off mock-up (mock/wealth-os on the
+   mock/wealth-os-quiet branch). Home only: every rule is scoped to
+   #page-home, so the other pages keep their current look until their own
+   pass. Loaded after the other Wealth OS sheets.
+   Light: a cool blue-grey ground, white cards, a soft blue for supporting
+   cards and a stronger mid blue for the cards that ask for action (next
+   step, headline goal). Dark keeps its navy and champagne, with the same
+   shapes and labels. */
+
+/* ---------- Both themes: shapes, labels, spacing ---------- */
+#page-home .hm-grid{ gap:20px; }
+#page-home .hm-tile{ border-radius:20px; }
+#page-home .hm-label{ font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; }
+#page-home .hm-feat .hm-label{ letter-spacing:.14em; }
+#page-home .hm-asof{ letter-spacing:0; text-transform:none; }
+
+/* ---------- Light ---------- */
+#clientApp[data-theme="light"] #page-home{
+  --w-bg:#E8ECF2; --w-text:#13213A; --w-muted:#4E5B70; --w-gold:#1B3360;
+  --w-line:#D9DFE8; --w-tile:#FFFFFF; --w-raised:#F2F5F9; --w-chip:#EEF2F8; --w-track:#E1E6EE;
+  --w-nav-active:#1B3360; --w-nav-active-text:#FFFFFF;
+  --w-glass:rgba(232,236,242,.86); --w-glass-line:rgba(19,33,58,.08);
+  --w-pos:#1F7A45; --w-warn:#B3261E;
+  --w-shadow-1:0 1px 2px rgba(19,33,58,.05), 0 0 0 1px #D9DFE8;
+  --w-shadow-2:0 1px 2px rgba(19,33,58,.05), 0 0 0 1px #C9D2DF, 0 12px 26px -16px rgba(19,33,58,.35);
+  --w-edge:transparent;
+  /* the wealth breakdown in navy tones (03-home.js reads these) */
+  --hm-c-pension:#1B3360; --hm-c-isa:#5370A8; --hm-c-lisa:#8FA3C7; --hm-c-cash:#B4C1D6;
+  --hm-c-gia:#3E6F8E; --hm-c-crypto:#9AA6BA; --hm-c-property:#7F8CA3; --hm-c-other:#C9D2DF;
+  background:#E8ECF2; color:#13213A;
+}
+#clientApp[data-theme="light"] .main:has(> #page-home.active),
+#clientApp[data-theme="light"] :has(> #page-home.active){ background:#E8ECF2; }
+#clientApp[data-theme="light"] #page-home .hm-label{ color:#4E5B70; }
+
+/* White cards */
+#clientApp[data-theme="light"] #page-home .hm-tile{ background:#FFFFFF; border:0; box-shadow:var(--w-shadow-1); }
+#clientApp[data-theme="light"] #page-home .hm-tile:hover{ box-shadow:var(--w-shadow-2); }
+#clientApp[data-theme="light"] #page-home .hm-chipbox{ background:#F2F5F9; box-shadow:inset 0 0 0 1px #E3E8F0; }
+#clientApp[data-theme="light"] #page-home .hm-btn{ border-color:#C9D2DF; color:#1B3360; }
+#clientApp[data-theme="light"] #page-home .hm-btn:hover{ background:#EEF2F8; }
+#clientApp[data-theme="light"] #page-home .hm-btn-primary{ background:#1B3360; border-color:#1B3360; color:#FFFFFF; }
+#clientApp[data-theme="light"] #page-home .cf-health--ok{ background:#E3EAF5; color:#1B3360; }
+#clientApp[data-theme="light"] #page-home .cf-health--steady,
+#clientApp[data-theme="light"] #page-home .cf-health--none{ background:#EEF2F8; color:#3E4B62; }
+#clientApp[data-theme="light"] #page-home .cf-health--attn,
+#clientApp[data-theme="light"] #page-home .cf-health--over{ background:#F6E7D3; color:#8A4F12; }
+
+/* Total wealth: a white card with a navy line (was the navy feature tile) */
+#clientApp[data-theme="light"] #page-home .hm-feat{
+  --w-on-feat-text:#13213A; --w-on-feat-muted:#4E5B70; --w-on-feat-accent:#1B3360;
+  --w-on-feat-pos:#1F7A45; --w-on-feat-neg:#B3261E;
+  background:#FFFFFF; color:#13213A; box-shadow:var(--w-shadow-1);
+}
+#clientApp[data-theme="light"] #page-home .hm-feat::before,
+#clientApp[data-theme="light"] #page-home .hm-feat::after{ display:none; }
+#clientApp[data-theme="light"] #page-home .hm-feat .hm-label{ color:#4E5B70; }
+#clientApp[data-theme="light"] #page-home .hm-feat .hm-sub{ color:#4E5B70; }
+#clientApp[data-theme="light"] #page-home .hm-asof{ border-color:#D9DFE8; color:#4E5B70; }
+#clientApp[data-theme="light"] #page-home .hm-spark .hm-spark-line{ stroke:#1B3360; stroke-width:2; }
+#clientApp[data-theme="light"] #page-home .hm-spark stop{ stop-color:#1B3360; }
+#clientApp[data-theme="light"] #page-home .hm-spark stop:first-child{ stop-opacity:.10; }
+#clientApp[data-theme="light"] #page-home .hm-spark-dot,
+#clientApp[data-theme="light"] #page-home .hm-spark-dot::after{ background:#1B3360; box-shadow:0 0 0 4px rgba(27,51,96,.14); }
+#clientApp[data-theme="light"] #page-home .hm-comp-key{ color:#4E5B70; }
+#clientApp[data-theme="light"] #page-home .hm-feat-link{ color:#1B3360; }
+
+/* Soft blue: supporting cards (safety net, continue learning) */
+#clientApp[data-theme="light"] #page-home :is(.hm-t-safety, .hm-t-learn){
+  --w-muted:#3E4B62; --w-line:rgba(27,51,96,.14); --w-track:rgba(255,255,255,.65);
+  background:radial-gradient(60% 120% at 100% 0%, rgba(255,255,255,.7) 0%, rgba(255,255,255,0) 55%), linear-gradient(160deg, #D7E1F1 0%, #CAD6EB 60%, #BDCBE5 100%);
+  box-shadow:inset 0 0 0 1px #B6C5DE, 0 4px 12px -8px rgba(30,49,87,.28);
+}
+#clientApp[data-theme="light"] #page-home :is(.hm-t-safety, .hm-t-learn) .hm-label{ color:#3E4B62; }
+#clientApp[data-theme="light"] #page-home .hm-play-ring{ border-color:#1B3360; opacity:.35; }
+#clientApp[data-theme="light"] #page-home .hm-play-core{ background:#1B3360; }
+#clientApp[data-theme="light"] #page-home .hm-play-core svg{ fill:#FFFFFF; }
+
+/* Mid blue: the cards that ask for action (next step, headline goal, next session) */
+#clientApp[data-theme="light"] #page-home :is(.hm-t-step, .hm-t-goal, .hm-t-session){
+  --w-text:#F4F7FC; --w-muted:rgba(255,255,255,.84); --w-gold:#FFFFFF;
+  --w-line:rgba(255,255,255,.22); --w-track:rgba(255,255,255,.22); --w-chip:rgba(255,255,255,.12);
+  background:radial-gradient(110% 120% at 100% 0%, rgba(190,210,250,.28) 0%, rgba(190,210,250,0) 55%), linear-gradient(160deg, #5E79B2 0%, #5370A8 55%, #48649B 100%);
+  border:0; color:#F4F7FC;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08), 0 6px 16px -10px rgba(30,49,87,.45);
+}
+#clientApp[data-theme="light"] #page-home :is(.hm-t-step, .hm-t-goal, .hm-t-session):hover{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.1), 0 14px 28px -14px rgba(30,49,87,.55); }
+#clientApp[data-theme="light"] #page-home :is(.hm-t-step, .hm-t-goal, .hm-t-session) .hm-label{ color:rgba(255,255,255,.86); }
+#clientApp[data-theme="light"] #page-home :is(.hm-t-step, .hm-t-goal, .hm-t-session) :is(a, .hm-link){ color:#FFFFFF; }
+#clientApp[data-theme="light"] #page-home :is(.hm-t-step, .hm-t-goal, .hm-t-session) .hm-btn{ border-color:rgba(255,255,255,.4); color:#FFFFFF; background:transparent; }
+#clientApp[data-theme="light"] #page-home :is(.hm-t-step, .hm-t-goal, .hm-t-session) .hm-btn:hover{ background:rgba(255,255,255,.12); }
+#clientApp[data-theme="light"] #page-home :is(.hm-t-step, .hm-t-goal, .hm-t-session) .hm-btn-primary{ background:#FFFFFF; border-color:#FFFFFF; color:#1B3360; }
+#clientApp[data-theme="light"] #page-home .hm-t-goal .hm-ring-track{ stroke:rgba(255,255,255,.22); }
+#clientApp[data-theme="light"] #page-home .hm-t-goal .hm-ring-fill{ stroke:#FFFFFF; }
+#clientApp[data-theme="light"] #page-home .hm-t-goal .hm-ring-pct{ color:#FFFFFF; }
+#clientApp[data-theme="light"] #page-home .hm-t-session .hm-sq{ border-color:rgba(255,255,255,.22); }
+#clientApp[data-theme="light"] #page-home .hm-t-session .hm-sq-l li{ border-color:rgba(255,255,255,.3); }
+#clientApp[data-theme="light"] #page-home .hm-t-session textarea{ border-color:rgba(255,255,255,.3); color:#FFFFFF; }
+
+/* ---------- Phones: one card a row, in the mock-up's order ---------- */
+@media (max-width:860px){
+  #page-home .hm-grid{ grid-template-columns:minmax(0, 1fr); gap:14px; }
+  #page-home .hm-grid > .hm-tile{ grid-column:1 / -1; }
+  #page-home .hm-t-wealth{ order:1; } #page-home .hm-t-step{ order:2; } #page-home .hm-t-cashflow{ order:3; }
+  #page-home .hm-t-goal{ order:4; } #page-home .hm-t-session{ order:5; } #page-home .hm-t-safety{ order:6; }
+  #page-home .hm-t-learn{ order:7; } #page-home .hm-t-note{ order:8; }
+  #page-home .hm-tile{ border-radius:18px; padding:18px; }
+  /* headline goal: ring beside the words, as on desktop */
+  #page-home .hm-t-goal{ flex-direction:row; align-items:center; text-align:left; gap:16px; }
+  #page-home .hm-t-goal .hm-goal-text{ align-items:flex-start; }
+  #page-home .hm-t-goal .hm-ringwrap{ width:76px; height:76px; flex:none; }
+  #page-home .hm-t-goal .hm-h3{ font-size:17px; }
+  #page-home .hm-t-goal .hm-muted{ font-size:13px; }
+  /* safety net: its stage row reads in one line across the full width */
+  #page-home .hm-t-safety .hm-row{ flex-direction:row; align-items:center; justify-content:space-between; }
+  #page-home .hm-t-safety .hm-muted{ display:block; }
+  /* continue learning: the play button back beside the words */
+  #page-home .hm-t-learn{ flex-direction:row; align-items:center; gap:14px; }
+  #page-home .hm-t-learn .hm-play{ display:block; width:52px; height:52px; }
+  #page-home .hm-t-learn .hm-play-core{ inset:10px; }
+}
+
+/* ---------- Phone tab bar, light: the refined bar from the mock-up ----------
+   Part of the shell, so it shows on every page: a white bar and a soft blue
+   pill behind the current tab, navy text (was a navy pill). */
+@media (max-width:860px){
+  #clientApp[data-theme="light"] .m-tabs{ background:#FFFFFF; border-top:0; box-shadow:0 -1px 0 #D9DFE8, 0 -8px 20px -16px rgba(19,33,58,.35); -webkit-backdrop-filter:none; backdrop-filter:none; }
+  #clientApp[data-theme="light"] .m-tab{ color:#5B6880; }
+  #clientApp[data-theme="light"] .m-tab.on{ color:#1B3360; }
+  #clientApp[data-theme="light"] .m-tab.on .tab-pill{ background:#E3EAF5; color:#1B3360; }
+}
+
+/* Mid widths: the goal tile is too narrow for ring and text side by side */
+@media (min-width:861px) and (max-width:1279px){
+  #page-home .hm-t-goal{ flex-direction:column; align-items:flex-start; gap:14px; }
+}

@@ -195,8 +195,8 @@ TEI.render = TEI.render || {};
       return Object.assign({value:sums[g.key], pct: p < 1 ? 'under 1' : Math.round(p)}, g);
     });
     document.getElementById('whComp').innerHTML = parts.length
-      ? `<div class="hm-comp-bar" role="img" aria-label="${esc(parts.map(p=>p.label+' '+p.pct+'%').join(', '))}">${parts.map(p=>`<span style="flex:${p.value} 1 0; background:${p.col};"></span>`).join('')}</div>`
-        + `<div class="hm-comp-key">${parts.map(p=>`<span><i style="background:${p.col};"></i>${esc(p.label)} ${p.pct}%</span>`).join('')}</div>`
+      ? `<div class="hm-comp-bar" role="img" aria-label="${esc(parts.map(p=>p.label+' '+p.pct+'%').join(', '))}">${parts.map(p=>`<span style="flex:${p.value} 1 0; background:var(--hm-c-${p.key}, ${p.col});"></span>`).join('')}</div>`
+        + `<div class="hm-comp-key">${parts.map(p=>`<span><i style="background:var(--hm-c-${p.key}, ${p.col});"></i>${esc(p.label)} ${p.pct}%</span>`).join('')}</div>`
       : '';
   }
 
