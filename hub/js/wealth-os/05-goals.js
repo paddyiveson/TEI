@@ -116,11 +116,14 @@ TEI.render = TEI.render || {};
     sel.value = g ? g.id : '';
     $('glPickWrap').hidden = opts.length < 2;
   }
+  /* Slider fill: the track is painted up to the thumb via --p. */
+  function paintRange(r){ const lo = +r.min || 0, hi = +r.max || 0; r.style.setProperty('--p', (hi > lo ? (r.value - lo) / (hi - lo) * 100 : 0) + '%'); }
   function setRange(){
     const range = $('glPmt');
     if(whatIf.mode === 'l'){ range.max = String(whatIf.lmax); range.step = String(whatIf.lstep); range.value = String(whatIf.lump); setText('glMaxFmt', fmtGBP(whatIf.lmax)); }
     else { range.max = String(whatIf.max); range.step = String(whatIf.step); range.value = String(whatIf.pmt); setText('glMaxFmt', fmtGBP(whatIf.max)); }
     $('glWhatIf').querySelectorAll('[data-gw]').forEach(b=> b.setAttribute('aria-pressed', b.dataset.gw === whatIf.mode ? 'true' : 'false'));
+    paintRange(range);
   }
 
   /* The headline banner: ring, name, where it stands, and three figures. */
@@ -400,6 +403,7 @@ TEI.render = TEI.render || {};
       if(g) drawHeadline(client, g, TEI.calc.goalStatus(client, g));
     }));
     $('glPmt').addEventListener('input', e=>{
+      paintRange(e.target);
       const client = TEI.app.state.client;
       const g = client && (client.goals||[]).find(x=> x.id === whatIf.goalId);
       if(!g) return;
