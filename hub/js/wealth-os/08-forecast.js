@@ -104,13 +104,15 @@ TEI.render = TEI.render || {};
       const F = fiNum(p), vR = dv(m[p.R - S.AGE0], p.R);
       big.innerHTML = '<span class="fig x-bign"></span><small>at ' + p.R + '</small>';
       if(intro) countUp(q('.x-bign'), r1k(vR), fmt, 900); else q('.x-bign').textContent = fk(vR);
+      const fa = fiAge(p, S.rate), st = (k, v, c)=> '<div class="hs"><small>' + k + '</small><b class="fig' + (c ? ' ' + c : '') + '">' + v + '</b></div>';
+      const sFree = st('Free at', !(F > 0) ? '–' : fa != null ? fa : 'Not by 80'), sNum = st('Your number', F > 0 ? sk(dv(F, p.R)) : '–');
       if(S.mode === 'plan'){
-        const gap = m[p.R - S.AGE0] - F;
-        stats.innerHTML = F > 0 ? '<span class="' + (gap >= 0 ? 'up' : 'dn') + ' fig">' + (gap >= 0 ? fk(gap) + ' above' : fk(-gap) + ' short of') + ' your number</span><span class="dot">·</span><span>' + moneyWord() + '</span>'
-          : '<span>Add your yearly spending in retirement to see your number</span>';
+        const gap = dv(m[p.R - S.AGE0] - F, p.R);
+        stats.innerHTML = F > 0 ? st(gap >= 0 ? 'Above your number' : 'Short of your number', (gap >= 0 ? '▲ ' : '▼ ') + fk(Math.abs(gap)), gap >= 0 ? 'up' : 'dn') + sFree + sNum + '<span class="hsm">' + moneyWord() + '</span>'
+          : '<span class="hsm">Add your yearly spending in retirement to see your number</span>';
       } else {
         const d = dv(m[p.R - S.AGE0], p.R) - dv(pl[S.PLAN.R - S.AGE0], S.PLAN.R);
-        stats.innerHTML = '<span class="' + (d >= 0 ? 'up' : 'dn') + ' fig">' + (d >= 0 ? '+' : '−') + fk(Math.abs(d)) + ' on your plan</span><span class="dot">·</span><span>' + moneyWord() + '</span>';
+        stats.innerHTML = st('On your plan', (d >= 0 ? '+' : '−') + fk(Math.abs(d)), d >= 0 ? 'up' : 'dn') + sFree + sNum + '<span class="hsm">' + moneyWord() + '</span>';
         keyH = '<div class="ckey"><span><i style="background:var(--champ)"></i>What if</span><span><i class="dash"></i>Your plan</span></div>';
       }
       cd = {ages, series, F: F > 0 ? dv(F, p.R) : null, R: p.R};
@@ -160,12 +162,11 @@ TEI.render = TEI.render || {};
 
   /* ---------- beside the hero ---------- */
   function drawClose(){
-    const p = cur(), F = fiNum(p), fa = fiAge(p, S.rate), ca = coastAge(p, S.rate);
-    const ok = fa != null && fa <= p.R;
-    q('.x-fiage').innerHTML = !(F > 0) ? '<small>Add your spending</small>' : fa != null ? '<small>Free at</small>' + fa : '<small>Not free by</small>80';
-    const mk = q('.mark'); mk.className = 'mark' + (ok ? '' : ' att'); mk.title = ok ? 'On track' : 'Priority'; mk.setAttribute('aria-label', ok ? 'On track' : 'Priority');
-    const d = fa != null ? p.R - fa : null;
-    q('.x-fisub').textContent = !(F > 0) ? 'Set your yearly spending in Adjust' : d == null ? "At today's saving the pot does not reach your number" : d > 0 ? d + ' year' + (d > 1 ? 's' : '') + ' before you plan to retire' : d === 0 ? 'The year you plan to retire' : (-d) + ' year' + (-d > 1 ? 's' : '') + ' after you plan to retire';
+    const p = cur(), F = fiNum(p), ca = coastAge(p, S.rate);
+    const sv = q('.x-sav'); sv.max = String(Math.max(3000, Math.ceil(p.pmt/500)*500)); sv.value = p.pmt; sv.style.setProperty('--p', (p.pmt/sv.max*100) + '%'); q('.x-sval').textContent = fmt(p.pmt);
+    const sp = q('.x-spd'); sp.max = String(Math.max(80000, Math.ceil(p.ys/10000)*10000)); sp.value = p.ys; sp.style.setProperty('--p', ((p.ys - sp.min)/(sp.max - sp.min)*100) + '%'); q('.x-spval').textContent = fmt(p.ys) + ' a year';
+    q('.x-try').hidden = S.mode !== 'whatif' || same(S.draft, S.PLAN);
+    q('.x-act').hidden = same(S.draft, S.PLAN);
     const fp = F > 0 ? Math.min(p.p0/F, 1) : 0;
     q('.x-fipct').textContent = Math.round(fp*100) + '%'; q('.x-fibar').style.width = (fp*100) + '%';
     q('.x-fiinfo').innerHTML = INFO('How much of your number you already have: <span class="fig">' + fmt(p.p0) + '</span> of <span class="fig">' + fmt(F) + '</span>.');
@@ -173,8 +174,6 @@ TEI.render = TEI.render || {};
     q('.x-coastk').textContent = ca != null ? 'Coasting from' : 'Not coasting by'; q('.x-coastv').textContent = ca != null ? ca : p.R;
     q('.x-coastbar').style.width = (cp*100) + '%';
     q('.x-coastinfo').innerHTML = INFO('The age when, if you stopped saving, your pot would still grow to your number by ' + p.R + ' at ' + Math.round(S.rate*100) + '% a year. The line shows how far today\'s pot gets you on its own.', 'rt');
-    q('.x-finum').innerHTML = '<span class="lg">' + fmt(F) + '</span><span class="sh">' + sk(F) + '</span>';
-    q('.x-numinfo').innerHTML = INFO(S.fiOverride != null ? 'Set by your coach for your plan.' : S.mult + ' times your yearly spending in retirement (<span class="fig">' + fmt(p.ys) + '</span>). A pot this size can pay that spending for life in most past markets, the 4% rule.', 'rt');
     const rg = q('.x-ret'); rg.min = String(Math.max(55, S.AGE0 + 1)); rg.max = String(Math.max(68, S.AGE0 + 1)); rg.value = p.R;
     rg.style.setProperty('--p', ((p.R - rg.min)/Math.max(1, rg.max - rg.min)*100) + '%'); q('.x-retval').textContent = p.R;
     q('.x-ends').innerHTML = '<span>' + rg.min + '</span><span>' + rg.max + '</span>';
@@ -211,9 +210,10 @@ TEI.render = TEI.render || {};
       ['State Pension', 'Not included']].map(k=> '<li><span>' + k[0] + '</span><b>' + k[1] + '</b></li>').join('');
     const base = atR(p, S.rate), tot = base, share = tot > 0 ? 1 - p.p0*Math.pow(1 + S.rate, R - S.AGE0)/tot : 0;
     const line = share >= .5 ? 'Most of your <span class="fig">' + fk(dv(tot, R)) + '</span> at ' + R + ' comes from what you save from here.' : 'Most of your pot at ' + R + ' comes from what you already have.';
-    q('.x-steps').innerHTML = '<div class="stepsh" style="padding:22px 4px 8px"><p class="stepline">' + line + '</p><p>What would move it, at ' + Math.round(S.rate*100) + '% a year</p></div>' + STEPS.map((s, i)=>{
+    q('.x-steps').innerHTML = '<div class="stepsh"><p class="cl-lab">What would move it<small> at ' + Math.round(S.rate*100) + '%</small></p></div>' + STEPS.map((s, i)=>{
       const q2 = clone(p); s.f(q2); const dd = dv(atR(q2, S.rate), R) - dv(base, R);
-      return '<button type="button" class="st" data-i="' + i + '"><span class="n">' + (i + 1) + '</span><span class="t"><b>' + (s.label ? s.label() : s.n) + '</b><span>' + s.t(R) + '</span></span><span class="r"><b class="fig">+' + fk(dd) + '</b><small>at ' + R + '</small></span>' + CHEV + '</button>'; }).join('');
+      return '<button type="button" class="st" data-i="' + i + '" title="' + esc(s.t(R)) + '"><span class="t"><b>' + (s.label ? s.label() : s.n) + '</b></span><span class="r"><b class="fig">+' + fk(dd) + '</b><small>at ' + R + '</small></span>' + CHEV + '</button>'; }).join('') +
+      '<p class="stepline">' + line + '</p>';
     q('.x-steps').querySelectorAll('.st').forEach(b=> b.onclick = ()=>{
       S.draft = clone(cur()); STEPS[+b.dataset.i].f(S.draft); setMode('whatif', true); openAdj(true);
       q('.hero').scrollIntoView({behavior: RM() ? 'auto' : 'smooth', block:'start'}); TEI.app.showToast('Showing it as a what if'); });
@@ -290,6 +290,11 @@ TEI.render = TEI.render || {};
     if(wired) return; wired = true;
     q('.modes').querySelectorAll('button').forEach(b=> b.onclick = ()=> setMode(b.dataset.m));
     q('.rates').querySelectorAll('button').forEach(b=> b.onclick = ()=>{ S.rate = +b.dataset.r; q('.rates').querySelectorAll('button').forEach(x=> x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); render(); });
+    const slide = (k, v)=>{ S.draft[k] = v; if(S.mode !== 'whatif'){ S.mode = 'whatif'; q('.modes').querySelectorAll('button').forEach(b=> b.setAttribute('aria-pressed', b.dataset.m === 'whatif' ? 'true' : 'false')); } if(!q('.adj').hidden) fillAdj(); render(); };
+    q('.x-sav').addEventListener('input', e=> slide('pmt', +e.target.value));
+    q('.x-spd').addEventListener('input', e=> slide('ys', +e.target.value));
+    q('.x-save2').onclick = savePlan;
+    q('.x-reset2').onclick = ()=>{ S.draft = clone(S.PLAN); if(!q('.adj').hidden) fillAdj(); setMode('plan', true); TEI.app.showToast('Back to your figures'); };
     q('.x-ret').addEventListener('input', e=>{ const v = +e.target.value; if(S.mode === 'whatif') S.draft.R = v; else { S.PLAN.R = v; S.draft.R = v; } render(); });
     q('.adjbtn').onclick = ()=> openAdj(q('.adj').hidden);
     q('.scrim').onclick = ()=> openAdj(false);
