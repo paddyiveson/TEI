@@ -135,47 +135,83 @@ TEI.render = TEI.render || {};
   ];
   function groupOfType(type){ return (COMP_GROUPS.find(g=> g.types.includes(type)) || COMP_GROUPS[COMP_GROUPS.length-1]).key; }
 
+  /* The hero (quiet design): the figure with a small £, three stats on
+     desktop (since last month, over the whole record, debts), the line for
+     the chosen range with its first and last month under it, range tabs on
+     phones, and the composition bar. History is accounts only, so property
+     and debts apply the same offset to every month, as on Wealth. */
+  const RANGES = [['1M',2],['3M',4],['YTD','ytd'],['1Y',13],['3Y',37],['All',0]];
+  let heroRange = '1Y';
+  function arrowGBP(v){ return `<span class="${v<0?'hm-neg':'hm-up'}"><i class="hq-arr">${v<0?'▼':'▲'}</i>${fmtGBP(Math.abs(Math.round(v)))}</span>`; }
+  function spanWords(n){ return n < 12 ? n + (n === 1 ? ' month' : ' months') : Math.round(n/12) + (Math.round(n/12) === 1 ? ' year' : ' years'); }
+  function rangeKeys(keys, r){
+    const def = RANGES.find(x=> x[0] === r) || RANGES[3];
+    if(def[1] === 0) return keys;
+    if(def[1] === 'ytd'){ const y = new Date().getFullYear() + '-01'; const i = keys.findIndex(k=> k >= y); return i < 0 ? [] : keys.slice(i); }
+    return keys.slice(-def[1]);
+  }
   function renderWealth(client){
     const months = TEI.calc.buildMergedMonths(client);
     const keys = Object.keys(months).sort();
     const total = TEI.calc.netWorth(client);
-    countUp(document.getElementById('whWealthTotal'), total, v=> fmtGBP(Math.round(v)));
+    const offset = total - TEI.calc.latestNetWorth(client);
+    const val = k=> months[k].total + offset;
+    setText('whWealthCur', total < 0 ? '−£' : '£');
+    countUp(document.getElementById('whWealthTotal'), Math.abs(total), v=> fmtGBP(Math.round(v)).replace(/^-?£/, ''));
 
+    // Desktop stats
     const fact = TEI.calc.computeNetWorthFact(client);
-    const change = document.getElementById('whWealthChange');
-    if(fact.netWorthChange != null){
-      const v = fact.netWorthChange;
-      change.innerHTML = `<span class="${v<0?'hm-neg':'hm-up'}">${v<0?'-':'+'}${fmtGBP(Math.abs(v))}</span> ${v<0?'down':'up'} since last month`;
-    } else {
-      change.textContent = keys.length ? 'Log a second month to see the change' : 'Add your accounts to see your total';
+    const stats = [];
+    if(fact.netWorthChange != null) stats.push(['Since last month', arrowGBP(fact.netWorthChange)]);
+    if(keys.length >= 3){
+      const [y0, m0] = keys[0].split('-').map(Number), [y1, m1] = keys[keys.length-1].split('-').map(Number);
+      stats.push(['Over ' + spanWords((y1-y0)*12 + m1 - m0), arrowGBP(total - val(keys[0]))]);
     }
-    setText('whWealthAsOf', fact.latestKey ? 'Updated ' + monthLabel(fact.latestKey) : '');
+    const liabs = ((client.wealth||{}).liabilities||[]).filter(l=> Number(l.balance) > 0);
+    if(liabs.length){
+      const owed = liabs.reduce((t,l)=> t + Number(l.balance), 0);
+      stats.push([liabs.every(l=> l.type === 'mortgage') ? 'Mortgage' : 'Debts', '<span>−' + fmtGBP(owed) + '</span>']);
+    }
+    document.getElementById('whStats').innerHTML = stats.length ? stats.map(x=> `<div><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')
+      : `<div><small>${keys.length ? 'Log a second month to see the change' : 'Add your accounts to see your total'}</small></div>`;
 
-    // Sparkline: the last 12 logged months at the same basis as the headline
-    // (accounts plus property and other assets, less debts -- those have no
-    // history, so the same offset applies to every point, as on Wealth).
-    // A gradient fills under the line and the latest month glows (B14.6).
-    const spark = document.getElementById('whSpark');
-    const dot = document.getElementById('whSparkDot');
-    const last = keys.slice(-12);
-    if(last.length >= 2){
-      const offset = total - TEI.calc.latestNetWorth(client);
-      const vals = last.map(k=> months[k].total + offset);
+    // Range tabs (phones): only the ranges that add something.
+    // YTD sits between 3M and 1Y by date, so lengths are compared with the last range kept, skipping YTD itself.
+    const avail = []; let lastN = 0;
+    RANGES.forEach(r=>{ const n = rangeKeys(keys, r[0]).length; if(n < 2) return; if(r[0] === 'YTD'){ if(n > 1) avail.push(r); return; } if(n > lastN){ avail.push(r); lastN = n; } });
+    if(!avail.find(r=> r[0] === heroRange)) heroRange = avail.length ? (avail.find(r=> r[0] === '1Y') || avail[avail.length-1])[0] : '1Y';
+    const tabs = document.getElementById('whRanges');
+    tabs.innerHTML = avail.length > 1 ? avail.map(r=> `<button type="button" data-range="${r[0]}" aria-pressed="${r[0] === heroRange}">${r[0]}</button>`).join('') : '';
+    tabs.onclick = e=>{ const b = e.target.closest('[data-range]'); if(!b) return; heroRange = b.dataset.range; renderWealth(client); };
+
+    const shown = rangeKeys(keys, heroRange);
+    const chg = document.getElementById('whWealthChange');
+    if(shown.length >= 2){
+      const first = val(shown[0]), diff = total - first;
+      const pct = first > 0 ? ' <span class="' + (diff<0?'hm-neg':'hm-up') + '">' + (Math.abs(diff)/first*100).toFixed(1) + '%</span>' : '';
+      const [y0, m0] = shown[0].split('-').map(Number), [y1, m1] = shown[shown.length-1].split('-').map(Number);
+      chg.innerHTML = arrowGBP(diff) + pct + ' <span class="hq-over">over ' + (heroRange === 'YTD' ? 'this year' : spanWords((y1-y0)*12 + m1 - m0)) + '</span>';
+    } else chg.textContent = keys.length ? 'Log a second month to see the change' : 'Add your accounts to see your total';
+
+    // The line
+    const spark = document.getElementById('whSpark'), dot = document.getElementById('whSparkDot'), axis = document.getElementById('whAxis');
+    if(shown.length >= 2){
+      const vals = shown.map(val);
       const lo = Math.min(...vals), hi = Math.max(...vals), span = (hi-lo) || Math.abs(hi) || 1;
-      const pts = vals.map((v,i)=> [i*600/(vals.length-1), 118 - (v-lo)/span*104]);
+      const pts = vals.map((v,i)=> [i*600/(vals.length-1), 150 - (v-lo)/span*136]);
       const line = smoothPath(pts);
-      spark.innerHTML = `<defs><linearGradient id="whSparkGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8D6A8" stop-opacity=".36"></stop><stop offset="1" stop-color="#E8D6A8" stop-opacity="0"></stop></linearGradient></defs>`
-        + `<path class="hm-spark-fill" d="${line} L 600 130 L 0 130 Z" fill="url(#whSparkGrad)"></path>`
+      spark.innerHTML = `<defs><linearGradient id="whSparkGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="hq-g0"></stop><stop offset="1" class="hq-g1"></stop></linearGradient></defs>`
+        + `<path class="hm-spark-fill" d="${line} L 600 160 L 0 160 Z" fill="url(#whSparkGrad)"></path>`
         + `<path class="hm-spark-line hm-draw" d="${line}" pathLength="900" vector-effect="non-scaling-stroke"></path>`;
-      spark.parentNode.style.display = '';
+      document.getElementById('whChart').hidden = false;
       const p = pts[pts.length-1];
       dot.style.left = (p[0]/600*100).toFixed(2) + '%';
-      dot.style.top = (p[1]/130*100).toFixed(2) + '%';
+      dot.style.top = (p[1]/160*100).toFixed(2) + '%';
       dot.hidden = false;
+      axis.innerHTML = `<span>${esc(monthLabel(shown[0]))}</span><span>${esc(monthLabel(shown[shown.length-1]))}</span>`;
     } else {
-      spark.innerHTML = '';
-      spark.parentNode.style.display = 'none';
-      dot.hidden = true;
+      spark.innerHTML = ''; dot.hidden = true; axis.innerHTML = '';
+      document.getElementById('whChart').hidden = true;
     }
 
     // Composition of everything owned (debts are left out of the bar).
@@ -183,14 +219,14 @@ TEI.render = TEI.render || {};
     const sums = {};
     (client.accounts||[]).forEach(a=>{ const v = Number(b[a.id])||0; if(v>0){ const g = groupOfType(a.type); sums[g] = (sums[g]||0) + v; } });
     ((client.wealth||{}).assets||[]).forEach(a=>{ const v = Number(a.value)||0; if(v>0){ const g = a.type==='property' ? 'property' : 'other'; sums[g] = (sums[g]||0) + v; } });
-    const gross = Object.values(sums).reduce((s,v)=>s+v, 0);
+    const gross = Object.values(sums).reduce((t,v)=>t+v, 0);
     const parts = COMP_GROUPS.filter(g=> sums[g.key] > 0).map(g=>{
       const p = sums[g.key]/gross*100;
       return Object.assign({value:sums[g.key], pct: p < 1 ? 'under 1' : Math.round(p)}, g);
-    });
+    }).sort((x, y)=> y.value - x.value);
     document.getElementById('whComp').innerHTML = parts.length
-      ? `<div class="hm-comp-bar" role="img" aria-label="${esc(parts.map(p=>p.label+' '+p.pct+'%').join(', '))}">${parts.map(p=>`<span style="flex:${p.value} 1 0; background:var(--hm-c-${p.key}, ${p.col});"></span>`).join('')}</div>`
-        + `<div class="hm-comp-key">${parts.map(p=>`<span><i style="background:var(--hm-c-${p.key}, ${p.col});"></i>${esc(p.label)} ${p.pct}%</span>`).join('')}</div>`
+      ? `<div class="hm-comp-bar" role="img" aria-label="${esc(parts.map(p=>p.label+' '+p.pct+'%').join(', '))}">${parts.map(p=>`<span class="hq-c-${p.key}" style="flex:${p.value} 1 0;"></span>`).join('')}</div>`
+        + `<div class="hm-comp-key">${parts.map(p=>`<span><i class="hq-c-${p.key}"></i>${p.pct}% ${esc(p.label.toLowerCase())}</span>`).join('')}</div>`
       : '';
   }
 
@@ -245,73 +281,82 @@ TEI.render = TEI.render || {};
 
   TEI.homeSteps = homeSteps; // the Library's Agreed next steps (spec B10)
 
-  function renderStep(client){
-    const steps = homeSteps(client);
-    const nba = steps[0] || {};
-    const month = new Date().toLocaleDateString('en-GB', {month:'long'});
-    const wins = (client.monthlyWins||[]).filter(w=> w && w.month === currentMonthKey()).length;
-    setText('whStepLabel', !steps.length ? 'Next step' : (nba.coach ? 'Next step · from your coach' : 'Next step') + (steps.length > 1 ? ' · 1 of ' + steps.length : ''));
-    setText('whStepTitle', nba.text || 'You are up to date for ' + month);
-    const agreed = nba.agreedAt ? ' Agreed ' + fmtDate(nba.agreedAt, {day:'numeric', month:'long', year:'numeric'}) + '.' : '';
-    setText('whStepWhy', steps.length ? (nba.why || '') + agreed
-      : wins ? wins + (wins === 1 ? ' step' : ' steps') + ' done this month. Nothing else needs doing right now.' : 'Nothing needs doing right now.');
-    // The step's link (21-step-links.js): only when its target still exists.
-    const go = document.getElementById('whStepGo');
-    const target = TEI.stepLinks ? TEI.stepLinks.resolve(nba.target, client) : null;
-    go.innerHTML = target ? TEI.stepLinks.linkHTML(target) : '';
-    go.hidden = !target;
-
-    const lesson = document.getElementById('whStepLesson');
-    if(nba.lesson && nba.lesson.title){
-      lesson.textContent = 'Read: ' + nba.lesson.title;
-      lesson.href = nba.lesson.url || '/hub/education/index.html';
-      lesson.hidden = false;
-    } else {
-      lesson.hidden = true;
-    }
-
-    // Read why opens the latest Wealth Plan document, where the reasoning lives.
-    const plan = (client.documents||[]).filter(d=> d.type === 'forecast' && d.storagePath)
-      .sort((a,b)=> String(b.uploadedAt||'').localeCompare(String(a.uploadedAt||'')))[0];
-    const read = document.getElementById('whStepRead');
-    if(plan){ read.setAttribute('data-forecast-open', plan.id); read.hidden = false; }
-    else { read.removeAttribute('data-forecast-open'); read.hidden = true; }
-
-    const btn = document.getElementById('whStepDone');
-    const id = nba.id || stepId(nba.text);
+  /* ---------------- Next steps ----------------
+     Up to three steps in columns on desktop, each with its link and Mark as
+     done; phones show the first as one row. The check-in step is left out
+     while the check-in strip above is showing it. Mark as done records the
+     step for this month (clients.monthly_wins), so the coach sees it too. */
+  async function markDone(client, step, left){
     const monthKey = currentMonthKey();
-    btn.hidden = !nba.text;
-    btn.disabled = false;
-    btn.textContent = 'Mark as done';
-    btn.classList.toggle('hm-btn-primary', !target);
-    btn.onclick = async ()=>{
-      btn.disabled = true;
-      const win = {id, label: nba.text, source: client.meta.role === 'adviser' ? 'adviser' : 'client', month: monthKey, doneAt: new Date().toISOString()};
-      const next = (client.monthlyWins||[]).concat([win]);
-      try{
-        if(TEI.wealthOS && TEI.wealthOS.saveMonthlyWins && TEI.data.isRealId(client.meta.clientId)){
-          await TEI.wealthOS.saveMonthlyWins(client.meta.clientId, next);
-        }
-        client.monthlyWins = next;
-        renderStep(client);
-        TEI.app.showToast(steps.length > 1 ? 'Done. Here is your next step.' : 'Done. You are up to date.');
-      }catch(e){
-        console.error('Wealth OS: could not save the done step', e);
-        btn.disabled = false;
-        TEI.app.showToast('That did not save. Please try again.');
+    const win = {id: step.id || stepId(step.text), label: step.text, source: client.meta.role === 'adviser' ? 'adviser' : 'client', month: monthKey, doneAt: new Date().toISOString()};
+    const next = (client.monthlyWins||[]).concat([win]);
+    try{
+      if(TEI.wealthOS && TEI.wealthOS.saveMonthlyWins && TEI.data.isRealId(client.meta.clientId)){
+        await TEI.wealthOS.saveMonthlyWins(client.meta.clientId, next);
       }
-    };
+      client.monthlyWins = next;
+      renderSteps(client);
+      TEI.app.showToast(left > 1 ? 'Done. Here is your next step.' : 'Done. You are up to date.');
+      return true;
+    }catch(e){
+      console.error('Wealth OS: could not save the done step', e);
+      TEI.app.showToast('That did not save. Please try again.');
+      return false;
+    }
+  }
+  function renderSteps(client){
+    const ci = document.getElementById('whCi');
+    const all = homeSteps(client).filter(s=> !(ci && !ci.hidden && s.target && s.target.open === 'check-in'));
+    const steps = all.slice(0, 3);
+    const month = new Date().toLocaleDateString('en-GB', {month:'long'});
+    const list = document.getElementById('whStepList');
+    if(!steps.length){
+      list.innerHTML = `<p class="hq-none">You are up to date for ${esc(month)}. Nothing needs doing right now.</p>`;
+    } else {
+      list.innerHTML = steps.map((st, i)=>{
+        const t = TEI.stepLinks ? TEI.stepLinks.resolve(st.target, client) : null;
+        const agreed = st.agreedAt ? ' Agreed ' + fmtDate(st.agreedAt, {day:'numeric', month:'long'}) + '.' : '';
+        return `<div class="hq-st"><span class="hq-n" aria-hidden="true">${i+1}</span><div><b>${esc(st.text)}</b>${st.coach ? '<em>From your coach</em>' : ''}<small>${esc((st.why || '') + agreed)}</small>`
+          + `<span class="hq-sa">${t ? TEI.stepLinks.linkHTML(t) : ''}<button type="button" class="hq-done" data-step-done="${i}">Mark as done</button></span></div></div>`;
+      }).join('');
+      list.onclick = async e=>{
+        const b = e.target.closest('[data-step-done]'); if(!b) return;
+        b.disabled = true;
+        if(!await markDone(client, steps[Number(b.dataset.stepDone)], all.length)) b.disabled = false;
+      };
+    }
+    // Phones: the first step as one row.
+    const one = document.getElementById('whStep1'), first = all[0];
+    one.hidden = !first;
+    if(first){
+      setText('whStep1L', (first.coach ? 'From your coach' : 'Next step') + (all.length > 1 ? ' · 1 of ' + all.length : ''));
+      setText('whStep1T', first.text);
+      one.onclick = ()=>{ if(TEI.stepLinks && first.target) TEI.stepLinks.go(first.target); };
+    }
   }
 
-  /* ---------------- Headline goal ----------------
+  /* ---------------- The check-in strip ---------------- */
+  function renderCheckin(client){
+    const box = document.getElementById('whCi');
+    const st = TEI.checkIn && (client.accounts||[]).length ? TEI.checkIn.status(client) : null;
+    box.hidden = !st || st.complete;
+    if(box.hidden) return;
+    const name = TEI.checkIn.monthName(TEI.checkIn.targetKey(client));
+    setText('whCiTitle', st.partial ? 'Continue your ' + name + ' check-in' : 'Your ' + name + ' check-in is ready');
+    setText('whCiSub', st.partial && st.total ? st.done + ' of ' + st.total + ' done' : 'Five short steps · about 5 minutes');
+    const go = document.getElementById('whCiGo');
+    go.textContent = st.partial ? 'Continue' : 'Start';
+    go.onclick = ()=>{ if(TEI.stepLinks) TEI.stepLinks.go({page:'home', open:'check-in'}); else TEI.checkIn.open({step:'balances'}); };
+  }
+
+  /* ---------------- Your plan: headline goal ----------------
      Status comes from TEI.calc.goalStatus, the rule the Goals page uses. */
   function renderGoal(client){
     const g = northStarGoalRef(client);
-    const ring = document.getElementById('whGoalRing');
     let pct = 0;
     if(!g){
       setText('whGoalName', 'No goals yet');
-      setText('whGoalStatus', 'Your coach will set your first goal with you.');
+      setText('whGoalStatus', 'Your coach sets your first goal with you');
     } else {
       const gp = TEI.calc.goalProgress(client, g);
       pct = Math.max(0, Math.min(100, gp.pct || (gp.isComplete ? 100 : 0)));
@@ -322,20 +367,36 @@ TEI.render = TEI.render || {};
       const isMoney = gp.target > 0 && gp.current != null && g.progressType !== 'income';
       setText('whGoalStatus', isMoney ? fmtGBP(gp.current) + ' of ' + fmtGBP(gp.target) + ' · ' + state : state);
     }
-    setText('whGoalPct', Math.round(pct) + '%');
-    ring.setAttribute('stroke-dashoffset', (301.6 * (1 - pct/100)).toFixed(1));
+    document.getElementById('whGoalPct').innerHTML = Math.round(pct) + '<small>%</small>';
+    document.getElementById('whGoalRing').setAttribute('stroke-dashoffset', (131.9 * (1 - pct/100)).toFixed(1));
     document.getElementById('whGoalRingSvg').setAttribute('aria-label', (g ? g.name : 'Headline goal') + ', ' + Math.round(pct) + ' percent complete');
   }
 
-  /* ---------------- Safety net ----------------
+  /* ---------------- Your plan: Wealth Plan ---------------- */
+  function renderPlanDoc(client){
+    const plan = (client.documents||[]).filter(d=> d.type === 'forecast' && d.storagePath)
+      .sort((a,b)=> String(b.uploadedAt||'').localeCompare(String(a.uploadedAt||'')))[0];
+    const row = document.getElementById('whPlanRow');
+    if(plan){
+      setText('whPlanSub', 'Updated ' + fmtDate(plan.uploadedAt || plan.date, {day:'numeric', month:'short', year:'numeric'}));
+      row.setAttribute('data-forecast-open', plan.id);
+      row.onclick = null;
+    } else {
+      setText('whPlanSub', 'Your coach adds it after your plan session');
+      row.removeAttribute('data-forecast-open');
+      row.onclick = ()=> TEI.settings ? TEI.settings.open('documents') : TEI.app.showPage('mydetails');
+    }
+  }
+
+  /* ---------------- Your plan: safety net ----------------
      TEI.calc.safetyNet is the same calculation the Cashflow page shows. */
   const SAFETY_STAGE = {full:'Complete', stage2:'Stage 2', buffer:'Working buffer', none:'Building'};
-  /* No safety net account linked (Home and Cashflow): a warning and a button
-     to Plan settings, where the account is chosen, or to Accounts when there
-     is no cash account to choose yet. The account form's "Is this your
-     safety net?" switch sets the same link. */
+  /* No safety net account linked (Cashflow uses this too): a warning and a
+     button to Plan settings, where the account is chosen, or to Accounts
+     when there is no cash account to choose yet. */
   function renderSafetyLink(client, ids){
     const box = document.getElementById(ids.box);
+    if(!box) return;
     const linked = TEI.calc.safetyNet(client).linked;
     box.hidden = linked;
     if(linked) return;
@@ -349,218 +410,121 @@ TEI.render = TEI.render || {};
   TEI.render.safetyLink = renderSafetyLink;
   function renderSafety(client){
     const sn = TEI.calc.safetyNet(client);
-    const pct = sn.months!=null ? Math.min(100, sn.months/sn.fullMonths*100) : 0;
-    setText('whSafetyStage', !sn.linked ? 'No account linked' : sn.months==null ? 'Not measured yet' : SAFETY_STAGE[sn.stage]);
-    show('whSafetyTick', sn.stage === 'full');
-    document.getElementById('whSafetyBar').style.width = pct.toFixed(0) + '%';
-    setText('whSafetyMonths', !sn.linked ? '' : sn.months!=null
-      ? `${sn.months.toFixed(1)} ${sn.months.toFixed(1)==='1.0'?'month':'months'} of spending covered`
-      : 'Add your spending in Cashflow to measure this');
-    renderSafetyLink(client, {box:'whSafetyLink', msg:'whSafetyLinkMsg', btn:'whSafetyLinkBtn'});
-    // The three stages with their £ targets (as on Cashflow), where the cash
-    // is held, and how much more reaches the next stage.
+    const row = document.getElementById('whSafetyRow');
+    const hasCash = (client.accounts||[]).some(a=> a.type === 'cash' || a.type === 'cash_isa');
     const spend = sn.monthlySpend || 0;
-    const stages = [['Working buffer', 1], ['Three months', 3], ['Full safety net', sn.fullMonths]];
-    document.getElementById('whSafetyStages').innerHTML = spend > 0
-      ? stages.map(([name, n])=>{ const ok = sn.months != null && sn.months >= n;
-          return `<li class="${ok ? 'ok' : ''}"><i aria-hidden="true">${ok ? '<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"></path></svg>' : ''}</i><span>${name}<small>${n} ${n === 1 ? 'month' : 'months'}</small></span><b>${fmtGBP(n * spend)}</b><span class="gl-sr">${ok ? 'reached' : 'not reached yet'}</span></li>`; }).join('')
-      : '';
-    const acc = (client.accounts||[]).find(a=> a.id === ((client.cashflow||{}).emergencyFund||{}).accountId);
-    setText('whSafetyHeld', acc ? 'Held in ' + acctLabel(acc) : '');
-    const more = n=> fmtGBP(Math.max(0, n * spend - sn.current));
-    let noteText;
-    if(!sn.linked) noteText = '';
-    else if(sn.stage === 'full') noteText = 'Complete. New savings can now go to wealth building.';
-    else if(sn.stage === 'stage2') noteText = `${more(sn.fullMonths)} more reaches the full ${sn.fullMonths} months.`;
-    else if(sn.stage === 'buffer') noteText = `${more(3)} more reaches three months.`;
-    else noteText = spend > 0 ? `${more(1)} more builds a working buffer of one month.` : 'Add your spending to measure this.';
-    setText('whSafetyNote', noteText);
-  }
-
-  /* ---------------- Cashflow ----------------
-     This month's figures come from TEI.calc.cashflowMonth and wealth
-     conversion from TEI.calc.wealthConversionRate, exactly as on Cashflow. */
-  const MONTHS_LONG = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  function renderCashflow(client){
-    const m = TEI.calc.cashflowMonth(client);
-    const income = m.takeHome;
-    const rate = TEI.calc.wealthConversionRate(client);
-    const target = TEI.cashflowPage ? TEI.cashflowPage.target(client) : 20;
-    setText('whCfLabel', 'Cashflow · ' + MONTHS_LONG[Number(String(m.key).split('-')[1]) - 1]);
-    setText('whCfIncome', income > 0 ? fmtGBP(income) : '–');
-    setText('whCfInto', income > 0 ? fmtGBP(m.wealthBuilding) : '–');
-    setText('whCfRate', income > 0 ? Math.round(rate) + '%' : '–');
-    setText('whCfTarget', '· target ' + Math.round(target) + '%');
-    document.getElementById('whCfBar').style.width = Math.max(0, Math.min(100, rate)).toFixed(0) + '%';
-    const tick = document.getElementById('whCfTick');
-    tick.style.left = Math.max(0, Math.min(100, target)).toFixed(0) + '%';
-    tick.hidden = false;
-    renderCfExtra(client, m);
-    // The health chip is the Cashflow page's own rule (B8), so both agree.
-    const chip = document.getElementById('whCfHealth');
-    const h = income > 0 && TEI.cashflowPage ? TEI.cashflowPage.health(client, m) : null;
-    chip.hidden = !h;
-    if(h){ chip.textContent = h.label; chip.className = 'cf-health cf-health--' + h.key; }
-  }
-
-  /* Savings rate and surplus (quick wins Q5). Both read the same month as
-     the figures above (TEI.calc.cashflowMonth). Savings rate is saving and
-     investing over take-home; surplus is take-home less essentials,
-     lifestyle and planned saving and investing (the standing monthly
-     amounts, TEI.calc.actualTotalSavingInvesting). Each compares with last
-     month only when last month was logged too. */
-  function cfFigures(client, m){
-    const rate = m.takeHome > 0 ? m.wealthBuilding/m.takeHome*100 : null;
-    const surplus = m.takeHome - m.essentials - m.lifestyle - TEI.calc.actualTotalSavingInvesting(client);
-    return {rate, surplus};
-  }
-  function renderCfExtra(client, m){
-    const [y, mo] = String(m.key).split('-').map(Number);
-    const pd = new Date(y, mo - 2, 1), prevKey = pd.getFullYear() + '-' + String(pd.getMonth() + 1).padStart(2, '0');
-    const p = TEI.calc.cashflowMonth(client, prevKey);
-    const now = cfFigures(client, m), was = p.logged ? cfFigures(client, p) : null;
-    const prevName = MONTHS_LONG[pd.getMonth()].slice(0, 3);
-    const gbp = v=> (v < 0 ? '\u2212' : '') + fmtGBP(Math.abs(v));
-    const show = (id, value, diff, unit)=>{
-      setText(id, value);
-      const d = document.getElementById(id + 'D');
-      d.className = 'hm-cfd'; d.hidden = false;
-      if(!m.logged){ d.textContent = 'Log this month to see it'; return; }
-      if(diff == null){ d.hidden = true; d.textContent = ''; return; }
-      if(diff === 0){ d.textContent = 'Same as ' + prevName; return; }
-      d.textContent = (diff > 0 ? '+' : '\u2212') + (unit === 'pts' ? Math.abs(diff) + ' pts' : fmtGBP(Math.abs(diff))) + ' vs ' + prevName;
-      d.classList.add(diff > 0 ? 'is-up' : 'is-down');
+    setText('whSafetyStage', sn.linked && sn.months != null ? SAFETY_STAGE[sn.stage] : '');
+    let sub;
+    if(!sn.linked) sub = hasCash ? 'No account linked yet' : 'Add a cash account to track it';
+    else if(sn.months == null) sub = 'Add your spending to measure it';
+    else if(sn.stage === 'full') sub = sn.months.toFixed(1) + ' months covered · complete';
+    else sub = sn.months.toFixed(1) + ' of ' + sn.fullMonths + ' months · ' + fmtGBP(Math.max(0, sn.fullMonths * spend - sn.current)) + ' to go';
+    setText('whSafetyMonths', sub);
+    // Three stages: one month, three months, the full net, each filled by how far it is reached.
+    const m = sn.months || 0, segs = [[0,1],[1,3],[3,sn.fullMonths]];
+    document.getElementById('whSafetyBars').innerHTML = sn.linked && sn.months != null
+      ? segs.map(([lo, hi])=> `<i style="flex:${Math.max(.5, hi-lo)} 1 0"><b style="width:${(Math.max(0, Math.min(1, (m-lo)/((hi-lo)||1)))*100).toFixed(0)}%"></b></i>`).join('') : '';
+    row.onclick = ()=>{
+      if(!sn.linked){ TEI.settings.open(hasCash ? 'plan' : 'accounts'); return; }
+      if(TEI.stepLinks) TEI.stepLinks.go({page:'cashflow', section:'safety-net'}); else TEI.app.showPage('cashflow');
     };
-    const rNow = now.rate == null ? null : Math.round(now.rate), rWas = was && was.rate != null ? Math.round(was.rate) : null;
-    show('whCfSave', m.logged && rNow != null ? rNow + '%' : '–', rNow != null && rWas != null ? rNow - rWas : null, 'pts');
-    const sNow = Math.round(now.surplus), sWas = was ? Math.round(was.surplus) : null;
-    show('whCfSurplus', m.logged ? gbp(sNow) : '–', sWas != null ? sNow - sWas : null, 'gbp');
   }
 
-  /* ---------------- Continue learning (a shortcut to the Hub) ----------------
-     Lesson progress belongs to the signed-in person, so it is only read for
-     a client viewing their own Wealth OS, never for a coach. */
-  let learnCount = null, learnAsked = false;
-  function renderLearn(client){
-    if(client.meta.role !== 'client'){ return; }
-    if(learnCount != null){
-      setText('whLearnMeta', learnCount ? `${learnCount} ${learnCount===1?'lesson':'lessons'} completed so far.` : 'Your first lesson is waiting in the Client Hub.');
-      return;
-    }
-    if(learnAsked || !window.teiSupabase || !window.TeiAuth) return;
-    learnAsked = true;
-    TeiAuth.getUser().then(res=>{
-      const user = res && res.data && res.data.user;
-      if(!user) return null;
-      return window.teiSupabase.from('education_progress').select('completed_lessons').eq('user_id', user.id).maybeSingle();
-    }).then(res=>{
-      if(!res || res.error) return;
-      learnCount = Object.keys((res.data && res.data.completed_lessons) || {}).length;
-      renderLearn(client);
-    }).catch(()=>{});
-  }
-
-  /* ---------------- Latest meeting note (a shortcut) ---------------- */
-  function renderNote(client){
-    const notes = (client.documents||[]).filter(d=> d.type === 'note')
-      .sort((a,b)=> String(b.date||'').localeCompare(String(a.date||'')));
-    const open = document.getElementById('whNoteOpen');
-    const n = notes[0];
-    if(!n){
-      setText('whNoteLabel', 'Latest meeting note');
-      setText('whNoteTitle', 'No meeting notes yet');
-      setText('whNoteText', 'Notes from each session appear here.');
-      open.innerHTML = '';
-      return;
-    }
-    setText('whNoteLabel', 'Latest meeting note' + (n.date ? ' · ' + fmtDate(n.date) : ''));
-    setText('whNoteTitle', n.name || 'Meeting note');
-    setText('whNoteText', notes.length > 1 ? `${notes.length} notes in your documents.` : 'Kept in your documents.');
-    open.innerHTML = n.storagePath
-      ? `<button type="button" class="hm-link hm-linkbtn" data-forecast-open="${esc(n.id)}">Open</button>`
-      : `<a class="hm-link" href="${esc(n.url||'#')}" target="_blank" rel="noopener">Open</a>`;
-  }
-
-  /* Next session (TEI Launch v2): the next Cal.com booking, from
-     wealth_os.sessions (migration 022, written by cal-booking-webhook).
-     With none, the tile keeps its Book a session button. */
+  /* ---------------- Your plan: next session ----------------
+     The next Cal.com booking (wealth_os.sessions, migration 022). The row
+     opens booking (data-wo-request="book", handled in 10-settings-library.js). */
+  const MON3 = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   function renderSession(client){
     const next = TEI.v2 && TEI.v2.nextSession(client);
-    const title = document.getElementById('whSessionTitle'), text = document.getElementById('whSessionText');
-    const btn = document.getElementById('whSessionBtn'), cover = document.getElementById('whSessionCover');
+    const title = document.getElementById('whSessionTitle'), cal = document.getElementById('whSessionCal');
     if(!title) return;
+    const qs = TEI.v2 && TEI.v2.sessionQuestions ? TEI.v2.sessionQuestions(client).length : 0;
+    const q = document.getElementById('whSessionQ');
+    q.hidden = !qs; q.textContent = qs ? qs + (qs === 1 ? ' question saved' : ' questions saved') : '';
     if(next){
-      title.textContent = TEI.v2.sessionWhen(next, true);
+      const d = new Date(next.startAt);
+      title.textContent = 'Next session';
+      const time = d.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit', timeZone:'Europe/London'});
       const name = TEI.v2.sessionTitle(next);
-      text.textContent = name ? name + ' with your coach.' : 'With your coach.';
-      btn.textContent = 'Book another session';
-      btn.dataset.woRequest = 'book';
-      if(cover) cover.setAttribute('aria-label', 'Next session: ' + TEI.v2.sessionWhen(next, true));
+      setText('whSessionText', d.toLocaleDateString('en-GB', {weekday:'long', timeZone:'Europe/London'}) + ' · ' + time + (name ? ' · ' + name : ''));
+      cal.classList.add('hq-date');
+      cal.innerHTML = `<i>${MON3[d.getMonth()]}</i><b>${d.getDate()}</b>`;
+      document.getElementById('whSessionBtn').setAttribute('aria-label', 'Next session ' + TEI.v2.sessionWhen(next, true) + '. Book another session');
     } else if(title.textContent !== 'Request sent'){
-      title.textContent = 'Not booked yet';
-      text.textContent = 'Book a time with your coach and it will show here.';
-      btn.textContent = 'Book a session';
+      title.textContent = 'Book a session';
+      setText('whSessionText', 'Nothing booked yet');
+      cal.classList.remove('hq-date');
+      cal.innerHTML = '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>';
+      document.getElementById('whSessionBtn').removeAttribute('aria-label');
     }
-      renderSessionQuestions(client, next);
   }
 
-  /* Under the meeting details: the questions the client has added for the
-     session (from the Hub's Add a question box, or here), kept until the
-     coach closes them. Phones show a count; the tile opens Cal.com there. */
-  function renderSessionQuestions(client, next){
-    const tile = document.querySelector('.hm-t-session'), text = document.getElementById('whSessionText');
-    if(!tile || !text || !TEI.v2 || !TEI.v2.sessionQuestions) return;
-    let box = document.getElementById('whSessionQs');
-    if(!box){
-      box = document.createElement('div'); box.id = 'whSessionQs'; box.className = 'hm-sq';
-      text.insertAdjacentElement('afterend', box);
-      box.addEventListener('click', e=>{
-        if(e.target.closest('.hm-sq-add')){ const f = box.querySelector('.hm-sq-form'); f.hidden = false; box.querySelector('.hm-sq-add').hidden = true; f.querySelector('textarea').focus(); }
-        if(e.target.closest('.hm-sq-x')){ box.querySelector('.hm-sq-form').hidden = true; box.querySelector('.hm-sq-add').hidden = false; }
-        if(e.target.closest('.hm-sq-go')) sendSessionQuestion(client, box);
-      });
-    }
-    const qs = TEI.v2.sessionQuestions(client);
-    const n = qs.length, head = n ? (next ? 'For this session' : 'For your next session') + ' · ' + n + (n === 1 ? ' question' : ' questions') : '';
-    box.innerHTML = (n ? `<p class="hm-sq-h">${esc(head)}</p><ul class="hm-sq-l">` + qs.map(q=> `<li>${esc(q.text)}<small>Added ${esc(fmtDate(q.createdAt, {day:'numeric', month:'short'}))}</small></li>`).join('') + '</ul>' : '')
-      + (next || n ? `<button type="button" class="hm-sq-add">Add a question</button>` : '')
-      + `<div class="hm-sq-form" hidden><label class="hm-sq-lab" for="whSessionQ">Your question</label><textarea id="whSessionQ" maxlength="2000" rows="3"></textarea>`
-      + `<div class="hm-sq-acts"><em class="hm-sq-st" aria-live="polite"></em><button type="button" class="hm-sq-x">Cancel</button><button type="button" class="hm-btn hm-sq-go">Send</button></div></div>`;
-    box.hidden = !(next || n);
-    box.classList.toggle('has-q', n > 0);
+  /* ---------------- This month ----------------
+     Where this month's take-home went (TEI.calc.cashflowMonth, as on
+     Cashflow): into wealth, essentials, lifestyle and what is left. Into
+     wealth carries its share of pay against last month and a small line of
+     the last logged months; phones show conversion and surplus with bars. */
+  const MONTHS_LONG = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function monthFigures(m){
+    const rest = m.takeHome - m.wealthBuilding - m.essentials - m.lifestyle;
+    return {rate: m.takeHome > 0 ? m.wealthBuilding/m.takeHome*100 : null, rest};
   }
-  async function sendSessionQuestion(client, box){
-    const ta = box.querySelector('textarea'), st = box.querySelector('.hm-sq-st'), go = box.querySelector('.hm-sq-go');
-    const q = ta.value.trim();
-    if(!q){ st.textContent = 'Type your question first.'; ta.focus(); return; }
-    if(client.meta.role === 'adviser'){ st.textContent = 'Clients send this to you. Nothing is sent while you preview.'; return; }
-    const next = TEI.v2.nextSession(client);
-    const msg = (next ? 'Question for the session on ' + TEI.v2.sessionWhen(next, true) + ': ' : 'Question for the next session: ') + q;
-    go.disabled = true; st.textContent = 'Sending…';
-    try{
-      const row = await TEI.wealthOS.saveFeedback(client.meta.clientId, 'session', 'home', msg, client.meta.role);
-      client.feedback = [{id:(row && row.id) || 'local-' + Date.now(), area:'session', pageContext:'home', message:msg, status:'new', submittedBy:'client', createdAt:new Date().toISOString()}].concat(client.feedback||[]);
-      renderSessionQuestions(client, next);
-    } catch(err){
-      console.error('Wealth OS: session question not sent', err);
-      go.disabled = false; st.textContent = 'That did not send. Please try again.';
+  function prevKeyOf(key, n){ const [y, mo] = String(key).split('-').map(Number); const d = new Date(y, mo - 1 - n, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+  function minis(vals, cls){
+    if(vals.length < 2) return '';
+    const hi = Math.max(...vals.map(v=> Math.abs(v)), 1);
+    return `<span class="hq-mini ${cls||''}" aria-hidden="true">${vals.map(v=> `<i style="height:${Math.max(12, Math.abs(v)/hi*100).toFixed(0)}%"></i>`).join('')}</span>`;
+  }
+  function renderMonth(client){
+    const m = TEI.calc.cashflowMonth(client);
+    const box = document.getElementById('whMonth');
+    const name = MONTHS_LONG[Number(String(m.key).split('-')[1]) - 1];
+    if(!(m.takeHome > 0)){
+      setText('whMonthSub', name);
+      box.innerHTML = '<p class="hq-none">Add your take-home pay in Cashflow to see where each month goes.</p>';
+      return;
     }
+    setText('whMonthSub', name + ' · ' + fmtGBP(m.takeHome) + ' take-home' + (m.logged ? '' : ' · planned'));
+    const f = monthFigures(m);
+    const prevKey = prevKeyOf(m.key, 1), p = TEI.calc.cashflowMonth(client, prevKey), pf = p.logged ? monthFigures(p) : null;
+    const prevName = MONTHS_LONG[Number(prevKey.split('-')[1]) - 1].slice(0, 3);
+    const rate = Math.round(f.rate), dRate = pf && pf.rate != null ? rate - Math.round(pf.rate) : null;
+    const dRest = pf ? Math.round(f.rest) - Math.round(pf.rest) : null;
+    const pts = d=> d == null ? '' : (d === 0 ? 'Same as ' + prevName : (d > 0 ? '+' : '−') + Math.abs(d) + ' pts on ' + prevName);
+    const gbpd = d=> d == null ? '' : (d === 0 ? 'Same as ' + prevName : (d > 0 ? '+' : '−') + fmtGBP(Math.abs(d)) + ' on ' + prevName);
+    // The last six logged months, oldest first, ending with this one.
+    const hist = [];
+    for(let i = 5; i >= 1; i--){ const k = prevKeyOf(m.key, i); if((client.cashflowMonths||{})[k]) hist.push(monthFigures(TEI.calc.cashflowMonth(client, k))); }
+    hist.push(f);
+    const rates = hist.map(h=> h.rate || 0), rests = hist.map(h=> h.rest);
+    let line = '';
+    if(rates.length >= 2){
+      const lo = Math.min(...rates), hi = Math.max(...rates), sp = (hi - lo) || 1;
+      line = `<svg class="hq-tiny" viewBox="0 0 50 12" aria-hidden="true"><path d="${rates.map((r, i)=> (i ? 'L' : 'M') + (i*50/(rates.length-1)).toFixed(1) + ' ' + (10 - (r-lo)/sp*8).toFixed(1)).join(' ')}"/></svg>`;
+    }
+    const gbp = v=> (v < 0 ? '−' : '') + fmtGBP(Math.abs(Math.round(v)));
+    const segs = [['w','Into wealth', m.wealthBuilding], ['e','Essentials', m.essentials], ['l','Lifestyle', m.lifestyle], ['s', f.rest < 0 ? 'Overspent' : 'Surplus', f.rest]];
+    const flex = v=> Math.max(Math.abs(v), m.takeHome * .02);
+    box.innerHTML = `<div class="hq-flow" role="img" aria-label="${esc(segs.map(x=> x[1] + ' ' + gbp(x[2])).join(', '))}">${segs.map(x=> `<i class="hq-f${x[0]}${x[2] < 0 ? ' hq-neg' : ''}" style="flex:${flex(x[2])} 1 0"></i>`).join('')}</div>`
+      + `<div class="hq-cols">${segs.map(x=> `<div class="hq-col hq-c${x[0]}" style="flex:${Math.max(Math.abs(x[2]), m.takeHome * .1)} 1 0"><small>${x[1]}</small><b>${gbp(x[2])}</b>${x[0] === 'w' ? `<span class="hq-note">${rate}% of pay${dRate != null ? ' · ' + pts(dRate) : ''}${line}</span>` : ''}</div>`).join('')}</div>`
+      + `<p class="hq-into"><b>${fmtGBP(Math.round(m.wealthBuilding))}</b> into wealth</p>`
+      + `<div class="hq-ms"><div><small>Wealth conversion</small><b>${rate}%</b>${minis(rates)}<span>${esc(pts(dRate))}</span></div>`
+      + `<div><small>${f.rest < 0 ? 'Overspent' : 'Surplus'}</small><b>${gbp(f.rest)}</b>${minis(rests)}<span>${esc(gbpd(dRest))}</span></div></div>`;
   }
 
   TEI.render.home = function(client){
     renderHeader(client);
     renderSetup(client);
     renderWealth(client);
-    renderStep(client);
     renderGoal(client);
+    renderPlanDoc(client);
     renderSafety(client);
-    renderCashflow(client);
-    renderLearn(client);
-    renderNote(client);
     renderSession(client);
+    renderCheckin(client);
+    renderMonth(client);
+    renderSteps(client);
     document.querySelectorAll('#page-home [data-hm-page]').forEach(a=>{
       a.onclick = (e)=>{ e.preventDefault(); TEI.app.showPage(a.dataset.hmPage); };
     });
   };
 })();
-

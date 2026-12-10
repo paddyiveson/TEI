@@ -343,11 +343,11 @@ window.TEI = window.TEI || {};
      client-role login, so clients see no banner at all above their
      dashboard. Called whenever the client dashboard (re)renders. */
   function applyRoleChrome(){
-    const bar = document.getElementById('advDashboardBar');
-    if(bar){
-      const isAdviser = state.client && state.client.meta && state.client.meta.role === 'adviser';
-      bar.style.display = isAdviser ? 'flex' : 'none';
-    }
+    // The adviser's controls live at the top of the More menu (Dec 2026).
+    const adv = document.getElementById('woAdvItems');
+    const isAdviser = !!(state.client && state.client.meta && state.client.meta.role === 'adviser');
+    if(adv) adv.hidden = !isAdviser;
+    document.getElementById('clientApp').classList.toggle('is-adviser', isAdviser);
     if(TEI.feedback && TEI.feedback.refresh) TEI.feedback.refresh(state.client);
     if(TEI.checkIn) TEI.checkIn.refreshButtons();
   }
@@ -365,7 +365,10 @@ window.TEI = window.TEI || {};
       showClientListPage();
     });
     const workspaceBtn = document.getElementById('openAdviserWorkspaceBtn');
-    if(workspaceBtn) workspaceBtn.addEventListener('click', ()=> setMode('adviser'));
+    if(workspaceBtn) workspaceBtn.addEventListener('click', ()=>{ closeAllDropdowns(); setMode('adviser'); });
+    if(backBtn) backBtn.addEventListener('click', ()=> closeAllDropdowns());
+    const ciBtn = document.getElementById('startCheckInBtn');
+    if(ciBtn) ciBtn.addEventListener('click', ()=> closeAllDropdowns());
   }
 
   /* ================= ADVISER CLIENT LIST (landing page) ================= */

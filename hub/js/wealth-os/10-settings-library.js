@@ -387,7 +387,9 @@ TEI.render = TEI.render || {};
       ['plan','Plan settings','Retire at ' + ((c.preferences||{}).retirementAge || 60) + ', targets and growth','sliders'],
       ['documents','Documents', pending ? pending + ' pending' : (docs.length ? docs.length + (docs.length === 1 ? ' document' : ' documents') : 'Wealth Plan and meeting notes'),'doc']];
     if(left) plan.push(['_setup','Set up Wealth OS', left + ' to do','spark']);
-    return [
+    const adviser = c.meta && c.meta.role === 'adviser'
+      ? [['Adviser view', [['_clients','All clients','Back to your client list','person'], ['_manage','Manage this client', (c.personal && c.personal.firstName ? c.personal.firstName + ' · ' : '') + 'plan, accounts, notes','sliders'], ['_advci','Start check-in','The monthly check-in with this client','cal']]]] : [];
+    return adviser.concat([
       ['Your money', [['accounts','Accounts', n + (n === 1 ? ' account' : ' accounts') + ' · ' + fmtGBP(total),'wallet'], ['holdings','Holdings', nh + (nh === 1 ? ' holding' : ' holdings'),'tool'],
         ['property','Property and debts', liab ? liab + (liab === 1 ? ' debt' : ' debts') : 'Debt free','home'], ['income','Income and spending', fmtGBP(TEI.calc.totalMonthlyIncome(c)) + ' a month in','cal'], ['goals','Goals', ng + (ng === 1 ? ' goal' : ' goals'),'target']]],
       ['Plan', plan],
@@ -395,7 +397,7 @@ TEI.render = TEI.render || {};
       ['Help and learning', [['_message','Ask your coach','Add a question for your next session','chat'], ['_hub','Lessons and guides','In the Client Hub','book',1], ['help','How we work','Coaching and education, not advice','info']]],
       ['Account', [['membership','Membership', t ? t.name + ' · £' + t.price + ' a month' : '','gear'], ['appearance','Appearance', theme,'gear'],
         ['notifications','Notifications', Object.values(prefs).some(Boolean) ? 'Email on' : 'Email off','gear'], ['security','Security and data','','gear'], ['_signout','Sign out','','exit']]]
-    ];
+    ]);
   }
   // A row: sections carry data-st in the desktop nav (selected in place) and data-me on the phone list.
   function moreRow(i, nav){
@@ -414,6 +416,7 @@ TEI.render = TEI.render || {};
     else if(k === '_setup'){ if(TEI.setup) TEI.setup.open(); }
     else if(k === '_checkin'){ TEI.app.showPage('home'); if(TEI.checkIn) TEI.checkIn.open({step:'balances'}); }
     else if(k === '_signout'){ if(window.TeiHubAuth) TeiHubAuth.signOut(); }
+    else if(k === '_clients' || k === '_manage' || k === '_advci'){ const b = $s({_clients:'backToClientListBtn', _manage:'openAdviserWorkspaceBtn', _advci:'startCheckInBtn'}[k]); if(b) b.click(); }
     else if(k === '_hub') location.href = '/hub/index.html';
     else if(k === '_site') location.href = '/index.html';
     else openSettings(k);

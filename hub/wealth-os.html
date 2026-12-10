@@ -94,15 +94,9 @@ window.TeiTheme && TeiTheme.paint();</script>
 <script>/* Saved theme before first paint (B1.5). Dark is the default. */
 window.TeiTheme && TeiTheme.paint();</script>
 
-<!-- Adviser-only bar: real navigation (not the old role-blind "Preview"
-     toggle) -- hidden entirely for client-role logins, so a client's
-     dashboard has no banner of any kind above it. -->
-<div class="mode-bar" id="advDashboardBar" style="display:none;">
-  <span>Adviser view</span>
-  <button type="button" class="btn-ghost" id="backToClientListBtn">← All clients</button>
-  <button type="button" class="btn-ghost" id="startCheckInBtn">Start check-in</button>
-  <button type="button" class="btn-ghost" id="openAdviserWorkspaceBtn">Manage this client →</button>
-</div>
+<!-- The adviser's controls (All clients, Start check-in, Manage this client) now
+     sit at the top of the top bar's More menu (#woAdvItems), shown only to the
+     adviser; applyRoleChrome() toggles them. -->
 
 <div class="scrim" id="sidebarScrim"></div>
 
@@ -207,6 +201,12 @@ window.TeiTheme && TeiTheme.paint();</script>
         <div class="nav-menu-wrap">
           <button type="button" class="wo-more" id="woMoreBtn" aria-haspopup="true" data-toggle-dropdown="woMoreDd">More<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
           <div class="nav-dropdown" id="woMoreDd">
+            <div class="dd-adv" id="woAdvItems" hidden>
+              <p class="dd-advh">Adviser view</p>
+              <button type="button" id="backToClientListBtn">All clients</button>
+              <button type="button" id="openAdviserWorkspaceBtn">Manage this client</button>
+              <button type="button" id="startCheckInBtn">Start check-in</button>
+            </div>
             <a href="#" data-avatar-action="documents">Documents</a>
             <a href="#" data-avatar-action="learning">Learning</a>
             <a href="#" data-avatar-action="help">Help</a>
@@ -265,103 +265,65 @@ window.TeiTheme && TeiTheme.paint();</script>
     </div>
   </section>
 
-  <div class="hm-grid">
+  <!-- Quiet design Home (Dec 2026): hero and Your plan, the check-in strip,
+       This month, Next steps and the Important note. Filled by 03-home.js. -->
+  <div class="hq">
 
-    <section class="hm-tile hm-feat hm-t-wealth" aria-labelledby="whWealthLabel">
-      <div class="hm-row"><p class="hm-label" id="whWealthLabel">Total wealth</p><span class="hm-asof" id="whWealthAsOf"></span></div>
-      <p class="hm-big" id="whWealthTotal">£0</p>
-      <p class="hm-sub" id="whWealthChange"></p>
-      <div class="hm-sparkwrap">
-        <svg class="hm-spark" id="whSpark" viewBox="0 0 600 130" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <section class="hq-hero" aria-labelledby="whWealthLabel">
+      <h2 class="gl-sr" id="whWealthLabel">Total wealth</h2>
+      <p class="hq-big"><span class="hq-cur" id="whWealthCur">£</span><span id="whWealthTotal">0</span></p>
+      <p class="hq-chg" id="whWealthChange"></p>
+      <div class="hq-stats" id="whStats"></div>
+      <div class="hq-chart" id="whChart">
+        <svg class="hm-spark" id="whSpark" viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true"></svg>
         <span class="hm-spark-dot" id="whSparkDot" aria-hidden="true" hidden></span>
       </div>
+      <div class="hq-axis" id="whAxis" aria-hidden="true"></div>
+      <div class="hq-ranges" id="whRanges" role="group" aria-label="Time range"></div>
       <div class="hm-comp" id="whComp"></div>
-      <a href="#" class="hm-link hm-feat-link" data-hm-page="progress">See your wealth<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
     </section>
 
-    <section class="hm-tile hm-champ hm-t-step">
-      <p class="hm-label hm-gold" id="whStepLabel">Next step</p>
-      <h2 class="hm-h2" id="whStepTitle"></h2>
-      <p class="hm-muted hm-step-why" id="whStepWhy"></p>
-      <a href="#" class="hm-link" id="whStepLesson" hidden></a>
-      <div class="hm-actions">
-        <span class="hm-step-go-wrap" id="whStepGo" hidden></span>
-        <button type="button" class="hm-btn" id="whStepDone">Mark as done</button>
-        <button type="button" class="hm-btn" id="whStepRead" hidden>Read why</button>
-      </div>
+    <section class="hq-plan" aria-labelledby="whPlanLabel">
+      <h2 class="hq-plan-h" id="whPlanLabel">Your plan</h2>
+      <button type="button" class="hq-pr" id="whGoalRow" data-hm-page="goals">
+        <span class="hq-ring"><svg viewBox="0 0 48 48" id="whGoalRingSvg" role="img" aria-label="Headline goal progress"><circle class="hq-ring-t" cx="24" cy="24" r="21"></circle><circle class="hq-ring-f" id="whGoalRing" cx="24" cy="24" r="21" stroke-dasharray="131.9" stroke-dashoffset="131.9" transform="rotate(-90 24 24)"></circle></svg><span id="whGoalPct">0%</span></span>
+        <span class="hq-pt"><b id="whGoalName">No goals yet</b><small id="whGoalStatus"></small></span>
+        <svg class="hq-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+      </button>
+      <button type="button" class="hq-pr" id="whPlanRow">
+        <span class="hq-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg></span>
+        <span class="hq-pt"><b>Wealth Plan</b><small id="whPlanSub"></small></span>
+        <svg class="hq-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+      </button>
+      <button type="button" class="hq-pr" id="whSafetyRow">
+        <span class="hq-pi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+        <span class="hq-pt"><b>Safety net<em class="hq-chip" id="whSafetyStage"></em></b><small id="whSafetyMonths"></small><span class="hq-sn" id="whSafetyBars" aria-hidden="true"></span></span>
+        <svg class="hq-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+      </button>
+      <button type="button" class="hq-pr" id="whSessionBtn" data-wo-request="book">
+        <span class="hq-pi hq-cal" id="whSessionCal" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>
+        <span class="hq-pt"><b id="whSessionTitle">Next session</b><small id="whSessionText">Not booked yet</small><small class="hq-q" id="whSessionQ" hidden></small></span>
+        <svg class="hq-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+      </button>
     </section>
 
-    <section class="hm-tile hm-t-goal">
-      <div class="hm-ringwrap">
-        <svg viewBox="0 0 112 112" role="img" id="whGoalRingSvg" aria-label="Headline goal progress">
-          <circle class="hm-ring-track" cx="56" cy="56" r="48"></circle>
-          <circle class="hm-ring-fill" id="whGoalRing" cx="56" cy="56" r="48" stroke-dasharray="301.6" stroke-dashoffset="301.6" transform="rotate(-90 56 56)"></circle>
-        </svg>
-        <span class="hm-ring-pct" id="whGoalPct">0%</span>
-      </div>
-      <div class="hm-goal-text">
-        <p class="hm-label">Headline goal</p>
-        <h2 class="hm-h3" id="whGoalName"></h2>
-        <p class="hm-muted" id="whGoalStatus"></p>
-        <a href="#" class="hm-link" data-hm-page="goals">See your goals</a>
-      </div>
+    <section class="hq-ci" id="whCi" hidden>
+      <span class="hq-ci-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/></svg></span>
+      <span class="hq-ci-t"><b id="whCiTitle"></b><small id="whCiSub">Five short steps · about 5 minutes</small></span>
+      <button type="button" class="hq-ci-go" id="whCiGo">Start</button>
     </section>
 
-    <section class="hm-tile hm-powder hm-t-safety">
-      <div class="hm-row"><p class="hm-label">Safety net</p><span class="hm-tick" id="whSafetyTick" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span></div>
-      <h2 class="hm-h1" id="whSafetyStage"></h2>
-      <div>
-        <div class="hm-bar hm-bar-lg"><span class="hm-grow hm-fill-navy" id="whSafetyBar"></span></div>
-        <p class="hm-muted hm-mt" id="whSafetyMonths"></p>
-      </div>
-      <ul class="hm-sn-stages" id="whSafetyStages"></ul>
-      <p class="hm-muted hm-small hm-sn-held" id="whSafetyHeld"></p>
-      <p class="hm-foot" id="whSafetyNote"></p>
-      <div class="hm-sn-link" id="whSafetyLink" hidden><p class="hm-sn-warn" id="whSafetyLinkMsg"></p><button type="button" class="hm-btn hm-btn-primary" id="whSafetyLinkBtn"></button></div>
-      <a href="#" class="hm-cover" data-hm-page="cashflow" aria-label="Safety net: open Cashflow"></a>
+    <section class="hq-month" aria-labelledby="whMonthH">
+      <div class="hq-mh"><h2 id="whMonthH">This month</h2><span class="hq-msub" id="whMonthSub"></span><a href="#" class="hq-link" data-hm-page="cashflow">Cashflow ›</a></div>
+      <div id="whMonth"></div>
     </section>
 
-    <section class="hm-tile hm-t-cashflow">
-      <div class="hm-row"><p class="hm-label" id="whCfLabel">Cashflow</p><span class="cf-health" id="whCfHealth" hidden></span></div>
-      <div class="hm-pair">
-        <div class="hm-chipbox"><p>Take-home</p><b id="whCfIncome">–</b></div>
-        <div class="hm-chipbox"><p>Into wealth</p><b id="whCfInto">–</b></div>
-        <!-- Desktop only for now (quick wins Q5); phones keep the wealth
-             conversion line below until their own pass. -->
-        <div class="hm-chipbox hm-cfx"><p>Savings rate<button type="button" class="hm-info" aria-label="About savings rate"><span aria-hidden="true">i</span><span class="hm-bub" role="tooltip">Money saved and invested this month as a share of your take-home pay.</span></button></p><b id="whCfSave">–</b><span class="hm-cfd" id="whCfSaveD" hidden></span></div>
-        <div class="hm-chipbox hm-cfx"><p>Surplus<button type="button" class="hm-info" aria-label="About surplus"><span aria-hidden="true">i</span><span class="hm-bub" role="tooltip">What's left after your bills, spending and planned saving.</span></button></p><b id="whCfSurplus">–</b><span class="hm-cfd" id="whCfSurplusD" hidden></span></div>
-      </div>
-      <div class="hm-cf-conv">
-        <div class="hm-row hm-row-tight"><span>Wealth conversion</span><span><b id="whCfRate">–</b> <span class="hm-muted hm-small" id="whCfTarget"></span></span></div>
-        <div class="hm-bar hm-bar-tick"><span class="hm-grow hm-fill-gold" id="whCfBar"></span><i class="hm-tickmark" id="whCfTick" aria-hidden="true" hidden></i></div>
-      </div>
-      <a href="#" class="hm-link hm-link-foot" data-hm-page="cashflow">Open cashflow</a>
+    <section class="hq-steps" id="whSteps" aria-labelledby="whStepsH">
+      <h2 class="hq-steps-h" id="whStepsH">Next steps</h2>
+      <div class="hq-sl" id="whStepList"></div>
+      <button type="button" class="hq-step1" id="whStep1"><span><small id="whStep1L"></small><b id="whStep1T"></b></span><svg class="hq-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button>
     </section>
 
-    <section class="hm-tile hm-t-session">
-      <p class="hm-label">Next session</p>
-      <h2 class="hm-h3" id="whSessionTitle">Not booked yet</h2>
-      <p class="hm-muted" id="whSessionText">Book a time with your coach and it will show here.</p>
-      <button type="button" class="hm-btn hm-btn-block" id="whSessionBtn" data-wo-request="book">Book a session</button>
-      <button type="button" class="hm-cover hm-m-only" id="whSessionCover" data-wo-request="book" aria-label="Next session: book a session with your coach"></button>
-    </section>
-
-    <section class="hm-tile hm-powder hm-t-learn">
-      <div class="hm-play" aria-hidden="true"><div class="hm-play-ring"></div><div class="hm-play-core"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg></div></div>
-      <div class="hm-learn-text">
-        <p class="hm-label">Continue learning</p>
-        <h2 class="hm-h3" id="whLearnTitle">Pick up where you left off</h2>
-        <p class="hm-muted hm-small" id="whLearnMeta">Lessons at your own pace, in the Client Hub.</p>
-      </div>
-      <a href="/hub/education/index.html" class="hm-btn hm-btn-primary">Resume</a>
-      <a href="/hub/education/index.html" class="hm-cover hm-m-only" aria-label="Continue learning"></a>
-    </section>
-
-    <section class="hm-tile hm-t-note">
-      <div class="hm-row"><p class="hm-label" id="whNoteLabel">Latest meeting note</p><span id="whNoteOpen"></span></div>
-      <h2 class="hm-h3" id="whNoteTitle">No meeting notes yet</h2>
-      <p class="hm-muted" id="whNoteText">Notes from each session appear here.</p>
-    </section>
 
   </div>
 
