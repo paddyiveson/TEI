@@ -39,52 +39,63 @@ TEI.render = TEI.render || {};
      The slider starts at what goes into the goal's linked accounts each
      month (or everything put away, for a goal with no linked accounts) and
      its range is sized to the goal. */
-  const whatIf = {goalId:null, pmt:null, actual:0, pick:null};
+  const whatIf = {goalId:null, pmt:null, actual:0, pick:null, mode:'m', lump:0};
   function chartableGoal(client, g){
     const st = TEI.calc.goalStatus(client, g);
     return st.monetary && st.gp.target > 0 && st.key !== 'complete';
   }
 
+  /* What if (the quiet design): a monthly amount or a one-off sum, the date
+     it reaches the target, and the path drawn against the target, the plan
+     date and the path at today's pace. */
   function headlineFigures(client, g, st){
     const gp = st.gp;
     const P = gp.current || 0, T = gp.target || 0;
     const r = TEI.calc.GOAL_GROWTH/12;
-    const pmt = whatIf.pmt;
-    const hit = TEI.calc.goalMonthsToTarget(P, pmt, T, MAX_MONTHS);
+    const lump = whatIf.mode === 'l' ? whatIf.lump : 0;
+    const pmt = whatIf.mode === 'l' ? whatIf.actual : whatIf.pmt;
+    const hit = TEI.calc.goalMonthsToTarget(P + lump, pmt, T, MAX_MONTHS);
     const hitActual = TEI.calc.goalMonthsToTarget(P, whatIf.actual, T, MAX_MONTHS);
     const plan = st.monthsLeft != null && st.monthsLeft >= 0 ? st.monthsLeft : null;
     const base = Math.max(plan || 0, hitActual == null ? 120 : hitActual, 24);
     const M = Math.min(480, Math.ceil(base*1.1/12)*12);
-    return {P, T, r, pmt, hit, hitActual, plan, M};
+    return {P, T, r, pmt, lump, hit, hitActual, plan, M};
   }
 
   function drawHeadline(client, g, st){
     const f = headlineFigures(client, g, st);
-    const pts = TEI.calc.projectSeries(f.P, f.pmt, f.r, f.M);
-    const mx = Math.max(f.T*1.18, pts[f.M], 1);
+    const pts = TEI.calc.projectSeries(f.P + f.lump, f.pmt, f.r, f.M);
+    const now = TEI.calc.projectSeries(f.P, whatIf.actual, f.r, f.M);
+    const mx = Math.max(f.T*1.18, pts[f.M], now[f.M], 1);
     const Y = v => (196 - v/mx*186).toFixed(1);
     const X = m => (m/f.M*600).toFixed(1);
     const step = Math.max(1, Math.floor(f.M/120));
-    let line = '';
-    for(let m=0; m<=f.M; m+=step) line += (m ? ' L' : 'M') + X(m) + ' ' + Y(pts[m]);
-    if(f.M % step) line += ' L600 ' + Y(pts[f.M]);
+    const path = a=>{ let l = ''; for(let m=0; m<=f.M; m+=step) l += (m ? ' L' : 'M') + X(m) + ' ' + Y(a[m]); if(f.M % step) l += ' L600 ' + Y(a[f.M]); return l; };
+    const line = path(pts), same = f.lump === 0 && f.pmt === whatIf.actual;
     const planLine = f.plan != null && f.plan <= f.M
       ? `<line class="gl-c-plan" x1="${X(f.plan)}" y1="0" x2="${X(f.plan)}" y2="200"></line>` : '';
     $('glChart').innerHTML =
       `<line class="gl-c-target" x1="0" y1="${Y(f.T)}" x2="600" y2="${Y(f.T)}"></line>` + planLine +
       `<path class="gl-c-area" d="${line} L600 200 L0 200 Z"></path>` +
-      `<path class="gl-c-line hm-draw" d="${line}"></path>`;
-    $('glChart').setAttribute('aria-label', 'Projected path from ' + fmtGBP(f.P) + ' to the ' + fmtGBP(f.T) + ' target at ' + fmtGBP(f.pmt) + ' a month: ' + hitLabel(f.hit));
+      (same ? '' : `<path class="gl-c-now" d="${path(now)}"></path>`) +
+      `<path class="gl-c-line" d="${line}"></path>`;
+    $('glChart').setAttribute('aria-label', 'Projected path from ' + fmtGBP(f.P) + ' to the ' + fmtGBP(f.T) + ' target: ' + hitLabel(f.hit));
+    const dot = $('glDot'), dl = $('glDotL');
+    if(f.hit != null && f.hit > 0 && f.hit <= f.M){
+      const x = f.hit/f.M*100, y = (196 - f.T/mx*186)/2;
+      dot.hidden = dl.hidden = false; dot.style.left = dl.style.left = x + '%'; dot.style.top = dl.style.top = y + '%';
+      dl.textContent = hitLabel(f.hit); dl.classList.toggle('r', x > 80);
+    } else { dot.hidden = dl.hidden = true; }
     const ticks = [];
-    for(let i=0; i<=5; i++) ticks.push(i ? String(monthDate(Math.round(f.M*i/5)).getFullYear()) : 'Today');
+    for(let i=0; i<=4; i++) ticks.push(i ? String(monthDate(Math.round(f.M*i/4)).getFullYear()) : 'Today');
     $('glAxis').innerHTML = ticks.map(t=> `<span>${t}</span>`).join('');
     $('glLegend').innerHTML = `<span><i class="gl-k-target"></i>Target ${fmtGBP(f.T)}</span>` +
-      (g.targetDate ? `<span><i class="gl-k-plan"></i>Plan date: ${esc(dateLabel(g.targetDate))}</span>` : '');
-
-    const hl = hitLabel(f.hit);
-    $('glHeroSub').innerHTML = `${fmtGBP(f.P)} of ${fmtGBP(f.T)} · projected <span class="gl-hl">${esc(hl)}</span>`;
-    setText('glPmtFmt', fmtGBP(f.pmt));
-    setText('glHit', hl);
+      (same ? `<span><i class="gl-k-line"></i>At today's pace</span>` : `<span><i class="gl-k-now"></i>As now</span><span><i class="gl-k-line"></i>What if</span>`) +
+      (g.targetDate ? `<span><i class="gl-k-plan"></i>Plan ${esc(dateLabel(g.targetDate))}</span>` : '');
+    $('glChartT').innerHTML = `<b>${esc(g.name)}</b> · target ${fmtGBP(f.T)}${g.targetDate ? ' · plan ' + esc(dateLabel(g.targetDate)) : ''}`;
+    if(whatIf.mode === 'l') $('glQ').innerHTML = `If I add <strong id="glPmtFmt">${fmtGBP(f.lump)}</strong> now`;
+    else $('glQ').innerHTML = `If I put away <strong id="glPmtFmt">${fmtGBP(f.pmt)}</strong> a month`;
+    setText('glHit', hitLabel(f.hit));
     let diff = '';
     if(f.hit === 0) diff = 'Already there';
     else if(f.hit == null) diff = 'Not reached within ' + (MAX_MONTHS/12) + ' years';
@@ -101,63 +112,109 @@ TEI.render = TEI.render || {};
   function renderPicker(client, head, g){
     const opts = (client.goals||[]).filter(x=> chartableGoal(client, x));
     const sel = $('glPick');
-    sel.innerHTML = opts.map(x=> `<option value="${esc(x.id)}">${esc(x.name)}${head && x.id === head.id ? ' (headline)' : ''}</option>`).join('');
+    sel.innerHTML = opts.map(x=> `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
     sel.value = g ? g.id : '';
     $('glPickWrap').hidden = opts.length < 2;
   }
-  function renderHeadline(client){
-    const head = TEI.calc.northStarGoalRef ? TEI.calc.northStarGoalRef(client) : null;
-    const picked = whatIf.pick && (client.goals||[]).find(x=> x.id === whatIf.pick);
-    const g = picked && chartableGoal(client, picked) ? picked : head;
-    const hero = $('glHero'), wi = $('glWhatIf');
-    setText('glHeroLabel', g && head && g.id !== head.id ? 'Goal' : 'Headline goal');
-    const showChart = on => ['glChart','glAxis','glLegend'].forEach(id=> $(id).toggleAttribute('hidden', !on)); // the chart is an svg, which has no .hidden property
-    const note = $('glHeroNote');
+  function setRange(){
+    const range = $('glPmt');
+    if(whatIf.mode === 'l'){ range.max = String(whatIf.lmax); range.step = String(whatIf.lstep); range.value = String(whatIf.lump); setText('glMaxFmt', fmtGBP(whatIf.lmax)); }
+    else { range.max = String(whatIf.max); range.step = String(whatIf.step); range.value = String(whatIf.pmt); setText('glMaxFmt', fmtGBP(whatIf.max)); }
+    $('glWhatIf').querySelectorAll('[data-gw]').forEach(b=> b.setAttribute('aria-pressed', b.dataset.gw === whatIf.mode ? 'true' : 'false'));
+  }
+
+  /* The headline banner: ring, name, where it stands, and three figures. */
+  function renderBanner(client, head){
+    const hero = $('glHero');
     let pct = 0;
-    if(!g){
+    if(!head){
       setText('glHeroName', 'No goals yet');
-      setText('glHeroSub', 'Add a goal and the path to it shows here.');
-      showChart(false); note.hidden = true; wi.hidden = true;
+      setText('glHeroSub', 'Add a goal and it shows here.');
+      $('glHeroStats').innerHTML = '';
     } else {
-      const st = TEI.calc.goalStatus(client, g);
-      const gp = st.gp;
+      const st = TEI.calc.goalStatus(client, head), gp = st.gp;
       pct = Math.max(0, Math.min(100, gp.pct || (st.key === 'complete' ? 100 : 0)));
-      const year = g.targetDate ? new Date(g.targetDate).getFullYear() : null;
-      setText('glHeroName', g.name + (year ? ' by ' + year : ''));
-      const chartable = st.monetary && gp.target > 0 && st.key !== 'complete';
-      if(chartable){
-        if(whatIf.goalId !== g.id){
-          whatIf.goalId = g.id;
-          const linked = (g.linkedAccountIds||[]).length ? TEI.calc.goalLinkedMonthly(client, g) : null;
-          whatIf.actual = Math.max(0, linked != null ? linked : TEI.calc.actualTotalSavingInvesting(client));
-          const base = Math.max(whatIf.actual, st.needed || 0, 50);
-          whatIf.max = Math.max(500, Math.ceil(base*2/50)*50);
-          whatIf.step = whatIf.max <= 1000 ? 10 : 50;
-          whatIf.pmt = Math.round(whatIf.actual/whatIf.step)*whatIf.step;
-        }
-        const range = $('glPmt');
-        range.max = String(whatIf.max);
-        range.step = String(whatIf.step);
-        $('glWhatIf').querySelector('.gl-ends span:last-child').textContent = fmtGBP(whatIf.max);
-        range.value = String(whatIf.pmt);
-        renderPicker(client, head, g);
-        showChart(true); note.hidden = true; wi.hidden = false;
-        drawHeadline(client, g, st);
-      } else {
-        showChart(false); wi.hidden = true;
-        let sub = '';
-        if(st.key === 'complete') sub = 'Reached' + (TEI.calc.goalCompletedDate(g) ? ' ' + dateLabel(TEI.calc.goalCompletedDate(g)) : '') + '. Well done.';
-        else if(g.progressType === 'income') sub = fmtGBP(gp.current) + ' a year of ' + fmtGBP(gp.target) + ' a year';
-        else if(g.progressType === 'completion') sub = 'Tracked as done or not done.';
-        else sub = 'Add a target amount to see the path to it.';
-        setText('glHeroSub', sub);
-        note.hidden = true;
+      setText('glHeroName', head.name);
+      const money = st.monetary && gp.target > 0;
+      const plan = head.targetDate ? 'plan ' + dateLabel(head.targetDate) : '';
+      let sub;
+      if(st.key === 'complete') sub = 'Reached' + (TEI.calc.goalCompletedDate(head) ? ' ' + dateLabel(TEI.calc.goalCompletedDate(head)) : '') + '. Well done.';
+      else if(money) sub = `${fmtGBP(gp.current||0)} of ${fmtGBP(gp.target)}<br><span class="gl-st gl-st--${st.key}"><i></i>${esc(st.label)}</span>${plan ? ' · ' + esc(plan) : ''}`;
+      else if(head.progressType === 'income') sub = fmtGBP(gp.current) + ' a year of ' + fmtGBP(gp.target) + ' a year';
+      else if(head.progressType === 'completion') sub = 'Tracked as done or not done' + (plan ? ' · ' + esc(plan) : '');
+      else sub = 'Add a target amount to see the path to it.';
+      $('glHeroSub').innerHTML = sub;
+      let stats = '';
+      if(money && st.key !== 'complete'){
+        const linked = (head.linkedAccountIds||[]).length ? TEI.calc.goalLinkedMonthly(client, head) : null;
+        const mo = Math.max(0, linked != null ? linked : (st.monthly || 0));
+        const hit = TEI.calc.goalMonthsToTarget(gp.current||0, mo, gp.target, MAX_MONTHS);
+        const ahead = hit != null && st.monthsLeft != null && hit <= st.monthsLeft;
+        const S = (k, v, c)=> `<div><small>${k}</small><b class="${c||''}">${v}</b></div>`;
+        stats = S('To go', fmtGBP(Math.max(0, gp.target - (gp.current||0)))) + S('Each month', mo > 0 ? fmtGBP(mo) : '–') +
+          S('Projected', (hit != null && st.monthsLeft != null ? (ahead ? '▲ ' : '▼ ') : '') + esc(hitLabel(hit)), hit != null && st.monthsLeft != null ? (ahead ? 'up' : 'dn') : '');
       }
+      $('glHeroStats').innerHTML = stats;
     }
     setText('glRingPct', Math.round(pct) + '%');
     $('glRing').setAttribute('stroke-dashoffset', (301.6 * (1 - pct/100)).toFixed(1));
-    $('glRingSvg').setAttribute('aria-label', (g ? g.name : 'Headline goal') + ', ' + Math.round(pct) + ' percent of target');
-    hero.dataset.goalId = g ? g.id : '';
+    $('glRingSvg').setAttribute('aria-label', (head ? head.name : 'Headline goal') + ', ' + Math.round(pct) + ' percent of target');
+    hero.dataset.goalId = head ? head.id : '';
+  }
+
+  function renderHeadline(client){
+    const head = TEI.calc.northStarGoalRef ? TEI.calc.northStarGoalRef(client) : null;
+    renderBanner(client, head);
+    const picked = whatIf.pick && (client.goals||[]).find(x=> x.id === whatIf.pick);
+    const g = picked && chartableGoal(client, picked) ? picked : head && chartableGoal(client, head) ? head : (client.goals||[]).find(x=> chartableGoal(client, x));
+    const wi = $('glWhatIf');
+    if(!g){ wi.hidden = true; return; }
+    const st = TEI.calc.goalStatus(client, g);
+    if(whatIf.goalId !== g.id){
+      whatIf.goalId = g.id;
+      const linked = (g.linkedAccountIds||[]).length ? TEI.calc.goalLinkedMonthly(client, g) : null;
+      whatIf.actual = Math.max(0, linked != null ? linked : TEI.calc.actualTotalSavingInvesting(client));
+      const base = Math.max(whatIf.actual, st.needed || 0, 50);
+      whatIf.max = Math.max(500, Math.ceil(base*2/50)*50);
+      whatIf.step = whatIf.max <= 1000 ? 10 : 50;
+      whatIf.pmt = Math.round(whatIf.actual/whatIf.step)*whatIf.step;
+      const gap = Math.max(1000, (st.gp.target || 0) - (st.gp.current || 0));
+      whatIf.lstep = gap > 20000 ? 500 : 100;
+      whatIf.lmax = Math.ceil(gap/whatIf.lstep)*whatIf.lstep;
+      whatIf.lump = Math.min(whatIf.lmax, Math.round(gap/4/whatIf.lstep)*whatIf.lstep);
+    }
+    setRange();
+    renderPicker(client, head, g);
+    wi.hidden = false;
+    drawHeadline(client, g, st);
+  }
+
+  /* Next milestone: the nearest open goal with a date. */
+  function renderNext(client, goals, sts){
+    const now = Date.now();
+    const n = goals.filter(g=> sts[g.id].key !== 'complete' && g.targetDate && new Date(g.targetDate).getTime() >= now)
+      .sort((a,b)=> a.targetDate.localeCompare(b.targetDate))[0];
+    const el = $('glNext');
+    if(!n){ el.hidden = true; return; }
+    el.hidden = false;
+    const st = sts[n.id], days = Math.round((new Date(n.targetDate).getTime() - now)/864e5);
+    const w = days < 70 ? [Math.max(1, Math.round(days/7)), 'week'] : days < 730 ? [Math.round(days/30.44), 'month'] : [Math.round(days/365.25), 'year'];
+    setText('glNextName', n.name);
+    $('glNextWhen').innerHTML = `<b>${w[0]}</b> ${w[1]}${w[0] === 1 ? '' : 's'}`;
+    const gp = st.gp, left = st.monetary && gp.target > 0 ? Math.max(0, gp.target - (gp.current||0)) : null;
+    $('glNextState').innerHTML = `<span class="gl-st gl-st--${st.key}"><i></i>${esc(g_label(n, st))}</span>${left ? ' · ' + fmtGBP(left) + ' to go' : ''}`;
+  }
+  const g_label = (g, st)=> g.progressType === 'completion' && st.key !== 'complete' ? 'Not yet' : st.label;
+
+  /* Into goals each month: what each open goal gets, as one split bar. */
+  function renderInto(client, goals, sts){
+    const items = goals.filter(g=> sts[g.id].key !== 'complete' && sts[g.id].monthly > 0).map(g=> ({g, v: sts[g.id].monthly})).sort((a,b)=> b.v - a.v);
+    const el = $('glInto'), tot = items.reduce((t, x)=> t + x.v, 0);
+    if(!(tot > 0)){ el.hidden = true; return; }
+    el.hidden = false;
+    setText('glIntoV', fmtGBP(tot));
+    $('glIntoBar').innerHTML = items.map((x, i)=> `<i class="gi${i % 5}" style="flex:${x.v} 1 0"></i>`).join('');
+    $('glIntoL').innerHTML = items.map((x, i)=> `<span><i class="gi${i % 5}"></i>${esc(x.g.name)} <b>${fmtGBP(x.v)}</b></span>`).join('');
   }
 
   /* ---------------- Goal cards ----------------
@@ -336,11 +393,17 @@ TEI.render = TEI.render || {};
       whatIf.goalId = null;
       renderHeadline(client);
     });
+    $('glWhatIf').querySelectorAll('[data-gw]').forEach(b=> b.addEventListener('click', ()=>{
+      const client = TEI.app.state.client; if(!client) return;
+      whatIf.mode = b.dataset.gw; setRange();
+      const g = (client.goals||[]).find(x=> x.id === whatIf.goalId);
+      if(g) drawHeadline(client, g, TEI.calc.goalStatus(client, g));
+    }));
     $('glPmt').addEventListener('input', e=>{
       const client = TEI.app.state.client;
       const g = client && (client.goals||[]).find(x=> x.id === whatIf.goalId);
       if(!g) return;
-      whatIf.pmt = parseInt(e.target.value, 10) || 0;
+      if(whatIf.mode === 'l') whatIf.lump = parseInt(e.target.value, 10) || 0; else whatIf.pmt = parseInt(e.target.value, 10) || 0;
       drawHeadline(client, g, TEI.calc.goalStatus(client, g));
     });
   }
@@ -363,6 +426,8 @@ TEI.render = TEI.render || {};
     goals.forEach(g=>{ sts[g.id] = TEI.calc.goalStatus(client, g); });
     const head = TEI.calc.northStarGoalRef ? TEI.calc.northStarGoalRef(client) : null;
     renderHeadline(client);
+    renderNext(client, goals, sts);
+    renderInto(client, goals, sts);
     renderCards(client, goals, sts);
     renderMilestones(client, goals, sts, head && sts[head.id] && sts[head.id].key !== 'complete' ? head : null);
     renderCoach(client);
