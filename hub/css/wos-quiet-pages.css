@@ -759,3 +759,96 @@
 @media (min-width:1280px){
   #clientApp .gl-grid:has(> .gl-whatif[hidden]):not(:has(> .gl-next[hidden])) > .gl-hero{ grid-column:span 8; }
 }
+
+/* ===================== RESTRUCTURE: desktop top bar (Dec 2026) =====================
+   The mockup's top bar replaces the sidebar on desktop. Phones keep the bottom tabs. */
+#clientApp .sidebar,#clientApp .sidebar-scrim,#clientApp .menu-btn{display:none!important}
+#clientApp .main{margin-left:0!important}
+#clientApp .wo-top{position:sticky;top:0;z-index:60;height:64px;display:flex;align-items:center;gap:40px;padding:0 48px;background:#0D1A2E;box-shadow:0 1px 0 rgba(190,208,236,.08),0 10px 24px -18px rgba(0,0,0,.8)}
+#clientApp .wo-brand{font-size:14px;font-weight:500;white-space:nowrap;color:#F2EEE4;text-decoration:none}
+#clientApp .wo-brand small{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;margin-left:8px;font-weight:500;color:rgba(190,208,236,.55)}
+#clientApp .wo-links{display:flex;gap:6px;align-items:center}
+#clientApp .wo-links .navlink{display:flex;align-items:center;padding:8px 14px;border-radius:999px;font-size:14px;color:rgba(214,224,240,.72);text-decoration:none;background:none;border:0;margin:0;transition:background .2s,color .2s}
+#clientApp .wo-links .navlink::before,#clientApp .wo-links .navlink::after{display:none}
+#clientApp .wo-links .navlink:hover{background:rgba(127,140,163,.1);color:#F2EEE4}
+#clientApp .wo-links .navlink.nav-active{color:#E8D3A2;background:rgba(232,211,162,.1);font-weight:500}
+#clientApp .wo-right{margin-left:auto;display:flex;align-items:center;gap:16px}
+#clientApp .wo-right .nav-menu-wrap{position:relative}
+#clientApp .wo-more{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 6px;background:none;border:0;font:inherit;font-size:14px;color:rgba(214,224,240,.72);cursor:pointer}
+#clientApp .wo-more svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#clientApp .wo-more:hover,#clientApp .wo-more.on{color:#F2EEE4}
+#clientApp .wo-top .nav-icon-btn{margin-right:0;color:rgba(214,224,240,.72)}
+#clientApp .wo-top .nav-avatar{width:32px;height:32px;background:rgba(232,211,162,.14);color:#E8D3A2;font-family:inherit;font-size:12px;font-weight:500}
+#clientApp .wo-top .nav-dropdown{top:calc(100% + 10px);bottom:auto;right:0;left:auto;width:220px;min-width:0;padding:8px;border:0;border-radius:14px;background:#0F1E34;box-shadow:0 20px 40px -16px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.06)}
+#clientApp .wo-top .nav-dropdown a{display:flex;align-items:center;min-height:40px;padding:0 12px;border-radius:8px;font-size:14px;color:rgba(214,224,240,.72)}
+#clientApp .wo-top .nav-dropdown a:hover{background:rgba(190,208,236,.06);color:#F2EEE4}
+#clientApp .wo-top .nav-dropdown a.dd-danger{margin-top:8px;border-top:0;padding-top:0;color:rgba(190,208,236,.55)}
+#clientApp .wo-top .nav-dropdown .dd-head{border-bottom:1px solid rgba(190,208,236,.08)}
+#clientApp .wo-top .nav-dropdown .dd-name{color:#F2EEE4}
+#clientApp .wo-top .nav-dropdown .dd-sub,#clientApp .wo-top .nav-dropdown .nd-empty{color:rgba(190,208,236,.55)}
+#clientApp .wo-top .w-setup-cta{margin:0}
+/* Light: a white bar with a navy pill */
+#clientApp[data-theme="light"] .wo-top{background:#FFFFFF;box-shadow:0 1px 0 #D9DFE8,0 8px 20px -16px rgba(19,33,58,.35)}
+#clientApp[data-theme="light"] .wo-brand{color:#13213A}
+#clientApp[data-theme="light"] .wo-brand small{color:#7A8699}
+#clientApp[data-theme="light"] .wo-links .navlink,#clientApp[data-theme="light"] .wo-more,#clientApp[data-theme="light"] .wo-top .nav-icon-btn{color:#4E5B70}
+#clientApp[data-theme="light"] .wo-links .navlink:hover,#clientApp[data-theme="light"] .wo-more:hover,#clientApp[data-theme="light"] .wo-more.on{color:#13213A}
+#clientApp[data-theme="light"] .wo-links .navlink.nav-active{color:#1B3360;background:#E3EAF5}
+#clientApp[data-theme="light"] .wo-top .nav-avatar{background:#1B3360;color:#FFFFFF}
+#clientApp[data-theme="light"] .wo-top .nav-dropdown{background:#FFFFFF;box-shadow:0 20px 40px -16px rgba(16,24,40,.18),0 0 0 1px #D9DFE8}
+#clientApp[data-theme="light"] .wo-top .nav-dropdown a{color:#4E5B70}
+#clientApp[data-theme="light"] .wo-top .nav-dropdown a:hover{background:#EEF2F7;color:#13213A}
+#clientApp[data-theme="light"] .wo-top .nav-dropdown a.dd-danger{color:#7A8699}
+#clientApp[data-theme="light"] .wo-top .nav-dropdown .dd-head{border-bottom-color:#E5E8ED}
+#clientApp[data-theme="light"] .wo-top .nav-dropdown .dd-name{color:#13213A}
+#clientApp[data-theme="light"] .wo-top .nav-dropdown .dd-sub,#clientApp[data-theme="light"] .wo-top .nav-dropdown .nd-empty{color:#7A8699}
+@media(max-width:1100px){#clientApp .wo-top{gap:24px;padding:0 24px}#clientApp .wo-brand small{display:none}}
+@media(max-width:860px){#clientApp .wo-top{display:none}}
+/* Cashflow is its own phone tab now (no Plan switch), so it keeps the phone page padding without a view. */
+@media(max-width:860px){#clientApp #page-cashflow.active{display:flex;flex-direction:column;padding:4px 16px 24px;gap:12px}}
+
+/* ===================== RESTRUCTURE: More (Dec 2026) =====================
+   Grouped cards of rows with icons: the phone list (#page-menu) and the desktop
+   Settings nav share the markup (.mr-group > .mr). */
+#clientApp .mr-group{--mr-card:linear-gradient(180deg,rgba(190,208,236,.07),rgba(190,208,236,.03));--mr-sh:inset 0 0 0 1px rgba(190,208,236,.09);--mr-ic:rgba(190,208,236,.07);--mr-line:rgba(232,211,162,.08);--mr-fg:#F2EEE4;--mr-soft:rgba(214,224,240,.72);--mr-softer:rgba(190,208,236,.55);--mr-on:#E8D3A2;
+  display:block;margin:0;padding:12px 18px 4px;border-radius:20px;background:var(--mr-card);box-shadow:var(--mr-sh)}
+#clientApp[data-theme="light"] .mr-group{--mr-card:#FFFFFF;--mr-sh:0 1px 2px rgba(19,33,58,.05),0 0 0 1px #D9DFE8;--mr-ic:#F1F4F8;--mr-line:#E8ECF2;--mr-fg:#13213A;--mr-soft:#4E5B70;--mr-softer:#7A8699;--mr-on:#3E63A8}
+#clientApp .mr-group>.hm-label{margin:4px 0 2px!important;padding:0;font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--mr-softer)}
+#clientApp .mr-group .mr{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--mr-fg);font:inherit;text-align:left;cursor:pointer}
+#clientApp .mr-group .mr:hover{background:none}
+#clientApp .mr .mr-ic{width:36px;height:36px;flex:none;border-radius:10px;background:var(--mr-ic);display:grid;place-items:center;color:var(--mr-soft)}
+#clientApp .mr .mr-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#clientApp .mr .mr-ic.mr-ic-d{background:none;box-shadow:inset 0 0 0 1px rgba(232,211,162,.3);color:#E8D3A2}
+#clientApp[data-theme="light"] .mr .mr-ic.mr-ic-d{box-shadow:inset 0 0 0 1px rgba(62,99,168,.3);color:#1F3D7A}
+#clientApp .mr .mr-tx{flex:1;min-width:0;display:flex;align-items:center;gap:10px;align-self:stretch;padding:12px 0;border-bottom:1px solid var(--mr-line)}
+#clientApp .mr:last-child .mr-tx{border-bottom:0}
+#clientApp .mr .mr-tx>span:first-child{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+#clientApp .mr .mr-tx b{font-weight:400;font-size:15px;color:var(--mr-fg)}
+#clientApp .mr .mr-tx small{font-size:12px;color:var(--mr-softer)}
+#clientApp .mr .mr-tx small.me-hot{color:#C77A3A}
+#clientApp .mr .mr-go{width:14px;height:14px;flex:none;fill:none;stroke:var(--mr-softer);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#clientApp .mr.mr-out .mr-tx b{color:var(--mr-soft)}
+#clientApp .mr:hover .mr-tx b,#clientApp .mr.on .mr-tx b{color:var(--mr-on)}
+#clientApp .mr.on{box-shadow:none!important}
+#clientApp .mr .st-badge{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(199,122,58,.14);color:#C77A3A}
+#clientApp .mr:focus-visible{outline:2px solid var(--mr-on);outline-offset:2px;border-radius:10px}
+
+/* Phone: the list only, no title or profile card; theme and sign out are rows. */
+#clientApp #page-menu .me>.hm-head,#clientApp #page-menu .me-card,#clientApp #page-menu .me-group:not(.mr-group),#clientApp #page-menu .me-signout{display:none}
+#clientApp #page-menu #meGroups{display:flex;flex-direction:column;gap:14px}
+#clientApp #page-menu .me-foot{margin:22px 4px 0;font-size:12.5px;line-height:1.55}
+
+/* Desktop: the grouped list on the left, the open section on the right in a card. */
+@media(min-width:861px){
+  #clientApp #stRoot{max-width:1280px;margin:0 auto;padding-top:36px}
+  #clientApp #stRoot>.st-head{display:none}
+  #clientApp #stRoot .st-layout{grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:32px}
+  #clientApp #stRoot .st-nav{position:static;display:flex;flex-direction:column;gap:14px}
+  #clientApp #stRoot .st-nav .mr-group{padding:10px 18px 2px}
+  #clientApp #stRoot .st-nav .mr{min-height:48px}
+  #clientApp #stRoot .st-nav .mr .mr-ic{background:none;width:28px}
+  #clientApp #stRoot .st-nav .mr .mr-ic.mr-ic-d{width:28px;height:28px;border-radius:8px}
+  #clientApp #stRoot .st-nav .mr .mr-tx small{display:none}
+  #clientApp #stRoot .st-body{padding:28px;border-radius:20px;background:#12233D;box-shadow:inset 0 0 0 1px rgba(190,208,236,.09)}
+  #clientApp[data-theme="light"] #stRoot .st-body{background:#FFFFFF;box-shadow:0 1px 2px rgba(19,33,58,.05),0 0 0 1px #D9DFE8}
+}

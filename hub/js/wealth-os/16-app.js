@@ -43,8 +43,11 @@ window.TEI = window.TEI || {};
     document.querySelectorAll('.page').forEach(el=> el.classList.toggle('active', el.id === 'page-'+pageId));
     // Views with no desktop tab light the nearest one: the Lab is part of Wealth,
     // the phone-only Library and Menu sit under Home and Settings.
-    const navOf = {lab:'progress', library:'home', menu:'mydetails'};
+    const navOf = {lab:'progress'}; // Settings, More and Library light the top bar's More instead
     document.querySelectorAll('.navlink').forEach(el=> el.classList.toggle('nav-active', el.dataset.page === (navOf[pageId] || pageId)));
+    // The top bar's More lights for the pages it opens (Settings and the phone-only More and Library).
+    const more = document.getElementById('woMoreBtn');
+    if(more) more.classList.toggle('on', ['mydetails','menu','library'].indexOf(pageId) > -1);
     syncMobileTabs(pageId);
     document.getElementById('clientApp').scrollTo ? null : null;
     window.scrollTo({top:0, behavior:'auto'});
@@ -61,8 +64,10 @@ window.TEI = window.TEI || {};
      is visible on desktop. Pages, renderers and showPage() are unchanged:
      a tab just opens one of the existing pages. Stage 1 = one page per tab;
      later stages add the segmented switches inside Wealth / Plan / Library. */
-  const M_TAB_OF = {home:'home', progress:'wealth', lab:'wealth', portfolio:'wealth', goals:'plan', planning:'plan', cashflow:'plan', learning:'library', documents:'library', library:'library', update:'menu', mydetails:'menu', menu:'menu'};
-  const M_TAB_TARGET = {home:'home', wealth:'progress', plan:'goals', library:'library', menu:'menu'};
+  const M_TAB_OF = {home:'home', progress:'wealth', lab:'wealth', portfolio:'wealth', goals:'plan', planning:'plan', cashflow:'cash', learning:'library', documents:'library', library:'library', update:'menu', mydetails:'menu', menu:'menu'};
+  const M_TAB_TARGET = {home:'home', wealth:'progress', cash:'cashflow', plan:'goals', menu:'menu'};
+  // The Library has no tab of its own now (Dec 2026 restructure): it opens from More, so More stays lit.
+  const M_TAB_LIT = {library:'menu'};
 
   /* Merged tabs: a segmented switch over views of the EXISTING pages (no data
      logic is duplicated). A view names the page that renders it; the switch is
@@ -73,8 +78,7 @@ window.TEI = window.TEI || {};
   const M_VIEWS = {
     plan: [
       {id:'goals',    label:'Goals',    page:'goals'},
-      {id:'forecast', label:'Forecast', page:'planning'},
-      {id:'cashflow', label:'Cashflow', page:'cashflow'}
+      {id:'forecast', label:'Forecast', page:'planning'}
     ],
     library: [
       {id:'lplan',  label:'Plan',          page:'library'},
@@ -93,8 +97,9 @@ window.TEI = window.TEI || {};
 
   function syncMobileTabs(pageId){
     const tab = M_TAB_OF[pageId] || 'home';
+    const lit = M_TAB_LIT[tab] || tab;
     document.querySelectorAll('#mTabs .m-tab').forEach(b=>{
-      const on = b.dataset.mtab === tab;
+      const on = b.dataset.mtab === lit;
       b.classList.toggle('on', on);
       if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
     });
@@ -244,6 +249,8 @@ window.TEI = window.TEI || {};
     document.querySelectorAll('.navlink').forEach(el=>{
       el.addEventListener('click', (e)=>{ e.preventDefault(); showPage(el.dataset.page, el.hasAttribute('data-direct') ? {direct:true} : null); closeAllDropdowns(); closeSidebar(); });
     });
+    const woBrand = document.getElementById('woBrand');
+    if(woBrand) woBrand.addEventListener('click', (e)=>{ e.preventDefault(); showPage('home'); closeAllDropdowns(); });
     const brand = document.getElementById('navBrandLink');
     if(brand) brand.addEventListener('click', (e)=>{ e.preventDefault(); showPage('home'); closeAllDropdowns(); closeSidebar(); });
 
@@ -282,6 +289,8 @@ window.TEI = window.TEI || {};
         if(action === 'notifications'){ document.getElementById('notifBtn')?.click(); return; }
         if(action === 'preferences'){ TEI.settings ? TEI.settings.open('plan') : showPage('mydetails'); return; } // Plan settings (B9.4)
         if(action === 'help'){ document.getElementById('feedbackFabBtn')?.click(); return; }
+        if(action === 'settings'){ showPage('mydetails'); return; }
+        if(action === 'documents' || action === 'learning'){ showPage(action); return; }
       });
     });
   }

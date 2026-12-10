@@ -54,6 +54,7 @@ TEI.render = TEI.render || {};
     const root = $s('stRoot');
     root.classList.toggle('st-client', client.meta.role !== 'adviser');
     root.classList.toggle('st-phone', isPhone());
+    renderMoreNav(client);
     selectSection(client, stCurrent);
   }
 
@@ -142,6 +143,7 @@ TEI.render = TEI.render || {};
   function renderDocBadge(client){
     const n = (client.documents||[]).filter(d=> d.reviewStatus === 'pending').length;
     const b = $s('stDocBadge');
+    if(!b) return;
     b.hidden = !n;
     b.textContent = n ? n + ' pending' : '';
   }
@@ -282,7 +284,13 @@ TEI.render = TEI.render || {};
   function wireSettings(){
     if(stWired) return;
     stWired = true;
-    document.querySelectorAll('#stRoot [data-st]').forEach(b=> b.addEventListener('click', ()=>{ const c = client(); if(c) selectSection(c, b.dataset.st); }));
+    // Delegated: the nav is redrawn from moreGroups() on each render.
+    $s('stRoot').addEventListener('click', e=>{
+      const st = e.target.closest('[data-st]');
+      if(st){ const c = client(); if(c) selectSection(c, st.dataset.st); return; }
+      const me = e.target.closest('.st-nav [data-me]');
+      if(me) moreAction(me.dataset.me);
+    });
     $s('stBack').addEventListener('click', ()=> TEI.app.showPage('menu'));
     $s('stGoalsLink').addEventListener('click', e=>{ e.preventDefault(); TEI.app.showPage('goals'); });
     $s('stGoalAdd').addEventListener('click', ()=>{ TEI.app.showPage('goals'); if(TEI.goalsPage) TEI.goalsPage.open(null); });
@@ -353,26 +361,70 @@ TEI.render = TEI.render || {};
     TEI.app.showPage('mydetails');
   }
 
+  /* ---------- More (Dec 2026 restructure) ----------
+     One list of groups, from the quiet design's More page: the phone list
+     (#meGroups) and the desktop Settings nav are both drawn from it. Keys
+     that name a Settings section open it; keys starting "_" are actions. */
+  const MORE_IC = {wallet:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/>', home:'<path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
+    target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>', cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/>',
+    sliders:'<path d="M5 7h14M5 12h14M5 17h14"/><circle cx="9" cy="7" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="8" cy="17" r="1.8"/>', doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
+    book:'<path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13"/>', guide:'<circle cx="12" cy="12" r="8"/><path d="M15 9l-2 4-4 2 2-4z"/>', tool:'<path d="M5 19h14M7 15V9M12 15V5M17 15v-3"/>',
+    chat:'<path d="M5 6h14v9H9l-4 4z"/>', info:'<circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8v.01"/>', gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
+    person:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1-3.6 3.8-5.5 7-5.5s6 1.9 7 5.5"/>', exit:'<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/>', spark:'<path d="M12 4v4M12 16v4M4 12h4M16 12h4"/><circle cx="12" cy="12" r="2"/>'};
+  const MORE_CHEV = '<svg class="mr-go" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>';
+  const MORE_EXT = '<svg class="mr-go" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3h7v7M13 3L5 11"/></svg>';
+  function moreGroups(c){
+    const t = tierOf(c);
+    const total = TEI.calc.latestNetWorth(c), n = (c.accounts||[]).length;
+    const liab = ((c.wealth||{}).liabilities||[]).length;
+    const docs = c.documents || [], pending = docs.filter(d=> d.reviewStatus === 'pending').length;
+    const nh = (c.holdings||[]).length, ng = (c.goals||[]).length;
+    const prefs = notifPrefs(c);
+    const theme = (document.getElementById('clientApp').getAttribute('data-theme') || '') === 'light' ? 'Light' : 'Dark';
+    const left = TEI.setup && TEI.setup.leftToDo ? TEI.setup.leftToDo(c) : 0;
+    // [key, label, sub, icon, external]
+    const plan = [['_checkin','Monthly check-in','Balances, the month and your goals','cal'],
+      ['plan','Plan settings','Retire at ' + ((c.preferences||{}).retirementAge || 60) + ', targets and growth','sliders'],
+      ['documents','Documents', pending ? pending + ' pending' : (docs.length ? docs.length + (docs.length === 1 ? ' document' : ' documents') : 'Wealth Plan and meeting notes'),'doc']];
+    if(left) plan.push(['_setup','Set up Wealth OS', left + ' to do','spark']);
+    return [
+      ['Your money', [['accounts','Accounts', n + (n === 1 ? ' account' : ' accounts') + ' · ' + fmtGBP(total),'wallet'], ['holdings','Holdings', nh + (nh === 1 ? ' holding' : ' holdings'),'tool'],
+        ['property','Property and debts', liab ? liab + (liab === 1 ? ' debt' : ' debts') : 'Debt free','home'], ['income','Income and spending', fmtGBP(TEI.calc.totalMonthlyIncome(c)) + ' a month in','cal'], ['goals','Goals', ng + (ng === 1 ? ' goal' : ' goals'),'target']]],
+      ['Plan', plan],
+      ['About you', [['profile','Profile','','person'], ['you','You and investing','Experience and attitude to risk','guide']]],
+      ['Help and learning', [['_message','Ask your coach','Add a question for your next session','chat'], ['_hub','Lessons and guides','In the Client Hub','book',1], ['help','How we work','Coaching and education, not advice','info']]],
+      ['Account', [['membership','Membership', t ? t.name + ' · £' + t.price + ' a month' : '','gear'], ['appearance','Appearance', theme,'gear'],
+        ['notifications','Notifications', Object.values(prefs).some(Boolean) ? 'Email on' : 'Email off','gear'], ['security','Security and data','','gear'], ['_signout','Sign out','','exit']]]
+    ];
+  }
+  // A row: sections carry data-st in the desktop nav (selected in place) and data-me on the phone list.
+  function moreRow(i, nav){
+    const attr = (nav && i[0].charAt(0) !== '_') ? 'data-st' : 'data-me';
+    const badge = nav && i[0] === 'documents' ? '<span class="st-badge" id="stDocBadge" hidden></span>' : '';
+    return `<button type="button" class="mr${i[0] === '_signout' ? ' mr-out' : ''}" ${attr}="${i[0]}"><span class="mr-ic${i[3] === 'doc' ? ' mr-ic-d' : ''}" aria-hidden="true"><svg viewBox="0 0 24 24">${MORE_IC[i[3]] || ''}</svg></span>`
+      + `<span class="mr-tx"><span><b>${i[1]}</b>${i[2] ? `<small${/pending/.test(i[2]) ? ' class="me-hot"' : ''}>${esc(i[2])}</small>` : ''}</span>${badge}${i[4] ? MORE_EXT : MORE_CHEV}</span></button>`;
+  }
+  function renderMoreNav(c){
+    const nav = document.querySelector('#stRoot .st-nav');
+    if(!nav) return;
+    nav.innerHTML = moreGroups(c).map(g=> `<div class="mr-group"><p class="hm-label">${g[0]}</p>${g[1].map(i=> moreRow(i, true)).join('')}</div>`).join('');
+  }
+  function moreAction(k){
+    if(k === '_message'){ const f = $s('feedbackFabBtn'); if(f) f.click(); }
+    else if(k === '_setup'){ if(TEI.setup) TEI.setup.open(); }
+    else if(k === '_checkin'){ TEI.app.showPage('home'); if(TEI.checkIn) TEI.checkIn.open({step:'balances'}); }
+    else if(k === '_signout'){ if(window.TeiHubAuth) TeiHubAuth.signOut(); }
+    else if(k === '_hub') location.href = '/hub/index.html';
+    else if(k === '_site') location.href = '/index.html';
+    else openSettings(k);
+  }
+
   /* ---------- Me (phones, board MeMobile) ---------- */
   function renderMe(c){
     if(!c) return;
     const t = tierOf(c);
     $s('mMenuSub').textContent = (t ? t.name + ' member · ' : '') + 'coach Paddy Iveson';
-    const total = TEI.calc.latestNetWorth(c), n = (c.accounts||[]).length;
-    const liab = ((c.wealth||{}).liabilities||[]).length;
-    const pending = (c.documents||[]).filter(d=> d.reviewStatus === 'pending').length;
-    const prefs = notifPrefs(c);
-    const groups = [
-      ['Your money', [['accounts','Accounts', n + ' · ' + fmtGBP(total)], ['holdings','Holdings', String((c.holdings||[]).length)],
-        ['property','Property and debts', liab ? liab + (liab === 1 ? ' debt' : ' debts') : 'Debt free'], ['income','Income and spending', fmtGBP(TEI.calc.totalMonthlyIncome(c)) + ' in'], ['goals','Goals', String((c.goals||[]).length)]]],
-      ['About you', [['profile','Profile',''], ['you','You and investing','']]],
-      ['Plan and documents', [['plan','Plan settings', 'Retire at ' + ((c.preferences||{}).retirementAge || 60)], ['documents','Documents', pending ? pending + ' pending' : '']]],
-      ['Account', [['membership','Membership', t ? t.name + ' · £' + t.price : ''], ['notifications','Notifications', Object.values(prefs).some(Boolean) ? 'Email on' : 'Email off'], ['security','Security and data','']]],
-      ['Help', [['help','Help and learning',''], ['_setup','Set up Wealth OS', TEI.setup ? (TEI.setup.leftToDo(c) ? TEI.setup.leftToDo(c) + ' to do' : 'All done') : ''], ['_message','Message your coach','']]],
-      ['Elsewhere', [['_hub','Client Hub','Learning, guides and videos'], ['_site','Website','The Everyday Investor']]]
-    ];
-    $s('meGroups').innerHTML = groups.map(g=> `<section class="me-group"><p class="hm-label">${g[0]}</p><ul>${g[1].map(i=>
-      `<li><button type="button" data-me="${i[0]}"><span>${i[1]}</span><span class="me-meta${/pending/.test(i[2]) ? ' me-hot' : ''}">${esc(i[2])}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></li>`).join('')}</ul></section>`).join('');
+    $s('meGroups').innerHTML = moreGroups(c).map(g=> `<section class="me-group mr-group"><p class="hm-label">${g[0]}</p>${g[1].map(i=> moreRow(i, false)).join('')}</section>`).join('');
   }
   let meWired = false;
   function wireMe(){
@@ -380,12 +432,7 @@ TEI.render = TEI.render || {};
     meWired = true;
     $s('page-menu').addEventListener('click', e=>{
       const b = e.target.closest('[data-me]'); if(!b) return;
-      const k = b.dataset.me;
-      if(k === '_message'){ const f = $s('feedbackFabBtn'); if(f) f.click(); }
-      else if(k === '_setup'){ if(TEI.setup) TEI.setup.open(); }
-      else if(k === '_hub') location.href = '/hub/index.html';
-      else if(k === '_site') location.href = '/index.html';
-      else openSettings(k);
+      moreAction(b.dataset.me);
     });
   }
 
