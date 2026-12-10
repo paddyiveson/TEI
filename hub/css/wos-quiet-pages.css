@@ -202,3 +202,84 @@
 #clientApp[data-theme="light"] .hm-feat :is(.me-name, .lib-plan-t, .hm-h3){ color:#FFFFFF; }
 #clientApp[data-theme="light"] .hm-feat :is(.me-avatar, .me-edit){ border-color:rgba(255,255,255,.45); color:#FFFFFF; }
 #clientApp[data-theme="light"] .hm-feat .lib-plan-open{ background:#FFFFFF; color:#1B3360; border-color:#FFFFFF; }
+
+/* ================= Wealth: account cards (both themes) =================
+   The donut and list give way to the mock-up's cards: Investments wide on
+   top, then Pensions and Cash, Property and Debts. Each card shows its
+   value, its share of assets as a ring and this month's change. */
+#clientApp .wo2-wealth .where .donut,
+#clientApp .wo2-wealth .wtog{ display:none; }
+#clientApp .wo2-wealth .where .grows{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; }
+#clientApp .wo2-wealth .grows .grow{
+  position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:8px;
+  min-height:128px; padding:16px 16px 14px; border:0; border-radius:20px; text-align:left;
+  background:var(--card); box-shadow:inset 0 0 0 1px var(--line);
+}
+#clientApp .wo2-wealth .grows .grow.wide{ grid-column:1 / -1; }
+#clientApp .wo2-wealth .grows .grow[data-g="inv"]{ order:1; }
+#clientApp .wo2-wealth .grows .grow[data-g="pen"]{ order:2; }
+#clientApp .wo2-wealth .grows .grow[data-g="cash"]{ order:3; }
+#clientApp .wo2-wealth .grows .grow[data-g="prop"]{ order:4; }
+#clientApp .wo2-wealth .grows .grow[data-g="oth"]{ order:5; }
+#clientApp .wo2-wealth .grows .grow.debt{ order:6; }
+#clientApp .wo2-wealth .grows .grow .gn{ display:flex; align-items:center; gap:8px; font-size:11.5px; font-weight:500; letter-spacing:.14em; text-transform:uppercase; padding-right:58px; }
+#clientApp .wo2-wealth .grows .grow .gn > i{ display:none; }
+#clientApp .wo2-wealth .grows .gic{ width:15px; height:15px; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+#clientApp .wo2-wealth .grows .grow .gv{ font-size:24px; font-weight:300; letter-spacing:-.01em; line-height:1.1; }
+#clientApp .wo2-wealth .grows .grow .gs{ display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-start; gap:6px 10px; font-size:12.5px; white-space:normal; width:100%; min-width:0; }
+#clientApp .wo2-wealth .grows .grow .gs .gr::before{ content:none; }
+#clientApp .wo2-wealth .grows .grow.debt .gs span{ overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+#clientApp .wo2-wealth .grows .grow:not(.wide):not(.debt) .gv{ padding-right:46px; }
+#clientApp .wo2-wealth .grows .grow .gr{ font-size:12px; }
+#clientApp .wo2-wealth .grows .grow > .chev{ position:absolute; top:16px; right:14px; width:13px; height:13px; }
+#clientApp .wo2-wealth .grows .grow[aria-expanded="true"] > .chev{ transform:rotate(90deg); }
+#clientApp .wo2-wealth .gring{ position:absolute; top:38px; right:14px; width:42px; height:42px; display:grid; place-items:center; }
+#clientApp .wo2-wealth .gring svg{ position:absolute; inset:0; width:100%; height:100%; }
+#clientApp .wo2-wealth .gring circle{ fill:none; stroke-width:2.6; stroke-linecap:round; }
+#clientApp .wo2-wealth .gring .t{ stroke:var(--line-2); }
+#clientApp .wo2-wealth .gring .f{ stroke:var(--champ); }
+#clientApp .wo2-wealth .gring b{ font-size:10.5px; font-weight:500; font-variant-numeric:tabular-nums; }
+#clientApp .wo2-wealth .gchip{ display:inline-flex; white-space:nowrap; align-items:center; min-height:22px; padding:0 9px; border-radius:999px; font-size:11.5px; font-weight:500; background:rgba(255,255,255,.08); color:var(--soft); }
+#clientApp .wo2-wealth .gchip.up{ background:rgba(159,208,168,.16); color:var(--gain); }
+#clientApp .wo2-wealth .gchip.dn{ background:rgba(235,164,142,.16); color:var(--loss); }
+#clientApp .wo2-wealth .gsplit{ display:flex; gap:3px; width:100%; height:5px; margin-top:4px; }
+#clientApp .wo2-wealth .gsplit i{ display:block; min-width:3px; border-radius:3px; background:var(--champ); }
+#clientApp .wo2-wealth .gsplit i:nth-child(2){ opacity:.7; } #clientApp .wo2-wealth .gsplit i:nth-child(3){ opacity:.5; } #clientApp .wo2-wealth .gsplit i:nth-child(n+4){ opacity:.35; }
+#clientApp .wo2-wealth .gkey{ display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12px; color:var(--soft); }
+#clientApp .wo2-wealth .gkey span{ display:inline-flex; align-items:center; gap:6px; }
+#clientApp .wo2-wealth .gkey i{ width:7px; height:7px; border-radius:2px; background:currentColor; opacity:.8; }
+#clientApp .wo2-wealth .grows .grow.debt .gs{ color:var(--soft); }
+#clientApp .wo2-wealth .grows .x-panel{ grid-column:1 / -1; order:7; }
+
+/* Dark: navy cards with a champagne ring */
+#clientApp[data-theme="dark"] .wo2-wealth .grows .grow:not(.debt){ background:linear-gradient(160deg, #183563, #112A4E); box-shadow:inset 0 0 0 1px rgba(190,208,236,.14), inset 0 1px 0 rgba(232,211,162,.18); }
+#clientApp[data-theme="dark"] .wo2-wealth .grows .grow .gn{ color:var(--champ); }
+
+/* Light: mid blue cards, the debts card white */
+#clientApp[data-theme="light"] .wo2-wealth .grows .grow:not(.debt){
+  --fg:#FFFFFF; --soft:rgba(255,255,255,.84); --softer:rgba(255,255,255,.72); --line:rgba(255,255,255,.14); --line-2:rgba(255,255,255,.26); --champ:#FFFFFF;
+  --gain:#1F7A45; --loss:#9E2A20;
+  color:#FFFFFF;
+  background:radial-gradient(70% 120% at 100% 0%, rgba(255,255,255,.14) 0%, rgba(255,255,255,0) 55%), linear-gradient(160deg, #6A86BE 0%, #5873AC 55%, #48649B 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.1), 0 10px 24px -14px rgba(30,49,87,.5);
+}
+#clientApp[data-theme="light"] .wo2-wealth .grows .grow:not(.debt) .gn{ color:rgba(255,255,255,.9); }
+#clientApp[data-theme="light"] .wo2-wealth .grows .grow:not(.debt) .gr :is(.up, .g){ color:#CDEBD6; }
+#clientApp[data-theme="light"] .wo2-wealth .grows .grow:not(.debt) .gr .dn{ color:#F5C98A; }
+#clientApp[data-theme="light"] .wo2-wealth .grows .grow:not(.debt) .gchip{ background:rgba(255,255,255,.9); color:#3E4B62; }
+#clientApp[data-theme="light"] .wo2-wealth .grows .grow:not(.debt) .gchip.up{ background:#DDF1E3; color:#1F7A45; }
+#clientApp[data-theme="light"] .wo2-wealth .grows .grow:not(.debt) .gchip.dn{ background:#F8DEDA; color:#9E2A20; }
+#clientApp[data-theme="light"] .wo2-wealth .grows .grow.debt{ background:#FFFFFF; box-shadow:0 1px 2px rgba(19,33,58,.05), 0 0 0 1px #D9DFE8; color:#13213A; }
+#clientApp[data-theme="light"] .wo2-wealth .grows .grow.debt .gn{ color:#4E5B70; }
+#clientApp[data-theme="light"] .wo2-wealth .grows .grow:hover{ filter:brightness(1.03); }
+
+@media (max-width:860px){
+  #clientApp .wo2-wealth .where:not(.open) .grows{ display:grid; }
+  #clientApp .wo2-wealth .where .grows{ gap:10px; margin-top:16px; }
+  #clientApp .wo2-wealth .grows .grow{ min-height:116px; padding:14px; }
+  #clientApp .wo2-wealth .grows .grow .gv{ font-size:21px; }
+  #clientApp .wo2-wealth .grows .grow .gn{ letter-spacing:.1em; font-size:11px; padding-right:24px; }
+  #clientApp .wo2-wealth .gring{ top:34px; width:36px; height:36px; }
+  #clientApp .wo2-wealth .grows .grow:not(.wide) .gv{ padding-right:38px; }
+}
+#clientApp[data-theme="light"] .wo2-wealth .x-panel{ background:#FFFFFF; border:0; border-radius:18px; box-shadow:0 1px 2px rgba(19,33,58,.05), 0 0 0 1px #D9DFE8; overflow:hidden; }

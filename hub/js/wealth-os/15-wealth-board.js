@@ -226,18 +226,41 @@ TEI.render = TEI.render || {};
   function drawAccounts(client){
     const gs = groups(client), box = q('.grows'), flags = hasFlags(client);
     const ds = V.debts(client), owed = ds.reduce((s, d)=> s + d.bal, 0);
+    /* The quiet design (Dec 2026): one card per group, with its share of
+       assets as a small ring, this month's change as a chip and, on the wide
+       Investments card, a bar split by account. */
+    const A = gs.reduce((s, g)=> s + g.v, 0) || 1;
+    const ring = s=> '<span class="gring" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="t" cx="18" cy="18" r="15.9155"/><circle class="f" cx="18" cy="18" r="15.9155" stroke-dasharray="' + Math.max(s, .5).toFixed(1) + ' 100" transform="rotate(-90 18 18)"/></svg><b>' + (s < 1 ? '<1' : Math.round(s)) + '%</b></span>';
+    const chip = c=> '<span class="gchip ' + (c > 0 ? 'up' : c < 0 ? 'dn' : 'flat') + '"><span class="fig">' + (c ? (c > 0 ? '▲ ' : '▼ ') + fmt(Math.abs(c)) + ' this month' : 'No change') + '</span></span>';
+    const split = g=>{ if(g.id !== 'inv' || g.accs.length < 2) return '';
+      const tot = g.accs.reduce((s, a)=> s + a.v, 0) || 1, byP = {};
+      g.accs.forEach(a=>{ byP[a.n] = (byP[a.n] || 0) + a.v; });
+      const ps = Object.entries(byP).sort((x, y)=> y[1] - x[1]);
+      return '<span class="gsplit" aria-hidden="true">' + ps.map(([, v])=> '<i style="flex:' + (v/tot).toFixed(4) + '"></i>').join('') + '</span>' +
+        '<span class="gkey">' + ps.slice(0, 4).map(([n, v])=> '<span><i></i>' + esc(n) + ' <span class="fig">' + fmt(v) + '</span></span>').join('') + '</span>'; };
+    const GI = {
+      inv:'<path d="M3 16l5-5 4 4 7-7"/><path d="M14 8h5v5"/>',
+      pen:'<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/>',
+      cash:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>',
+      prop:'<path d="M4 11l8-6 8 6"/><path d="M6 10v9h12v-9"/>',
+      oth:'<circle cx="12" cy="12" r="8"/>',
+      debt:'<circle cx="12" cy="12" r="8"/><path d="M8.5 12h7"/>'};
+    const gic = id=> '<svg class="gic" viewBox="0 0 24 24" aria-hidden="true">' + (GI[id] || GI.oth) + '</svg>';
+    const cards = gs.length + 1, wide = gs.some(g=> g.id === 'inv');
+    const lastWide = (cards - (wide ? 1 : 0)) % 2 === 1;
     box.innerHTML = gs.map(g=>{
       const fl = flags ? [...new Set(g.accs.map(a=> a.f).filter(Boolean))].map(f=> ICON[f]).join('') : '';
       const ex = openG === g.id;
-      return '<button type="button" class="grow" data-g="' + g.id + '" aria-expanded="' + ex + '" style="--gc:' + g.sat + '">' +
-        '<span class="gn"><i></i>' + esc(g.name) + (fl ? '<span class="fls">' + fl + '</span>' : '') + '</span>' +
+      return '<button type="button" class="grow' + (g.id === 'inv' ? ' wide' : '') + '" data-g="' + g.id + '" aria-expanded="' + ex + '" style="--gc:' + g.sat + '">' +
+        '<span class="gn">' + gic(g.id) + '<i></i>' + esc(g.name) + (fl ? '<span class="fls">' + fl + '</span>' : '') + '</span>' +
+        ring(g.v/A*100) +
         '<span class="gv num fig" data-v="' + g.v + '">' + fmt(g.v) + '</span>' +
-        '<span class="gs num"><span class="' + cls(g.c) + ' fig" title="Change this month">' + (g.c ? sgn(g.c) : 'No change') + '</span>' +
-        (g.ret != null ? '<span class="gr">' + retHtml(g.ret) + ' return</span>' : '') + '</span>' + CHEV + '</button>';
+        '<span class="gs num">' + chip(g.c) +
+        (g.ret != null ? '<span class="gr">' + retHtml(g.ret) + ' return</span>' : '') + '</span>' + split(g) + CHEV + '</button>';
     }).join('') +
       (ds.length
-        ? '<button type="button" class="grow debt" data-debts><span class="gn"><i></i>Debts</span><span class="gv num fig">' + fmt(-owed) + '</span><span class="gs"><span>' + esc(ds.map(d=> d.name).join(', ')) + ' · details in Cashflow</span></span>' + CHEV + '</button>'
-        : '<button type="button" class="grow debt" data-debts-add><span class="gn"><i></i>Debts</span><span class="gv">None recorded</span><span class="gs"><span>Add a mortgage, loan or card in Update balances</span></span>' + CHEV + '</button>');
+        ? '<button type="button" class="grow debt' + (lastWide ? ' wide' : '') + '" data-debts><span class="gn">' + gic('debt') + '<i></i>Debts</span><span class="gv num fig">' + fmt(-owed) + '</span><span class="gs"><span>' + esc(ds.map(d=> d.name).join(', ')) + '</span></span>' + CHEV + '</button>'
+        : '<button type="button" class="grow debt' + (lastWide ? ' wide' : '') + '" data-debts-add><span class="gn">' + gic('debt') + '<i></i>Debts</span><span class="gv">None recorded</span><span class="gs"><span>Add a mortgage, loan or card</span></span>' + CHEV + '</button>');
     box.querySelectorAll('.grow[data-g]').forEach(b=>{
       b.onclick = ()=>{ openG = openG === b.dataset.g ? null : b.dataset.g; openA = {}; drawAccounts(client); };
       ['mouseenter', 'focus'].forEach(ev=> b.addEventListener(ev, ()=>{ hovG = b.dataset.g; paintSel(client); }));
