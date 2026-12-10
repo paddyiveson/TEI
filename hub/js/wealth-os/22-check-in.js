@@ -1606,7 +1606,7 @@ window.TEI = window.TEI || {};
   function refreshButtons(){
     const c = client(); if(!c) return;
     const b = $('wlUpdateBtn');
-    if(b) b.textContent = status(c).partial ? 'Continue check-in' : 'Update balances';
+    if(b) b.textContent = status(c).partial ? 'Continue check-in' : 'Update';
     const cb = $('startCheckInBtn');
     if(cb) cb.textContent = status(c).partial ? 'Continue check-in' : 'Start check-in';
   }
