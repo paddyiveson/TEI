@@ -56,13 +56,6 @@ TEI.render = TEI.render || {};
   // Shared with the Goals page, so both show the same headline goal.
   TEI.calc.northStarGoalRef = northStarGoalRef;
 
-  function timeGreeting(){
-    const h = new Date().getHours();
-    if(h < 12) return 'Good morning';
-    if(h < 17) return 'Good afternoon';
-    return 'Good evening';
-  }
-
   /* Smooth path through points: a cubic per segment with its control
      points at the horizontal midpoint, so the line never overshoots. */
   function smoothPath(pts){
@@ -78,10 +71,11 @@ TEI.render = TEI.render || {};
   /* ---------------- Header and setup ---------------- */
   function renderHeader(client){
     const first = client.personal.firstName;
-    document.getElementById('heroTitle').innerHTML = first
-      ? `<span class="hm-greet-d">${timeGreeting()}, ${esc(first)}</span><span class="hm-greet-m">Hi, ${esc(first)}</span>`
-      : 'Welcome to your Wealth OS';
-    setText('whDate', fmtDate(new Date(), {weekday:'long', day:'numeric', month:'long', year:'numeric'}));
+    // One quiet line, as in the design: "Hi, Sam · Thursday 10 December".
+    const day = fmtDate(new Date(), {weekday:'long', day:'numeric', month:'long'});
+    document.getElementById('heroTitle').innerHTML = (first ? `<b class="hm-hi">Hi, ${esc(first)}</b>` : '<b class="hm-hi">Welcome to your Wealth OS</b>')
+      + `<span class="hm-day"> · ${esc(day)}</span>`;
+    setText('whDate', '');
   }
 
   /* Headline figures count up over 1.1s (B1.4); under reduced motion they
