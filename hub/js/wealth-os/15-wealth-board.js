@@ -281,7 +281,13 @@ TEI.render = TEI.render || {};
 
   /* ---------- what it holds ---------- */
   let incSF = false, incEM = false, showAll = false, hl = null, pin = null;
-  const SHADES = ['#173F2F', '#1F5440', '#2A6A51', '#3A8264', '#529A79', '#6EB08F', '#8CC4A6', '#A9D6BD', '#C4E5D2', '#DCF0E4'];
+  const SHADES_D = ['#173F2F', '#1F5440', '#2A6A51', '#3A8264', '#529A79', '#6EB08F', '#8CC4A6', '#A9D6BD', '#C4E5D2', '#DCF0E4'];
+  /* Light (the quiet design, Dec 2026): a navy ramp in place of the greens. */
+  const SHADES_L = ['#1B3360', '#2A4373', '#3A5486', '#4B6699', '#5E78AB', '#7389B8', '#8A9DC6', '#A1B1D3', '#B9C6E0', '#D1DAEC'];
+  const isLight = ()=> !!(window.TeiTheme && TeiTheme.resolved() === 'light');
+  const shades = ()=> isLight() ? SHADES_L : SHADES_D;
+  // Dark text on the paler tiles: the old test for the greens, luminance for the navy ramp.
+  const inkDark = col=> isLight() ? SHADES_L.indexOf(col) >= 6 : col > '#4';
   function hItems(client){
     const groups = {};
     (client.accounts||[]).forEach(a=>{
@@ -298,7 +304,7 @@ TEI.render = TEI.render || {};
       }
     });
     const list = Object.values(groups).sort((x, y)=> y.v - x.v), T = list.reduce((s, x)=> s + x.v, 0);
-    list.forEach((x, i)=>{ x.s = x.v/T*100; x.col = SHADES[Math.min(i, SHADES.length-1)]; });
+    list.forEach((x, i)=>{ x.s = x.v/T*100; x.col = shades()[Math.min(i, shades().length-1)]; });
     return {a:list, T};
   }
   function split(items, x, y, w, h, out){
@@ -324,10 +330,10 @@ TEI.render = TEI.render || {};
     if(!a.length){ tree.innerHTML = ''; list.innerHTML = ''; q('.hmore').hidden = true; tree.hidden = true; return; }
     tree.hidden = false;
     const small = a.filter(x=> x.s < 3), big = a.filter(x=> x.s >= 3);
-    if(small.length > 1){ const v = small.reduce((s, x)=> s + x.v, 0); big.push({id:'Other', nm:small.length + ' smaller holdings', v, s:v/T*100, col:SHADES[Math.min(big.length, SHADES.length-1)], other:small.map(x=> x.id)}); } else big.push(...small);
+    if(small.length > 1){ const v = small.reduce((s, x)=> s + x.v, 0); big.push({id:'Other', nm:small.length + ' smaller holdings', v, s:v/T*100, col:shades()[Math.min(big.length, shades().length-1)], other:small.map(x=> x.id)}); } else big.push(...small);
     const out = []; split(big, 0, 0, 100, 100, out);
     tree.innerHTML = out.map(t=>{ const bg = t.w*t.h > 420, mid = t.w*t.h > 90 && t.w > 7;
-      return '<div class="tt' + (t.sf ? ' sf' : '') + (t.other ? ' oth' : '') + '" ' + (t.other ? 'data-oth="' + esc(t.other.join('|')) + '"' : 'data-h="' + esc(t.id) + '"') + ' style="left:' + t.x + '%;top:' + t.y + '%;width:' + t.w + '%;height:' + t.h + '%" title="' + esc(t.nm) + ' ' + t.s.toFixed(1) + '%"><div style="background:' + t.col + (t.col > '#4' ? ';color:#0A1F17' : '') + '">' + (mid ? '<span>' + esc(t.id) + '</span>' : '') + (bg || t.other ? '<em class="num">' + t.s.toFixed(1) + '%</em>' : '') + '</div></div>'; }).join('');
+      return '<div class="tt' + (t.sf ? ' sf' : '') + (t.other ? ' oth' : '') + '" ' + (t.other ? 'data-oth="' + esc(t.other.join('|')) + '"' : 'data-h="' + esc(t.id) + '"') + ' style="left:' + t.x + '%;top:' + t.y + '%;width:' + t.w + '%;height:' + t.h + '%" title="' + esc(t.nm) + ' ' + t.s.toFixed(1) + '%"><div style="background:' + t.col + (inkDark(t.col) ? ';color:' + (isLight() ? '#13213A' : '#0A1F17') : '') + '">' + (mid ? '<span>' + esc(t.id) + '</span>' : '') + (bg || t.other ? '<em class="num">' + t.s.toFixed(1) + '%</em>' : '') + '</div></div>'; }).join('');
     tree.setAttribute('role', 'img');
     tree.setAttribute('aria-label', 'Holdings by share: ' + a.slice(0, 6).map(x=> x.nm + ' ' + x.s.toFixed(1) + '%').join(', '));
     const ot = tree.querySelector('.oth');
@@ -359,13 +365,15 @@ TEI.render = TEI.render || {};
      yet (TODO(H2 #12)), so the strip shows the yearly and monthly figures
      and the bars (asked in the PR). */
   let divOpen = false, reinv = false, animNext = false, divArm = true;
-  const PCOL = ['#E8D3A2', '#9FC7AE', '#9DBBE6', '#C6B7E0', '#8E9DB8', '#F0B38E'];
+  const PCOL_D = ['#E8D3A2', '#9FC7AE', '#9DBBE6', '#C6B7E0', '#8E9DB8', '#F0B38E'];
+  const PCOL_L = ['#5370A8', '#3E6F8E', '#8FA3C7', '#7F8CA3', '#C9822B', '#9AA6BA'];
+  const recCol = ()=> isLight() ? '#1B3360' : '#E8D3A2';
   function divModel(client){
     const hold = (client.dividendHoldings||[]).filter(h=> (Number(h.amount)||0)*(Number(h.yield)||0) > 0);
     const hist = [...(client.dividendHistory||[])].filter(y=> Number(y.amount) > 0).sort((a, b)=> a.year - b.year);
     if(!hold.length && !hist.length) return null;
     const y0 = new Date().getFullYear();
-    const payers = hold.map((h, i)=> ({n:h.name, f:TEI.data.dividendFrequencyLabel(h.frequency), freq:h.frequency, col:PCOL[i % PCOL.length], amt:Number(h.amount)||0, yld:(Number(h.yield)||0)/100, g:(Number(h.growth)||0)/100}));
+    const payers = hold.map((h, i)=> ({n:h.name, f:TEI.data.dividendFrequencyLabel(h.frequency), freq:h.frequency, col:(isLight() ? PCOL_L : PCOL_D)[i % PCOL_D.length], amt:Number(h.amount)||0, yld:(Number(h.yield)||0)/100, g:(Number(h.growth)||0)/100}));
     const est = (p, k)=> p.amt*p.yld*Math.pow(1 + p.g, k);
     const reinvAt = (p, k)=>{ const m = TEI.data.dividendPeriodsPerYear(p.freq); return p.amt*Math.pow(1 + p.g, k)*Math.pow(1 + p.yld/m, m*k)*p.yld; };
     const start = hist.length ? Math.max(hist[0].year, y0 - 6) : y0;
@@ -383,7 +391,7 @@ TEI.render = TEI.render || {};
       const months = (h.payMonths||[]).slice().sort((a, b)=> a - b); if(!months.length) return;
       const each = (Number(h.amount)||0)*(Number(h.yield)||0)/100/months.length;
       const due = months.map(m=> m > mNow || (m === mNow && !paidMonths.has(m)) ? m - mNow : m + 12 - mNow).sort((a, b)=> a - b)[0];
-      if(next == null || due < next.in) next = {in:due, month:((mNow - 1 + due) % 12) + 1, name:h.name, amount:each, col:PCOL[i % PCOL.length]};
+      if(next == null || due < next.in) next = {in:due, month:((mNow - 1 + due) % 12) + 1, name:h.name, amount:each, col:(isLight() ? PCOL_L : PCOL_D)[i % PCOL_D.length]};
     });
     const hasSchedule = hold.some(h=> (h.payMonths||[]).length) || pays.length > 0;
     const byPayer = payers.map(p=> YRS.map(y=> y >= y0 ? est(p, y - y0) : 0));
@@ -451,7 +459,7 @@ TEI.render = TEI.render || {};
         const r = D.rec[i], x = reinv ? D.extra[i] : 0, t = tot(i) + x; let segs = '';
         if(x) segs += '<div class="x" style="height:' + (x/mx*Hh) + 'px"></div>';
         D.payers.slice().reverse().forEach((p, j)=>{ const e = D.byPayer[D.payers.length - 1 - j][i]; if(e) segs += '<div class="e" style="height:' + (e/mx*Hh) + 'px;background:' + p.col + '"></div>'; });
-        if(r) segs += '<div class="r" style="height:' + (r/mx*Hh) + 'px;background:linear-gradient(to top,#E8D3A2aa,#E8D3A2)"></div>';
+        if(r) segs += '<div class="r" style="height:' + (r/mx*Hh) + 'px;background:linear-gradient(to top,' + recCol() + 'aa,' + recCol() + ')"></div>';
         const lab = i === D.NOWI || i === D.YRS.length - 1;
         return '<div class="b2' + (i === D.NOWI ? ' now' : '') + '" data-i="' + i + '" tabindex="0" aria-label="' + y + ', ' + fmt(t) + '"><span class="val num fig' + (lab ? '' : ' vh') + '" style="bottom:' + (t/mx*Hh) + 'px">' + fmt(t) + '</span><div class="stk" style="animation-delay:' + (i*40) + 'ms">' + segs + '</div></div>';
       }).join('') + '<div class="btip x-btip"></div></div>';
@@ -475,7 +483,7 @@ TEI.render = TEI.render || {};
     const tipEl = slot.querySelector('.x-btip');
     slot.querySelectorAll('.b2').forEach(b=>{
       const showTip = ()=>{ const i = +b.dataset.i, box = bz.getBoundingClientRect(), r = b.getBoundingClientRect();
-        const rows = (D.rec[i] ? '<div><span><i style="background:#E8D3A2"></i>Received</span><span class="fig num">' + fmt(D.rec[i]) + '</span></div>' : '') +
+        const rows = (D.rec[i] ? '<div><span><i style="background:' + recCol() + '"></i>Received</span><span class="fig num">' + fmt(D.rec[i]) + '</span></div>' : '') +
           D.payers.map((p, j)=> D.byPayer[j][i] ? '<div><span><i style="background:' + p.col + '"></i>' + esc(nm(p.n)) + '</span><span class="fig num">' + fmt(D.byPayer[j][i]) + '</span></div>' : '').join('') +
           (reinv && D.extra[i] ? '<div><span><i style="background:rgba(159,208,168,.7)"></i>Reinvested</span><span class="fig num">' + fmt(D.extra[i]) + '</span></div>' : '');
         tipEl.innerHTML = '<b>' + D.YRS[i] + (i === D.NOWI ? ' · this year' : i > D.NOWI ? ' · estimate' : '') + '</b>' + rows;
