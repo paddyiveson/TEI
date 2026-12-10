@@ -37,8 +37,8 @@ window.TEI = window.TEI || {};
     'what-if':         {open: ()=> TEI.cashflowPage && TEI.cashflowPage.unfold('scn'), close: ()=>{}},
     'update-balances': {open: ()=> TEI.checkIn && TEI.checkIn.open({step:'balances'}), close: ()=> TEI.checkIn && TEI.checkIn.close()},
     'accounts':        {open: ()=> TEI.wealthPage && TEI.wealthPage.openWhere(true), close: ()=>{}},
-    'forecast-inputs': {open: ()=>{ const a = q('.wo2-fc .adj'), b = q('.wo2-fc .adjbtn'); if(a && b && a.hidden) b.click(); },
-                        close: ()=>{ const a = q('.wo2-fc .adj'), b = q('.wo2-fc .adjbtn'); if(a && b && !a.hidden) b.click(); }},
+    'forecast-inputs': {open: ()=>{ const a = q('.wo2-fc .adj'), b = q('.wo2-fc .x-more'); if(a && b && a.hidden) b.click(); },
+                        close: ()=>{ const a = q('.wo2-fc .adj'), b = q('.wo2-fc .x-more'); if(a && b && !a.hidden) b.click(); }},
     'settings-accounts': {open: ()=> TEI.settings && TEI.settings.open('accounts'), close: ()=>{}},
     'settings-plan':     {open: ()=> TEI.settings && TEI.settings.open('plan'), close: ()=>{}}
   };
