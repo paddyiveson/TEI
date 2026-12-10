@@ -181,6 +181,28 @@ TEI.render = TEI.render || {};
     return hit != null ? 'At ' + fmtGBP(monthly) + ' a month, reached around ' + hitLabel(hit) + '.' : 'Add a target date to see what it needs each month.';
   }
 
+  /* ---------------- Your goals (the quiet design, Dec 2026) ----------------
+     One card of rings, a ring per goal: share of target, status and date,
+     what goes in a month. "Progress and pace" opens a bar per goal with a
+     marker for where it should be by now. The marker needs the date and
+     amount the goal started from (startDate, startValue); without them the
+     row says so rather than guessing. Complete first, then by date. */
+  let paceOpen = false;
+  function paceOf(g, st){
+    const gp = st.gp;
+    if(!st.monetary || !(gp.target > 0) || !g.startDate || !g.targetDate || st.key === 'complete') return null;
+    const t0 = new Date(g.startDate).getTime(), t1 = new Date(g.targetDate).getTime(), now = Date.now();
+    if(!(t1 > t0)) return null;
+    const f = Math.max(0, Math.min(1, (now - t0)/(t1 - t0)));
+    const v0 = Number(g.startValue) || 0;
+    const want = v0 + (gp.target - v0)*f;
+    return {want, pct: Math.max(0, Math.min(100, want/gp.target*100))};
+  }
+  function ringSvg(pct, key){
+    const C = 2*Math.PI*30, off = C*(1 - pct/100);
+    return `<svg viewBox="0 0 72 72" aria-hidden="true"><circle class="gr-t" cx="36" cy="36" r="30"></circle>` +
+      (pct > 0 ? `<circle class="gr-f gr-f--${key}" cx="36" cy="36" r="30" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 36 36)"></circle>` : '') + `</svg>`;
+  }
   function renderCards(client, goals, sts){
     const order = goals.slice().sort((a,b)=>{
       const ca = sts[a.id].key === 'complete', cb = sts[b.id].key === 'complete';
@@ -188,64 +210,70 @@ TEI.render = TEI.render || {};
       if(ca) return String(TEI.calc.goalCompletedDate(a)||'').localeCompare(String(TEI.calc.goalCompletedDate(b)||''));
       return (a.targetDate||'9999').localeCompare(b.targetDate||'9999');
     });
-    $('glCards').innerHTML = order.map((g,i)=>{
+    const box = $('glCards');
+    if(!order.length){ box.innerHTML = ''; box.hidden = true; $('glAddCard').hidden = false; return; }
+    box.hidden = false; $('glAddCard').hidden = true;
+    const rings = order.map(g=>{
       const st = sts[g.id], gp = st.gp;
       const pct = Math.max(0, Math.min(100, gp.pct || (st.key === 'complete' ? 100 : 0)));
-      let fig;
-      if(g.progressType === 'completion') fig = st.key === 'complete' ? 'Done' : 'Not yet';
-      else if(g.progressType === 'income') fig = `${fmtGBP(gp.current)} <span>of ${fmtGBP(gp.target)} a year</span>`;
-      else fig = `${fmtGBP(gp.current)} <span>of ${fmtGBP(gp.target)}</span>`;
-      const when = st.key === 'complete' ? 'Done' : (g.targetDate ? dateLabel(g.targetDate) : 'No date set');
-      const accts = (g.linkedAccountIds||[]).map(id=> client.accounts.find(a=> a.id === id)).filter(Boolean)
-        .map(a=> `<span class="gl-acct">${esc(TEI.data.acctLabel(a))}</span>`).join('');
-      return `<section class="hm-tile gl-card gl-card--${st.key}" id="goal-${esc(g.id)}" style="animation-delay:${(0.12 + i*0.06).toFixed(2)}s">
-        <div class="hm-row"><span class="gl-when">${esc(when)}</span><span class="gl-chip gl-chip--${st.key}">${st.label}</span></div>
-        <h3 class="gl-card-name">${esc(g.name)}</h3>
-        <p class="gl-card-fig">${fig}</p>
-        <div class="hm-bar"><span class="hm-grow" style="width:${pct.toFixed(1)}%"></span></div>
-        <p class="hm-muted hm-small">${esc(cardNote(client, g, st))}</p>
-        <div class="gl-card-foot"><div class="gl-accts">${accts}</div><button type="button" class="hm-link hm-linkbtn" data-gl-edit="${esc(g.id)}">Edit<span class="gl-sr"> ${esc(g.name)}</span></button></div>
-      </section>`;
+      const money = st.monetary && gp.target > 0;
+      const mid = g.progressType === 'completion' ? (st.key === 'complete' ? '✓' : '–') : `<span>${Math.round(pct)}<small>%</small></span>`;
+      const when = st.key === 'complete' ? 'Done' : (g.targetDate ? dateLabel(g.targetDate).replace(/^(\w{3}) \d\d(\d\d)$/, '$1 $2') : 'No date');
+      const mo = st.monthly > 0 ? fmtGBP(st.monthly) + ' a month' : '';
+      const notYet = g.progressType === 'completion' && st.key !== 'complete';
+      return `<button type="button" class="gr gr--${st.key}${notYet ? ' gr--todo' : ''}" data-gl-edit="${esc(g.id)}" aria-label="${esc(g.name)}: ${money ? Math.round(pct) + ' percent of ' + fmtGBP(gp.target) + ', ' : ''}${esc(st.label)}${g.targetDate ? ', ' + esc(dateLabel(g.targetDate)) : ''}. Edit">
+        <span class="gr-ring">${ringSvg(notYet ? 0 : pct, st.key)}<span class="gr-mid">${mid}</span></span>
+        <span class="gr-n">${esc(g.name)}</span>
+        <span class="gr-s"><i></i>${esc(notYet ? 'Not yet' : st.label)} · ${esc(when)}</span>
+        ${mo ? `<span class="gr-m">${esc(mo)}</span>` : ''}
+      </button>`;
+    }).join('') + `<button type="button" class="gr gr--add" data-gl-add><span class="gr-ring"><svg viewBox="0 0 72 72" aria-hidden="true"><circle class="gr-a" cx="36" cy="36" r="30"></circle></svg><span class="gr-mid">+</span></span><span class="gr-n">Add a goal</span></button>`;
+    const rows = order.filter(g=> sts[g.id].monetary && sts[g.id].gp.target > 0).map(g=>{
+      const st = sts[g.id], gp = st.gp, pc = paceOf(g, st);
+      const pct = Math.max(0, Math.min(100, gp.pct || (st.key === 'complete' ? 100 : 0)));
+      const side = pc && pc.pct > 70 ? ' e-r' : pc && pc.pct < 18 ? ' e-l' : '';
+      return `<div class="gpr gpr--${st.key}">
+        <div class="gpr-h"><span class="gpr-n">${esc(g.name)}</span><span class="gpr-v"><b>${fmtGBP(gp.current||0)}</b> of ${fmtGBP(gp.target)}</span></div>
+        <div class="gpr-bar"><span class="gpr-fill" style="width:${pct.toFixed(1)}%"></span>${pc ? `<span class="gpm${side}" style="left:${pc.pct.toFixed(1)}%"><em>${fmtGBP(pc.want)} by now</em></span>` : ''}</div>
+        ${pc ? '' : `<p class="gpr-note">${st.key === 'complete' ? 'Reached.' : 'Pace shows once the goal has a start date.'}</p>`}
+      </div>`;
     }).join('');
-    // Add a goal fills what is left of the last row of cards (four to a
-    // row), and becomes a slim full-width bar when that row is full.
-    $('glAddCard').dataset.fill = String(order.length % 4);
+    box.innerHTML = `<section class="hm-tile gl-board" aria-labelledby="glBoardT">
+      <p class="hm-label" id="glBoardT">Your goals</p>
+      <div class="gl-rings">${rings}</div>
+      ${rows ? `<button type="button" class="gl-pt" aria-expanded="${paceOpen}" aria-controls="glPace">Progress and pace<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
+      <div class="gl-pace" id="glPace"${paceOpen ? '' : ' hidden'}>${rows}</div>` : ''}
+    </section>`;
   }
 
-  /* ---------------- Milestones ----------------
-     Evenly spaced, not to scale (spec B6): the last two goals reached
-     (filled navy), Today (gold ring), then dated goals still to come, the
-     headline goal filled gold. Seven points at most; the headline goal is
-     always kept. */
+  /* ---------------- Timeline ----------------
+     To scale: Today on the left, each dated goal at its date, years marked
+     underneath. Labels sit above and below in turn so neighbours do not
+     collide; on phones it becomes a list. A goal more than ten years out
+     sits after a break at the right-hand end. */
   function renderMilestones(client, goals, sts, head){
     const tile = $('glMiles');
-    const done = goals.filter(g=> sts[g.id].key === 'complete' && TEI.calc.goalCompletedDate(g))
-      .sort((a,b)=> String(TEI.calc.goalCompletedDate(a)).localeCompare(String(TEI.calc.goalCompletedDate(b))))
-      .slice(-2).map(g=> ({d:dateLabel(TEI.calc.goalCompletedDate(g)), t:g.name, k:'done'}));
+    const now = new Date(), t0 = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
     const ahead = goals.filter(g=> sts[g.id].key !== 'complete' && g.targetDate && !sts[g.id].past)
-      .sort((a,b)=> a.targetDate.localeCompare(b.targetDate))
-      .map(g=> ({d:dateLabel(g.targetDate), t:g.name, k: head && g.id === head.id ? 'head' : (sts[g.id].key === 'behind' ? 'behind' : 'next'), id:g.id}));
-    let next = ahead;
-    const room = 7 - done.length - 1;
-    if(next.length > room){
-      const h = next.find(m=> m.k === 'head');
-      next = next.slice(0, room);
-      if(h && next.indexOf(h) < 0) next[room-1] = h;
-    }
-    const items = done.concat([{d:'Today', t:monLabel(new Date()), k:'today'}], next);
-    if(!goals.length || items.length < 2){ tile.hidden = true; return; }
+      .map(g=> ({g, t:new Date(g.targetDate).getTime(), k: head && g.id === head.id ? 'head' : (sts[g.id].key === 'behind' ? 'behind' : 'next')}))
+      .filter(m=> !isNaN(m.t)).sort((a,b)=> a.t - b.t);
+    if(!ahead.length){ tile.hidden = true; return; }
     tile.hidden = false;
-    const headItem = items.find(m=> m.k === 'head');
-    const headYear = head && head.targetDate ? new Date(head.targetDate).getFullYear() : null;
-    setText('glMilesTitle', headItem && headYear ? 'The road to ' + headYear : 'The road ahead');
-    const n = items.length, t = done.length;
-    const tl = $('glTl');
-    tl.style.setProperty('--gl-n', n);
-    tl.style.setProperty('--gl-fill-x', (t/n*100).toFixed(2) + '%');
-    tl.style.setProperty('--gl-fill-y', (n > 1 ? t/(n-1)*100 : 0).toFixed(2) + '%');
-    $('glMilesList').innerHTML = items.map(m=>
-      `<li class="gl-m gl-m--${m.k}"><span class="gl-dot" aria-hidden="true"></span><span class="gl-m-d">${esc(m.d)}</span><span class="gl-m-t">${esc(m.t)}</span></li>`
-    ).join('');
+    const YR = 365.25*864e5, near = ahead.filter(m=> m.t - t0 <= 10*YR), far = ahead.filter(m=> m.t - t0 > 10*YR);
+    const tEnd = near.length ? Math.max(near[near.length-1].t, t0 + YR) : t0 + YR;
+    const spanT = (tEnd - t0)*1.04, brk = far.length > 0, W = brk ? 88 : 100;
+    const X = t=> (t - t0)/spanT*W;
+    const lastD = ahead[ahead.length-1].g.targetDate;
+    setText('glMilesTitle', 'Timeline');
+    $('glMilesRange').textContent = monLabel(now) + ' to ' + new Date(lastD).getFullYear();
+    let years = '';
+    for(let y = now.getFullYear() + 1; new Date(y, 0, 1).getTime() < t0 + spanT; y++){ years += `<span class="gt-y" style="left:${X(new Date(y,0,1).getTime()).toFixed(2)}%">${y}</span>`; }
+    let up = true;
+    const pt = (m, x)=>{ const s = `<span class="gt-p gt-p--${m.k} ${up ? 'gt-up' : 'gt-dn'}${x > 80 ? ' gt-r' : x < 8 ? ' gt-l' : ''}" style="left:${x.toFixed(2)}%"><i></i><span class="gt-lb"><b>${esc(m.g.name)}</b><small>${esc(dateLabel(m.g.targetDate))}</small></span></span>`; up = !up; return s; };
+    const pts = near.map(m=> pt(m, X(m.t))).join('') + (brk ? `<span class="gt-brk" style="left:${(W + 3).toFixed(1)}%" aria-hidden="true">//</span>` + far.map((m, i)=> pt(m, 100 - (far.length - 1 - i)*3)).join('') : '');
+    $('glTl').innerHTML = `<div class="gt-h" aria-hidden="true"><span class="gt-line"></span><span class="gt-p gt-p--today gt-dn gt-l" style="left:0%"><i></i><span class="gt-lb"><b>Today</b><small>${esc(monLabel(now))}</small></span></span>${pts}${years}</div>
+      <ol class="gt-v">${[`<li class="gt-p--today"><i></i><b>Today</b><small>${esc(monLabel(now))}</small></li>`].concat(ahead.map(m=> `<li class="gt-p--${m.k}"><i></i><b>${esc(m.g.name)}</b><small>${esc(dateLabel(m.g.targetDate))}</small></li>`)).join('')}</ol>`;
+    $('glTl').setAttribute('aria-label', 'Timeline: ' + ahead.map(m=> m.g.name + ' ' + dateLabel(m.g.targetDate)).join(', '));
   }
 
   /* ---------------- Coach's corner ----------------
@@ -285,6 +313,9 @@ TEI.render = TEI.render || {};
     $('glAddBtn').addEventListener('click', ()=> openPanel(null));
     $('glAddCard').addEventListener('click', ()=> openPanel(null));
     $('glCards').addEventListener('click', e=>{
+      if(e.target.closest('[data-gl-add]')){ openPanel(null); return; }
+      const pt = e.target.closest('.gl-pt');
+      if(pt){ paceOpen = !paceOpen; pt.setAttribute('aria-expanded', paceOpen); $('glPace').hidden = !paceOpen; return; }
       const b = e.target.closest('[data-gl-edit]');
       if(b) openPanel(b.dataset.glEdit);
     });

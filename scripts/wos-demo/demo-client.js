@@ -14,6 +14,7 @@
      checkin   a month ready for the monthly check-in: this month's balances and cashflow not yet
                confirmed, an auto-priced share holding, a Lifetime ISA balance a contribution rule
                has already topped up this month, and no figures for the month before last
+     goals     several goals: linked accounts, one behind, one done-or-not, one far off, start dates for pace
      persist   keep the demo database in this browser (localStorage) so a reload keeps what was saved
    Today is taken from the browser clock. */
 (function(){
@@ -40,6 +41,17 @@
   var cash = acc({provider: 'HSBC', type: 'cash', value: behind ? 1500 : 4200});
   var cisa = acc({provider: 'Trading 212', type: 'cash_isa', value: behind ? 600 : 3300, earmarked: !noFlags, interest_rate: 4.2});
   var accounts = [pension, isa, gia, lisa, cash, cisa];
+  /* ?demo=goals: several goals, for the Goals board, pace and timeline. */
+  var manyGoals = [], goalAccounts = [];
+  if(has('goals')){
+    var g = function(o, accs){ var x = Object.assign({id: id(), client_id: CID, type: 'savings', status: 'active', progress_type: 'monetary', completed: false, status_history: []}, o);
+      manyGoals.push(x); (accs || []).forEach(function(a){ goalAccounts.push({goal_id: x.id, account_id: a.id}); }); return x; };
+    g({name: 'House deposit', target_value: 30000, target_date: dateIn(30), start_date: dateIn(-18), start_value: 9000}, [isa, lisa]);
+    g({name: 'Safety net', target_value: 10800, target_date: dateIn(14), start_date: dateIn(-6), start_value: 1500}, [cash]);
+    g({name: 'Thailand', target_value: 4000, target_date: dateIn(5), start_date: dateIn(-10), start_value: 0}, [cisa]);
+    g({name: 'Pass driving test', type: 'other', progress_type: 'completion', target_value: null, target_date: dateIn(4)});
+    g({name: 'Free at 50', type: 'retirement', target_value: 600000, target_date: dateIn(12*19)}, [pension]);
+  }
   // Money paid in before tracking began, so returns look like a real history.
   [pension, isa, gia, lisa].forEach(function(a){ a.opening_contributions = Math.round(a.value*0.3); });
 
@@ -236,9 +248,9 @@
       profiles: [{user_id: UID, role: has('coach') ? 'adviser' : 'client', first_name: 'Sam'}],
       clients: [client],
       accounts: accounts, holdings: holdings, account_months: account_months, account_deposits: account_deposits, holding_months: [],
-      goals: [{id: id(), client_id: CID, name: 'House deposit', type: 'savings', target_value: 30000, target_date: dateIn(30), status: 'active',
+      goals: manyGoals.length ? manyGoals : [{id: id(), client_id: CID, name: 'House deposit', type: 'savings', target_value: 30000, target_date: dateIn(30), status: 'active',
         progress_type: 'accounts', completed: false, status_history: []}],
-      goal_accounts: [], goal_months: [],
+      goal_accounts: goalAccounts, goal_months: [],
       income: [{id: id(), client_id: CID, owner: 'client', type: 'salary', amount: behind ? 2600 : 3000, frequency: 'monthly'}],
       expenses: [
         {id: id(), client_id: CID, category: 'fixed', label: 'Rent or mortgage', amount: behind ? 750 : 860, owner: 'client', spend_category: 'essential'},

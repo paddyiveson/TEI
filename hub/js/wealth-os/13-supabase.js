@@ -319,6 +319,8 @@ window.TEI = window.TEI || {};
 
       goals: (bundle.goals||[]).map(g=>({
         id: g.id, type: g.type, name: g.name, targetDate: g.target_date,
+        // Read only until the start-date migration runs (null before it): the pace marker on Goals.
+        startDate: g.start_date || null, startValue: g.start_value != null ? Number(g.start_value) : null,
         progressType: g.progress_type, targetAmount: g.target_value, targetIncome: g.target_income,
         completed: g.completed, status: g.status,
         linkedAccountIds: goalAccountsByGoal[g.id] || [],
