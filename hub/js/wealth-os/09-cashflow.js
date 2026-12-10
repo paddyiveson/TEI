@@ -71,20 +71,23 @@ TEI.render = TEI.render || {};
     const gapTxt = h.key === 'over' ? 'Spending is more than you took home' : pts === 0 ? 'Right on your ' + t + '% target' : pts + ' point' + (pts > 1 ? 's' : '') + ' ' + (d >= 0 ? 'above' : 'below') + ' your ' + t + '% target';
     const nowKey = H[H.length - 1].key;
     if(mode === 'month' || H.length < 2){
-      countUp(q('.x-big'), Math.round(c), v=> Math.round(v) + '%', 800);
-      q('.x-bigsub').textContent = 'of take-home goes into wealth';
-      q('.x-stat').innerHTML = m[0] > 0 ? '<span>' + gapTxt + '</span><span class="chip ' + CHIP[h.key] + '">' + h.label + '</span>' : '<span>Add your take-home in Update this month</span>';
-      const u = m[0] - m[1] - m[2] - m[3], tot = Math.max(m[0], m[1] + m[2] + m[3], 1);
-      let bar = [['w', m[3]], ['e', m[1]], ['l', m[2]]].filter(s=> s[1] > 0).map(s=> '<i class="' + s[0] + '" style="flex:' + s[1] + ' 1 0"></i>').join('');
-      if(u > 0) bar += '<i class="u" style="flex:' + u + ' 1 0"></i>';
-      const tl = Math.min(t/100*m[0]/tot*100, 100), pc = v=> m[0] ? Math.round(v/m[0]*100) : 0;
-      body.innerHTML = '<div class="flow" role="img" aria-label="Wealth building ' + fmt(m[3]) + ', essentials ' + fmt(m[1]) + ', lifestyle ' + fmt(m[2]) + '">' + bar + '<span class="tgt" style="left:' + tl + '%"><span>Target ' + t + '%</span></span></div>' +
-        '<div class="legend">' + [['Wealth building', 'var(--wlth)', m[3]], ['Essentials', 'var(--ess)', m[1]], ['Lifestyle', 'var(--life)', m[2]]].map(x=> '<div><span><i style="background:' + x[1] + '"></i>' + x[0] + '</span><b class="fig">' + fmt(x[2]) + '<small>' + pc(x[2]) + '%</small></b></div>').join('') +
-        '<div><span><i style="background:repeating-linear-gradient(135deg,rgba(238,242,248,.55) 0 2px,transparent 2px 4px)"></i>' + (u < 0 ? 'Over by' : 'Not yet allocated') + '</span><b class="fig' + (u < 0 ? ' dn' : '') + '">' + fmt(Math.abs(u)) + '</b></div></div>';
-      q('.x-hfoot').innerHTML = MON_LONG[keyParts(nowKey).m - 1] + ' · <span class="fig">' + fmt(m[0]) + '</span> take-home';
+      countUp(q('.x-big'), Math.round(c), v=> String(Math.round(v)), 800);
+      q('.x-bigsub').textContent = 'of ' + MON_LONG[keyParts(nowKey).m - 1] + "'s pay goes into wealth";
+      q('.x-stat').innerHTML = m[0] > 0 ? '<span class="chip ' + CHIP[h.key] + '">' + h.label + '</span>' : '';
+      const L4 = H.slice(-4).map(x=> x.v[2]);
+      const rising = L4.length === 4 && L4[1] > L4[0] && L4[2] > L4[1] && L4[3] > L4[2];
+      const prevL = H.length > 1 ? H[H.length - 2].v[2] : null;
+      const warn = h.key === 'over' ? 'Spending is more than you took home this month'
+        : rising ? 'Lifestyle up three months running' + (prevL != null ? ' · +' + fmt(m[2] - prevL) + ' on ' + MON_LONG[keyParts(H[H.length - 2].key).m - 1] : '') : '';
+      body.innerHTML = m[0] > 0
+        ? '<div class="cvb" role="img" aria-label="' + Math.round(c) + '% into wealth against a ' + t + '% target"><i style="width:' + Math.min(c, 100) + '%"></i><em style="left:' + Math.min(t, 100) + '%"></em></div>' +
+          '<div class="cvl"><span><b class="fig">' + fmt(m[3]) + '</b> into wealth</span><span>' + 'Target ' + t + '%' + (h.key === 'over' ? '' : pts === 0 ? ' · right on it' : ' · ' + pts + ' pt' + (pts > 1 ? 's' : '') + ' ' + (d >= 0 ? 'above' : 'below')) + '</span></div>' +
+          (warn ? '<p class="cfw"><i></i>' + warn + '</p>' : '')
+        : '<p class="cvl"><span>Add your take-home in Update this month</span></p>';
+      q('.x-hfoot').textContent = '';
     } else {
       const cs = H.map(x=> conv(x.v)), tw = H.reduce((s, x)=> s + x.v[3], 0), tt = H.reduce((s, x)=> s + x.v[0], 0), avg = tt ? tw/tt*100 : 0, hit = cs.filter(x=> x >= t).length;
-      countUp(q('.x-big'), Math.round(avg), v=> Math.round(v) + '%', 800);
+      countUp(q('.x-big'), Math.round(avg), v=> String(Math.round(v)), 800);
       q('.x-bigsub').textContent = 'average over the last ' + (H.length === 12 ? '12 months' : H.length + ' months');
       q('.x-stat').innerHTML = '<span><span class="fig">' + hit + ' of ' + H.length + '</span> months at or above your ' + t + '% target</span>';
       const mx = Math.max(...cs, t)*1.15;
@@ -119,29 +122,80 @@ TEI.render = TEI.render || {};
     bindInfo(el);
   }
 
-  /* ---------- scenario corner ---------- */
+  /* ---------- What if (quiet design): move money from lifestyle into wealth ---------- */
+  let wiMore = false, flowM = null, flowT = null;
   function scnRead(client, m){
     const mx = Math.max(0, Math.floor(m[2]/25)*25), mv = Math.min(move, mx);
     const a = TEI.forecast.project(client, m[3]), b2 = TEI.forecast.project(client, m[3] + mv);
     const c0 = m[0] ? m[3]/m[0]*100 : 0, nc = m[0] ? (m[3] + mv)/m[0]*100 : 0;
     const gap = a.fiAge != null && b2.fiAge != null ? a.fiAge - b2.fiAge : 0;
-    const card = (k, o, v, x)=> '<div class="rd panel"><span>' + k + '</span><s class="fig"' + (mv > 0 ? '' : ' style="visibility:hidden"') + '>' + o + '</s><b class="fig">' + v + '</b><small>' + (mv > 0 && x ? x : '') + '</small></div>';
-    return {mx, mv,
-      peek: 'Move <b class="fig">' + fmt(mv) + '</b> a month: <b class="fig">' + Math.round(nc) + '%</b> into wealth' + (gap > 0 ? ', free ' + gap + ' year' + (gap > 1 ? 's' : '') + ' sooner' : ''),
-      html: card('Conversion rate', Math.round(c0) + '%', Math.round(nc) + '%', '+' + Math.round(nc - c0) + ' points') + card('Wealth building', fmt(m[3]), fmt(m[3] + mv), '+' + fmt(mv) + ' a month') +
-        card('Extra by ' + a.retireAge, '£0', '+' + fk(b2.atRetire - a.atRetire), "in today's money") +
-        card('Independence', a.fiAge != null ? 'Free at ' + a.fiAge : 'Not by 80', b2.fiAge != null ? 'Free at ' + b2.fiAge : 'Not by 80', gap > 0 ? gap + ' year' + (gap > 1 ? 's' : '') + ' sooner' : a.fiAge == null && b2.fiAge != null ? 'Now within reach' : '')};
+    return {mx, mv, c0, nc, ret: a.retireAge, extra: b2.atRetire - a.atRetire,
+      free: b2.fiAge != null ? String(b2.fiAge) : 'Not by 80',
+      sooner: gap > 0 ? gap + ' year' + (gap > 1 ? 's' : '') + ' sooner' : a.fiAge == null && b2.fiAge != null ? 'now within reach' : mv > 0 ? 'no change' : ''};
+  }
+  function scnFill(client, m){
+    const s = scnRead(client, m), t = target(client), el = q('.x-scn');
+    const p = s.mx ? s.mv/s.mx*100 : 0;
+    el.querySelector('.x-mvv').textContent = fmt(s.mv);
+    el.querySelector('.x-mvv').style.left = 'calc(' + p + '% + ' + (10 - p*0.2) + 'px)';
+    el.querySelector('.x-mv').style.setProperty('--p', p + '%');
+    el.querySelector('.x-c0').textContent = Math.round(s.c0) + '%';
+    el.querySelector('.x-c1').textContent = Math.round(s.nc) + '%';
+    el.querySelector('.x-wcmp').hidden = !(s.mv > 0);
+    el.querySelector('.cvb i').style.width = Math.min(s.c0, 100) + '%';
+    const ex = el.querySelector('.cvb i.ex'); ex.style.left = Math.min(s.c0, 100) + '%'; ex.style.width = Math.max(0, Math.min(s.nc, 100) - Math.min(s.c0, 100)) + '%';
+    el.querySelector('.cvb em').style.left = Math.min(t, 100) + '%';
+    el.querySelector('.x-wcm').textContent = fmt(m[3] + s.mv) + ' a month into wealth';
+    el.querySelector('.x-ret').textContent = 'Extra by ' + s.ret;
+    el.querySelector('.x-ext').textContent = '+' + fk(s.extra);
+    el.querySelector('.x-free').textContent = s.free;
+    el.querySelector('.x-soon').textContent = s.sooner ? ' · ' + s.sooner : '';
+    return s;
   }
   function drawScn(client, m){
-    const s = scnRead(client, m), el = q('.x-scn');
-    el.classList.toggle('open', FOLD.has('scn'));
-    el.innerHTML = FH('scn', 'Scenario corner', 'What if you moved more into wealth?', s.peek) + '<div class="tb">' +
-      '<p class="scq">Move <b class="fig x-mvv">' + fmt(s.mv) + '</b> a month from lifestyle into wealth building</p>' +
-      '<input type="range" class="range x-mv" min="0" max="' + s.mx + '" step="25" value="' + s.mv + '" aria-label="Amount to move each month" style="--p:' + (s.mx ? s.mv/s.mx*100 : 0) + '%">' +
-      '<div class="sc4 x-scnr">' + s.html + '</div>' +
-      '<div class="scfoot"><p>Growth figures use 5% a year in today\'s money, as on Forecast.</p><button type="button" class="pill x-seefc">See it on Forecast' + ARR + '</button></div></div>';
-    q('.x-mv').addEventListener('input', e=>{ move = +e.target.value; const t = scnRead(client, m); q('.x-mvv').textContent = fmt(t.mv); const pk = el.querySelector('.peek'); if(pk) pk.innerHTML = t.peek; q('.x-scnr').innerHTML = t.html; e.target.style.setProperty('--p', (t.mx ? t.mv/t.mx*100 : 0) + '%'); });
+    const s = scnRead(client, m), el = q('.x-scn'), t = target(client);
+    el.classList.toggle('more', wiMore);
+    const CH = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>';
+    el.innerHTML = '<p class="eb">What if</p><p class="wq">Move from lifestyle into wealth each month</p>' +
+      '<div class="wsl"><span class="wsv fig x-mvv"></span><input type="range" class="range x-mv" min="0" max="' + s.mx + '" step="25" value="' + s.mv + '" aria-label="Amount to move each month"' + (s.mx ? '' : ' disabled') + '></div>' +
+      '<div class="wc"><div class="wct"><span>Wealth conversion</span><span class="fig"><span class="x-wcmp"><s class="x-c0"></s><span class="ar">→</span></span><b class="x-c1"></b></span></div>' +
+      '<div class="cvb" aria-hidden="true"><i></i><i class="ex"></i><em></em></div>' +
+      '<div class="cvl"><span class="x-wcm"></span><span>Target ' + t + '%</span></div></div>' +
+      '<button type="button" class="wimb" aria-expanded="' + wiMore + '">More detail<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>' +
+      '<div class="wim"><div class="wf"><span class="x-ret"></span><span><b class="fig x-ext"></b><small> in today\'s money</small></span></div>' +
+      '<div class="wf"><span>Free at</span><span><b class="fig x-free"></b><small class="x-soon"></small></span></div>' +
+      '<button type="button" class="qlink x-seefc"><span>See it on Forecast</span><small>at 5% a year</small>' + CH + '</button></div>';
+    scnFill(client, m);
+    const r = q('.x-mv');
+    r.addEventListener('input', e=>{ move = +e.target.value; const t2 = scnFill(client, m); clearTimeout(flowT); drawFlow(client, [m[0], m[1], m[2] - t2.mv, m[3] + t2.mv], true); });
+    r.addEventListener('change', ()=>{ clearTimeout(flowT); flowT = setTimeout(()=> drawFlow(client, m), 1600); });
+    el.querySelector('.wimb').onclick = ()=>{ wiMore = !wiMore; el.classList.toggle('more', wiMore); el.querySelector('.wimb').setAttribute('aria-expanded', wiMore); };
     q('.x-seefc').onclick = ()=> TEI.forecast.whatIf(Math.min(move, s.mx));
+  }
+
+  /* ---------- Where this month's pay went: the take-home bar pours into four columns ---------- */
+  function drawFlow(client, m, preview){
+    const el = q('.x-flow'); if(!el) return;
+    const H = hist(client), nowKey = H[H.length - 1].key, mon = MON_LONG[keyParts(nowKey).m - 1];
+    const u = m[0] - m[1] - m[2] - m[3];
+    const V4 = [m[3], m[1], m[2], Math.max(u, 0)], T = V4.reduce((a, b)=> a + b, 0);
+    const NM = ['Into wealth', 'Essentials', 'Lifestyle', u < 0 ? 'Over by' : 'Unallocated'];
+    if(!(m[0] > 0) || !(T > 0)){
+      el.innerHTML = '<h2 class="qh">Where your pay went</h2><p class="fd-none">Add this month\'s take-home and spending in Update this month to see where it went.</p>';
+      return;
+    }
+    const W = 1000, Hh = 80, gap = 28.9, cw = (W - gap*3)/4, mid = Hh/2, mxv = Math.max(...V4, 1);
+    let x = 0, paths = '';
+    V4.forEach((a, i)=>{ const w = a/T*W, x0 = x, x1 = x + w, b0 = i*(cw + gap), b1 = b0 + cw;
+      paths += '<path class="fp' + i + '" d="M' + x0 + ' 0C' + x0 + ' ' + mid + ' ' + b0 + ' ' + mid + ' ' + b0 + ' ' + Hh + 'L' + b1 + ' ' + Hh + 'C' + b1 + ' ' + mid + ' ' + x1 + ' ' + mid + ' ' + x1 + ' 0Z"/>'; x = x1; });
+    const pc = v=> Math.round(v/m[0]*100);
+    el.innerHTML = '<h2 class="qh">Where ' + mon + '\'s <b class="fig">' + fmt(m[0]) + '</b> pay went' + (preview ? '<span class="fd-try">· with your what if</span>' : '') + '</h2>' +
+      '<div class="fd" role="img" aria-label="' + NM.map((n, i)=> n + ' ' + fmt(i === 3 ? Math.abs(u) : V4[i])).join(', ') + '">' +
+      '<div class="fd-top" aria-hidden="true">' + V4.map((v, i)=> '<i class="fb' + i + '" style="flex:' + v + ' 1 0"></i>').join('') + '</div>' +
+      '<svg class="fd-svg" viewBox="0 0 ' + W + ' ' + Hh + '" preserveAspectRatio="none" aria-hidden="true">' + paths + '</svg>' +
+      '<div class="fd-cols">' + V4.map((v, i)=> '<div class="fd-c' + (i ? '' : ' w') + '"><span class="fd-b"><i class="fb' + i + '" style="height:' + Math.max(6, v/mxv*100) + '%"></i></span><span class="fd-n">' + NM[i] + '</span><b class="fd-v fig">' + fmt(i === 3 ? Math.abs(u) : v) + '<small>' + (i === 3 && u < 0 ? '' : pc(v) + '%') + '</small></b></div>').join('') + '</div></div>' +
+      '<button type="button" class="qlink x-decide"><span>' + (u > 0 ? 'Decide where the <span class="fig">' + fmt(u) + '</span> goes' : 'Update this month') + '</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg></button>';
+    el.querySelector('.x-decide').onclick = ()=>{ openUpd(true); q('.upd').scrollIntoView({behavior: V.RM() ? 'auto' : 'smooth', block:'nearest'}); };
   }
 
   /* ---------- your habits ---------- */
@@ -221,7 +275,7 @@ TEI.render = TEI.render || {};
     const [label, done] = V.sessionButton(client, 'cashflow');
     const btn = done ? '<button type="button" class="pill done" aria-disabled="true">' + TICK + label + '</button>' : '<button type="button" class="pill x-disc">' + label + '</button>';
     const el = q('.x-noteslot');
-    el.innerHTML = '<p class="eb">Coach\'s corner</p>' + (n ? '<blockquote>“' + esc(n.text) + '”</blockquote><p class="sig"><i></i>' + V.coachName() + (n.dateTxt ? ' · ' + n.dateTxt : '') + '</p>' + (stale ? '<p class="stale">' + stale + '</p>' : '')
+    el.innerHTML = '<p class="eb">From your coach</p>' + (n ? '<blockquote>“' + esc(n.text) + '”</blockquote><p class="sig"><i></i>' + V.coachName() + (n.dateTxt ? ' · ' + n.dateTxt : '') + '</p>' + (stale ? '<p class="stale">' + stale + '</p>' : '')
       : '<p class="nonote">Your coach adds a note here after your next cashflow check-in.</p>') + '<div class="cl">' + btn + '</div>';
     const b = el.querySelector('.x-disc'); if(b) b.onclick = async ()=>{ b.disabled = true; if(await V.addToSession(client, 'cashflow', 'my cashflow')) drawNote(client); else b.disabled = false; };
   }
@@ -277,10 +331,10 @@ TEI.render = TEI.render || {};
   function renderAll(client){
     const H = hist(client), m = H[H.length - 1].v;
     q('.x-dirty').hidden = !(SAVED && JSON.stringify(SAVED) !== JSON.stringify(current(client)));
-    drawHero(client, H, m); drawSN(client, m); drawScn(client, m); drawHab(client, H, m); drawNote(client);
+    drawHero(client, H, m); drawSN(client, m); drawScn(client, m); clearTimeout(flowT); drawFlow(client, m); drawHab(client, H, m); drawNote(client);
     const live = debtsLive();
     root().classList.toggle('debts-off', !live);
-    q('.x-debts').hidden = !live; q('.x-debtsoon').hidden = live;
+    q('.x-debts').hidden = !live;
     if(live) drawDebts(client, m);
   }
   let wired = false;
@@ -302,7 +356,7 @@ TEI.render = TEI.render || {};
   }
   /* From Wealth's Debts row: open the Debts tile and bring it into view. */
   function focusDebts(){
-    if(!debtsLive()){ const s = q('.x-debtsoon'); if(s) s.scrollIntoView({behavior: V.RM() ? 'auto' : 'smooth', block:'start'}); return; }
+    if(!debtsLive()){ const s = q('.x-flow'); if(s) s.scrollIntoView({behavior: V.RM() ? 'auto' : 'smooth', block:'start'}); return; }
     FOLD.add('debts');
     const el = q('.x-debts'); if(!el) return;
     el.classList.add('open'); const h = el.querySelector('.fhead'); if(h) h.setAttribute('aria-expanded', 'true');
@@ -315,6 +369,7 @@ TEI.render = TEI.render || {};
   function sheet(o){ wireOnce(); openUpd(!!o); }
   function unfold(id){
     FOLD.add(id);
+    if(id === 'scn'){ wiMore = true; const w = root() && root().querySelector('.x-scn'); if(w){ w.classList.add('more'); const b = w.querySelector('.wimb'); if(b) b.setAttribute('aria-expanded', 'true'); } }
     const h = root() && root().querySelector('.fhead[data-f="' + id + '"]');
     if(h){ h.parentElement.classList.add('open'); h.setAttribute('aria-expanded', 'true'); }
   }
