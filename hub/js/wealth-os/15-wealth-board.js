@@ -67,8 +67,11 @@ TEI.render = TEI.render || {};
   }
   function holdingsOf(client, a){
     return (client.holdings||[]).filter(h=> h.accountId === a.id).sort((x, y)=> (Number(y.value)||0) - (Number(x.value)||0)).map(h=>{
-      const v = Number(h.value)||0, cost = Number(h.costBasis) > 0 ? Number(h.costBasis) : null;
-      return {t: h.ticker || h.name || 'Holding', d: h.ticker ? (h.name || '') : '', v, r: cost ? (v - cost)/cost*100 : null};
+      const v = Number(h.value)||0, u = Number(h.units) > 0 ? Number(h.units) : null;
+      const cost = Number(h.costBasis) > 0 ? Number(h.costBasis) : (u && Number(h.avgOpen) > 0 ? u*Number(h.avgOpen) : null);
+      const avg = Number(h.avgOpen) > 0 ? Number(h.avgOpen) : (u && cost ? cost/u : null);
+      const px = Number(h.lastPrice) > 0 ? Number(h.lastPrice) : (u ? v/u : null);
+      return {t: h.ticker || h.name || 'Holding', d: h.ticker ? (h.name || '') : '', v, u, avg, px, cost, g: cost ? v - cost : null, r: cost ? (v - cost)/cost*100 : null};
     });
   }
   const GROUPS = [
@@ -121,8 +124,9 @@ TEI.render = TEI.render || {};
     const m = months(client), invest = TEI.calc.buildUnifiedTotals(m), total = W().totalNetWorthSeries(client);
     const all = Object.keys(invest).sort();
     const T = W().totalNetWorth(client);
-    const nw = q('.x-nw');
-    if(intro) countUp(nw, T, fmt, 900); else nw.textContent = fmt(T);
+    const nw = q('.x-nw'), nf = n=> Math.abs(Math.round(n)).toLocaleString('en-GB');
+    nw.innerHTML = '<span class="wq-cur">' + (T < 0 ? '−' : '') + '£</span><span class="x-nwn"></span>';
+    if(intro) countUp(q('.x-nwn'), Math.abs(T), nf, 900); else q('.x-nwn').textContent = nf(T);
     syncRange();
     const svgLine = q('.x-line'), area = q('.x-area'), paidP = q('.x-paid'), ep = q('.endpt');
     if(all.length < 2){
@@ -145,18 +149,20 @@ TEI.render = TEI.render || {};
     let pd = ''; p.forEach((x, i)=>{ pd += (i ? 'H' + X(i).toFixed(1) + 'V' : 'M0 ') + Y(x).toFixed(1); });
     paidP.setAttribute('d', pd);
     ep.style.left = '100%'; ep.style.top = (Y(v[n-1])/2) + '%';
-    q('.x-axis').innerHTML = '<span>' + L[0] + '</span>' + (n > 6 ? '<span>' + L[Math.floor(n/2)] + '</span>' : '') + '<span>' + L[n-1] + '</span>';
+    q('.x-axis').innerHTML = '<span>' + L[0] + '</span><span class="wq-pk"><i></i>paid in</span><span>' + L[n-1] + '</span>';
     if(intro && !RM()){ const c = q('.chart'); c.classList.remove('drawin'); void c.offsetWidth; c.classList.add('drawin'); }
     const r = TEI.calc.moneyWeightedReturn(invest, TEI.calc.moneyInByMonth(client, m), keys[0], keys[n-1]);
     const gain = r.growth, pct = r.periodPct || 0, yrs = (n - 1)/12;
     const ann = TEI.calc.annualisedReturnPct(invest, TEI.calc.moneyInByMonth(client, m));
     const since = range === 'All' ? 'since ' + L[0] : range === 'YTD' ? 'this year' : 'over ' + ({'1M':'the last month', '3M':'3 months', '1Y':'the last year', '3Y':'3 years', '5Y':'5 years'})[range];
-    q('.x-stats').innerHTML = '<span class="st1"><span class="' + (gain >= 0 ? 'g' : 'dn') + ' fig">' + (gain >= 0 ? '+' : '') + fmt(gain) + ' growth</span>' + INFO('Growth on top of what you paid in.') + '</span><span class="dot">·</span><span>' + pc(pct) + '<span class="since"> ' + since + '</span></span>' + (ann != null && yrs >= 1 ? '<span class="dot">·</span><span>' + ann.toFixed(1) + '% a year</span>' : '');
+    const st = (k, v, c, t)=> '<span class="wq-s"><small>' + k + '</small><b class="fig' + (c ? ' ' + c : '') + '"' + (t ? ' title="' + t + '"' : '') + '>' + v + '</b></span>';
+    q('.x-stats').innerHTML = st('Growth', '<i class="wq-tri">' + (gain >= 0 ? '▲' : '▼') + '</i>' + (gain >= 0 ? '+' : '−') + fmt(Math.abs(gain)), gain >= 0 ? 'g' : 'dn', 'Growth on top of what you paid in, ' + since) +
+      st('Return', pc(pct), '', 'Return ' + since) + (ann != null && yrs >= 1 ? st('A year', ann.toFixed(1) + '%', '', 'Average a year') : '');
     bindInfo(q('.x-stats'));
     cd = {v, p, L, n};
   }
   function syncRange(){
-    root().querySelectorAll('.ranges [data-r], .rng2 [data-r]').forEach(x=> x.setAttribute('aria-pressed', x.dataset.r === range ? 'true' : 'false'));
+    root().querySelectorAll('.rng2 [data-r]').forEach(x=> x.setAttribute('aria-pressed', x.dataset.r === range ? 'true' : 'false'));
     const rmb = q('.rmb'); if(!rmb) return;
     const m = MORE.includes(range);
     rmb.setAttribute('aria-pressed', m ? 'true' : 'false');
@@ -164,14 +170,12 @@ TEI.render = TEI.render || {};
     rmb.setAttribute('aria-label', m ? range + ', more ranges' : 'More ranges');
   }
   function wireHero(){
-    const rb = q('.ranges');
-    rb.innerHTML = Object.keys(RANGES).map(r=> '<button type="button" data-r="' + r + '">' + r + '</button>').join('');
     const r2 = q('.rng2');
     r2.innerHTML = MAIN4.map(r=> '<button type="button" data-r="' + r + '">' + r + '</button>').join('') +
       '<span class="rmore"><button type="button" class="rmb" aria-haspopup="true" aria-expanded="false"><span class="x-rmbl"></span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>' +
       '<span class="rmenu" role="menu">' + MORE.map(r=> '<button type="button" role="menuitem" data-r="' + r + '">' + ({'1M':'1 month', '3M':'3 months', 'YTD':'This year'})[r] + '</button>').join('') + '</span></span>';
     const closeMore = ()=>{ const b = q('.rmb'); if(b){ b.setAttribute('aria-expanded', 'false'); r2.classList.remove('open'); } };
-    root().querySelectorAll('.ranges [data-r], .rng2 [data-r]').forEach(b=> b.onclick = e=>{ e.stopPropagation(); range = b.dataset.r; V.store.set('wo-range', range); closeMore(); const c = TEI.app.state.client; if(c) drawHero(c); });
+    root().querySelectorAll('.rng2 [data-r]').forEach(b=> b.onclick = e=>{ e.stopPropagation(); range = b.dataset.r; V.store.set('wo-range', range); closeMore(); const c = TEI.app.state.client; if(c) drawHero(c); });
     q('.rmb').onclick = e=>{ e.stopPropagation(); const b = q('.rmb'), o = b.getAttribute('aria-expanded') === 'true'; b.setAttribute('aria-expanded', !o); r2.classList.toggle('open', !o); };
     document.addEventListener('click', closeMore);
     const ch = q('.chart'), tip = q('.tip'), vl = q('.vline');
@@ -186,8 +190,8 @@ TEI.render = TEI.render || {};
   function drawAsOf(client){
     const latestAt = (client.holdings||[]).filter(h=> h.priceSource === 'auto_us' && h.lastPricedAt).reduce((mx, h)=> Math.max(mx, new Date(h.lastPricedAt).getTime()||0), 0);
     const el = q('.asof');
-    if(latestAt){ const d = new Date(latestAt); el.textContent = 'Prices ' + d.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit', timeZone:'Europe/London'}); el.title = TEI.calc.usPricesAsOfText(client); }
-    else { const keys = Object.keys(months(client)).sort(); el.textContent = keys.length ? monthLabel(keys[keys.length-1]) : ''; el.title = ''; }
+    if(latestAt){ const d = new Date(latestAt); el.textContent = 'Updated ' + d.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit', timeZone:'Europe/London'}); el.title = TEI.calc.usPricesAsOfText(client); }
+    else { const keys = Object.keys(months(client)).sort(); el.textContent = keys.length ? 'Updated ' + monthLabel(keys[keys.length-1]) : ''; el.title = ''; }
   }
 
   /* ---------- where it is: donut + group rows ---------- */
@@ -255,8 +259,7 @@ TEI.render = TEI.render || {};
         '<span class="gn">' + gic(g.id) + '<i></i>' + esc(g.name) + (fl ? '<span class="fls">' + fl + '</span>' : '') + '</span>' +
         ring(g.v/A*100) +
         '<span class="gv num fig" data-v="' + g.v + '">' + fmt(g.v) + '</span>' +
-        '<span class="gs num">' + chip(g.c) +
-        (g.ret != null ? '<span class="gr">' + retHtml(g.ret) + ' return</span>' : '') + '</span>' + split(g) + CHEV + '</button>';
+        '<span class="gs num">' + chip(g.c) + '</span>' + split(g) + CHEV + '</button>';
     }).join('') +
       (ds.length
         ? '<button type="button" class="grow debt' + (lastWide ? ' wide' : '') + '" data-debts><span class="gn">' + gic('debt') + '<i></i>Debts</span><span class="gv num fig">' + fmt(-owed) + '</span><span class="gs"><span>' + esc(ds.map(d=> d.name).join(', ')) + '</span></span>' + CHEV + '</button>'
@@ -273,20 +276,37 @@ TEI.render = TEI.render || {};
     const slot = q('.x-panelslot'), g = gs.find(x=> x.id === openG);
     if(!g){ slot.innerHTML = ''; return; }
     const hasH = g.accs.some(a=> a.h);
-    let h = '<div class="panel p13 x-panel" style="--pc:' + g.sat + '">';
+    /* The open group (Dec 2026, the mockup's panel): a header with the total and a close,
+       one row per account (value, this month, return) and, opened in place, the account's
+       holdings as a table: units, average price, price, invested, value, return, share. */
+    const tri = c=> c > 0 ? '<i class="wq-tri">▲</i>' : c < 0 ? '<i class="wq-tri">▼</i>' : '';
+    const mon = c=> c ? '<span class="' + cls(c) + '">' + tri(c) + fmt(Math.abs(c)) + '</span>' : '<span class="flat">No change</span>';
+    const rtn = r=> r == null ? '' : isNA(r) ? retHtml(r) : '<span class="' + cls(r) + '">' + tri(r) + Math.abs(r).toFixed(1) + '%</span>';
+    const px = x=> x == null ? '<span class="na">–</span>' : '£' + (x >= 1000 ? Math.round(x).toLocaleString('en-GB') : x.toFixed(2));
+    const un = x=> x == null ? '<span class="na">–</span>' : x < 1 ? x.toFixed(4) : (Math.round(x*100)/100).toLocaleString('en-GB');
+    const MONO = {BTC:'#E8891C', ETH:'#5C6FD0', TSLA:'#D6283A', NVDA:'#5E9A2E', AAPL:'#7A8597', MSFT:'#2F7BD3', GOOG:'#3C7FE0', AMZN:'#D8891C', META:'#2F66D6'};
+    const mono = x=> '<i class="wq-mono' + (x.t === 'Cash' ? ' cash' : '') + '"' + (MONO[x.t] ? ' style="background:' + MONO[x.t] + ';color:#FFFFFF"' : '') + '>' + esc(String(x.t).replace(/\W/g, '').slice(0, 4) || '•') + '</i>';
+    let h = '<div class="panel wq-x x-panel" style="--pc:' + g.sat + '"><div class="wq-xh"><b>' + esc(g.name) + '</b><span class="fig">' + fmt(g.v) + '</span><small>' + g.accs.length + ' account' + (g.accs.length > 1 ? 's' : '') + '</small>' +
+      '<button type="button" class="wq-xx x-pclose" aria-label="Close ' + esc(g.name) + '"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>';
     g.accs.forEach(a=>{
       const key = a.id, ex = !!openA[key], can = !!a.h;
-      h += (can ? '<button type="button" class="arow" data-a="' + key + '" aria-expanded="' + ex + '">' : '<div class="arow">') +
+      h += (can ? '<button type="button" class="arow wq-xr' + (ex ? ' open' : '') + '" data-a="' + key + '" aria-expanded="' + ex + '">' : '<div class="arow wq-xr">') +
         '<span class="an"><b>' + esc(a.n) + (a.f && flags ? ICON[a.f] : '') + '</b><small>' + esc(a.w) + (can ? ' · ' + a.h.length + ' holding' + (a.h.length > 1 ? 's' : '') : '') + '</small></span>' +
-        '<span class="c num fig">' + fmt(a.v) + '</span>' +
-        '<span class="c num"><span class="' + cls(a.c) + ' fig">' + (a.c ? sgn(a.c) : 'No change') + '</span><small>this month</small></span>' +
-        '<span class="c num">' + (a.r != null ? retHtml(a.r) + '<small>return</small>' : '') + '</span>' +
-        '<span class="c m num"><span class="fig">' + fmt(a.v) + '</span><small><span class="' + cls(a.c) + ' fig">' + (a.c ? sgn(a.c) : 'No change') + '</span>' + (a.r != null ? ' · ' + retHtml(a.r) : '') + '</small></span>' +
+        '<span class="xv fig">' + fmt(a.v) + '</span>' +
+        '<span class="xc fig">' + mon(a.c) + '<small>this month</small></span>' +
+        '<span class="xrt fig">' + (a.r != null ? rtn(a.r) + '<small>return</small>' : '') + '</span>' +
         (can ? CHEV + '</button>' : '<i></i></div>');
-      if(ex) h += '<div class="hold">' + a.h.map(x=> '<div class="hrow"><span class="hn">' + esc(x.t) + (x.d ? '<small>' + esc(x.d) + '</small>' : '') + '</span>' +
-        '<span class="c num fig">' + fmt(x.v) + '</span><span class="c num" style="color:var(--soft)">' + Math.round(x.v/(a.v||1)*100) + '%<small>of account</small></span>' +
-        '<span class="c num">' + (x.r != null ? '<span class="' + cls(x.r) + '">' + pc(x.r) + '</span><small>return</small>' : '') + '</span>' +
-        '<span class="c m num"><span class="fig">' + fmt(x.v) + '</span><small>' + (x.r != null ? '<span class="' + cls(x.r) + '">' + pc(x.r) + '</span>' : Math.round(x.v/(a.v||1)*100) + '% of account') + '</small></span><i></i></div>').join('') + '</div>';
+      if(ex){
+        const hu = a.h.some(x=> x.u != null), hc = a.h.some(x=> x.cost != null);
+        h += '<div class="wq-xhs' + (hu ? '' : ' nounits') + (hc ? '' : ' nocost') + '"><div class="wq-hr wq-hd" aria-hidden="true"><span>Holding</span><span>Units</span><span>Avg price</span><span>Price</span><span>Invested</span><span>Value</span><span>Return</span><span>Share of account</span></div>' +
+          a.h.map(x=>{ const sh = x.v/(a.v||1)*100;
+            return '<div class="wq-hr"><span class="hn">' + mono(x) + '<span class="ht"><b>' + esc(x.t) + '</b>' + (x.d ? '<small>' + esc(x.d) + '</small>' : '') + '</span></span>' +
+              '<span class="hu"><small>Units</small>' + un(x.u) + '</span><span class="ha"><small>Avg price</small>' + px(x.avg) + '</span><span class="hp"><small>Price</small>' + px(x.px) + '</span>' +
+              '<span class="hi"><small>Invested</small>' + (x.cost != null ? fmt(x.cost) : '<span class="na">–</span>') + '</span>' +
+              '<span class="hv fig">' + fmt(x.v) + '</span>' +
+              '<span class="hrt ' + (x.g != null ? cls(x.g) : '') + '">' + (x.g != null ? (x.g >= 0 ? '+' : '−') + fmt(Math.abs(x.g)) + '<small>' + (x.r >= 0 ? '+' : '−') + Math.abs(x.r).toFixed(1) + '%</small>' : '') + '</span>' +
+              '<span class="hs"><span class="bar"><i style="width:' + Math.min(100, sh).toFixed(1) + '%"></i></span><em>' + (sh < 1 ? '<1' : Math.round(sh)) + '%</em></span></div>'; }).join('') + '</div>';
+      }
     });
     const why = [];
     if(g.ret === NA_HISTORY || g.accs.some(a=> a.r === NA_HISTORY)) why.push('not enough history yet');
@@ -300,6 +320,7 @@ TEI.render = TEI.render || {};
     if(PHONE()){ const row = box.querySelector('.grow[data-g="' + g.id + '"]'), pn = slot.firstElementChild; if(row && pn) row.after(pn); }
     root().querySelectorAll('.x-panel button.arow').forEach(b=> b.onclick = ()=>{ openA[b.dataset.a] = !openA[b.dataset.a]; drawAccounts(client); });
     const pl = root().querySelector('.x-paidin'); if(pl) pl.onclick = ()=> TEI.settings && TEI.settings.openPaidIn();
+    const pc2 = root().querySelector('.x-pclose'); if(pc2) pc2.onclick = ()=>{ const id = openG; openG = null; openA = {}; drawAccounts(client); const c = q('.grow[data-g="' + id + '"]'); if(c) c.focus(); };
   }
 
   /* ---------- what it holds ---------- */
@@ -311,12 +332,14 @@ TEI.render = TEI.render || {};
   const shades = ()=> isLight() ? SHADES_L : SHADES_D;
   // Dark text on the paler tiles: the old test for the greens, luminance for the navy ramp.
   const inkDark = col=> isLight() ? SHADES_L.indexOf(col) >= 6 : col > '#4';
-  function hItems(client){
+  let accF = '';
+  function hItems(client, acc){
     const groups = {};
     (client.accounts||[]).forEach(a=>{
       if(CASH_TYPES.includes(a.type)) return;
+      if(acc && a.id !== acc) return;
       const flagged = a.setAndForget ? 'sf' : a.earmarked ? 'em' : null;
-      if((flagged === 'sf' && !incSF) || (flagged === 'em' && !incEM)) return;
+      if(!acc && ((flagged === 'sf' && !incSF) || (flagged === 'em' && !incEM))) return;
       const hs = (client.holdings||[]).filter(h=> h.accountId === a.id);
       const add = (key, id, nm, sub, v)=>{ if(!(v > 0)) return; const g = groups[key] || (groups[key] = {id, nm, sub, v:0, sf: !!flagged}); g.v += v; };
       if(hs.length){
@@ -340,9 +363,16 @@ TEI.render = TEI.render || {};
   function drawHold(client){
     const flags = hasFlags(client);
     if(!flags){ incSF = incEM = false; }
-    const {a, T} = hItems(client);
+    /* Account chips (the mockup): All accounts, then each account that holds investments. */
+    const accs = (client.accounts||[]).filter(x=> !CASH_TYPES.includes(x.type) && (client.holdings||[]).some(h=> h.accountId === x.id && Number(h.value) > 0));
+    if(accF && !accs.some(x=> x.id === accF)) accF = '';
+    const ac = q('.x-accchips');
+    ac.hidden = accs.length < 2;
+    ac.innerHTML = '<button type="button" data-acc="" aria-pressed="' + !accF + '">All accounts</button>' + accs.map(x=> '<button type="button" data-acc="' + x.id + '" aria-pressed="' + (accF === x.id) + '">' + esc(x.provider || acctLabel(x)) + '</button>').join('');
+    ac.querySelectorAll('[data-acc]').forEach(b=> b.onclick = ()=>{ accF = b.dataset.acc; pin = hl = null; showAll = false; drawHold(client); const again = q('.x-accchips [data-acc="' + accF + '"]'); if(again) again.focus(); });
+    const {a, T} = hItems(client, accF);
     const mode = incSF && incEM ? 'across all your investments' : incSF ? 'including set and forget' : incEM ? 'including earmarked' : 'actively managed';
-    q('.hsub').innerHTML = a.length ? '<b class="fig num">' + fmt(T) + '</b> ' + mode : 'Your holdings show here once they are recorded.';
+    q('.hsub').innerHTML = a.length ? '<b class="fig num" title="' + mode + '">' + fmt(T) + '</b>' : 'Your holdings show here once they are recorded.';
     const CK = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     const sfOn = (client.accounts||[]).some(x=> x.setAndForget), emOn = (client.accounts||[]).some(x=> x.earmarked);
     const tog = q('.htog');
@@ -523,8 +553,7 @@ TEI.render = TEI.render || {};
   }
 
   /* ---------- review: coach's note + health ---------- */
-  let wellOpen = false, rvArm = true;
-  const STW = {att:'Priority', eye:'Worth watching', ok:'On track'};
+  let rvArm = true;
   const RANK = {att:0, eye:1, ok:2};
   const PT_NAME = {'no-holdings':'Holdings', 'holdings-no-value':'Holdings', 'concentration-high':'Concentration', 'top5-concentration':'Concentration',
     'strong-saving-high-concentration':'Concentration', 'sector-concentration':'Sectors', 'top-sector-exposure':'Sectors', 'portfolio-spread-ok':'Spread',
@@ -569,30 +598,33 @@ TEI.render = TEI.render || {};
     });
     return out.sort((a, b)=> RANK[a.s] - RANK[b.s]);
   }
-  function viz(x){
-    if(!x.viz) return '';
-    const z = x.viz, arm = rvArm && !RM();
-    const w = Math.min(z.v/z.n*100, 100);
-    return '<span class="inst" aria-hidden="true"><span class="tr"></span><span class="tk">' + Array.from({length:z.n + 1}, ()=> '<i></i>').join('') + '</span><span class="fl" data-w="' + w + '" style="width:' + (arm ? 0 : w) + '%"></span></span>';
-  }
-  function rvRow(x, i, lead){
-    return (x.go ? '<button type="button"' : '<div') + ' class="bf' + (lead ? ' lead' : '') + ' s-' + x.s + (x.go ? ' link' : '') + '"' + (x.vc ? ' style="--vc:' + x.vc + '"' : '') + (x.go ? ' data-go="' + x.go + '" aria-label="' + esc(x.n + ', go to ' + x.gl) + '"' : '') + '>' +
-      (i != null ? '<span class="bn"><i title="' + STW[x.s] + '" aria-label="' + STW[x.s] + '"></i>' + (i + 1) + '</span>' : '<span class="bn ok"><i title="On track" aria-label="On track"></i></span>') +
-      '<span class="bt"><b>' + esc(x.n) + '</b><span>' + esc(x.l) + '</span></span>' +
-      '<span class="br"><span class="rd num"><span class="fig">' + esc(x.rv || '') + '</span>' + (x.ru ? '<small>' + esc(x.ru) + '</small>' : '') + '</span>' + viz(x) + '</span>' +
-      (x.go ? CHEV + '</button>' : '<i></i></div>');
-  }
+  /* Portfolio checks (Dec 2026, the mockup): one soft blue card. A summary line, then three
+     columns: the priority, what to talk through, and what is on track. */
+  const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+  const word = (n, lower)=>{ const w = n <= 10 ? WORDS[n] : String(n); return lower ? w.toLowerCase() : w; };
   function drawReview(client){
-    const all = items(client), look = all.filter(x=> x.s !== 'ok'), well = all.filter(x=> x.s === 'ok');
+    const all = items(client), att = all.filter(x=> x.s === 'att'), eye = all.filter(x=> x.s === 'eye'), well = all.filter(x=> x.s === 'ok');
     const n = V.note(client, 'wealth'), next = V.nextSession(client);
-    const segs = '<span class="segbar" aria-hidden="true">' + all.map(x=> '<i class="g-' + x.s + '"></i>').join('') + '</span>';
-    const att = look.filter(x=> x.s === 'att').length;
-    const sum = '<div class="sumline' + (n ? ' beside' : ' lead') + '">' + segs + '<span class="sumtxt"><span class="s1"><b class="num">' + look.length + '</b> talking point' + (look.length === 1 ? '' : 's') + (att ? ', ' + att + ' priority' : '') + '</span><span class="sdot d1">·</span><span class="s2"><b class="num">' + well.length + '</b> on track</span>' + (next ? '<span class="sdot d2">·</span><span class="s3">Next session ' + V.sessionWhen(next) + '</span>' : '') + '</span></div>';
-    let h = '';
-    if(n) h += '<div class="rvtop"><figure class="letter f-newsreader"><span class="qm" aria-hidden="true">“</span><blockquote>' + esc(n.text) + '”<span class="sig"><span class="rule"></span>' + V.coachName() + (n.dateTxt ? ' · ' + n.dateTxt : '') + '</span></blockquote></figure>' + sum + '</div>';
-    else h += sum + '<p class="nonote">Your coach will add a note after your next session.</p>';
-    h += '<div class="brief">' + look.map((x, i)=> rvRow(x, i, i === 0)).join('') + '</div>';
-    if(well.length) h += '<div class="brief well"><button type="button" class="wellbtn" aria-expanded="' + wellOpen + '">On track<span class="cnt num">' + well.length + '</span>' + CHEV + '</button>' + (wellOpen ? well.map(x=> rvRow(x, null, false)).join('') : '') + '</div>';
+    const parts = [];
+    if(att.length) parts.push(word(att.length) + ' to act on');
+    if(eye.length) parts.push(word(eye.length, parts.length) + ' to talk through');
+    if(well.length) parts.push(word(well.length, parts.length) + ' on track');
+    const sum = parts.length ? parts.join(', ').replace(/, ([^,]*)$/, parts.length > 2 ? ', $1' : ' and $1') + '.' : 'Your checks show here once your accounts are in.';
+    const lead = (x, k, cl)=> '<div class="wq-pc ' + cl + '"><p class="wq-pk"><i></i>' + k + '</p>' +
+      (x.go ? '<button type="button" class="wq-pn" data-go="' + x.go + '">' + esc(x.n) + CHEV + '</button>' : '<p class="wq-pn">' + esc(x.n) + '</p>') +
+      (x.rv ? '<p class="wq-pv"><b class="fig">' + esc(x.rv) + '</b>' + (x.ru ? '<small>' + esc(x.ru) + '</small>' : '') + '</p>' : '') +
+      (x.viz ? '<span class="wq-pb" aria-hidden="true"><i data-w="' + Math.min(x.viz.v/x.viz.n*100, 100) + '" style="width:' + (rvArm && !RM() ? 0 : Math.min(x.viz.v/x.viz.n*100, 100)) + '%"></i></span>' : '') +
+      '<p class="wq-pl">' + esc(x.l) + '</p></div>';
+    const more = (xs)=> xs.length ? '<ul class="wq-pm">' + xs.map(x=> '<li>' + (x.go ? '<button type="button" data-go="' + x.go + '">' : '<span>') + '<b>' + esc(x.n) + '</b><span>' + esc(x.l) + '</span>' + (x.go ? '</button>' : '</span>') + '</li>').join('') + '</ul>' : '';
+    let cols = '';
+    if(att.length) cols += lead(att[0], 'Priority', 'att') ;
+    const talk = att.slice(1).concat(eye);
+    if(talk.length) cols += lead(talk[0], 'Talking point' + (talk.length > 1 ? 's' : ''), 'eye').replace(/<\/div>$/, more(talk.slice(1)) + '</div>');
+    if(well.length) cols += '<div class="wq-pc ok"><p class="wq-pk"><i></i>On track</p><p class="wq-pn">' + well.length + ' check' + (well.length > 1 ? 's' : '') + '</p><ul class="wq-ok">' + well.map(x=> '<li title="' + esc(x.l) + '"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' + esc(x.n) + '</li>').join('') + '</ul></div>';
+    let h = '<div class="wq-checks"><div class="wq-ch"><div><h2>Portfolio checks</h2><p class="wq-sum">' + sum + (next ? ' Next session ' + esc(V.sessionWhen(next)) + '.' : '') + '</p></div></div>';
+    if(n) h += '<figure class="wq-note"><blockquote>' + esc(n.text) + '</blockquote><figcaption>' + V.coachName() + (n.dateTxt ? ' · ' + n.dateTxt : '') + '</figcaption></figure>';
+    if(cols) h += '<div class="wq-cols n' + ((att.length ? 1 : 0) + (talk.length ? 1 : 0) + (well.length ? 1 : 0)) + '">' + cols + '</div>';
+    h += '<p class="wq-foot">Past returns do not tell you what future returns will be. TEI provides financial coaching and education, not regulated financial advice.</p></div>';
     const slot = q('.x-rvslot');
     slot.innerHTML = h;
     if(rvArm && !RM()){
@@ -600,7 +632,6 @@ TEI.render = TEI.render || {};
       if('IntersectionObserver' in window){ const io = new IntersectionObserver(es=> es.forEach(e=>{ if(e.isIntersecting){ fill(e.target); io.unobserve(e.target); } }), {threshold:.6}); els.forEach(el=> io.observe(el)); } else els.forEach(fill);
     }
     rvArm = false;
-    const wb = slot.querySelector('.wellbtn'); if(wb) wb.onclick = ()=>{ wellOpen = !wellOpen; drawReview(client); };
     slot.querySelectorAll('[data-go]').forEach(x=> x.onclick = ()=> go(client, x.dataset.go));
   }
   function scrollTo(el){ if(el) el.scrollIntoView({behavior: RM() ? 'auto' : 'smooth', block:'start'}); }
