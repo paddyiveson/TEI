@@ -285,7 +285,10 @@ TEI.render = TEI.render || {};
     const px = x=> x == null ? '<span class="na">–</span>' : '£' + (x >= 1000 ? Math.round(x).toLocaleString('en-GB') : x.toFixed(2));
     const un = x=> x == null ? '<span class="na">–</span>' : x < 1 ? x.toFixed(4) : (Math.round(x*100)/100).toLocaleString('en-GB');
     const MONO = {BTC:'#E8891C', ETH:'#5C6FD0', TSLA:'#D6283A', NVDA:'#5E9A2E', AAPL:'#7A8597', MSFT:'#2F7BD3', GOOG:'#3C7FE0', AMZN:'#D8891C', META:'#2F66D6'};
-    const mono = x=> '<i class="wq-mono' + (x.t === 'Cash' ? ' cash' : '') + '"' + (MONO[x.t] ? ' style="background:' + MONO[x.t] + ';color:#FFFFFF"' : '') + '>' + esc(String(x.t).replace(/\W/g, '').slice(0, 4) || '•') + '</i>';
+    /* Any other holding gets a steady colour of its own, picked from its name. */
+    const MPAL = ['#3E63A8', '#2E8A7A', '#8A5CB8', '#C0762E', '#B4485A', '#4F8F4A', '#2C7DA0', '#9A7A2C', '#6B5FC4', '#C2557E'];
+    const monoCol = t=>{ if(MONO[t]) return MONO[t]; let n = 0; for(const c of String(t)) n = (n * 31 + c.charCodeAt(0)) >>> 0; return MPAL[n % MPAL.length]; };
+    const mono = x=> '<i class="wq-mono' + (x.t === 'Cash' ? ' cash' : '') + '"' + (x.t !== 'Cash' ? ' style="background:' + monoCol(x.t) + ';color:#FFFFFF"' : '') + '>' + esc(String(x.t).replace(/\W/g, '').slice(0, 4) || '•') + '</i>';
     let h = '<div class="panel wq-x x-panel" style="--pc:' + g.sat + '"><div class="wq-xh"><b>' + esc(g.name) + '</b><span class="fig">' + fmt(g.v) + '</span><small>' + g.accs.length + ' account' + (g.accs.length > 1 ? 's' : '') + '</small>' +
       '<button type="button" class="wq-xx x-pclose" aria-label="Close ' + esc(g.name) + '"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>';
     g.accs.forEach(a=>{

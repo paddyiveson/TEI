@@ -319,18 +319,32 @@ TEI.render = TEI.render || {};
       .filter(m=> !isNaN(m.t)).sort((a,b)=> a.t - b.t);
     if(!ahead.length){ tile.hidden = true; return; }
     tile.hidden = false;
-    const YR = 365.25*864e5, near = ahead.filter(m=> m.t - t0 <= 10*YR), far = ahead.filter(m=> m.t - t0 > 10*YR);
+    /* Goals due in the same month share one point ("Thailand · Pass J10").
+       Points keep their date order but are pushed at least a set gap apart,
+       Today included, so near-term goals never sit on top of each other. */
+    const YR = 365.25*864e5, rank = {head:2, behind:1, next:0};
+    const groups = [];
+    ahead.forEach(m=>{
+      const d = new Date(m.t), key = d.getFullYear() * 12 + d.getMonth(), last = groups[groups.length-1];
+      if(last && last.key === key){ last.ms.push(m); if(rank[m.k] > rank[last.k]) last.k = m.k; }
+      else groups.push({key, t:m.t, k:m.k, ms:[m]});
+    });
+    groups.forEach(gp=>{ const n = gp.ms.map(m=> m.g.name); gp.name = n.length > 3 ? n.slice(0, 2).join(' · ') + ' +' + (n.length - 2) : n.join(' · '); gp.when = dateLabel(gp.ms[0].g.targetDate); });
+    const near = groups.filter(m=> m.t - t0 <= 10*YR), far = groups.filter(m=> m.t - t0 > 10*YR);
+    const gap = Math.min(14, 92 / Math.max(1, groups.length));
+    const brk = far.length > 0, W = brk ? 100 - far.length*gap - 4 : 100;
     const tEnd = near.length ? Math.max(near[near.length-1].t, t0 + YR) : t0 + YR;
-    const spanT = (tEnd - t0)*1.04, brk = far.length > 0, W = brk ? 88 : 100;
-    const X = t=> (t - t0)/spanT*W;
+    const X = t=> (t - t0)/(tEnd - t0)*W;
+    const xs = near.map(m=> X(m.t));
+    for(let i = 0; i < xs.length; i++) xs[i] = Math.max(xs[i], (i ? xs[i-1] : 0) + gap);
+    if(xs.length && xs[xs.length-1] > W){ xs[xs.length-1] = W; for(let i = xs.length - 2; i >= 0; i--) xs[i] = Math.min(xs[i], xs[i+1] - gap); }
     const lastD = ahead[ahead.length-1].g.targetDate;
     setText('glMilesTitle', 'Timeline');
     $('glMilesRange').textContent = monLabel(now) + ' to ' + new Date(lastD).getFullYear();
-    let years = '';
-    for(let y = now.getFullYear() + 1; new Date(y, 0, 1).getTime() < t0 + spanT; y++){ years += `<span class="gt-y" style="left:${X(new Date(y,0,1).getTime()).toFixed(2)}%">${y}</span>`; }
+    const years = '';
     let up = true;
-    const pt = (m, x)=>{ const s = `<span class="gt-p gt-p--${m.k} ${up ? 'gt-up' : 'gt-dn'}${x > 80 ? ' gt-r' : x < 8 ? ' gt-l' : ''}" style="left:${x.toFixed(2)}%"><i></i><span class="gt-lb"><b>${esc(m.g.name)}</b><small>${esc(dateLabel(m.g.targetDate))}</small></span></span>`; up = !up; return s; };
-    const pts = near.map(m=> pt(m, X(m.t))).join('') + (brk ? `<span class="gt-brk" style="left:${(W + 3).toFixed(1)}%" aria-hidden="true">//</span>` + far.map((m, i)=> pt(m, 100 - (far.length - 1 - i)*3)).join('') : '');
+    const pt = (m, x)=>{ const s = `<span class="gt-p gt-p--${m.k} ${up ? 'gt-up' : 'gt-dn'}${x > 82 ? ' gt-r' : x < 8 ? ' gt-l' : ''}" style="left:${x.toFixed(2)}%"><i></i><span class="gt-lb"><b>${esc(m.name)}</b><small>${esc(m.when)}</small></span></span>`; up = !up; return s; };
+    const pts = near.map((m, i)=> pt(m, xs[i])).join('') + (brk ? `<span class="gt-brk" style="left:${(W + 2).toFixed(1)}%" aria-hidden="true">//</span>` + far.map((m, i)=> pt(m, 100 - (far.length - 1 - i)*gap)).join('') : '');
     $('glTl').innerHTML = `<div class="gt-h" aria-hidden="true"><span class="gt-line"></span><span class="gt-p gt-p--today gt-dn gt-l" style="left:0%"><i></i><span class="gt-lb"><b>Today</b><small>${esc(monLabel(now))}</small></span></span>${pts}${years}</div>
       <ol class="gt-v">${[`<li class="gt-p--today"><i></i><b>Today</b><small>${esc(monLabel(now))}</small></li>`].concat(ahead.map(m=> `<li class="gt-p--${m.k}"><i></i><b>${esc(m.g.name)}</b><small>${esc(dateLabel(m.g.targetDate))}</small></li>`)).join('')}</ol>`;
     $('glTl').setAttribute('aria-label', 'Timeline: ' + ahead.map(m=> m.g.name + ' ' + dateLabel(m.g.targetDate)).join(', '));
