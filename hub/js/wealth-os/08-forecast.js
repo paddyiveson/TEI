@@ -105,11 +105,14 @@ TEI.render = TEI.render || {};
     if(!(F > 0)) stats = '<span class="fz-none">Add your yearly spending in retirement to see your number</span>';
     else if(!wi){ const gap = dv(m[p.R - S.AGE0] - F, p.R);
       stats = st(gap >= 0 ? 'Above your number' : 'Short of your number', (gap >= 0 ? '<i class="fz-tri">▲</i>' : '<i class="fz-tri">▼</i>') + fk(Math.abs(gap)), gap >= 0 ? 'up' : 'dn') + sFree + sNum; }
-    else { const d = vR - dv(pl[S.PLAN.R - S.AGE0], S.PLAN.R);
+    else { const d = vR - dv(pl[p.R - S.AGE0], p.R); // against your plan at the same age
       stats = st('On your plan', (d >= 0 ? '+' : '−') + fk(Math.abs(d)), d >= 0 ? 'up' : 'dn') + sFree + sNum; }
     q('.x-stats').innerHTML = stats;
     cd = {ages, series, F: F > 0 ? dv(F, p.R) : null, R: p.R};
-    const all = series.flatMap(s=> s.v).concat(cd.F ? [cd.F] : []), mx = Math.max(...all)*1.06 || 1, n = ages.length;
+    /* The scale follows the what if, your number and where your plan sits at its own retirement age.
+       Your plan line can compound far past all of that (65 years at 5%), so it is cut at the top and labelled. */
+    const gR = wi ? series[1].v[Math.max(0, ages.indexOf(S.PLAN.R))] : 0;
+    const all = series[0].v.concat(cd.F ? [cd.F] : [], wi ? [gR] : []), mx = Math.max(...all)*1.06 || 1, n = ages.length;
     const X = i=> i/(n - 1)*800, Y = v=> 198 - v/mx*170;
     const path = v=> v.map((x, i)=> (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(x).toFixed(1)).join('');
     const ri = ages.indexOf(cd.R), mv = series[0].v;
@@ -117,11 +120,21 @@ TEI.render = TEI.render || {};
     h += '<path class="fz-a" d="' + path(mv) + 'L800 200L0 200Z"/>';
     h += '<line class="fz-rl" x1="' + X(ri) + '" y1="0" x2="' + X(ri) + '" y2="200" vector-effect="non-scaling-stroke"/>';
     if(cd.F) h += '<line class="fz-nl" x1="0" y1="' + Y(cd.F) + '" x2="800" y2="' + Y(cd.F) + '" vector-effect="non-scaling-stroke"/>';
-    if(wi) h += '<path class="fz-gh" d="' + path(series[1].v) + '" vector-effect="non-scaling-stroke"/>';
+    let ghostTop = null;
+    if(wi){
+      let d = '';
+      for(let i=0; i<series[1].v.length; i++){
+        const v = series[1].v[i];
+        if(v > mx){ d += (i ? 'L' : 'M') + X(i).toFixed(1) + ' 0'; ghostTop = {i, end: series[1].v[series[1].v.length - 1]}; break; }
+        d += (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1);
+      }
+      h += '<path class="fz-gh" d="' + d + '" vector-effect="non-scaling-stroke"/>';
+    }
     h += '<path class="fz-l" d="' + path(mv) + '" vector-effect="non-scaling-stroke"/>';
     const fi = cd.F ? mv.findIndex(x=> x >= cd.F) : -1, pc = (i, v)=> 'left:' + (X(i)/8) + '%;top:' + (Y(v)/2) + '%';
     let labels = '';
     if(fi > 0 && fi <= ri) labels += '<span class="fz-dot" style="' + pc(fi, mv[fi]) + '"></span><span class="fz-lb" style="' + pc(fi, mv[fi]) + '">Free at ' + ages[fi] + '</span>';
+    if(ghostTop) labels += '<span class="fz-lb ghost top" style="left:' + (X(ghostTop.i)/8) + '%;top:0">Your plan keeps climbing, to ' + sk(series[1].v[series[1].v.length - 1]) + ' by ' + END + '</span>';
     // The dashed plan keeps building until its own retirement age, so mark where that is.
     if(wi && S.PLAN.R !== p.R){ const gi = ages.indexOf(S.PLAN.R); if(gi >= 0) labels += '<span class="fz-dot ghost" style="' + pc(gi, series[1].v[gi]) + '"></span><span class="fz-lb ghost" style="' + pc(gi, series[1].v[gi]) + '">Your plan retires at ' + S.PLAN.R + '</span>'; }
     if(cd.F) labels += '<span class="fz-nlb" style="top:' + (Y(cd.F)/2) + '%">Your number <b>' + sk(cd.F) + '</b></span>';
