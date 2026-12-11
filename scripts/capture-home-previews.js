@@ -9,8 +9,8 @@
 
    Writes, all dark, with reduced motion so every count and chart is at its
    end state:
-     assets/img/home/os-{wealth,forecast,cashflow}-d.webp  1440x900 at 1.5x, full page
-     assets/img/home/os-{wealth,forecast,cashflow}-m.webp  390x844 at 2x, full page
+     assets/img/home/os-{home,wealth,goals,forecast,cashflow}-d.webp  1440x900 at 1.5x, full page
+     assets/img/home/os-{home,wealth,goals,forecast,cashflow}-m.webp  390x844 at 2x, full page
      assets/img/home/tool-lab.webp                         the Portfolio Lab treemap and stage tabs
    WebP is encoded by the browser itself, so nothing else needs installing. */
 'use strict';
@@ -24,7 +24,7 @@ const OUT = path.join(ROOT, 'assets', 'img', 'home');
 const DEMO = fs.readFileSync(path.join(__dirname, 'wos-demo', 'demo-client.js'), 'utf8') + '\n' +
   fs.readFileSync(path.join(__dirname, 'wos-demo', 'fake-supabase.js'), 'utf8');
 const TYPES = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.webp':'image/webp', '.jpg':'image/jpeg'};
-const PAGES = [['progress', 'wealth'], ['planning', 'forecast'], ['cashflow', 'cashflow']];
+const PAGES = [['home', 'home'], ['progress', 'wealth'], ['goals', 'goals'], ['planning', 'forecast'], ['cashflow', 'cashflow']];
 // The feedback button, toasts and the phone's fixed tab bar are not part of
 // the screens: a full-page capture bakes the bar in mid-page.
 const HIDE = '.feedback-fab,#toast,#mTabs{display:none!important}';
