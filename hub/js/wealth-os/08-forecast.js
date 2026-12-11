@@ -168,6 +168,7 @@ TEI.render = TEI.render || {};
     const p = cur();
     const sv = q('.x-sav'); sv.max = String(Math.max(3000, Math.ceil(p.pmt/500)*500)); sv.value = p.pmt; sv.style.setProperty('--p', (p.pmt/sv.max*100) + '%'); q('.x-sval').textContent = fmt(p.pmt);
     const sp = q('.x-spd'); sp.max = String(Math.max(80000, Math.ceil(p.ys/10000)*10000)); sp.value = p.ys; sp.style.setProperty('--p', ((p.ys - sp.min)/(sp.max - sp.min)*100) + '%'); q('.x-spval').textContent = fmt(p.ys) + ' a year';
+    q('.x-lsn').textContent = 'Yearly change to ' + p.R; q('.x-lsr').textContent = 'Yearly change after ' + p.R;
     q('.x-spret').textContent = fmt(Math.round(spendAt(p, p.R))) + ' at ' + p.R;
     const rg = q('.x-ret'); rg.min = String(Math.max(55, S.AGE0 + 1)); rg.max = String(Math.max(68, S.AGE0 + 1)); rg.value = p.R;
     rg.style.setProperty('--p', ((p.R - rg.min)/Math.max(1, rg.max - rg.min)*100) + '%'); q('.x-retval').textContent = p.R;
