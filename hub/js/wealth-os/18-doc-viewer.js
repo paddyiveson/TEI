@@ -172,7 +172,9 @@ window.TEI = window.TEI || {};
     });
     return parts.join('') || '<p>This workbook has no visible sheets.</p>';
   }
-  const CONVERT = { docx:convertDocx, csv:convertCsv, xlsx:convertXlsx };
+  // A web page (such as a check-in note) is read as text and cleaned; its own head and styles are dropped.
+  async function convertHtml(file){ const d = new DOMParser().parseFromString(await readText(file), 'text/html'); return d.body ? d.body.innerHTML : ''; }
+  const CONVERT = { docx:convertDocx, csv:convertCsv, xlsx:convertXlsx, html:convertHtml };
 
   // Resolves to { format, viewHtml } (viewHtml null when nothing is converted);
   // rejects with err.userMessage for anything the adviser should be told.
@@ -361,6 +363,8 @@ em{color:${c.soft};}
   // Resolves to a dispose() that removes what it drew.
   async function render(doc, body, alive){
     const f = formatOf(doc);
+    // Pages saved before web pages were converted have no stored view: read the original and clean it at view time.
+    if(f === 'html' && !doc.viewPath && doc.storagePath) return renderConverted(Object.assign({}, doc, {viewPath: doc.storagePath}), body, alive);
     if(CONVERT[f]) return doc.viewPath ? renderConverted(doc, body, alive)
       : downloadPanel(doc, body, 'This document has no preview yet. Download it to open it on your device.');
     if(f === 'pdf') return renderPdf(doc, body, alive);
