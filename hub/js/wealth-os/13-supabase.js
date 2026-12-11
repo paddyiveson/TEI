@@ -355,6 +355,8 @@ window.TEI = window.TEI || {};
         // The rest of the Forecast plan (migration 020): saving rise %, one-offs, money view, last saved.
         planSavingRise: cf.plan_saving_rise != null ? Number(cf.plan_saving_rise) : undefined,
         planOneOffs: Array.isArray(cf.plan_one_offs) ? cf.plan_one_offs : undefined,
+        planSpendNow: cf.plan_spend_now != null ? Number(cf.plan_spend_now) : undefined,
+        planSpendRet: cf.plan_spend_ret != null ? Number(cf.plan_spend_ret) : undefined,
         planReal: cf.plan_real != null ? !!cf.plan_real : undefined,
         planSavedAt: cf.plan_saved_at || undefined
       },
@@ -745,7 +747,7 @@ window.TEI = window.TEI || {};
       ...(pref.retirementAge != null ? {retirement_age: pref.retirementAge} : {}),
       ...(pref.yearlySpending != null ? {yearly_spending: pref.yearlySpending} : {}),
       ...(pref.safetyNetMonths != null ? {safety_net_months: pref.safetyNetMonths} : {}),
-      ...(pref.planSavedAt ? {plan_saving_rise: pref.planSavingRise != null ? pref.planSavingRise : null, plan_one_offs: pref.planOneOffs || [],
+      ...(pref.planSavedAt ? {plan_saving_rise: pref.planSavingRise != null ? pref.planSavingRise : null, plan_one_offs: pref.planOneOffs || [], plan_spend_now: pref.planSpendNow != null ? pref.planSpendNow : null, plan_spend_ret: pref.planSpendRet != null ? pref.planSpendRet : null,
         plan_real: pref.planReal !== false, plan_saved_at: pref.planSavedAt} : {})
     };
   }

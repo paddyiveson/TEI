@@ -40,9 +40,10 @@ TEI.render = TEI.render || {};
     return {AGE0, hasAge: age != null,
       plan: {p0: Math.round(TEI.calc.latestNetWorth(client)), pmt: Math.round(TEI.calc.actualTotalSavingInvesting(client)),
         rise: prefs.planSavingRise != null ? Number(prefs.planSavingRise)/100 : 0, R,
+        sn: (Number(prefs.planSpendNow)||0)/100, sr: (Number(prefs.planSpendRet)||0)/100,
         ys: prefs.yearlySpending != null ? Number(prefs.yearlySpending) : r1k(budget.annualSpend || 0),
         oo: (prefs.planOneOffs || []).map(o=> ({age: Number(o.at != null ? o.at : o.age), amt: Number(o.amt)})).filter(o=> o.age > AGE0 && o.amt)},
-      real: prefs.planReal !== false,
+      real: true,
       fiOverride: prefs.fiOverride != null ? Number(prefs.fiOverride) : null, mult: Number(prefs.fiMultiple) || 25};
   }
 
@@ -50,14 +51,16 @@ TEI.render = TEI.render || {};
   let S = null; // session state: {clientId, AGE0, PLAN, draft, mode, rate, real, ...}
   const cur = ()=> S.mode === 'whatif' ? S.draft : S.PLAN;
   const contrib = (p, a)=> a < p.R ? p.pmt*12*Math.pow(1 + p.rise, a - S.AGE0) : 0;
+  // Yearly spending: today's figure moves by sn a year until you retire, then by sr a year after.
+  const spendAt = (p, a)=> a < p.R ? 0 : p.ys*Math.pow(1 + (p.sn||0), p.R - S.AGE0)*Math.pow(1 + (p.sr||0), a - p.R);
   const ooAt = (p, a)=> p.oo.filter(o=> o.age === a).reduce((s, o)=> s + o.amt, 0);
   function proj(p, r){
     const out = [p.p0]; let v = p.p0;
-    for(let a=S.AGE0; a<END; a++){ v = v*(1 + r) + contrib(p, a) - (a >= p.R ? p.ys : 0) + ooAt(p, a + 1); if(v < 0) v = 0; out.push(v); }
+    for(let a=S.AGE0; a<END; a++){ v = v*(1 + r) + contrib(p, a) - spendAt(p, a) + ooAt(p, a + 1); if(v < 0) v = 0; out.push(v); }
     return out;
   }
   const atR = (p, r)=> proj(p, r)[p.R - S.AGE0];
-  const fiNum = p=> S.fiOverride != null ? S.fiOverride : S.mult*p.ys;
+  const fiNum = p=> S.fiOverride != null ? S.fiOverride : S.mult*p.ys*Math.pow(1 + (p.sn||0), p.R - S.AGE0);
   function fiAge(p, r){
     const F = fiNum(p); if(!(F > 0)) return null;
     let v = p.p0; const q2 = Object.assign({}, p, {R:99});
@@ -79,12 +82,12 @@ TEI.render = TEI.render || {};
   function orderPaths(p, r){
     const base = proj(p, r);
     const run = offs=>{ const out = []; let v = base[p.R - S.AGE0];
-      for(let a=p.R; a<=END; a++){ out.push(v); const k = a - p.R, ret = r + (k < offs.length ? offs[k] : 0); v = Math.max(0, v*(1 + ret) - p.ys); }
+      for(let a=p.R; a<=END; a++){ out.push(v); const k = a - p.R, ret = r + (k < offs.length ? offs[k] : 0); v = Math.max(0, v*(1 + ret) - spendAt(p, a)); }
       return out; };
     return {bad: run(SEQ), good: run(SEQ.slice().reverse())};
   }
-  const dv = (v, age)=> S.real ? v : v*Math.pow(1 + INFL, age - S.AGE0);
-  const moneyWord = ()=> S.real ? "in today's money" : 'in future money';
+  const dv = v=> v; // every figure is in today's money
+  const moneyWord = ()=> "in today's money";
 
   /* ---------- hero: figure at retirement, three stats, the path to 90 ---------- */
   let cd = null, intro = true;
@@ -108,6 +111,19 @@ TEI.render = TEI.render || {};
     else { const d = vR - dv(pl[p.R - S.AGE0], p.R); // against your plan at the same age
       stats = st('On your plan', (d >= 0 ? '+' : '−') + fk(Math.abs(d)), d >= 0 ? 'up' : 'dn') + sFree + sNum; }
     q('.x-stats').innerHTML = stats;
+    {
+      const s0 = spendAt(p, p.R), vr = m[p.R - S.AGE0], gr = vr*S.rate, pc = Math.round(S.rate*100) + '%';
+      let why = '';
+      if(s0 > 0){
+        const dead = m.findIndex((x, i)=> i > p.R - S.AGE0 && x <= 0);
+        const chg = p.sr ? ' Your spending then changes by ' + (p.sr > 0 ? '' : '−') + Math.abs(+(p.sr*100).toFixed(1)) + '% a year.' : '';
+        if(gr >= s0) why = 'After you retire the pot grows by ' + pc + ' a year (about ' + sk(gr) + ') and you spend ' + sk(s0) + ', so it keeps growing.' + chg;
+        else if(dead > 0) why = 'After you retire you spend ' + sk(s0) + ' a year but the pot only grows by about ' + sk(gr) + ' (' + pc + '), so it runs out at ' + ages[dead] + '.' + chg;
+        else why = 'After you retire you spend ' + sk(s0) + ' a year and the pot grows by about ' + sk(gr) + ' (' + pc + '), so it lasts to ' + END + '.' + chg;
+        why += ' The pot grows rather than shrinks when it is above ' + sk(s0/S.rate) + ' (spending ÷ ' + pc + ').';
+      }
+      q('.x-why').textContent = why; q('.x-why').hidden = !why;
+    }
     cd = {ages, series, F: F > 0 ? dv(F, p.R) : null, R: p.R};
     /* The scale follows the what if, your number and where your plan sits at its own retirement age.
        Your plan line can compound far past all of that (65 years at 5%), so it is cut at the top and labelled. */
@@ -144,7 +160,7 @@ TEI.render = TEI.render || {};
     q('.x-axis').innerHTML = ticks.map(t=> '<span style="left:' + ((t - ages[0])/(n - 1)*100) + '%">' + t + '</span>').join('');
     const chart = q('.x-chart');
     if(intro && !RM()){ chart.classList.remove('drawin'); void chart.offsetWidth; chart.classList.add('drawin'); }
-    q('.x-csvg').setAttribute('aria-label', 'Projected wealth from age ' + ages[0] + ' to ' + END + (S.real ? ", in today's money" : ', in future money'));
+    q('.x-csvg').setAttribute('aria-label', 'Projected wealth from age ' + ages[0] + ' to ' + END + ", in today's money");
     q('.x-adjend').textContent = fk(dv(atR(S.draft, S.rate), S.draft.R)) + ' at ' + S.draft.R;
   }
 
@@ -207,8 +223,12 @@ TEI.render = TEI.render || {};
     if(S.ord === 'o') drawOrder(p); else drawRange(p);
     q('.x-know').innerHTML = [
       ['Growth a year, after costs and inflation', Math.round(S.rate*100) + '%'],
-      ["Inflation taken out for today's money", '2.5% a year'],
-      ['Spending in retirement', 'Flat each year'],
+      ['Money values', "Today's money, so inflation is already taken out"],
+      ['Saving', 'Stops the year you retire'],
+      ['Spending until you retire', (p.sn ? (p.sn > 0 ? '+' : '−') + Math.abs(+(p.sn*100).toFixed(1)) + '% a year' : 'No change')],
+      ['Spending in retirement', (p.sr ? (p.sr > 0 ? '+' : '−') + Math.abs(+(p.sr*100).toFixed(1)) + '% a year' : 'No change')],
+      ['Starting pot', 'Your accounts, pensions included, property left out'],
+      ['Each year in retirement', 'Pot grows by the rate, then spending comes out'],
       ['Range of outcomes', '500 market paths'],
       ['State Pension', 'Not included']].map(k=> '<li><span>' + k[0] + '</span><b>' + k[1] + '</b></li>').join('');
     const base = atR(p, S.rate);
@@ -250,7 +270,7 @@ TEI.render = TEI.render || {};
   }
   function fillAdj(){
     q('.x-inpmt').value = S.draft.pmt; q('.x-inp0').value = S.draft.p0; q('.x-inys').value = S.draft.ys; q('.x-inrise').value = +(S.draft.rise*100).toFixed(1);
-    q('.vals').querySelectorAll('button').forEach(x=> x.setAttribute('aria-pressed', (x.dataset.v === '1') === S.real ? 'true' : 'false'));
+    q('.x-insn').value = +(S.draft.sn*100).toFixed(1); q('.x-insr').value = +(S.draft.sr*100).toFixed(1);
     const ooAge = q('.x-ooage'); ooAge.min = String(S.AGE0 + 1); ooAge.max = String(END - 1); if(!ooAge.value) ooAge.value = String(Math.min(END - 1, S.AGE0 + 6));
     q('.x-oolist').innerHTML = S.draft.oo.map((o, i)=> '<span class="oo"><span class="fig">' + (o.amt < 0 ? '−' : '+') + fmt(Math.abs(o.amt)) + '</span> at ' + o.age + '<button type="button" data-i="' + i + '" aria-label="Remove this one-off"><svg viewBox="0 0 12 12" width="10" height="10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg></button></span>').join('');
     q('.x-oolist').querySelectorAll('button').forEach(b=> b.onclick = ()=>{ S.draft.oo.splice(+b.dataset.i, 1); edited(); });
@@ -264,7 +284,8 @@ TEI.render = TEI.render || {};
     prefs.yearlySpending = S.draft.ys;
     prefs.planSavingRise = Math.round(S.draft.rise*1000)/10;
     prefs.planOneOffs = S.draft.oo.map(o=> ({at:o.age, amt:o.amt}));
-    prefs.planReal = S.real;
+    prefs.planSpendNow = Math.round(S.draft.sn*1000)/10; prefs.planSpendRet = Math.round(S.draft.sr*1000)/10;
+    prefs.planReal = true;
     prefs.planSavedAt = new Date().toISOString();
     const btns = [q('.x-save'), q('.x-save2')]; btns.forEach(b=> b.disabled = true);
     try{ await TEI.wealthOS.saveCashflowSettings(client.meta.clientId, client); }
@@ -306,7 +327,7 @@ TEI.render = TEI.render || {};
       const a = parseInt(q('.x-ooage').value, 10), m = parseFloat(q('.x-ooamt').value);
       if(!(a > S.AGE0 && a < END) || !(m > 0)){ TEI.app.showToast('Enter an age from ' + (S.AGE0 + 1) + ' to ' + (END - 1) + ' and an amount'); return; }
       S.draft.oo.push({age:a, amt: ooDir === 'out' ? -m : m}); edited(); };
-    q('.vals').querySelectorAll('button').forEach(b=> b.onclick = ()=>{ S.real = b.dataset.v === '1'; q('.vals').querySelectorAll('button').forEach(x=> x.setAttribute('aria-pressed', x === b ? 'true' : 'false')); render(); });
+    [['x-insn', 'sn'], ['x-insr', 'sr']].forEach(([c, k])=> q('.' + c).addEventListener('input', e=>{ const v = parseFloat(e.target.value); if(isNaN(v)) return; S.draft[k] = Math.max(-10, Math.min(10, v))/100; S.mode = 'whatif'; render(); }));
     q('.x-reset').onclick = ()=>{ S.draft = clone(S.PLAN); fillAdj(); render(); TEI.app.showToast('Back to your figures'); };
     q('.x-save').onclick = savePlan;
     q('.x-asm').onclick = ()=>{ const k = q('.x-know'), o = k.hidden; k.hidden = !o; q('.x-asm').setAttribute('aria-expanded', o ? 'true' : 'false'); };
