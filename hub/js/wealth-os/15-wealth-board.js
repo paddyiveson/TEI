@@ -452,9 +452,12 @@ TEI.render = TEI.render || {};
     const sg = g=> (g >= 0 ? '+' : '−') + fmt(Math.abs(g));
     const stat = (k, v, c)=> '<div class="hc-st"><small>' + k + '</small><b class="fig' + (c ? ' ' + c : '') + '">' + v + '</b></div>';
     let h = '<div class="hc-head"><i class="hc-badge" style="background:' + col + '">' + esc(String(tick).replace(/\W/g, '').slice(0, 4) || '•') + '</i><div><p class="hc-k">' + (lines[0].cash ? 'Uninvested cash' : lines[0].plain ? 'Account' : 'Holding') + '</p><h3 class="hc-t">' + esc(tick) + (it && it.id !== nm ? '<small>' + esc(nm) + '</small>' : '') + '</h3></div></div>' +
-      '<div class="hc-stats">' + stat('Value', fmt(v)) + (withCost.length ? stat('Invested', fmt(cost)) + stat('Return', (rp >= 0 ? '+' : '−') + Math.abs(rp).toFixed(1) + '%<em>' + sg(gain) + '</em>', cls(gain)) : '') + (sh != null ? stat('Share of this view', (sh < 1 ? '<1' : sh.toFixed(1)) + '%') : '') + '</div>' +
+      '<div class="hc-stats">' + stat('Value', fmt(v) + (withCost.length ? '<em class="' + cls(gain) + '">' + sg(gain) + ' gain</em>' : '')) + (withCost.length ? stat('Invested', fmt(cost)) + stat('Return', (rp >= 0 ? '+' : '−') + Math.abs(rp).toFixed(1) + '%', cls(gain)) : '') + (sh != null ? stat('Share of this view', (sh < 1 ? '<1' : sh.toFixed(1)) + '%') : '') + '</div>' +
       (sh != null ? '<div class="hc-bar" aria-hidden="true"><i style="width:' + Math.min(100, Math.max(sh, 1)).toFixed(1) + '%;background:' + col + '"></i></div>' : '');
     const plain = lines.every(l=> l.cash || l.plain);
+    if(!plain && lines.length === 1){ const l = lines[0];
+      h += '<div class="hc-one"><p class="hc-held">Held in <b>' + esc(l.acc) + '</b>' + (l.w ? ' · ' + esc(l.w) : '') + '</p>' + (l.u == null && l.avg == null && l.px == null ? '' : '<div class="hc-trio"><div><small>Units</small>' + un(l.u) + '</div><div><small>Avg price</small>' + px(l.avg) + '</div><div><small>Price</small>' + px(l.px) + '</div></div>') + '</div>';
+      showCard(h); return; }
     h += '<div class="hc-rows' + (plain ? ' plain' : '') + '">' + (plain ? '' : '<div class="hc-r hc-hd" aria-hidden="true"><span>Account</span><span>Units</span><span>Avg price</span><span>Price</span><span>Invested</span><span>Value</span><span>Return</span></div>') +
       lines.map(l=>
       '<div class="hc-r"><div class="hc-a"><b>' + esc(l.acc) + '</b><small>' + esc(l.w) + '</small></div>' +
@@ -491,7 +494,7 @@ TEI.render = TEI.render || {};
     const payers = hold.map((h, i)=> ({n:h.name, f:TEI.data.dividendFrequencyLabel(h.frequency), freq:h.frequency, col:(isLight() ? PCOL_L : PCOL_D)[i % PCOL_D.length], amt:Number(h.amount)||0, yld:(Number(h.yield)||0)/100, g:(Number(h.growth)||0)/100}));
     const est = (p, k)=> p.amt*p.yld*Math.pow(1 + p.g, k);
     const reinvAt = (p, k)=>{ const m = TEI.data.dividendPeriodsPerYear(p.freq); return p.amt*Math.pow(1 + p.g, k)*Math.pow(1 + p.yld/m, m*k)*p.yld; };
-    const start = hist.length ? Math.max(hist[0].year, y0 - 6) : y0;
+    const start = hist.length ? Math.max(hist[0].year, y0 - 8) : y0;
     const YRS = []; for(let y=start; y<=y0+3; y++) YRS.push(y);
     // Logged payments (migration 021) count as received; the coach's yearly
     // totals cover years with no logged payments.
@@ -541,8 +544,10 @@ TEI.render = TEI.render || {};
     const tot = i=> D.rec[i] + D.byPayer.reduce((s, a)=> s + a[i], 0);
     const mmx = Math.max(1, ...D.YRS.map((_, i)=> tot(i)));
     const mini = D.YRS.map((_, i)=>{ const r = D.rec[i], e = tot(i) - r;
-      if(i === D.NOWI) return '<i class="now"><b class="due" style="height:' + (e/mmx*100) + '%"></b>' + (r ? '<b style="height:' + (r/mmx*100) + '%"></b>' : '') + '</i>';
-      return '<i><b class="' + (e ? 'e' : '') + '" style="height:' + Math.max((r + e)/mmx*100, 3) + '%"></b></i>'; }).join('');
+      const yl = '<em>\u2019' + String(D.YRS[i]).slice(2) + '</em>';
+      if(i === D.NOWI) return '<i class="now"><span class="bw"><b class="due" style="height:' + (e/mmx*100) + '%"></b>' + (r ? '<b style="height:' + (r/mmx*100) + '%"></b>' : '') + '</span>' + yl + '</i>';
+      return '<i><span class="bw"><b class="' + (e ? 'e' : '') + '" style="height:' + Math.max((r + e)/mmx*100, 3) + '%"></b></span>' + yl + '</i>'; }).join('');
+    const pad = '<i class="pad" aria-hidden="true"><span class="bw"></span><em>&nbsp;</em></i>'.repeat(Math.max(0, 10 - D.YRS.length));
     let h = '<div class="divcard' + (divOpen ? ' open' : '') + ' x-divcard"><div class="dhead">' +
       '<span class="ttl"><span class="lbl">Dividend income</span></span>' +
       '<span class="v v1 hd num fig">' + fmt(D.yr) + '<small class="u">p/a</small></span>' +
@@ -552,7 +557,7 @@ TEI.render = TEI.render || {};
       (D.hasSchedule ? '<span class="x2"><span class="mdots" title="Months that have paid this year">' + V.MON.map((m, i)=> '<i class="' + (D.paidMonths.has(i + 1) ? 'on' : D.next && D.next.month === i + 1 ? 'nx' : '') + '" title="' + m + '"></i>').join('') + '</span></span>' : '') +
       (D.next ? '<span class="k k3">Next payment</span><span class="v v3 num fig">c. ' + fmt(D.next.amount) + '</span><span class="x3"><span class="chip"><i style="background:' + D.next.col + '"></i>' + V.MON[D.next.month - 1] + ' · ' + esc(nm(D.next.name)) + '</span></span>'
         : D.invested ? '<span class="k k3">Yield</span><span class="v v3 num">' + (D.yr/D.invested*100).toFixed(1) + '%</span>' : '') +
-      '<span class="mini2' + (divArm && !RM() ? ' arm' : '') + '" aria-hidden="true">' + mini + '</span></div>' +
+      '<span class="mini2' + (divArm && !RM() ? ' arm' : '') + '" aria-hidden="true"><span class="dkey"><u></u>Received<u class="p"></u>Projected</span>' + pad + mini + '</span></div>' +
       (D.payers.length ? '<button type="button" class="dmore" aria-expanded="' + divOpen + '">' + (divOpen ? 'Hide details' : 'Show details') + CHEV + '</button>' : '');
     if(divOpen && D.payers.length){
       const Hh = PHONE() ? 124 : 186, mx = Math.max(1, ...D.YRS.map((_, i)=> tot(i) + (reinv ? D.extra[i] : 0)))*1.04;

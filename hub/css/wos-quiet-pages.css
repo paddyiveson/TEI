@@ -1843,14 +1843,6 @@
 #clientApp .wo2-fc .fz-rg .fz-lead{ display:flex; align-items:baseline; gap:14px; margin:14px 0 0; font-size:15px; }
 #clientApp .wo2-fc .fz-rg .fz-lead b{ font-size:48px; font-weight:300; letter-spacing:-.02em; line-height:1; color:var(--fz-fg); }
 #clientApp .wo2-fc .fz-rg .fz-lead span{ color:var(--fz-soft); }
-/* Dividend strip: bigger figures and bars, less dead space */
-@media (min-width:861px){
-  #clientApp .wo2-wealth .dhead{ column-gap:56px; }
-  #clientApp .wo2-wealth .dhead .v.hd{ font-size:38px; }
-  #clientApp .wo2-wealth .dhead .v{ font-size:28px; }
-  #clientApp .wo2-wealth .mini2{ height:128px; grid-auto-columns:44px; gap:8px; justify-content:end; }
-  #clientApp .wo2-wealth .mini2 b{ border-radius:5px 5px 0 0; }
-}
 #clientApp .wo2-fc .fz-dot.ghost{ background:transparent; box-shadow:inset 0 0 0 1.5px var(--fz-soft); }
 #clientApp .wo2-fc .fz-lb.ghost{ color:var(--fz-soft); transform:translate(-50%,16px); }
 
@@ -1901,3 +1893,42 @@
   #clientApp .hc-st:nth-child(n+3){ border-top:1px solid var(--line); }
   #clientApp .hc-st:nth-child(3)::before{ display:none; }
 }
+
+/* Glass strip, quieter */
+#clientApp .hc-st small{ font-size:10.5px; opacity:.8; }
+#clientApp .hc-st b{ font-size:20px; }
+#clientApp .hc-st b em{ display:block; margin-top:3px; font-style:normal; font-size:12px; font-weight:400; color:var(--soft); }
+#clientApp .hc-st b em.up{ color:var(--wq-gain); } #clientApp .hc-st b em.dn{ color:var(--loss); }
+#clientApp .hc-one{ margin-top:22px; padding-top:16px; border-top:1px solid var(--line); }
+#clientApp .hc-held{ margin:0 0 14px; font-size:14px; color:var(--soft); } #clientApp .hc-held b{ color:var(--fg); font-weight:500; }
+#clientApp .hc-trio{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; font-family:var(--wq-fig); font-size:16px; font-variant-numeric:tabular-nums; }
+#clientApp .hc-trio small{ display:block; margin-bottom:3px; font-size:11px; letter-spacing:.07em; text-transform:uppercase; color:var(--soft); font-family:inherit; }
+
+/* Dividend strip, final: slim textured bars filling the right-hand space */
+@media (min-width:861px){
+  #clientApp .wo2-wealth .mini2{ display:flex; align-items:stretch; justify-content:flex-end; gap:16px; width:auto; justify-self:stretch; min-width:0; max-width:none; height:132px; margin-left:20px; position:relative; padding-top:22px;
+    background:linear-gradient(var(--line),var(--line)) 0 calc(22px + (100% - 22px - 18px)*.33)/100% 1px no-repeat, linear-gradient(var(--line),var(--line)) 0 calc(22px + (100% - 22px - 18px)*.66)/100% 1px no-repeat; }
+  #clientApp .wo2-wealth .mini2::after{ content:""; position:absolute; left:0; right:0; bottom:18px; height:1px; background:var(--line-2,var(--line)); }
+  #clientApp .wo2-wealth .mini2 i{ flex:0 0 30px; display:flex; flex-direction:column; align-items:stretch; height:auto; position:relative; z-index:1; }
+  #clientApp .wo2-wealth .mini2 i .bw{ flex:1; display:flex; flex-direction:column; justify-content:flex-end; }
+  #clientApp .wo2-wealth .mini2 i em{ flex:none; height:18px; padding-top:4px; text-align:center; font-style:normal; font-size:11px; color:var(--soft); }
+  #clientApp .wo2-wealth .mini2 i.now em{ color:var(--fg); font-weight:600; }
+  #clientApp .wo2-wealth .mini2 b{ width:100%; max-width:none; margin:0; border-radius:4px 4px 0 0; background:linear-gradient(180deg,#F2E3BC,#B79B5B); box-shadow:inset 0 1px 0 rgba(255,255,255,.55); }
+  #clientApp .wo2-wealth .mini2 b.e, #clientApp .wo2-wealth .mini2 b.due{ background:linear-gradient(180deg,rgba(190,208,236,.32),rgba(190,208,236,.06)); border:1px solid rgba(190,208,236,.3); border-bottom:0; box-shadow:inset 0 1px 0 rgba(255,255,255,.18); }
+  #clientApp .wo2-wealth .mini2 i.now b:not(.due){ background:linear-gradient(180deg,#F2E3BC,#B79B5B); box-shadow:inset 0 1px 0 rgba(255,255,255,.55), 0 0 14px rgba(232,211,162,.35); }
+  #clientApp[data-theme="light"] .wo2-wealth .mini2 b{ background:linear-gradient(180deg,#5A7DBE,#1B3360); box-shadow:inset 0 1px 0 rgba(255,255,255,.35); }
+  #clientApp[data-theme="light"] .wo2-wealth .mini2 b.e, #clientApp[data-theme="light"] .wo2-wealth .mini2 b.due{ background:linear-gradient(180deg,rgba(62,99,168,.28),rgba(62,99,168,.05)); border-color:rgba(62,99,168,.35); }
+  #clientApp .wo2-wealth .mini2 .dkey{ position:absolute; left:0; top:0; display:flex; align-items:center; gap:6px; font-size:11px; color:var(--soft); }
+  #clientApp .wo2-wealth .mini2 .dkey u{ width:10px; height:10px; border-radius:3px; background:linear-gradient(180deg,#F2E3BC,#B79B5B); }
+  #clientApp .wo2-wealth .mini2 .dkey u.p{ margin-left:10px; background:rgba(190,208,236,.25); box-shadow:inset 0 0 0 1px rgba(190,208,236,.4); }
+}
+@media (max-width:860px){
+  #clientApp .wo2-wealth .mini2 i em, #clientApp .wo2-wealth .mini2 .dkey, #clientApp .wo2-wealth .mini2 i.pad{ display:none; }
+  #clientApp .wo2-wealth .mini2{ display:flex; align-items:stretch; gap:5px; }
+  #clientApp .wo2-wealth .mini2 i{ flex:1 1 0; min-width:0; }
+  #clientApp .wo2-wealth .mini2 i{ display:flex; flex-direction:column; justify-content:flex-end; align-items:stretch; height:auto; align-self:stretch; }
+  #clientApp .wo2-wealth .mini2 i .bw{ flex:1; min-height:0; display:flex; flex-direction:column; justify-content:flex-end; }
+}
+#clientApp .wo2-wealth .mini2 i .bw b{ display:block; width:100%; max-width:none; margin:0; }
+#clientApp[data-theme="light"] .wo2-wealth .mini2 .dkey u{ background:linear-gradient(180deg,#5A7DBE,#1B3360); }
+#clientApp[data-theme="light"] .wo2-wealth .mini2 .dkey u.p{ background:rgba(62,99,168,.15); box-shadow:inset 0 0 0 1px rgba(62,99,168,.4); }
