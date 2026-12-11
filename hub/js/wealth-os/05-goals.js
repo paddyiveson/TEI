@@ -108,7 +108,9 @@ TEI.render = TEI.render || {};
     const sv = g.startValue != null && g.startValue !== '' ? Number(g.startValue) : null;
     const hFull = g.startDate && sv != null && !isNaN(sv) ? Math.round((Date.now() - new Date(g.startDate).getTime())/2629800000) : 0;
     const hh = hFull >= 1 ? Math.min(hFull, f.M) : 0;
-    const vPast = m => sv + (f.P - sv)*(1 - (-m)/hFull);   // m is 0 or negative
+    // The past follows the same rules as the future: steady growth plus an even monthly saving that explains the rise from start to today.
+    const gf = Math.pow(1 + f.r, hFull || 1), pastSave = hFull ? (f.P - sv*gf)*f.r/(gf - 1) : 0;
+    const vPast = m => { const k = hFull + m; return sv*Math.pow(1 + f.r, k) + pastSave*(Math.pow(1 + f.r, k) - 1)/f.r; };   // m is 0 or negative
     const W = f.M + hh;
     const lo = Math.min(f.P, hh ? sv : f.P);
     const ymin = f.T > lo ? Math.max(0, lo - (f.T - lo)*0.08) : 0;
@@ -134,7 +136,8 @@ TEI.render = TEI.render || {};
       for(let m=0; m<=e; m+=step){ up.push(X(m) + ' ' + Y(pts[Math.min(m, pts.length-1)])); dn.push(X(m) + ' ' + Y(now[Math.min(m, now.length-1)])); }
       gap = `<path class="gl-c-gap" d="M${up.join(' L')} L${dn.reverse().join(' L')} Z"></path>`;
     }
-    const past = hh ? `<path class="gl-c-past" d="M${X(-hh)} ${Y(vPast(-hh))} L${X(0)} ${Y(f.P)}"></path>` : '';
+    let pl = ''; if(hh){ const ps = Math.max(1, Math.floor(hh/60)); for(let m=-hh; m<0; m+=ps) pl += (pl ? ' L' : 'M') + X(m) + ' ' + Y(vPast(m)); pl += ' L' + X(0) + ' ' + Y(f.P); }
+    const past = hh ? `<path class="gl-c-past" d="${pl}"></path>` : '';
     const key = g.id + '|' + whatIf.mode, fresh = chartKey !== key; chartKey = key;
     $('glChart').innerHTML = grid +
       `<line class="gl-c-target" x1="0" y1="${Y(f.T)}" x2="600" y2="${Y(f.T)}"></line>` + planLine + gap +
