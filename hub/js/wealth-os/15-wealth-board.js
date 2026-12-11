@@ -555,7 +555,7 @@ TEI.render = TEI.render || {};
       '<span class="dv d1"></span><span class="dv d2"></span>' +
       '<span class="v v2 num fig">' + fmt(D.yr/12) + '<small class="u">p/m</small></span>' +
       (D.hasSchedule ? '<span class="x2"><span class="mdots" title="Months that have paid this year">' + V.MON.map((m, i)=> '<i class="' + (D.paidMonths.has(i + 1) ? 'on' : D.next && D.next.month === i + 1 ? 'nx' : '') + '" title="' + m + '"></i>').join('') + '</span></span>' : '') +
-      (D.next ? '<span class="k k3">Next payment</span><span class="v v3 num fig">c. ' + fmt(D.next.amount) + '</span><span class="x3"><span class="chip"><i style="background:' + D.next.col + '"></i>' + V.MON[D.next.month - 1] + ' · ' + esc(nm(D.next.name)) + '</span></span>'
+      (D.next ? '<span class="k k3">Next payment</span><span class="v v3 num fig">c. ' + fmt(D.next.amount) + '</span><span class="x3"><span class="chip"><i style="background:' + D.next.col + '"></i>' + V.MON[D.next.month - 1] + ' · <span class="cn">' + esc(nm(D.next.name)) + '</span></span></span>'
         : D.invested ? '<span class="k k3">Yield</span><span class="v v3 num">' + (D.yr/D.invested*100).toFixed(1) + '%</span>' : '') +
       '<span class="mini2' + (divArm && !RM() ? ' arm' : '') + '" aria-hidden="true"><span class="dkey"><u></u>Received<u class="p"></u>Projected</span>' + pad + mini + '</span></div>' +
       (D.payers.length ? '<button type="button" class="dmore" aria-expanded="' + divOpen + '">' + (divOpen ? 'Hide details' : 'Show details') + CHEV + '</button>' : '');
