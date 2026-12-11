@@ -135,9 +135,9 @@ TEI.render = TEI.render || {};
       if(s0 > 0){
         const dead = m.findIndex((x, i)=> i > p.R - S.AGE0 && x <= 0);
         const at = 'At ' + p.R + ' you would spend about ' + sk(s0) + ' a year. ';
-        if(gr >= s0) why = at + 'Your pot earns about ' + sk(gr) + ' a year, so it keeps growing.';
-        else if(dead > 0) why = at + 'Your pot only earns about ' + sk(gr) + ', so the money runs out at ' + ages[dead] + '.';
-        else why = at + 'Your pot earns about ' + sk(gr) + ', so the money lasts to ' + END + '.';
+        if(gr >= s0) why = at + 'On steady returns the pot earns about ' + sk(gr) + ' a year, so it keeps growing.';
+        else if(dead > 0) why = at + 'On steady returns the pot only earns about ' + sk(gr) + ', so the money runs out at ' + ages[dead] + '.';
+        else why = at + 'On steady returns the pot earns about ' + sk(gr) + ', so the money lasts to ' + END + '.';
       }
       const cl = TEI.app.state.client;
       if(why && cl && S.hasAge){
@@ -254,10 +254,10 @@ TEI.render = TEI.render || {};
       ['Spending change in retirement', (p.sr ? (p.sr > 0 ? '+' : '−') + Math.abs(+(p.sr*100).toFixed(1)) + '% a year' : 'No change')],
       ['State Pension', p.sp ? fmt(p.sp) + ' a year from ' + p.spAge : 'Not included'],
       ['Starting pot', 'Your accounts, pensions included, property left out'],
+      ].concat(((TEI.app.state.client || {}).wealth || {}).liabilities && TEI.app.state.client.wealth.liabilities.some(l=> (Number(l.balance)||0) > 0) ? [['Your debts', 'Not taken off the pot. Repayments inside your spending carry on every year, so lower your spending if they will be cleared before you retire']] : []).concat([
       ['Each year in retirement', 'Pot grows by the rate, then spending comes out'],
       ['Range of outcomes', '500 market paths'],
-      ['Your number', '25 times spending at retirement, before any State Pension'],
-      ].map(k=> '<li><span>' + k[0] + '</span><b>' + k[1] + '</b></li>').join('');
+      ['Your number', '25 times spending at retirement, before any State Pension']]).map(k=> '<li><span>' + k[0] + '</span><b>' + k[1] + '</b></li>').join('');
     const base = atR(p, S.rate);
     q('.x-steps').innerHTML = '<h2 class="fz-lab">What would move it<span class="fz-hs">at ' + Math.round(S.rate*100) + '%</span></h2>' + STEPS.map((s, i)=>{
       const q2 = clone(p); s.f(q2); const dd = dv(atR(q2, S.rate), R) - dv(base, R);
