@@ -105,7 +105,7 @@ TEI.render = TEI.render || {};
     const fa = fiAge(p, S.rate), st = (k, v, c)=> '<span><small>' + k + '</small><b' + (c ? ' class="' + c + '"' : '') + '>' + v + '</b></span>';
     const sFree = st('Free at', !(F > 0) ? '–' : fa != null ? fa : 'Not by 80'), sNum = st('Your number', F > 0 ? sk(dv(F, p.R)) : '–');
     let stats;
-    if(!(F > 0)) stats = '<span class="fz-none">Add your yearly spending in retirement to see your number</span>';
+    if(!(F > 0)) stats = '<span class="fz-none">Add your yearly spending to see your number</span>';
     else if(!wi){ const gap = dv(m[p.R - S.AGE0] - F, p.R);
       stats = st(gap >= 0 ? 'Above your number' : 'Short of your number', (gap >= 0 ? '<i class="fz-tri">▲</i>' : '<i class="fz-tri">▼</i>') + fk(Math.abs(gap)), gap >= 0 ? 'up' : 'dn') + sFree + sNum; }
     else { const d = vR - dv(pl[p.R - S.AGE0], p.R); // against your plan at the same age
@@ -116,9 +116,10 @@ TEI.render = TEI.render || {};
       let why = '';
       if(s0 > 0){
         const dead = m.findIndex((x, i)=> i > p.R - S.AGE0 && x <= 0);
-        if(gr >= s0) why = 'Your pot earns about ' + sk(gr) + ' a year and you spend ' + sk(s0) + ', so it keeps growing.';
-        else if(dead > 0) why = 'You spend ' + sk(s0) + ' a year but your pot only earns about ' + sk(gr) + ', so the money runs out at ' + ages[dead] + '.';
-        else why = 'You spend ' + sk(s0) + ' a year and your pot earns about ' + sk(gr) + ', so the money lasts to ' + END + '.';
+        const at = 'At ' + p.R + ' you would spend about ' + sk(s0) + ' a year. ';
+        if(gr >= s0) why = at + 'Your pot earns about ' + sk(gr) + ' a year, so it keeps growing.';
+        else if(dead > 0) why = at + 'Your pot only earns about ' + sk(gr) + ', so the money runs out at ' + ages[dead] + '.';
+        else why = at + 'Your pot earns about ' + sk(gr) + ', so the money lasts to ' + END + '.';
       }
       q('.x-why').textContent = why; q('.x-why').hidden = !why;
     }
@@ -167,6 +168,7 @@ TEI.render = TEI.render || {};
     const p = cur();
     const sv = q('.x-sav'); sv.max = String(Math.max(3000, Math.ceil(p.pmt/500)*500)); sv.value = p.pmt; sv.style.setProperty('--p', (p.pmt/sv.max*100) + '%'); q('.x-sval').textContent = fmt(p.pmt);
     const sp = q('.x-spd'); sp.max = String(Math.max(80000, Math.ceil(p.ys/10000)*10000)); sp.value = p.ys; sp.style.setProperty('--p', ((p.ys - sp.min)/(sp.max - sp.min)*100) + '%'); q('.x-spval').textContent = fmt(p.ys) + ' a year';
+    q('.x-spret').textContent = fmt(Math.round(spendAt(p, p.R))) + ' at ' + p.R;
     const rg = q('.x-ret'); rg.min = String(Math.max(55, S.AGE0 + 1)); rg.max = String(Math.max(68, S.AGE0 + 1)); rg.value = p.R;
     rg.style.setProperty('--p', ((p.R - rg.min)/Math.max(1, rg.max - rg.min)*100) + '%'); q('.x-retval').textContent = p.R;
     q('.x-try').hidden = S.mode !== 'whatif' || same(S.draft, S.PLAN);
@@ -223,8 +225,8 @@ TEI.render = TEI.render || {};
       ['Growth a year, after costs and inflation', Math.round(S.rate*100) + '%'],
       ['Money values', "Today's money, so inflation is already taken out"],
       ['Saving', 'Stops the year you retire'],
-      ['Spending until you retire', (p.sn ? (p.sn > 0 ? '+' : '−') + Math.abs(+(p.sn*100).toFixed(1)) + '% a year' : 'No change')],
-      ['Spending in retirement', (p.sr ? (p.sr > 0 ? '+' : '−') + Math.abs(+(p.sr*100).toFixed(1)) + '% a year' : 'No change')],
+      ['Spending change until you retire', (p.sn ? (p.sn > 0 ? '+' : '−') + Math.abs(+(p.sn*100).toFixed(1)) + '% a year' : 'No change')],
+      ['Spending change in retirement', (p.sr ? (p.sr > 0 ? '+' : '−') + Math.abs(+(p.sr*100).toFixed(1)) + '% a year' : 'No change')],
       ['Starting pot', 'Your accounts, pensions included, property left out'],
       ['Each year in retirement', 'Pot grows by the rate, then spending comes out'],
       ['Range of outcomes', '500 market paths'],
