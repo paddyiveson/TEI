@@ -51,11 +51,11 @@ TEI.render = TEI.render || {};
   function headlineFigures(client, g, st){
     const gp = st.gp;
     const P = gp.current || 0, T = gp.target || 0;
-    const r = TEI.calc.GOAL_MONTHLY;
+    const gr = TEI.calc.goalRate(client, g), r = gr.monthly;
     const lump = whatIf.mode === 'l' ? whatIf.lump : 0;
     const pmt = whatIf.mode === 'l' ? whatIf.actual : whatIf.pmt;
-    const hit = TEI.calc.goalMonthsToTarget(P + lump, pmt, T, MAX_MONTHS);
-    const hitActual = TEI.calc.goalMonthsToTarget(P, whatIf.actual, T, MAX_MONTHS);
+    const hit = TEI.calc.goalMonthsToTarget(P + lump, pmt, T, MAX_MONTHS, r);
+    const hitActual = TEI.calc.goalMonthsToTarget(P, whatIf.actual, T, MAX_MONTHS, r);
     const plan = st.monthsLeft != null && st.monthsLeft >= 0 ? st.monthsLeft : null;
     /* One rule for any length of goal. The horizon is the plan date (else today's pace, else 10
        years); the window is that horizon plus headroom, so the target lands about two thirds of the
@@ -64,7 +64,7 @@ TEI.render = TEI.render || {};
     const H = plan != null && !(hitActual != null && hitActual < plan*0.6) ? Math.max(plan, 1) : hitActual != null ? Math.max(hitActual, 1) : 120;
     const k = H <= 12 ? 2 : H <= 36 ? 1.6 : H <= 120 ? 1.3 : 1.2, unit = H <= 12 ? 1 : H <= 48 ? 3 : 12;
     const M = Math.min(480, Math.max(6, Math.ceil(H*k/unit)*unit));
-    return {P, T, r, pmt, lump, hit, hitActual, plan, M};
+    return {P, T, r, gr, pmt, lump, hit, hitActual, plan, M};
   }
 
   let chartKey = '', chartState = null;
@@ -96,6 +96,10 @@ TEI.render = TEI.render || {};
   function drawHeadline(client, g, st){
     wireChartReadout();
     const f = headlineFigures(client, g, st);
+    { const rn = $('glRateNote'), a = f.gr.annual, pc = (Math.round(a*1000)/10) + '%';
+      if(rn) rn.textContent = f.gr.kind === 'cash' ? (a > 0 ? 'Illustrative. Assumes ' + pc + ' a year interest, from the rates on your cash accounts.' : 'Illustrative. Assumes no interest, as no rate is set on your cash accounts.')
+        : f.gr.kind === 'mixed' ? 'Illustrative. Assumes ' + pc + ' a year, mixing your cash accounts\' rates with 5% on the rest. Real returns vary.'
+        : 'Illustrative. Assumes 5% a year growth. Real returns vary.'; }
     /* The line stops where it meets the target: after that the goal is done,
        so nothing more is drawn (the old chart kept climbing, as if saving
        carried on). The axis is capped just above the target. */
@@ -229,7 +233,7 @@ TEI.render = TEI.render || {};
       if(money && st.key !== 'complete'){
         const linked = (head.linkedAccountIds||[]).length ? TEI.calc.goalLinkedMonthly(client, head) : null;
         const mo = Math.max(0, linked != null ? linked : (st.monthly || 0));
-        const hit = TEI.calc.goalMonthsToTarget(gp.current||0, mo, gp.target, MAX_MONTHS);
+        const hit = TEI.calc.goalMonthsToTarget(gp.current||0, mo, gp.target, MAX_MONTHS, TEI.calc.goalRate(client, head).monthly);
         const ahead = hit != null && st.monthsLeft != null && hit <= st.monthsLeft;
         const S = (k, v, c)=> `<div><small>${k}</small><b class="${c||''}">${v}</b></div>`;
         stats = S('To go', fmtGBP(Math.max(0, gp.target - (gp.current||0)))) + S('Each month', mo > 0 ? fmtGBP(mo) : '–') +
@@ -315,7 +319,7 @@ TEI.render = TEI.render || {};
       return st.needed < 1 ? 'Growth on what is there already gets this to target.' : fmtGBP(st.needed) + ' a month keeps this on track.';
     }
     const monthly = TEI.calc.goalLinkedMonthly(client, g);
-    const hit = monthly > 0 ? TEI.calc.goalMonthsToTarget(gp.current||0, monthly, gp.target, MAX_MONTHS) : null;
+    const hit = monthly > 0 ? TEI.calc.goalMonthsToTarget(gp.current||0, monthly, gp.target, MAX_MONTHS, TEI.calc.goalRate(client, g).monthly) : null;
     return hit != null ? 'At ' + fmtGBP(monthly) + ' a month, reached around ' + hitLabel(hit) + '.' : 'Add a target date to see what it needs each month.';
   }
 

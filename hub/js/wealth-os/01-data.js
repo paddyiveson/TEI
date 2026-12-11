@@ -1981,17 +1981,37 @@ window.TEI = window.TEI || {};
       return s + (a ? acctContribTotal(a) : 0);
     }, 0);
   }
-  /* Monthly amount that grows `start` to `target` in `months` at GOAL_GROWTH. */
-  function goalMonthlyNeeded(start, target, months){
+  const monthlyOf = annual => Math.pow(1 + annual, 1/12) - 1;
+  /* The growth a goal can count on, from what holds it. Cash accounts earn their own interest
+     rate (0% when none is set), invested accounts earn the 5% a year used everywhere else, and a
+     mix is weighted by balance. A goal with no linked accounts keeps 5%.
+     Returns {annual, monthly, kind: 'cash'|'invested'|'mixed'|'none'}. */
+  function goalRate(client, goal){
+    const ids = (goal && goal.linkedAccountIds) || [];
+    const accs = ids.map(id=> client.accounts.find(a=>a.id===id)).filter(Boolean);
+    if(!accs.length) return {annual: GOAL_GROWTH, monthly: GOAL_MONTHLY, kind: 'none'};
+    const b = latestBreakdown(buildMergedMonths(client));
+    const isCash = a=> a.type==='cash' || a.type==='cash_isa' || a.type==='cash_lisa';
+    const rows = accs.map(a=> ({w: Math.max(0, b[a.id] != null ? Number(b[a.id])||0 : (Number(a.value)||0)), cash: isCash(a),
+      r: isCash(a) ? Math.max(0, Number(a.interestRate)||0)/100 : GOAL_GROWTH}));
+    const tot = rows.reduce((t,x)=>t+x.w, 0);
+    const annual = rows.reduce((t,x)=> t + (tot > 0 ? x.w/tot : 1/rows.length)*x.r, 0);
+    const nc = rows.filter(x=>x.cash).length;
+    return {annual, monthly: monthlyOf(annual), kind: nc === rows.length ? 'cash' : nc === 0 ? 'invested' : 'mixed'};
+  }
+  /* Monthly amount that grows `start` to `target` in `months` at `monthlyRate` (default GOAL_MONTHLY). */
+  function goalMonthlyNeeded(start, target, months, monthlyRate){
     if(months <= 0) return Math.max(0, target-start);
-    const r = GOAL_MONTHLY, f = Math.pow(1+r, months);
+    const r = monthlyRate != null ? monthlyRate : GOAL_MONTHLY;
+    if(r < 1e-9) return Math.max(0, (target - start)/months);
+    const f = Math.pow(1+r, months);
     return Math.max(0, (target - start*f) * r / (f-1));
   }
   /* Months until `start` reaches `target` at `monthly` a month, or null if
      not within `maxMonths`. */
-  function goalMonthsToTarget(start, monthly, target, maxMonths){
+  function goalMonthsToTarget(start, monthly, target, maxMonths, monthlyRate){
     if(start >= target) return 0;
-    const i = projectSeries(start, monthly, GOAL_MONTHLY, maxMonths).findIndex(v=> v >= target);
+    const i = projectSeries(start, monthly, monthlyRate != null ? monthlyRate : GOAL_MONTHLY, maxMonths).findIndex(v=> v >= target);
     return i < 0 ? null : i;
   }
   function goalStatus(client, goal){
@@ -2002,7 +2022,8 @@ window.TEI = window.TEI || {};
     if(out.monthsLeft != null && out.monthsLeft < 0){ out.key = 'behind'; out.label = 'Behind'; out.past = true; return out; }
     if(monetary && out.monthsLeft != null && gp.target > 0){
       out.monthly = goalLinkedMonthly(client, goal);
-      out.needed = goalMonthlyNeeded(gp.current||0, gp.target, out.monthsLeft);
+      out.rate = goalRate(client, goal);
+      out.needed = goalMonthlyNeeded(gp.current||0, gp.target, out.monthsLeft, out.rate.monthly);
       if(out.monthly + 0.5 < out.needed){ out.key = 'behind'; out.label = 'Behind'; }
     }
     return out;
@@ -2064,7 +2085,7 @@ window.TEI = window.TEI || {};
     moneyInByMonth, moneyWeightedReturn, accountsReturnPct, hasPaidInRecord, annualisedReturnPct, monthsBetween, calendarYearWindow,
     isDiscrepancyFlaggable, isDiscrepancyDismissed,
     /* Projection and goal status (Goals redesign, B12.6) */
-    projectSeries, GOAL_GROWTH, GOAL_MONTHLY, monthsUntil, goalLinkedMonthly, goalMonthlyNeeded, goalMonthsToTarget, goalStatus, goalCompletedDate,
+    projectSeries, GOAL_GROWTH, GOAL_MONTHLY, goalRate, monthsUntil, goalLinkedMonthly, goalMonthlyNeeded, goalMonthsToTarget, goalStatus, goalCompletedDate,
     /* ISA allowance left (B5.2) */
     ISA_TYPES, taxYearLabel, isaAllowance,
     /* Asset class (migration 018) */
