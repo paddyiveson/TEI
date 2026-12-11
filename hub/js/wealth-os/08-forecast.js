@@ -269,10 +269,13 @@ TEI.render = TEI.render || {};
   function fillAdj(){
     q('.x-inpmt').value = S.draft.pmt; q('.x-inp0').value = S.draft.p0; q('.x-inys').value = S.draft.ys; q('.x-inrise').value = +(S.draft.rise*100).toFixed(1);
     q('.x-insn').value = +(S.draft.sn*100).toFixed(1); q('.x-insr').value = +(S.draft.sr*100).toFixed(1);
+    sizeInputs();
     const ooAge = q('.x-ooage'); ooAge.min = String(S.AGE0 + 1); ooAge.max = String(END - 1); if(!ooAge.value) ooAge.value = String(Math.min(END - 1, S.AGE0 + 6));
     q('.x-oolist').innerHTML = S.draft.oo.map((o, i)=> '<span class="oo"><span class="fig">' + (o.amt < 0 ? '−' : '+') + fmt(Math.abs(o.amt)) + '</span> at ' + o.age + '<button type="button" data-i="' + i + '" aria-label="Remove this one-off"><svg viewBox="0 0 12 12" width="10" height="10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg></button></span>').join('');
     q('.x-oolist').querySelectorAll('button').forEach(b=> b.onclick = ()=>{ S.draft.oo.splice(+b.dataset.i, 1); edited(); });
   }
+  // Each underline is only as long as the number it sits under.
+  function sizeInputs(){ q('.adj').querySelectorAll('.money input[type="number"]').forEach(i=>{ i.style.width = Math.max(3, String(i.value).length + 2) + 'ch'; }); }
   function edited(){ S.mode = 'whatif'; fillAdj(); render(); }
   async function savePlan(){
     const client = TEI.app.state.client; if(!client) return;
@@ -313,6 +316,7 @@ TEI.render = TEI.render || {};
     q('.x-save2').onclick = savePlan;
     q('.x-reset2').onclick = ()=>{ S.draft = clone(S.PLAN); if(!q('.adj').hidden) fillAdj(); setMode('plan', true); TEI.app.showToast('Back to your figures'); };
     q('.x-ret').addEventListener('input', e=>{ const v = +e.target.value; if(S.mode === 'whatif') S.draft.R = v; else { S.PLAN.R = v; S.draft.R = v; } render(); });
+    q('.adj').addEventListener('input', sizeInputs);
     q('.x-more').onclick = ()=> openAdj(q('.adj').hidden);
     q('.scrim').onclick = ()=> openAdj(false);
     q('.x-done').onclick = ()=> openAdj(false);
