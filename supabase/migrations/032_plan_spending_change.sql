@@ -1,5 +1,5 @@
 -- 032: Forecast plan, spending change a year (until retirement, and in retirement).
--- NOT YET APPLIED: needs Paddy's go-ahead. Must be applied before the app that sends these columns goes live.
+-- Applied to production (Paddy approved).
 -- Percent a year, negative allowed, in today's money. Safe to rerun.
 
 alter table wealth_os.cashflow_settings
