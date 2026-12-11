@@ -448,14 +448,19 @@ TEI.render = TEI.render || {};
     const px = x=> x == null ? '–' : '£' + (x >= 1000 ? Math.round(x).toLocaleString('en-GB') : x.toFixed(2));
     const un = x=> x == null ? '–' : x < 1 ? x.toFixed(4) : (Math.round(x*100)/100).toLocaleString('en-GB');
     const nm = it ? it.nm : lines[0].d || lines[0].t || id;
-    let h = '<p class="hc-k">' + (lines[0].cash ? 'Uninvested cash' : lines[0].plain ? 'Account' : 'Holding') + '</p><h3 class="hc-t">' + esc(it && it.id !== nm ? it.id : nm) + (it && it.id !== nm ? '<small>' + esc(nm) + '</small>' : '') + '</h3>' +
-      '<div class="hc-big fig">' + fmt(v) + '</div><div class="hc-sub">' +
-      (sh != null ? '<span><b class="fig">' + (sh < 1 ? '<1' : sh.toFixed(1)) + '%</b> of this view</span>' : '') +
-      (gain != null ? '<span class="' + cls(gain) + '"><b class="fig">' + (gain >= 0 ? '+' : '−') + fmt(Math.abs(gain)) + '</b> (' + (rp >= 0 ? '+' : '−') + Math.abs(rp).toFixed(1) + '%) return</span>' : '') + '</div>';
-    h += '<div class="hc-rows">' + lines.map(l=>
-      '<div class="hc-r"><div class="hc-a"><b>' + esc(l.acc) + '</b><small>' + esc(l.w) + '</small></div><div class="hc-v fig">' + fmt(l.v) + '</div>' +
-      (l.cash || l.plain ? '' : '<dl><div><dt>Units</dt><dd>' + un(l.u) + '</dd></div><div><dt>Avg price</dt><dd>' + px(l.avg) + '</dd></div><div><dt>Price</dt><dd>' + px(l.px) + '</dd></div><div><dt>Invested</dt><dd>' + (l.cost != null ? fmt(l.cost) : '–') + '</dd></div><div><dt>Return</dt><dd class="' + (l.g != null ? cls(l.g) : '') + '">' + (l.g != null ? (l.r >= 0 ? '+' : '−') + Math.abs(l.r).toFixed(1) + '%' : '–') + '</dd></div></dl>') + '</div>').join('') + '</div>';
-    if(lines.length > 1) h += '<p class="hc-n">Held in ' + lines.length + ' accounts. The figures above are the total.</p>';
+    const tick = it && it.id !== nm ? it.id : nm, col = it && it.col ? it.col : '#3E63A8';
+    const sg = g=> (g >= 0 ? '+' : '−') + fmt(Math.abs(g));
+    const stat = (k, v, c)=> '<div class="hc-st"><small>' + k + '</small><b class="fig' + (c ? ' ' + c : '') + '">' + v + '</b></div>';
+    let h = '<div class="hc-head"><i class="hc-badge" style="background:' + col + '">' + esc(String(tick).replace(/\W/g, '').slice(0, 4) || '•') + '</i><div><p class="hc-k">' + (lines[0].cash ? 'Uninvested cash' : lines[0].plain ? 'Account' : 'Holding') + '</p><h3 class="hc-t">' + esc(tick) + (it && it.id !== nm ? '<small>' + esc(nm) + '</small>' : '') + '</h3></div></div>' +
+      '<div class="hc-stats">' + stat('Value', fmt(v)) + (withCost.length ? stat('Invested', fmt(cost)) + stat('Return', (rp >= 0 ? '+' : '−') + Math.abs(rp).toFixed(1) + '%<em>' + sg(gain) + '</em>', cls(gain)) : '') + (sh != null ? stat('Share of this view', (sh < 1 ? '<1' : sh.toFixed(1)) + '%') : '') + '</div>' +
+      (sh != null ? '<div class="hc-bar" aria-hidden="true"><i style="width:' + Math.min(100, Math.max(sh, 1)).toFixed(1) + '%;background:' + col + '"></i></div>' : '');
+    const plain = lines.every(l=> l.cash || l.plain);
+    h += '<div class="hc-rows' + (plain ? ' plain' : '') + '">' + (plain ? '' : '<div class="hc-r hc-hd" aria-hidden="true"><span>Account</span><span>Units</span><span>Avg price</span><span>Price</span><span>Invested</span><span>Value</span><span>Return</span></div>') +
+      lines.map(l=>
+      '<div class="hc-r"><div class="hc-a"><b>' + esc(l.acc) + '</b><small>' + esc(l.w) + '</small></div>' +
+      (l.cash || l.plain ? '<div class="hc-v fig">' + fmt(l.v) + '</div>' :
+        '<div class="hc-c"><small>Units</small>' + un(l.u) + '</div><div class="hc-c"><small>Avg price</small>' + px(l.avg) + '</div><div class="hc-c"><small>Price</small>' + px(l.px) + '</div><div class="hc-c"><small>Invested</small>' + (l.cost != null ? fmt(l.cost) : '–') + '</div><div class="hc-v fig">' + fmt(l.v) + '</div><div class="hc-c ' + (l.g != null ? cls(l.g) : '') + '"><small>Return</small>' + (l.g != null ? (l.r >= 0 ? '+' : '−') + Math.abs(l.r).toFixed(1) + '%' : '–') + '</div>') + '</div>').join('') + '</div>';
+    if(lines.length > 1) h += '<p class="hc-n">Held in ' + lines.length + ' accounts. The figures at the top are the total.</p>';
     showCard(h);
   }
   function openOtherCard(client, ids, items, T){

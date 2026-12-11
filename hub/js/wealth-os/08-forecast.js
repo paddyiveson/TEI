@@ -122,6 +122,8 @@ TEI.render = TEI.render || {};
     const fi = cd.F ? mv.findIndex(x=> x >= cd.F) : -1, pc = (i, v)=> 'left:' + (X(i)/8) + '%;top:' + (Y(v)/2) + '%';
     let labels = '';
     if(fi > 0 && fi <= ri) labels += '<span class="fz-dot" style="' + pc(fi, mv[fi]) + '"></span><span class="fz-lb" style="' + pc(fi, mv[fi]) + '">Free at ' + ages[fi] + '</span>';
+    // The dashed plan keeps building until its own retirement age, so mark where that is.
+    if(wi && S.PLAN.R !== p.R){ const gi = ages.indexOf(S.PLAN.R); if(gi >= 0) labels += '<span class="fz-dot ghost" style="' + pc(gi, series[1].v[gi]) + '"></span><span class="fz-lb ghost" style="' + pc(gi, series[1].v[gi]) + '">Your plan retires at ' + S.PLAN.R + '</span>'; }
     if(cd.F) labels += '<span class="fz-nlb" style="top:' + (Y(cd.F)/2) + '%">Your number <b>' + sk(cd.F) + '</b></span>';
     q('.x-csvg').innerHTML = h; q('.x-clabs').innerHTML = labels;
     q('.x-ckey').innerHTML = wi ? '<span><i></i>What if</span><span><i class="dash"></i>Your plan</span>' : '';
@@ -157,7 +159,7 @@ TEI.render = TEI.render || {};
        moves: the hill slides past your number instead of the number sliding along a rescaled axis. */
     const RMAX = Math.max(68, S.AGE0 + 1), top = R === RMAX ? qq : mc(Object.assign({}, p, {R: RMAX}), S.rate);
     const mx = Math.max(dv(top.res[484], RMAX), vals[484], F > 0 ? Fd*1.08 : 0, 1);
-    if(F > 0){ const ok = vals.filter(v=> v >= Fd).length/vals.length; q('.x-rnglead').innerHTML = '<b>' + Math.round(ok*100) + '%</b> of paths reach your number'; }
+    if(F > 0){ const ok = vals.filter(v=> v >= Fd).length/vals.length; q('.x-rnglead').innerHTML = '<b>' + Math.round(ok*100) + '%</b><span>of 500 paths reach your number</span>'; }
     else q('.x-rnglead').innerHTML = '9 in 10 paths reach <b>' + fk(P10) + '</b>';
     const NB = 48, bins = new Array(NB).fill(0); vals.forEach(v=>{ if(v > mx) return; bins[Math.min(NB - 1, Math.floor(v/mx*NB))]++; });
     const sm = bins.map((_, i)=> (bins[i-1]||0)*.25 + bins[i]*.5 + (bins[i+1]||0)*.25), bm = Math.max(...sm, 1);

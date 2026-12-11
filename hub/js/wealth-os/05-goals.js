@@ -57,8 +57,11 @@ TEI.render = TEI.render || {};
     const hit = TEI.calc.goalMonthsToTarget(P + lump, pmt, T, MAX_MONTHS);
     const hitActual = TEI.calc.goalMonthsToTarget(P, whatIf.actual, T, MAX_MONTHS);
     const plan = st.monthsLeft != null && st.monthsLeft >= 0 ? st.monthsLeft : null;
-    const base = Math.max(plan || 0, hitActual == null ? 120 : hitActual, 24);
-    const M = Math.min(480, Math.ceil(base*1.1/12)*12);
+    /* Short goals get a short chart in whole months, so a goal a couple of months
+       out fills the chart instead of sitting in the first sliver of a two year one. */
+    const near = plan != null && plan <= 24; // a date a couple of years out sets the window, even when today's pace is far behind
+    const base = near ? Math.max(plan, 3) : Math.max(plan || 0, hitActual == null ? 120 : hitActual, 3);
+    const M = near ? Math.max(6, Math.ceil(base*1.6) + 2) : base <= 30 ? Math.max(6, Math.ceil(base*1.3) + 1) : Math.min(480, Math.ceil(base*1.1/12)*12);
     return {P, T, r, pmt, lump, hit, hitActual, plan, M};
   }
 
@@ -96,7 +99,10 @@ TEI.render = TEI.render || {};
       if(fresh){ dot.classList.remove('pop'); void dot.offsetWidth; } dot.classList.add('pop');
     } else { dot.hidden = dl.hidden = true; }
     const ticks = [];
-    for(let i=0; i<=4; i++) ticks.push(i ? String(monthDate(Math.round(f.M*i/4)).getFullYear()) : 'Today');
+    for(let i=0; i<=4; i++){
+      const d = monthDate(Math.round(f.M*i/4));
+      ticks.push(!i ? 'Today' : f.M <= 36 ? MON[d.getMonth()] + " '" + String(d.getFullYear()).slice(2) : String(d.getFullYear()));
+    }
     $('glAxis').innerHTML = ticks.map(t=> `<span>${t}</span>`).join('');
     $('glLegend').innerHTML = `<span><i class="gl-k-target"></i>Target ${fmtGBP(f.T)}</span>` +
       (same ? `<span><i class="gl-k-line"></i>At today's pace</span>` : `<span><i class="gl-k-now"></i>As now</span><span><i class="gl-k-line"></i>What if</span>`) +
