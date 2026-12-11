@@ -319,7 +319,7 @@ window.TEI = window.TEI || {};
 
       goals: (bundle.goals||[]).map(g=>({
         id: g.id, type: g.type, name: g.name, targetDate: g.target_date,
-        // Read only until the start-date migration runs (null before it): the pace marker on Goals.
+        // Null before the start-date migration runs: the pace marker on Goals.
         startDate: g.start_date || null, startValue: g.start_value != null ? Number(g.start_value) : null,
         progressType: g.progress_type, targetAmount: g.target_value, targetIncome: g.target_income,
         completed: g.completed, status: g.status,
@@ -394,7 +394,7 @@ window.TEI = window.TEI || {};
       })),
 
       coachCorner: c.coach_corner, forecastCoach: c.forecast_coach, cashflowCoach: c.cashflow_coach,
-      portfolioCoach: c.portfolio_coach, weeklyFocus: c.weekly_focus, monthlyWins: c.monthly_wins,
+      portfolioCoach: c.portfolio_coach, goalsCoach: c.goals_coach || null, weeklyFocus: c.weekly_focus, monthlyWins: c.monthly_wins,
       journeyOverrides: c.journey_overrides, wealthInsights: c.wealth_insights, wealthNextSteps: c.wealth_next_steps,
       // Pay-cycle months (migration 029). Until the column exists the day is kept on this device.
       monthStartDay: applyMonthStartDay(c),
@@ -681,6 +681,9 @@ window.TEI = window.TEI || {};
       type: g.type,
       target_value: g.targetAmount != null ? g.targetAmount : null,
       target_date: g.targetDate || null,
+      // Start date and amount (migration 027): only sent once a goal has them, so older goals keep saving before it runs.
+      ...(g.startDate ? {start_date: g.startDate} : {}),
+      ...(g.startDate && g.startValue != null ? {start_value: g.startValue} : {}),
       status: g.status || 'active',
       progress_type: g.progressType,
       target_income: g.targetIncome != null ? g.targetIncome : null,
@@ -912,8 +915,8 @@ window.TEI = window.TEI || {};
      Cashflow = cashflow_coach. A written note is mode 'manual' with a
      message; updatedAt is the written date the stale line compares with
      the client's last plan save. Clearing the text returns it to 'auto'. */
-  const NOTE_COLUMN = {wealth:'portfolio_coach', forecast:'forecast_coach', cashflow:'cashflow_coach'};
-  const NOTE_KEY = {wealth:'portfolioCoach', forecast:'forecastCoach', cashflow:'cashflowCoach'};
+  const NOTE_COLUMN = {wealth:'portfolio_coach', forecast:'forecast_coach', cashflow:'cashflow_coach', goals:'goals_coach'};
+  const NOTE_KEY = {wealth:'portfolioCoach', forecast:'forecastCoach', cashflow:'cashflowCoach', goals:'goalsCoach'};
   /* The coach's next step for a client lives in clients.wealth_next_steps as an entry
      {id, text, target, source:'coach', agreedAt}; any other entries are left alone. */
   function coachStepFrom(list){
@@ -947,9 +950,15 @@ window.TEI = window.TEI || {};
     const col = NOTE_COLUMN[page];
     if(!col) throw new Error('Unknown page for a coach note: ' + page);
     const msg = String(text || '').trim();
-    const value = Object.assign({}, existing || {}, msg
-      ? {mode:'manual', message:msg, updatedAt:new Date().toISOString()}
-      : {mode:'auto', message:null, updatedAt:new Date().toISOString()});
+    /* Earlier notes are kept in the same column (history, newest first, up to 20),
+       so a page can show the latest note and a link to the ones before it. */
+    const prev = existing || {};
+    let history = Array.isArray(prev.history) ? prev.history.slice() : [];
+    if(prev.mode === 'manual' && prev.message && prev.message !== msg) history.unshift({message: prev.message, updatedAt: prev.updatedAt || null});
+    history = history.slice(0, 20);
+    const value = Object.assign({}, prev, msg
+      ? {mode:'manual', message:msg, updatedAt:new Date().toISOString(), history}
+      : {mode:'auto', message:null, updatedAt:new Date().toISOString(), history});
     const { error } = await wo(window.teiSupabase).from('clients').update({[col]: value}).eq('id', clientId);
     if(error) throw error;
     return value;

@@ -68,7 +68,7 @@ window.TEI = window.TEI || {};
   function syncEye(){ setHide(store.get('wo-hide') === '1'); }
 
   /* ---------- coach's note per page (D38) ---------- */
-  const NOTE_KEY = {wealth:'portfolioCoach', forecast:'forecastCoach', cashflow:'cashflowCoach'};
+  const NOTE_KEY = {wealth:'portfolioCoach', forecast:'forecastCoach', cashflow:'cashflowCoach', goals:'goalsCoach'};
   function shortDate(d){ return d.getDate() + ' ' + MON[d.getMonth()]; }
   /* {text, date: Date|null, dateTxt} when the coach wrote one, else null. */
   function note(client, page){
@@ -76,6 +76,20 @@ window.TEI = window.TEI || {};
     if(n.mode !== 'manual' || !n.message) return null;
     const d = n.updatedAt ? new Date(n.updatedAt) : null;
     return {text: String(n.message), date: d && !isNaN(d) ? d : null, dateTxt: d && !isNaN(d) ? shortDate(d) : ''};
+  }
+  /* Earlier notes for a page (newest first) and the link that opens them. */
+  function noteHistory(client, page){
+    const n = client[NOTE_KEY[page]] || {};
+    return (Array.isArray(n.history) ? n.history : []).filter(h=> h && h.message).map(h=>{ const d = h.updatedAt ? new Date(h.updatedAt) : null; return {text: String(h.message), dateTxt: d && !isNaN(d) ? d.toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric'}) : ''}; });
+  }
+  const escH = s=> String(s == null ? '' : s).replace(/[&<>"']/g, c=> ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function noteMore(client, page){
+    const h = noteHistory(client, page); if(!h.length) return '';
+    return '<button type="button" class="nt-more" aria-expanded="false">Earlier notes (' + h.length + ')</button>' +
+      '<ul class="nt-hist" hidden>' + h.map(x=> '<li><p>' + escH(x.text).replace(/\n/g, '<br>') + '</p><small>' + escH(x.dateTxt) + '</small></li>').join('') + '</ul>';
+  }
+  function bindNoteMore(scope){
+    scope.querySelectorAll('.nt-more').forEach(b=> b.onclick = ()=>{ const l = b.nextElementSibling, o = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', String(o)); if(l) l.hidden = !o; b.textContent = (o ? 'Hide earlier notes (' : 'Earlier notes (') + (l ? l.children.length : 0) + ')'; });
   }
   /* "Written before your changes on [date]." when the change came after the note. */
   function staleLine(n, changedAt){
@@ -205,6 +219,6 @@ window.TEI = window.TEI || {};
   }
 
   TEI.v2 = {RM, PHONE, esc, fmt, fk, sk, sgn, pc, cls, store, MON, CHEV, TICK, ARR, INFO, EYE,
-    countUp, onView, bindInfo, setHide, syncEye, note, staleLine, coachName, added, addToSession, nextSession, sessionWhen, sessionTitle, sessionQuestions, sessionButton,
+    countUp, onView, bindInfo, setHide, syncEye, note, noteHistory, noteMore, bindNoteMore, staleLine, coachName, added, addToSession, nextSession, sessionWhen, sessionTitle, sessionQuestions, sessionButton,
     debts, payoff, addM, spanTxt, ageNow, shortDate};
 })();

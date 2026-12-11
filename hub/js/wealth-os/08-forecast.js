@@ -152,8 +152,13 @@ TEI.render = TEI.render || {};
   function drawRange(p){
     const R = p.R, F = fiNum(p), qq = mc(p, S.rate);
     const P10 = dv(qq.p10, R), P50 = dv(qq.p50, R), P90 = dv(qq.p90, R), Fd = dv(F, R);
-    q('.x-rnglead').innerHTML = '9 in 10 paths reach <b>' + fk(P10) + '</b>';
-    const vals = qq.res.map(v=> dv(v, R)), mx = Math.max(vals[484], F > 0 ? Fd*1.08 : 0, 1);
+    const vals = qq.res.map(v=> dv(v, R));
+    /* The scale is set by the latest retirement age on the slider, so it holds still while Retire at
+       moves: the hill slides past your number instead of the number sliding along a rescaled axis. */
+    const RMAX = Math.max(68, S.AGE0 + 1), top = R === RMAX ? qq : mc(Object.assign({}, p, {R: RMAX}), S.rate);
+    const mx = Math.max(dv(top.res[484], RMAX), vals[484], F > 0 ? Fd*1.08 : 0, 1);
+    if(F > 0){ const ok = vals.filter(v=> v >= Fd).length/vals.length; q('.x-rnglead').innerHTML = '<b>' + Math.round(ok*100) + '%</b> of paths reach your number'; }
+    else q('.x-rnglead').innerHTML = '9 in 10 paths reach <b>' + fk(P10) + '</b>';
     const NB = 48, bins = new Array(NB).fill(0); vals.forEach(v=>{ if(v > mx) return; bins[Math.min(NB - 1, Math.floor(v/mx*NB))]++; });
     const sm = bins.map((_, i)=> (bins[i-1]||0)*.25 + bins[i]*.5 + (bins[i+1]||0)*.25), bm = Math.max(...sm, 1);
     const pts = sm.map((c, i)=> [((i + .5)/NB*800), 110 - c/bm*100]);
@@ -206,12 +211,13 @@ TEI.render = TEI.render || {};
     const doc = TEI.forecastView && TEI.forecastView.latest ? TEI.forecastView.latest(client) : null;
     const saved = (client.preferences||{}).planSavedAt || S.savedAt;
     const stale = n ? V.staleLine(n, saved) : '';
-    const txt = n ? '<p class="fz-ct">' + esc(n.text) + '</p><p class="fz-sig">' + V.coachName() + (n.dateTxt ? ' · ' + n.dateTxt : '') + (stale ? ' · ' + stale : '') + '</p>'
+    const txt = n ? '<p class="fz-ct">' + esc(n.text) + '</p><p class="fz-sig">' + V.coachName() + (n.dateTxt ? ' · ' + n.dateTxt : '') + (stale ? ' · ' + stale : '') + '</p>' + V.noteMore(client, 'forecast')
       : '<p class="fz-ct">Your coach adds a detailed forecast after your plan session.</p>';
     const link = doc ? '<button type="button" class="fz-link x-opendoc"><span>Open your detailed forecast</span>' + CHEV + '</button>'
       : '<button type="button" class="fz-link x-ask"><span>Ask your coach</span>' + CHEV + '</button>';
     const slot = q('.x-noteslot');
     slot.innerHTML = '<h2 class="fz-lab">From your coach</h2><div class="fz-cb">' + txt + '</div>' + link;
+    V.bindNoteMore(slot);
     const od = slot.querySelector('.x-opendoc'); if(od) od.onclick = ()=> TEI.forecastView.open(doc.id, 'planning');
     const ask = slot.querySelector('.x-ask'); if(ask) ask.onclick = ()=>{ const f = document.getElementById('feedbackFabBtn'); if(f) f.click(); else TEI.app.showPage('mydetails'); };
   }

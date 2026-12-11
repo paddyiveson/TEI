@@ -7,7 +7,7 @@
 window.TEI = window.TEI || {};
 (function(){
   'use strict';
-  const PAGES = [['wealth', 'Wealth'], ['forecast', 'Forecast'], ['cashflow', 'Cashflow']];
+  const PAGES = [['wealth', 'Wealth'], ['forecast', 'Forecast'], ['cashflow', 'Cashflow'], ['goals', 'Goals']];
   const esc = s=> String(s == null ? '' : s).replace(/[&<>"']/g, c=> ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function when(iso){ const d = iso ? new Date(iso) : null; return d && !isNaN(d) ? 'Written ' + d.toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric'}) : 'No note yet'; }
   function fill(){

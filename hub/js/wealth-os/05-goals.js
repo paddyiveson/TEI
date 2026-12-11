@@ -62,29 +62,38 @@ TEI.render = TEI.render || {};
     return {P, T, r, pmt, lump, hit, hitActual, plan, M};
   }
 
+  let chartKey = '';
   function drawHeadline(client, g, st){
     const f = headlineFigures(client, g, st);
+    /* The line stops where it meets the target: after that the goal is done,
+       so nothing more is drawn (the old chart kept climbing, as if saving
+       carried on). The axis is capped just above the target. */
     const pts = TEI.calc.projectSeries(f.P + f.lump, f.pmt, f.r, f.M);
     const now = TEI.calc.projectSeries(f.P, whatIf.actual, f.r, f.M);
-    const mx = Math.max(f.T*1.18, pts[f.M], now[f.M], 1);
-    const Y = v => (196 - v/mx*186).toFixed(1);
+    const endA = f.hit != null && f.hit <= f.M ? Math.max(f.hit, 1) : f.M;
+    const endN = f.hitActual != null && f.hitActual <= f.M ? Math.max(f.hitActual, 1) : f.M;
+    const mx = Math.max(f.T*1.14, 1);
+    const Y = v => (196 - Math.min(v, f.T)/mx*186).toFixed(1);
     const X = m => (m/f.M*600).toFixed(1);
     const step = Math.max(1, Math.floor(f.M/120));
-    const path = a=>{ let l = ''; for(let m=0; m<=f.M; m+=step) l += (m ? ' L' : 'M') + X(m) + ' ' + Y(a[m]); if(f.M % step) l += ' L600 ' + Y(a[f.M]); return l; };
-    const line = path(pts), same = f.lump === 0 && f.pmt === whatIf.actual;
+    const path = (a, end)=>{ let l = ''; for(let m=0; m<=end; m+=step) l += (m ? ' L' : 'M') + X(m) + ' ' + Y(a[m]); if(end % step) l += ' L' + X(end) + ' ' + Y(a[end]); return l; };
+    const line = path(pts, endA), same = f.lump === 0 && f.pmt === whatIf.actual;
     const planLine = f.plan != null && f.plan <= f.M
       ? `<line class="gl-c-plan" x1="${X(f.plan)}" y1="0" x2="${X(f.plan)}" y2="200"></line>` : '';
+    const key = g.id + '|' + whatIf.mode, fresh = chartKey !== key; chartKey = key;
     $('glChart').innerHTML =
       `<line class="gl-c-target" x1="0" y1="${Y(f.T)}" x2="600" y2="${Y(f.T)}"></line>` + planLine +
-      `<path class="gl-c-area" d="${line} L600 200 L0 200 Z"></path>` +
-      (same ? '' : `<path class="gl-c-now" d="${path(now)}"></path>`) +
-      `<path class="gl-c-line" d="${line}"></path>`;
+      `<path class="gl-c-area" d="${line} L${X(endA)} 200 L0 200 Z"></path>` +
+      (same ? '' : `<path class="gl-c-now" d="${path(now, endN)}"></path>`) +
+      `<path class="gl-c-line"  d="${line}"></path>`;
+    { const ch = $('glChart'); ch.classList.remove('reveal'); if(fresh && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)){ void ch.getBoundingClientRect(); ch.classList.add('reveal'); } }
     $('glChart').setAttribute('aria-label', 'Projected path from ' + fmtGBP(f.P) + ' to the ' + fmtGBP(f.T) + ' target: ' + hitLabel(f.hit));
     const dot = $('glDot'), dl = $('glDotL');
     if(f.hit != null && f.hit > 0 && f.hit <= f.M){
       const x = f.hit/f.M*100, y = (196 - f.T/mx*186)/2;
       dot.hidden = dl.hidden = false; dot.style.left = dl.style.left = x + '%'; dot.style.top = dl.style.top = y + '%';
-      dl.textContent = hitLabel(f.hit); dl.classList.toggle('r', x > 80);
+      dl.textContent = 'Target hit ' + hitLabel(f.hit); dl.classList.toggle('r', x > 80);
+      if(fresh){ dot.classList.remove('pop'); void dot.offsetWidth; } dot.classList.add('pop');
     } else { dot.hidden = dl.hidden = true; }
     const ticks = [];
     for(let i=0; i<=4; i++) ticks.push(i ? String(monthDate(Math.round(f.M*i/4)).getFullYear()) : 'Today');
@@ -95,6 +104,11 @@ TEI.render = TEI.render || {};
     $('glChartT').innerHTML = `<b>${esc(g.name)}</b> · target ${fmtGBP(f.T)}${g.targetDate ? ' · plan ' + esc(dateLabel(g.targetDate)) : ''}`;
     if(whatIf.mode === 'l') $('glQ').innerHTML = `If I add <strong id="glPmtFmt">${fmtGBP(f.lump)}</strong> now`;
     else $('glQ').innerHTML = `If I put away <strong id="glPmtFmt">${fmtGBP(f.pmt)}</strong> a month`;
+    const sn = $('glStartNote');
+    if(sn){
+      if(g.startDate) sn.innerHTML = `Started ${esc(dateLabel(g.startDate))}${g.startValue != null ? ' from ' + fmtGBP(g.startValue) : ''}. If this does not look right, <button type="button" class="gl-lk" data-gl-edit="${esc(g.id)}">change the start date</button>.`;
+      else sn.innerHTML = `No start date yet. <button type="button" class="gl-lk" data-gl-edit="${esc(g.id)}">Add one</button> to see whether you are on pace.`;
+    }
     setText('glHit', hitLabel(f.hit));
     let diff = '';
     if(f.hit === 0) diff = 'Already there';
@@ -295,7 +309,7 @@ TEI.render = TEI.render || {};
       return `<div class="gpr gpr--${st.key}">
         <div class="gpr-h"><span class="gpr-n">${esc(g.name)}</span><span class="gpr-v"><b>${fmtGBP(gp.current||0)}</b> of ${fmtGBP(gp.target)}</span></div>
         <div class="gpr-bar"><span class="gpr-fill" style="width:${pct.toFixed(1)}%"></span>${pc ? `<span class="gpm${side}" style="left:${pc.pct.toFixed(1)}%"><em>${fmtGBP(pc.want)} by now</em></span>` : ''}</div>
-        ${pc ? '' : `<p class="gpr-note">${st.key === 'complete' ? 'Reached.' : 'Pace shows once the goal has a start date.'}</p>`}
+        <p class="gpr-note">${st.key === 'complete' ? 'Reached.' : (g.startDate ? `Started ${esc(dateLabel(g.startDate))}${g.startValue != null ? ' from ' + fmtGBP(g.startValue) : ''}. If this does not look right, <button type="button" class="gl-lk" data-gl-edit="${esc(g.id)}">change the start date</button>.` : `Pace shows once the goal has a start date. <button type="button" class="gl-lk" data-gl-edit="${esc(g.id)}">Add one</button>.`)}</p>
       </div>`;
     }).join('');
     box.innerHTML = `<section class="hm-tile gl-board" aria-labelledby="glBoardT">
@@ -404,6 +418,7 @@ TEI.render = TEI.render || {};
       else if(!e.shiftKey && document.activeElement === f[f.length-1]){ e.preventDefault(); f[0].focus(); }
     });
     if(TEI.goalForm) TEI.goalForm.onDone = closePanel;
+    $('glStartNote').addEventListener('click', e=>{ const b = e.target.closest('[data-gl-edit]'); if(b) openPanel(b.dataset.glEdit); });
     $('glPick').addEventListener('change', e=>{
       const client = TEI.app.state.client; if(!client) return;
       whatIf.pick = e.target.value || null;
@@ -444,6 +459,14 @@ TEI.render = TEI.render || {};
     goals.forEach(g=>{ sts[g.id] = TEI.calc.goalStatus(client, g); });
     const head = TEI.calc.northStarGoalRef ? TEI.calc.northStarGoalRef(client) : null;
     renderHeadline(client);
+    (function(){
+      const V = TEI.v2, el = $('glNote'); if(!V || !el) return;
+      const n = V.note(client, 'goals');
+      if(!n){ el.hidden = true; el.innerHTML = ''; return; }
+      el.hidden = false;
+      el.innerHTML = `<p class="hm-label">From your coach</p><blockquote>${esc(n.text)}</blockquote><p class="gl-note-sig">${esc(V.coachName())}${n.dateTxt ? ' · ' + esc(n.dateTxt) : ''}</p>` + V.noteMore(client, 'goals');
+      V.bindNoteMore(el);
+    })();
     renderNext(client, goals, sts);
     renderInto(client, goals, sts);
     renderCards(client, goals, sts);

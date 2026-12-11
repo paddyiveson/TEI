@@ -251,6 +251,7 @@ TEI.render = TEI.render || {};
   function toggleClGoalProgressFields(){
     const pt = document.getElementById('clNewGoalProgressType').value;
     document.getElementById('clGoalTargetAmountField').style.display = pt==='monetary' ? 'flex' : 'none';
+    document.getElementById('clGoalStartValField').style.display = pt==='monetary' ? 'flex' : 'none';
     document.getElementById('clGoalTargetIncomeField').style.display = pt==='income' ? 'flex' : 'none';
     document.getElementById('clGoalLinkedIncomeField').style.display = pt==='income' ? 'flex' : 'none';
     document.getElementById('clGoalLinkedAccountsField').style.display = pt==='monetary' ? 'flex' : 'none';
@@ -305,7 +306,8 @@ TEI.render = TEI.render || {};
     document.getElementById('clCancelGoalEditBtn').style.display = 'none';
     const removeBtn = document.getElementById('glRemoveBtn');
     if(removeBtn) removeBtn.hidden = true;
-    ['clNewGoalName','clNewGoalDate','clNewGoalTargetAmount','clNewGoalTargetIncome'].forEach(id=>document.getElementById(id).value='');
+    ['clNewGoalName','clNewGoalDate','clNewGoalTargetAmount','clNewGoalTargetIncome','clNewGoalStartValue'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('clNewGoalStart').value = new Date().toISOString().slice(0,10);
     document.getElementById('clNewGoalProgressType').value = 'monetary';
     toggleClGoalProgressFields();
     refreshClGoalLinkedAccountOptions(TEI.app.state.client);
@@ -320,6 +322,8 @@ TEI.render = TEI.render || {};
     document.getElementById('clNewGoalType').value = g.type;
     document.getElementById('clNewGoalName').value = g.name;
     document.getElementById('clNewGoalDate').value = (g.targetDate||'').slice(0,7);
+    document.getElementById('clNewGoalStart').value = (g.startDate||'').slice(0,10);
+    document.getElementById('clNewGoalStartValue').value = g.startValue != null ? g.startValue : '';
     document.getElementById('clNewGoalProgressType').value = g.progressType;
     toggleClGoalProgressFields();
     document.getElementById('clNewGoalTargetAmount').value = g.targetAmount||'';
@@ -382,6 +386,9 @@ TEI.render = TEI.render || {};
     const progressType = document.getElementById('clNewGoalProgressType').value;
     const targetAmount = parseFloat(document.getElementById('clNewGoalTargetAmount').value) || null;
     const targetIncome = parseFloat(document.getElementById('clNewGoalTargetIncome').value) || null;
+    const startDate = document.getElementById('clNewGoalStart').value || null;
+    const sv = document.getElementById('clNewGoalStartValue').value;
+    let startValue = sv === '' ? null : (parseFloat(sv) || 0);
     const linkedAccountIds = Array.from(document.getElementById('clNewGoalLinkedAccounts').querySelectorAll('input[type=checkbox]:checked')).map(cb=>cb.value);
     const linkedIncomeId = document.getElementById('clNewGoalLinkedIncome').value || null;
     if(progressType === 'monetary' && !linkedAccountIds.length){
@@ -397,7 +404,7 @@ TEI.render = TEI.render || {};
     if(editingGoalId){
       const existing = client.goals.find(g=>g.id===editingGoalId);
       if(!existing){ cancelClGoalEdit(); btn.disabled = false; return; }
-      const merged = Object.assign({}, existing, {type, name, targetDate, progressType, targetAmount, targetIncome, linkedAccountIds, linkedIncomeId});
+      const merged = Object.assign({}, existing, {type, name, targetDate, startDate, startValue, progressType, targetAmount, targetIncome, linkedAccountIds, linkedIncomeId});
       TEI.calc.stampEdit(merged, client.meta.role);
       try{
         await TEI.wealthOS.saveGoal(client.meta.clientId, existing.id, merged);
@@ -413,8 +420,10 @@ TEI.render = TEI.render || {};
       TEI.app.showToast('Goal updated');
       if(TEI.goalForm.onDone) TEI.goalForm.onDone();
     } else {
-      const g = TEI.calc.stampEdit({id: TEI.data.uid(), type, name, targetDate, progressType, targetAmount, targetIncome,
+      const g = TEI.calc.stampEdit({id: TEI.data.uid(), type, name, targetDate, startDate, startValue, progressType, targetAmount, targetIncome,
         completed:false, status:'active', linkedAccountIds, linkedIncomeId, statusHistory:[]}, client.meta.role);
+      // Starting from: left blank, it is the balance of the linked accounts today.
+      if(g.startValue == null && progressType === 'monetary'){ try{ g.startValue = Math.round(TEI.calc.goalStatus(client, g).gp.current || 0); }catch(e){ g.startValue = 0; } }
       try{
         g.id = await TEI.wealthOS.saveGoal(client.meta.clientId, null, g);
       } catch(err){
@@ -425,7 +434,8 @@ TEI.render = TEI.render || {};
       }
       btn.disabled = false;
       client.goals.push(g);
-      ['clNewGoalName','clNewGoalDate','clNewGoalTargetAmount','clNewGoalTargetIncome'].forEach(id=>document.getElementById(id).value='');
+      ['clNewGoalName','clNewGoalDate','clNewGoalTargetAmount','clNewGoalTargetIncome','clNewGoalStartValue'].forEach(id=>document.getElementById(id).value='');
+      document.getElementById('clNewGoalStart').value = new Date().toISOString().slice(0,10);
       document.getElementById('clNewGoalLinkedIncome').value = '';
       TEI.app.showToast('Goal added');
       if(TEI.goalForm.onDone) TEI.goalForm.onDone();

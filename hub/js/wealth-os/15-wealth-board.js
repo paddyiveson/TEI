@@ -393,17 +393,16 @@ TEI.render = TEI.render || {};
     tree.setAttribute('role', 'img');
     tree.setAttribute('aria-label', 'Holdings by share: ' + a.slice(0, 6).map(x=> x.nm + ' ' + x.s.toFixed(1) + '%').join(', '));
     const ot = tree.querySelector('.oth');
-    if(ot) ot.onclick = ()=>{ const ids = ot.dataset.oth.split('|'); if(!showAll && a.findIndex(x=> x.id === ids[0]) >= 6){ showAll = true; drawHold(client); }
-      root().querySelectorAll('.x-hlist .hli').forEach(r=> r.classList.toggle('hl', ids.includes(r.dataset.h)));
-      const r = Array.from(root().querySelectorAll('.x-hlist .hli')).find(x=> x.dataset.h === ids[0]); if(r) r.scrollIntoView({block:'nearest', behavior: RM() ? 'auto' : 'smooth'}); };
+    if(ot) ot.onclick = ()=> openOtherCard(client, ot.dataset.oth.split('|'), a, T);
+    root().querySelectorAll('.x-hlist .hli').forEach(el=>{ el.style.cursor = 'pointer'; });
     const lim = showAll ? a.length : 6;
     list.innerHTML = a.slice(0, lim).map(x=> '<li><div class="hli" data-h="' + esc(x.id) + '" tabindex="0" title="' + esc(x.nm + (x.sub ? ', ' + x.sub : '') + ' · ' + x.s.toFixed(1) + '% of this view') + '"><span class="hn"><i style="background:' + x.col + '"></i><b>' + esc(x.nm) + '</b>' + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</span><span class="mv num">' + (100/x.s).toFixed(1) + '%</span></div></li>').join('');
     const mb = q('.hmore'); mb.hidden = a.length <= 6; mb.setAttribute('aria-expanded', showAll ? 'true' : 'false'); mb.innerHTML = (showAll ? 'Show top 6' : 'Show all ' + a.length) + CHEV; mb.onclick = ()=>{ showAll = !showAll; drawHold(client); };
     root().querySelectorAll('.x-holds [data-h]').forEach(el=>{
       el.addEventListener('mouseenter', ()=>{ hl = el.dataset.h; mark(); }); el.addEventListener('mouseleave', ()=>{ hl = null; mark(); });
       el.addEventListener('focus', ()=>{ hl = el.dataset.h; mark(); }); el.addEventListener('blur', ()=>{ hl = null; mark(); });
-      el.addEventListener('click', ()=>{ pin = pin === el.dataset.h ? null : el.dataset.h; mark(); });
-      el.addEventListener('keydown', e=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pin = pin === el.dataset.h ? null : el.dataset.h; mark(); } });
+      el.addEventListener('click', ()=> openHoldCard(client, el.dataset.h, a, T));
+      el.addEventListener('keydown', e=>{ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openHoldCard(client, el.dataset.h, a, T); } });
     });
     bindInfo(q('.hlh'));
     // Opens the Lab on the money this treemap shows: set and forget and
@@ -411,6 +410,61 @@ TEI.render = TEI.render || {};
     const go = q('.x-labgo');
     if(go) go.onclick = e=>{ e.preventDefault(); if(TEI.lab && TEI.lab.setIncluded) TEI.lab.setIncluded({setAndForget: incSF, earmarked: incEM}); TEI.app.showPage('lab'); };
     mark();
+  }
+  /* ---------- holding card (opens from the treemap or the list) ----------
+     One card per holding, merged across the accounts that hold it: the
+     total, its share of the view, and a line per account. */
+  let cardOpener = null;
+  function closeCard(){ const o = document.querySelector('.hc-ov'); if(o) o.remove(); document.removeEventListener('keydown', cardKey, true); if(cardOpener && document.contains(cardOpener)) cardOpener.focus(); cardOpener = null; }
+  function cardKey(e){ if(e.key === 'Escape'){ e.stopPropagation(); closeCard(); } }
+  function showCard(html, opener){
+    closeCard(); cardOpener = opener || document.activeElement;
+    const o = document.createElement('div'); o.className = 'hc-ov';
+    o.innerHTML = '<div class="hc-card" role="dialog" aria-modal="true" aria-label="Holding details"><button type="button" class="hc-x" aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>' + html + '</div>';
+    (document.getElementById('clientApp') || root()).appendChild(o);
+    o.addEventListener('click', e=>{ if(e.target === o) closeCard(); });
+    o.querySelector('.hc-x').onclick = closeCard;
+    document.addEventListener('keydown', cardKey, true);
+    o.querySelector('.hc-x').focus();
+    return o;
+  }
+  function holdingLines(client, id){
+    const key = String(id).trim().toLowerCase(), out = [];
+    (client.accounts||[]).forEach(a=>{
+      if(CASH_TYPES.includes(a.type) || (accF && a.id !== accF)) return;
+      const label = a.provider || acctLabel(a);
+      if(key === 'cash'){ const c = Number(a.cashBalance)||0; if(c > 0 && (client.holdings||[]).some(h=> h.accountId === a.id)) out.push({acc:label, w:TYPE_WORD[a.type] || '', v:c, cash:true}); return; }
+      holdingsOf(client, a).forEach(x=>{ if(String(x.t).trim().toLowerCase() === key || (x.d && String(x.d).trim().toLowerCase() === key)) out.push(Object.assign({acc:label, w:TYPE_WORD[a.type] || ''}, x)); });
+      if(!(client.holdings||[]).some(h=> h.accountId === a.id) && String(label).trim().toLowerCase() === key){ const v = Number(latest(client)[a.id])||0; if(v > 0) out.push({acc:label, w:TYPE_WORD[a.type] || '', v, plain:true}); }
+    });
+    return out;
+  }
+  function openHoldCard(client, id, items, T){
+    const lines = holdingLines(client, id); if(!lines.length) return;
+    const it = (items||[]).find(x=> x.id === id), v = lines.reduce((s, l)=> s + l.v, 0);
+    const withCost = lines.filter(l=> l.cost != null), cost = withCost.reduce((s, l)=> s + l.cost, 0), vc = withCost.reduce((s, l)=> s + l.v, 0);
+    const gain = withCost.length ? vc - cost : null, rp = withCost.length && cost ? gain/cost*100 : null;
+    const sh = T ? v/T*100 : null;
+    const px = x=> x == null ? '–' : '£' + (x >= 1000 ? Math.round(x).toLocaleString('en-GB') : x.toFixed(2));
+    const un = x=> x == null ? '–' : x < 1 ? x.toFixed(4) : (Math.round(x*100)/100).toLocaleString('en-GB');
+    const nm = it ? it.nm : lines[0].d || lines[0].t || id;
+    let h = '<p class="hc-k">' + (lines[0].cash ? 'Uninvested cash' : lines[0].plain ? 'Account' : 'Holding') + '</p><h3 class="hc-t">' + esc(it && it.id !== nm ? it.id : nm) + (it && it.id !== nm ? '<small>' + esc(nm) + '</small>' : '') + '</h3>' +
+      '<div class="hc-big fig">' + fmt(v) + '</div><div class="hc-sub">' +
+      (sh != null ? '<span><b class="fig">' + (sh < 1 ? '<1' : sh.toFixed(1)) + '%</b> of this view</span>' : '') +
+      (gain != null ? '<span class="' + cls(gain) + '"><b class="fig">' + (gain >= 0 ? '+' : '−') + fmt(Math.abs(gain)) + '</b> (' + (rp >= 0 ? '+' : '−') + Math.abs(rp).toFixed(1) + '%) return</span>' : '') + '</div>';
+    h += '<div class="hc-rows">' + lines.map(l=>
+      '<div class="hc-r"><div class="hc-a"><b>' + esc(l.acc) + '</b><small>' + esc(l.w) + '</small></div><div class="hc-v fig">' + fmt(l.v) + '</div>' +
+      (l.cash || l.plain ? '' : '<dl><div><dt>Units</dt><dd>' + un(l.u) + '</dd></div><div><dt>Avg price</dt><dd>' + px(l.avg) + '</dd></div><div><dt>Price</dt><dd>' + px(l.px) + '</dd></div><div><dt>Invested</dt><dd>' + (l.cost != null ? fmt(l.cost) : '–') + '</dd></div><div><dt>Return</dt><dd class="' + (l.g != null ? cls(l.g) : '') + '">' + (l.g != null ? (l.r >= 0 ? '+' : '−') + Math.abs(l.r).toFixed(1) + '%' : '–') + '</dd></div></dl>') + '</div>').join('') + '</div>';
+    if(lines.length > 1) h += '<p class="hc-n">Held in ' + lines.length + ' accounts. The figures above are the total.</p>';
+    showCard(h);
+  }
+  function openOtherCard(client, ids, items, T){
+    const list = ids.map(id=> (items||[]).find(x=> x.id === id)).filter(Boolean);
+    const v = list.reduce((s, x)=> s + x.v, 0);
+    const h = '<p class="hc-k">Smaller holdings</p><h3 class="hc-t">' + list.length + ' holdings</h3><div class="hc-big fig">' + fmt(v) + '</div><div class="hc-sub"><span><b class="fig">' + (T ? (v/T*100).toFixed(1) : '0') + '%</b> of this view</span></div>' +
+      '<div class="hc-rows">' + list.map(x=> '<button type="button" class="hc-r hc-pick" data-id="' + esc(x.id) + '"><div class="hc-a"><b>' + esc(x.nm) + '</b>' + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</div><div class="hc-v fig">' + fmt(x.v) + '</div></button>').join('') + '</div>';
+    const o = showCard(h);
+    o.querySelectorAll('.hc-pick').forEach(b=> b.onclick = ()=>{ const id = b.dataset.id; closeCard(); openHoldCard(client, id, items, T); });
   }
   function mark(){ const on = hl || pin; root().querySelectorAll('.x-holds [data-h]').forEach(el=> el.classList.toggle('hl', el.dataset.h === on)); }
 
@@ -625,11 +679,11 @@ TEI.render = TEI.render || {};
     if(talk.length) cols += lead(talk[0], 'Talking point' + (talk.length > 1 ? 's' : ''), 'eye').replace(/<\/div>$/, more(talk.slice(1)) + '</div>');
     if(well.length) cols += '<div class="wq-pc ok"><p class="wq-pk"><i></i>On track</p><p class="wq-pn">' + well.length + ' check' + (well.length > 1 ? 's' : '') + '</p><ul class="wq-ok">' + well.map(x=> '<li title="' + esc(x.l) + '"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' + esc(x.n) + '</li>').join('') + '</ul></div>';
     let h = '<div class="wq-checks"><div class="wq-ch"><div><h2>Portfolio checks</h2><p class="wq-sum">' + sum + (next ? ' Next session ' + esc(V.sessionWhen(next)) + '.' : '') + '</p></div></div>';
-    if(n) h += '<figure class="wq-note"><blockquote>' + esc(n.text) + '</blockquote><figcaption>' + V.coachName() + (n.dateTxt ? ' · ' + n.dateTxt : '') + '</figcaption></figure>';
+    if(n) h += '<figure class="wq-note"><blockquote>' + esc(n.text) + '</blockquote><figcaption>' + V.coachName() + (n.dateTxt ? ' · ' + n.dateTxt : '') + '</figcaption>' + V.noteMore(client, 'wealth') + '</figure>';
     if(cols) h += '<div class="wq-cols n' + ((att.length ? 1 : 0) + (talk.length ? 1 : 0) + (well.length ? 1 : 0)) + '">' + cols + '</div>';
     h += '<p class="wq-foot">Past returns do not tell you what future returns will be. TEI provides financial coaching and education, not regulated financial advice.</p></div>';
     const slot = q('.x-rvslot');
-    slot.innerHTML = h;
+    slot.innerHTML = h; V.bindNoteMore(slot);
     if(rvArm && !RM()){
       const els = [...slot.querySelectorAll('[data-w]')], fill = el=>{ el.style.width = el.dataset.w + '%'; };
       if('IntersectionObserver' in window){ const io = new IntersectionObserver(es=> es.forEach(e=>{ if(e.isIntersecting){ fill(e.target); io.unobserve(e.target); } }), {threshold:.6}); els.forEach(el=> io.observe(el)); } else els.forEach(fill);

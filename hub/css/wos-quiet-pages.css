@@ -1733,3 +1733,101 @@
 @media (max-width:860px){
   #clientApp .wo2-wealth .mini2{ grid-auto-columns:minmax(0,24px); justify-content:start; gap:5px; }
 }
+
+/* ===== Dec 2026 refinements ===== */
+/* Account panel: flat and full width, as the earlier list (no card) */
+#clientApp .wo2-wealth .panel.wq-x,
+#clientApp[data-theme="light"] .wo2-wealth .x-panel{ margin-top:16px; border:0; border-radius:0; padding:0; background:none; box-shadow:none; overflow:visible; border-top:1px solid var(--line); }
+#clientApp .wo2-wealth .wq-xh{ padding:16px 0 12px; }
+#clientApp .wo2-wealth .wq-xhs{ margin:0; padding:0 0 0 24px; background:var(--wq-xhs); }
+#clientApp .wo2-wealth .wq-x .arow.wq-xr{ padding-left:0; padding-right:0; }
+@media (max-width:760px){ #clientApp .wo2-wealth .wq-xhs{ padding-left:0; } }
+
+/* Treemap controls sit under the map */
+#clientApp .wo2-wealth .hold3 .hbar{ margin:0 0 10px; }
+#clientApp .wo2-wealth .hold3 .hctl{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 20px; margin:14px 0 4px; }
+#clientApp .wo2-wealth .hold3 .hctl .wq-acc{ margin:0; }
+#clientApp .wo2-wealth .hold3 .hctl .htog{ margin:0; width:auto; display:flex; gap:16px; }
+@media (max-width:760px){ #clientApp .wo2-wealth .hold3 .hctl{ flex-direction:column; flex-wrap:nowrap; align-items:stretch; } #clientApp .wo2-wealth .hold3 .hctl .htog{ width:100%; } }
+@media (min-width:861px){
+  #clientApp .wo2-wealth .hold3{ grid-template-rows:auto auto auto 1fr; }
+  #clientApp .wo2-wealth .hold3 .tree2{ grid-column:1; grid-row:2; }
+  #clientApp .wo2-wealth .hold3 .hctl{ grid-column:1; grid-row:3; }
+  #clientApp .wo2-wealth .hold3 .labgo{ grid-column:1; grid-row:4; justify-content:flex-start; align-self:start; margin-top:0; }
+  #clientApp .wo2-wealth .hold3 .hlist{ grid-column:2; grid-row:2 / span 3; }
+}
+
+/* Holding card (modal on desktop, bottom sheet on phones) */
+#clientApp{ --hc-bg:#0F1B31; }
+#clientApp[data-theme="light"]{ --hc-bg:#FFFFFF; }
+#clientApp .hc-ov{ position:fixed; inset:0; z-index:1000; display:grid; place-items:center; padding:20px; background:rgba(3,8,16,.6); backdrop-filter:blur(3px); animation:hcf .18s ease-out; }
+#clientApp[data-theme="light"] #clientApp .hc-ov{ background:rgba(19,33,58,.35); }
+#clientApp .hc-card{ position:relative; width:min(560px,100%); max-height:min(86vh,720px); overflow:auto; padding:26px 28px 24px; border-radius:22px; background:var(--hc-bg); color:var(--fg); box-shadow:inset 0 0 0 1px var(--line-2), 0 24px 60px rgba(0,0,0,.35); animation:hcu .22s cubic-bezier(.2,.8,.2,1); }
+#clientApp .hc-x{ position:absolute; top:14px; right:14px; width:36px; height:36px; border-radius:50%; display:grid; place-items:center; color:var(--soft); background:none; }
+#clientApp .hc-x:hover{ background:var(--wq-track); color:var(--fg); }
+#clientApp .hc-x svg{ width:14px; height:14px; }
+#clientApp .hc-k{ margin:0 0 6px; font-size:11.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--soft); }
+#clientApp .hc-t{ margin:0; font-size:22px; font-weight:500; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; padding-right:40px; }
+#clientApp .hc-t small{ font-size:13px; font-weight:400; color:var(--soft); }
+#clientApp .hc-big{ margin-top:12px; font-size:38px; font-weight:300; letter-spacing:-.01em; line-height:1.1; }
+#clientApp .hc-sub{ display:flex; flex-wrap:wrap; gap:4px 18px; margin-top:8px; font-size:13.5px; color:var(--soft); }
+#clientApp .hc-sub b{ font-weight:400; color:var(--fg); }
+#clientApp .hc-sub .up b{ color:var(--wq-gain); } #clientApp .hc-sub .dn b{ color:var(--loss); }
+#clientApp .hc-rows{ margin-top:18px; }
+#clientApp .hc-r{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 16px; align-items:baseline; width:100%; padding:14px 0; border-top:1px solid var(--line); text-align:left; background:none; }
+#clientApp .hc-pick:hover .hc-a b{ text-decoration:underline; text-underline-offset:3px; }
+#clientApp .hc-a b{ display:block; font-size:15px; font-weight:400; }
+#clientApp .hc-a small{ font-size:12.5px; color:var(--soft); }
+#clientApp .hc-v{ font-size:16px; }
+#clientApp .hc-r dl{ grid-column:1 / -1; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin:2px 0 0; }
+#clientApp .hc-r dt{ font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--soft); }
+#clientApp .hc-r dd{ margin:2px 0 0; font-size:13.5px; font-variant-numeric:tabular-nums; }
+#clientApp .hc-r dd.up{ color:var(--wq-gain); } #clientApp .hc-r dd.dn{ color:var(--loss); }
+#clientApp .hc-n{ margin:6px 0 0; font-size:12px; color:var(--soft); }
+@keyframes hcf{ from{opacity:0} to{opacity:1} }
+@keyframes hcu{ from{opacity:0; transform:translateY(10px) scale(.985)} to{opacity:1; transform:none} }
+@media (max-width:600px){
+  #clientApp .hc-ov{ place-items:end stretch; padding:0; }
+  #clientApp .hc-card{ width:100%; max-height:88vh; padding-bottom:max(28px, env(safe-area-inset-bottom)); border-radius:22px 22px 0 0; padding:24px 18px 28px; animation-name:hcs; }
+  #clientApp .hc-r dl{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@keyframes hcs{ from{transform:translateY(40px); opacity:.6} to{transform:none; opacity:1} }
+@media (prefers-reduced-motion:reduce){ #clientApp .hc-ov, #clientApp .hc-card{ animation:none; } }
+.wo2-wealth .tt, .wo2-wealth .hli{ cursor:pointer; }
+
+/* Goals chart: the line draws in, and the target dot pops with a soft ring */
+#clientApp .gl-chart.reveal{ animation:glWipe 1.05s cubic-bezier(.3,.7,.2,1) both; }
+@keyframes glWipe{ from{ clip-path:inset(-4px 100% -4px 0) } to{ clip-path:inset(-4px -4px -4px 0) } }
+#clientApp .gw-dot.pop::after{ content:""; position:absolute; inset:-3px; border-radius:50%; border:2px solid currentColor; opacity:0; color:var(--w-text); animation:glRing 2.6s ease-out 1.1s 2; }
+#clientApp[data-theme="dark"] .gw-dot.pop::after{ color:#E8D6A8; }
+#clientApp[data-theme="light"] .gw-dot.pop::after{ color:#1B3360; }
+#clientApp .gw-dot.pop{ animation:glPop .45s cubic-bezier(.3,1.6,.5,1) 1s backwards; }
+@keyframes glRing{ 0%{ transform:scale(1); opacity:.7 } 100%{ transform:scale(3.2); opacity:0 } }
+@keyframes glPop{ from{ transform:scale(0) } to{ transform:scale(1) } }
+#clientApp .gw-dl{ animation:glFade .4s ease-out 1.1s backwards; }
+@keyframes glFade{ from{ opacity:0 } to{ opacity:1 } }
+@media (prefers-reduced-motion:reduce){ #clientApp .gl-chart.reveal, #clientApp .gw-dot.pop, #clientApp .gw-dot.pop::after, #clientApp .gw-dl{ animation:none; stroke-dashoffset:0; } }
+#clientApp .gl-startnote, #clientApp .gpr-note{ font-size:12.5px; color:var(--w-muted, var(--soft)); margin:8px 0 0; }
+#clientApp .gl-lk{ color:inherit; text-decoration:underline; text-underline-offset:3px; background:none; padding:0; font:inherit; cursor:pointer; }
+#clientApp .gl-lk:hover{ color:var(--w-text, var(--fg)); }
+
+/* Coach notes: earlier notes link and list (all pages) */
+#clientApp .nt-more{ margin-top:10px; padding:0; background:none; font-size:12.5px; color:var(--soft, var(--w-muted)); text-decoration:underline; text-underline-offset:3px; cursor:pointer; display:block; }
+#clientApp .nt-more:hover{ color:var(--fg, var(--w-text)); }
+#clientApp .nt-hist{ list-style:none; margin:10px 0 0; padding:0; }
+#clientApp .nt-hist li{ padding:10px 0; border-top:1px solid var(--line, rgba(128,128,128,.25)); }
+#clientApp .nt-hist p{ margin:0 0 4px; font-size:14px; line-height:1.5; }
+#clientApp .nt-hist small{ font-size:12px; color:var(--soft, var(--w-muted)); }
+#clientApp .gl-note blockquote{ margin:6px 0 0; font-size:16px; line-height:1.55; }
+#clientApp .gl-note-sig{ margin:8px 0 0; font-size:12.5px; color:var(--w-muted, var(--soft)); }
+
+.fz-how{ margin:6px 0 14px; font-size:13.5px; line-height:1.55; color:var(--soft, var(--w-muted)); max-width:62ch; }
+#clientApp .wo2-fc .fz-how{ color:var(--fz-soft); }
+#clientApp .wo2-wealth .hold3 .hbar .hsub{ margin:0; }
+
+@media (max-width:760px){ #clientApp .wo2-wealth .hold3 .hctl .htog{ flex-wrap:wrap; gap:8px; } #clientApp .wo2-wealth .hold3 .hctl .tchip{ flex:none; } }
+#clientApp .hc-ov{ --fg:#EEF2F8; --soft:rgba(238,242,248,.68); --line:rgba(190,208,236,.14); --line-2:rgba(190,208,236,.26); --loss:#EBA48E; --wq-gain:#9CBDA6; --wq-track:rgba(190,208,236,.12); --wq-fig:"Inter",ui-sans-serif,system-ui,sans-serif; }
+#clientApp[data-theme="light"] .hc-ov{ --fg:#13213A; --soft:#3E4B62; --line:#D9DFE8; --line-2:#C9D2DF; --loss:#B3261E; --wq-gain:#1F7A45; --wq-track:#F0F2F5; }
+#clientApp .hc-card .fig, #clientApp .hc-card dd, #clientApp .hc-card .hc-big{ font-family:var(--wq-fig); }
+#clientApp .hc-card button{ font:inherit; color:inherit; cursor:pointer; }
+#clientApp .wo2-wealth .hold3 .hctl, #clientApp .wo2-wealth .hold3 .hctl .wq-acc{ min-width:0; }

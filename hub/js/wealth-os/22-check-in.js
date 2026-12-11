@@ -1125,6 +1125,8 @@ window.TEI = window.TEI || {};
       h += '<section class="ci-card ci-span2 ci-sec-notes"><h3 class="ci-ch">Meeting notes</h3>' + notesHtml('ciNotesSum', true) +
         '<label class="ci-share"><input type="checkbox" id="ciShare"' + (S.shareNotes ? ' checked' : '') + '> <span>Share these notes with ' + esc(fn) + '</span></label>' +
         '<p class="ci-note ci-sharenote" id="ciShareNote"></p></section>';
+      h += '<section class="ci-card ci-span2 ci-sec-pn"><h3 class="ci-ch">Notes on their pages</h3><p class="ci-note">Optional. Each one shows on that page under From your coach, and the earlier ones stay behind a link. Added only when the notes above are shared.</p><div class="ci-pngrid">' +
+        PAGE_NOTES.map(p=> '<div class="ci-pnf"><label for="ciPn_' + p[0] + '">' + p[1] + '</label><textarea id="ciPn_' + p[0] + '" class="ci-pn" data-pn="' + p[0] + '" rows="3" maxlength="1200" spellcheck="true"></textarea></div>').join('') + '</div></section>';
       h += nextStepHtml(c);
     }
     if(!coach){
@@ -1165,10 +1167,22 @@ window.TEI = window.TEI || {};
     const fn = (c.personal && c.personal.firstName) || 'the client';
     const sh = $('ciShare'); if(sh) sh.onchange = ()=>{ S.shareNotes = sh.checked; shareNote(fn); };
     shareNote(fn);
-    if(!isCoach(c)) loadNoteView(c);
+    if(isCoach(c)) loadPageNotes(); else loadNoteView(c);
   }
 
   /* ---------- notes (coach) ---------- */
+  const PAGE_NOTES = [['wealth', 'Wealth'], ['cashflow', 'Cashflow'], ['forecast', 'Forecast'], ['goals', 'Goals']];
+  const pnKey = p=> skey('pn-' + p);
+  function loadPageNotes(){ $('ciFlow').querySelectorAll('.ci-pn').forEach(t=>{ t.value = lsGet(pnKey(t.dataset.pn)) || ''; t.oninput = ()=> lsSet(pnKey(t.dataset.pn), t.value); }); }
+  async function savePageNotes(c){
+    for(const [p] of PAGE_NOTES){
+      const t = $('ciPn_' + p), text = t ? t.value.trim() : (lsGet(pnKey(p)) || '').trim();
+      if(!text) continue;
+      const key = TEI.wealthOS.NOTE_KEY[p];
+      c[key] = await TEI.wealthOS.saveCoachNote(c.meta.clientId, p, text, c[key]);
+      lsDel(pnKey(p)); if(t) t.value = '';
+    }
+  }
   const notesKey = ()=> skey('notes');
   let draftTimer = null;
   function notesBoxes(){ return Array.from($('ciFlow').querySelectorAll('.ci-ta')); }
@@ -1196,14 +1210,23 @@ window.TEI = window.TEI || {};
   function noteHtml(c, text, d){
     const title = 'Meeting notes, ' + today();
     const e = s=> esc(s);
-    const paras = text.split(/\n{2,}/).map(p=> '<p>' + e(p).replace(/\n/g, '<br>') + '</p>').join('');
+    /* Plain, readable structure: the notes first as short paragraphs and lists,
+       then a small figures table. No bold-everything table of labels. */
+    const blocks = String(text).split(/\n{2,}/).map(b=> b.trim()).filter(Boolean).map(b=>{
+      const lines = b.split(/\n/).map(l=> l.trim()).filter(Boolean);
+      if(lines.length > 1 && lines.every(l=> /^([-*•]|\d+[.)])\s+/.test(l))) return '<ul>' + lines.map(l=> '<li>' + e(l.replace(/^([-*•]|\d+[.)])\s+/, '')) + '</li>').join('') + '</ul>';
+      return '<p>' + lines.map(e).join('<br>') + '</p>';
+    }).join('');
     const mv = d.mv.map(m=> e(m.n) + ' ' + signed(Math.round(m.d))).join(', ');
+    const rows = [
+      ['Net worth', gbp(d.nw)],
+      ['Change since ' + (d.pk ? monthName(d.pk) : 'the last check-in'), d.chg == null ? 'First check-in' : signed(Math.round(d.chg)) + ' (' + gbp(d.pin) + ' paid in)'],
+      mv ? ['What moved most', mv] : null,
+      ['The month against plan', planLine(d)]].filter(Boolean);
     return '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>' + e(title) + '</title></head><body>' +
-      '<h1>' + e(title) + '</h1><p>Date: ' + e(today()) + '</p><h2>Notes</h2>' + paras + '<h2>Figures</h2><table><tbody>' +
-      '<tr><th>Net worth</th><td class="num">' + gbp(d.nw) + '</td></tr>' +
-      '<tr><th>Change since ' + (d.pk ? e(monthName(d.pk)) : 'the last check-in') + '</th><td class="num">' + (d.chg == null ? 'First check-in' : signed(Math.round(d.chg)) + ' (' + gbp(d.pin) + ' paid in)') + '</td></tr>' +
-      (mv ? '<tr><th>What moved most</th><td>' + mv + '</td></tr>' : '') +
-      '<tr><th>The month against plan</th><td>' + e(planLine(d)) + '</td></tr></tbody></table>' +
+      '<h1>' + e(title) + '</h1><p><em>' + e(today()) + '</em></p><h2>What we covered</h2>' + (blocks || '<p>No notes were written.</p>') +
+      '<h2>The figures</h2><table><thead><tr><th>Measure</th><th>Figure</th></tr></thead><tbody>' +
+      rows.map(r=> '<tr><td>' + e(r[0]) + '</td><td>' + (r[0] === 'What moved most' ? r[1] : e(r[1])) + '</td></tr>').join('') + '</tbody></table>' +
       '<p><em>' + e(NOT_ADVICE) + '</em></p></body></html>';
   }
   async function publishNotes(c){
@@ -1407,6 +1430,10 @@ window.TEI = window.TEI || {};
         catch(e){ console.error('Wealth OS: check-in notes not saved', e); err.textContent = 'The notes did not save. Try again.'; err.hidden = false; btn.disabled = false; btn.textContent = 'Finish'; return; }
         if(TEI.app && TEI.app.showToast) TEI.app.showToast('Meeting notes added to ' + ((c.personal && c.personal.firstName) || 'the client') + "'s library");
       } else if(TEI.app && TEI.app.showToast){ TEI.app.showToast('Notes kept on this device. Not shared.'); }
+    }
+    if(isCoach(c) && S.shareNotes){
+      try{ await savePageNotes(c); }
+      catch(e){ console.error('Wealth OS: page notes not saved', e); err.textContent = 'The notes for their pages did not save. Try again.'; err.hidden = false; btn.disabled = false; btn.textContent = 'Finish'; return; }
     }
     if(isCoach(c)){
       try{ await saveNextStep(c); }

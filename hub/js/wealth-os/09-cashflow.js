@@ -275,8 +275,9 @@ TEI.render = TEI.render || {};
     const [label, done] = V.sessionButton(client, 'cashflow');
     const btn = done ? '<button type="button" class="pill done" aria-disabled="true">' + TICK + label + '</button>' : '<button type="button" class="pill x-disc">' + label + '</button>';
     const el = q('.x-noteslot');
-    el.innerHTML = '<p class="eb">From your coach</p>' + (n ? '<blockquote>“' + esc(n.text) + '”</blockquote><p class="sig"><i></i>' + V.coachName() + (n.dateTxt ? ' · ' + n.dateTxt : '') + '</p>' + (stale ? '<p class="stale">' + stale + '</p>' : '')
+    el.innerHTML = '<p class="eb">From your coach</p>' + (n ? '<blockquote>“' + esc(n.text) + '”</blockquote><p class="sig"><i></i>' + V.coachName() + (n.dateTxt ? ' · ' + n.dateTxt : '') + '</p>' + (stale ? '<p class="stale">' + stale + '</p>' : '') + V.noteMore(client, 'cashflow')
       : '<p class="nonote">Your coach adds a note here after your next cashflow check-in.</p>') + '<div class="cl">' + btn + '</div>';
+    V.bindNoteMore(el);
     const b = el.querySelector('.x-disc'); if(b) b.onclick = async ()=>{ b.disabled = true; if(await V.addToSession(client, 'cashflow', 'my cashflow')) drawNote(client); else b.disabled = false; };
   }
 
