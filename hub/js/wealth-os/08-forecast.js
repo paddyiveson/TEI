@@ -214,7 +214,7 @@ TEI.render = TEI.render || {};
     const mx = Math.max(dv(top.res[484], RMAX), vals[484], F > 0 ? Fd*1.08 : 0, 1);
     if(F > 0){ const ok = vals.filter(v=> v >= Fd).length/vals.length; q('.x-rnglead').innerHTML = '<b>' + Math.round(ok*100) + '%</b><span>of 500 paths reach your number</span>'; }
     else q('.x-rnglead').innerHTML = '9 in 10 paths reach <b>' + fk(P10) + '</b>';
-    { const lo = lifeOdds(p, S.rate); q('.x-life').textContent = F > 0 || p.ys > 0 ? 'In ' + Math.round(lo*100) + '% of those paths the money lasts to ' + END + '.' : ''; }
+    { const lo = lifeOdds(p, S.rate); q('.x-life').textContent = F > 0 || p.ys > 0 ? 'The money lasts to ' + END + ' in ' + Math.round(lo*100) + '% of the 500 paths.' : ''; }
     const NB = 48, bins = new Array(NB).fill(0); vals.forEach(v=>{ if(v > mx) return; bins[Math.min(NB - 1, Math.floor(v/mx*NB))]++; });
     const sm = bins.map((_, i)=> (bins[i-1]||0)*.25 + bins[i]*.5 + (bins[i+1]||0)*.25), bm = Math.max(...sm, 1);
     const pts = sm.map((c, i)=> [((i + .5)/NB*800), 110 - c/bm*100]);
