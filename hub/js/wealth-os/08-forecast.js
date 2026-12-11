@@ -116,11 +116,9 @@ TEI.render = TEI.render || {};
       let why = '';
       if(s0 > 0){
         const dead = m.findIndex((x, i)=> i > p.R - S.AGE0 && x <= 0);
-        const chg = p.sr ? ' Your spending then changes by ' + (p.sr > 0 ? '' : '−') + Math.abs(+(p.sr*100).toFixed(1)) + '% a year.' : '';
-        if(gr >= s0) why = 'After you retire the pot grows by ' + pc + ' a year (about ' + sk(gr) + ') and you spend ' + sk(s0) + ', so it keeps growing.' + chg;
-        else if(dead > 0) why = 'After you retire you spend ' + sk(s0) + ' a year but the pot only grows by about ' + sk(gr) + ' (' + pc + '), so it runs out at ' + ages[dead] + '.' + chg;
-        else why = 'After you retire you spend ' + sk(s0) + ' a year and the pot grows by about ' + sk(gr) + ' (' + pc + '), so it lasts to ' + END + '.' + chg;
-        why += ' The pot grows rather than shrinks when it is above ' + sk(s0/S.rate) + ' (spending ÷ ' + pc + ').';
+        if(gr >= s0) why = 'Your pot earns about ' + sk(gr) + ' a year and you spend ' + sk(s0) + ', so it keeps growing.';
+        else if(dead > 0) why = 'You spend ' + sk(s0) + ' a year but your pot only earns about ' + sk(gr) + ', so the money runs out at ' + ages[dead] + '.';
+        else why = 'You spend ' + sk(s0) + ' a year and your pot earns about ' + sk(gr) + ', so the money lasts to ' + END + '.';
       }
       q('.x-why').textContent = why; q('.x-why').hidden = !why;
     }
