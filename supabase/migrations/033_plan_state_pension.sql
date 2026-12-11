@@ -1,5 +1,5 @@
 -- 033: Forecast plan, State Pension (amount a year in today's money, and the age it starts).
--- NOT YET APPLIED: needs Paddy's go-ahead. Must be applied before the app that sends these columns goes live.
+-- Applied to production (Paddy approved).
 -- Safe to rerun.
 
 alter table wealth_os.cashflow_settings

@@ -204,39 +204,39 @@ window.TEI = window.TEI || {};
   }
   function docCSS(t){
     const c = t === 'dark'
-      ? { bg:'#16293F', ink:'#F7F4ED', soft:'rgba(247,244,237,0.66)', line:'rgba(247,244,237,0.14)', head:'#1D3557', headInk:'#F7F4ED', zebra:'rgba(247,244,237,0.04)', gold:'#C9A84C', link:'#E2C877' }
-      : { bg:'#FBF9F5', ink:'#1D2733', soft:'#5C513B', line:'#E7DCC0', head:'#F1EBDA', headInk:'#1D2733', zebra:'#F7F2E6', gold:'#C9A84C', link:'#8A6D2A' };
+      ? { bg:'#101D33', ink:'#E9EEF7', soft:'rgba(214,226,246,0.62)', line:'rgba(190,208,236,0.12)', card:'rgba(190,208,236,0.05)', head:'rgba(190,208,236,0.08)', headInk:'rgba(214,226,246,0.7)', zebra:'rgba(190,208,236,0.025)', gold:'#E8D3A2', link:'#E8D3A2' }
+      : { bg:'#E8ECF2', ink:'#14223A', soft:'#5B6B85', line:'rgba(20,34,58,0.12)', card:'rgba(255,255,255,0.7)', head:'rgba(20,34,58,0.05)', headInk:'#5B6B85', zebra:'rgba(20,34,58,0.025)', gold:'#8A6D2A', link:'#2F5FA8' };
     return `
 *{box-sizing:border-box;}
 html{-webkit-text-size-adjust:100%;}
-body{margin:0; background:${c.bg}; color:${c.ink}; font:16px/1.65 'Manrope',system-ui,sans-serif;}
-.tei-doc{max-width:880px; margin:0 auto; padding:28px 20px 72px; overflow-wrap:anywhere;}
+body{margin:0; background:${c.bg}; color:${c.ink}; font:15.5px/1.65 'Schibsted Grotesk',system-ui,sans-serif;}
+.tei-doc{max-width:820px; margin:0 auto; padding:28px 20px 72px; overflow-wrap:anywhere;}
 .tei-doc.tei-sheet{max-width:1400px;}
-h1,h2,h3,h4,h5,h6{font-family:'Spectral',Georgia,serif; color:${c.ink}; line-height:1.25; margin:1.6em 0 .5em; font-weight:600;}
-h1{font-size:30px; margin-top:.4em;}
-h2{font-size:23px; padding-bottom:6px; border-bottom:2px solid ${c.gold};}
-h3{font-size:19px;}
-h4,h5,h6{font-size:16.5px;}
+h1,h2,h3,h4,h5,h6{font-family:'Schibsted Grotesk',system-ui,sans-serif; color:${c.ink}; line-height:1.25; margin:1.7em 0 .5em; font-weight:600; letter-spacing:-.01em;}
+h1{font-size:26px; margin-top:.3em;}
+h2{font-size:12px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:${c.gold}; margin-top:2em;}
+h3{font-size:18px;}
+h4,h5,h6{font-size:15.5px;}
 p{margin:0 0 .9em;}
-ul,ol{margin:0 0 1em; padding-left:1.5em;}
-li{margin:.25em 0;}
-a{color:${c.link}; text-underline-offset:2px;}
-strong,b{font-weight:700;}
-img{max-width:100%; height:auto;}
+ul,ol{margin:0 0 1em; padding-left:1.3em;}
+li{margin:.3em 0;}
+li::marker{color:${c.gold};}
+a{color:${c.link}; text-underline-offset:3px; text-decoration-color:${c.line};}
+strong,b{font-weight:600;}
+img{max-width:100%; height:auto; border-radius:12px;}
 hr{border:0; border-top:1px solid ${c.line}; margin:2em 0;}
-.tei-scroll{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:1em 0 1.4em; border:1px solid ${c.line}; border-radius:10px;}
-table{border-collapse:collapse; width:100%; font-size:14.5px; line-height:1.45;}
-th,td{padding:9px 12px; text-align:left; vertical-align:top; border-bottom:1px solid ${c.line}; min-width:6em; overflow-wrap:normal;}
-td+td, th+th{border-left:1px solid ${c.line};}
+.tei-scroll{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:1em 0 1.4em; background:${c.card}; box-shadow:inset 0 0 0 1px ${c.line}; border-radius:16px;}
+table{border-collapse:collapse; width:100%; font-size:14px; line-height:1.45;}
+th,td{padding:11px 14px; text-align:left; vertical-align:top; border-bottom:1px solid ${c.line}; min-width:6em; overflow-wrap:normal;}
 td p, th p{margin:0;} td p+p, th p+p{margin-top:.5em;}
 tr:last-child>td{border-bottom:0;}
-thead th, tr.tei-head>*{background:${c.head}; color:${c.headInk}; font-weight:700; border-bottom:2px solid ${c.gold};}
+thead th, tr.tei-head>*{background:${c.head}; color:${c.headInk}; font-weight:600; font-size:11.5px; letter-spacing:.08em; text-transform:uppercase;}
 tbody tr:nth-child(even)>td{background:${c.zebra};}
-.num{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap;}
+.num{font-family:'Inter',system-ui,sans-serif; font-variant-numeric:tabular-nums; white-space:nowrap;}
 section+section{margin-top:2.4em;}
 section>h2:first-child{margin-top:0;}
-em{color:${c.soft};}
-@media (max-width:600px){ .tei-doc{padding:18px 14px 56px;} body{font-size:15.5px;} h1{font-size:25px;} h2{font-size:20.5px;} table{font-size:13.5px;} th,td{padding:8px 10px;} }`;
+em{color:${c.soft}; font-style:normal;}
+@media (max-width:600px){ .tei-doc{padding:18px 14px 56px;} body{font-size:15px;} h1{font-size:23px;} table{font-size:13px;} th,td{padding:9px 11px;} }`;
   }
   const NUMERIC = /^\(?[-+−]?[£$€]?\s?\d[\d,]*(\.\d+)?\s?(%|[kKmM]|bn)?\)?$/;
   // Applied to an inert document (DOMParser), never to the live page.
@@ -276,7 +276,7 @@ em{color:${c.soft};}
     frame.srcdoc = `<!doctype html><html lang="en-GB"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&family=Manrope:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&family=Inter:wght@400;500&display=swap">
 <style>${docCSS(t)}</style></head><body><main class="tei-doc${formatOf(doc) === 'docx' ? '' : ' tei-sheet'}">${d.body.innerHTML}</main></body></html>`;
     body.setAttribute('data-dv-theme', t);
     await new Promise(res=>{ frame.addEventListener('load', res, {once:true}); body.appendChild(frame); setTimeout(res, 4000); });
