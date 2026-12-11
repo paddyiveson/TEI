@@ -25,12 +25,9 @@ const DEMO = fs.readFileSync(path.join(__dirname, 'wos-demo', 'demo-client.js'),
   fs.readFileSync(path.join(__dirname, 'wos-demo', 'fake-supabase.js'), 'utf8');
 const TYPES = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.webp':'image/webp', '.jpg':'image/jpeg'};
 const PAGES = [['progress', 'wealth'], ['planning', 'forecast'], ['cashflow', 'cashflow']];
-// The feedback button, toasts and the site footer are not part of the screens.
-// Nor is the phone's fixed bottom tab bar: a full-page capture bakes it in
-// mid-page, and the homepage frame draws its own pinned bar.
-const HIDE = '.feedback-fab,#toast,#disclaimerBar,.tei-boundary-footer,.tei-boundary,#sideSetupBtn,#clientApp .m-tabs{display:none!important}'
-  // The fixed sidebar runs the full height of a full-page capture.
-  + '.app-shell{position:relative}#clientApp .sidebar{position:absolute!important;height:auto!important;min-height:100%!important;bottom:0}';
+// The feedback button, toasts and the phone's fixed tab bar are not part of
+// the screens: a full-page capture bakes the bar in mid-page.
+const HIDE = '.feedback-fab,#toast,#mTabs{display:none!important}';
 
 function serve(){
   return new Promise(res=>{
@@ -58,8 +55,9 @@ async function toWebp(page, png, file, quality){
 async function open(browser, base, w, h, scale){
   const ctx = await browser.newContext({viewport:{width:w, height:h}, deviceScaleFactor:scale, reducedMotion:'reduce', colorScheme:'dark'});
   await ctx.route(/\/hub\/js\/supabase-config\.js/, r=> r.fulfill({contentType:'text/javascript', body:DEMO}));
+  await ctx.route(/fonts\.(googleapis|gstatic)/, r=> r.abort());
   const page = await ctx.newPage();
-  await page.goto(base + '/hub/wealth-os.html', {waitUntil:'networkidle'});
+  await page.goto(base + '/hub/wealth-os.html?demo=goals', {waitUntil:'networkidle'});
   await page.addStyleTag({content:HIDE});
   await page.evaluate(()=> document.fonts && document.fonts.ready);
   return {ctx, page};
@@ -84,7 +82,7 @@ async function open(browser, base, w, h, scale){
       await page.waitForTimeout(1200);
       // The treemap and the stage tabs, as on the homepage: from the top of the
       // Lab tile down to the row of stage tabs. The sticky page head is hidden.
-      await page.addStyleTag({content:'#page-lab .hm-head{display:none!important}'});
+      await page.addStyleTag({content:'.hm-head,#woTop{display:none!important}'});
       const box = await page.evaluate(()=>{
         const lab = document.getElementById('wlLab'); if(!lab) return null;
         const r = lab.getBoundingClientRect();
