@@ -144,7 +144,7 @@ TEI.render = TEI.render || {};
         const acc = TEI.calc.pensionAccessAge(cl), pen = Math.max(0, Math.round(TEI.calc.latestPensionValue(cl)));
         if(p.R < acc && pen > 0){
           // Grow today's pension value to the retirement age: steady return plus current pension contributions.
-          const yrs = Math.max(0, p.R - S.AGE0), g = EXPECTED_RATE;
+          const yrs = Math.max(0, p.R - S.AGE0), g = S.rate;
           const pc = cl.accounts.filter(a=>a.type==='pension').reduce((s,a)=> s + (Number(a.contributionPersonal)||0) + (Number(a.contributionSacrifice)||0), 0) * 12;
           let pv = pen; for(let i = 0; i < yrs; i++) pv = pv * (1 + g) + pc;
           why += ' About ' + sk(Math.round(pv)) + ' of your pot at ' + p.R + ' is in pensions (' + sk(pen) + ' today, growing, with your pension payments), which cannot be used until ' + acc + '.';
