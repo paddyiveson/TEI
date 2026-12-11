@@ -1126,7 +1126,7 @@ window.TEI = window.TEI || {};
         '<label class="ci-share"><input type="checkbox" id="ciShare"' + (S.shareNotes ? ' checked' : '') + '> <span>Share these notes with ' + esc(fn) + '</span></label>' +
         '<p class="ci-note ci-sharenote" id="ciShareNote"></p></section>';
       h += '<section class="ci-card ci-span2 ci-sec-pn"><h3 class="ci-ch">Notes on their pages</h3><p class="ci-note">Optional. Each one shows on that page under From your coach, and the earlier ones stay behind a link. Added only when the notes above are shared.</p><div class="ci-pngrid">' +
-        PAGE_NOTES.map(p=> '<div class="ci-pnf"><label for="ciPn_' + p[0] + '">' + p[1] + '</label><textarea id="ciPn_' + p[0] + '" class="ci-pn" data-pn="' + p[0] + '" rows="3" maxlength="1200" spellcheck="true"></textarea></div>').join('') + '</div></section>';
+        PAGE_NOTES.map(p=> '<div class="ci-pnf"><label for="ciPn_' + p[0] + '">' + p[1] + '</label><textarea id="ciPn_' + p[0] + '" class="ci-pgn" data-pn="' + p[0] + '" rows="3" maxlength="1200" spellcheck="true"></textarea></div>').join('') + '</div></section>';
       h += nextStepHtml(c);
     }
     if(!coach){
@@ -1173,7 +1173,7 @@ window.TEI = window.TEI || {};
   /* ---------- notes (coach) ---------- */
   const PAGE_NOTES = [['wealth', 'Wealth'], ['cashflow', 'Cashflow'], ['forecast', 'Forecast'], ['goals', 'Goals']];
   const pnKey = p=> skey('pn-' + p);
-  function loadPageNotes(){ $('ciFlow').querySelectorAll('.ci-pn').forEach(t=>{ t.value = lsGet(pnKey(t.dataset.pn)) || ''; t.oninput = ()=> lsSet(pnKey(t.dataset.pn), t.value); }); }
+  function loadPageNotes(){ $('ciFlow').querySelectorAll('.ci-pgn').forEach(t=>{ t.value = lsGet(pnKey(t.dataset.pn)) || ''; t.oninput = ()=> lsSet(pnKey(t.dataset.pn), t.value); }); }
   async function savePageNotes(c){
     for(const [p] of PAGE_NOTES){
       const t = $('ciPn_' + p), text = t ? t.value.trim() : (lsGet(pnKey(p)) || '').trim();
