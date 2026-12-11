@@ -118,8 +118,9 @@ TEI.render = TEI.render || {};
     const Y = v => (196 - (Math.max(ymin, Math.min(v, f.T)) - ymin)/(mx - ymin)*186).toFixed(1);
     const X = m => ((m + hh)/W*600).toFixed(1), xp = m => (m + hh)/W*100;
     const step = Math.max(1, Math.floor(f.M/120));
-    const path = (a, end)=>{ let l = ''; for(let m=0; m<=end; m+=step) l += (m ? ' L' : 'M') + X(m) + ' ' + Y(a[m]); if(end % step) l += ' L' + X(end) + ' ' + Y(a[end]); return l; };
-    const line = path(pts, endA), same = f.lump === 0 && f.pmt === whatIf.actual;
+    const path = (a, end, from)=>{ let l = ''; for(let m = from || 0; m<=end; m+=step) l += (l ? ' L' : 'M') + X(m) + ' ' + Y(a[m]); if(end % step) l += ' L' + X(end) + ' ' + Y(a[end]); return l; };
+    const kj = hh && endA > 6 ? Math.max(1, Math.round(endA*0.12)) : 0;   // months either side of Today that are eased into a curve
+    const line = path(pts, endA, kj), same = f.lump === 0 && f.pmt === whatIf.actual;
     const planLine = f.plan != null && f.plan <= f.M
       ? `<line class="gl-c-plan" x1="${X(f.plan)}" y1="0" x2="${X(f.plan)}" y2="200"></line>` : '';
     // Value labels down the side: a few round figures and the target, each with a faint guide line.
@@ -129,19 +130,12 @@ TEI.render = TEI.render || {};
     ticks.push(f.T);
     const grid = ticks.slice(0, -1).map(v=> `<line class="gl-c-grid" x1="0" y1="${Y(v)}" x2="600" y2="${Y(v)}"></line>`).join('');
     const ya = $('glYa'); if(ya) ya.innerHTML = ticks.map(v=> `<span class="${v === f.T ? 'gl-ya-t' : ''}" style="top:${(Y(v)/2).toFixed(1)}%">${short(v)}</span>`).join('');
-    // The gap between the two paths, when the what if differs from today's pace.
-    let gap = '';
-    if(!same){
-      const e = Math.max(endA, endN), up = [], dn = [];
-      for(let m=0; m<=e; m+=step){ up.push(X(m) + ' ' + Y(pts[Math.min(m, pts.length-1)])); dn.push(X(m) + ' ' + Y(now[Math.min(m, now.length-1)])); }
-      gap = `<path class="gl-c-gap" d="M${up.join(' L')} L${dn.reverse().join(' L')} Z"></path>`;
-    }
-    let pl = ''; if(hh){ const ps = Math.max(1, Math.floor(hh/60)); for(let m=-hh; m<0; m+=ps) pl += (pl ? ' L' : 'M') + X(m) + ' ' + Y(vPast(m)); pl += ' L' + X(0) + ' ' + Y(f.P); }
+    let pl = ''; if(hh){ const ps = Math.max(1, Math.floor(hh/60)); for(let m=-hh; m<(kj ? -kj : 0); m+=ps) pl += (pl ? ' L' : 'M') + X(m) + ' ' + Y(vPast(m)); if(kj){ pl += ' L' + X(-kj) + ' ' + Y(vPast(-kj)) + ' Q' + X(0) + ' ' + Y(f.P) + ' ' + X(kj) + ' ' + Y(pts[kj]); } else pl += ' L' + X(0) + ' ' + Y(f.P); }
     const past = hh ? `<path class="gl-c-past" d="${pl}"></path>` : '';
     const key = g.id + '|' + whatIf.mode, fresh = chartKey !== key; chartKey = key;
     $('glChart').innerHTML = grid +
-      `<line class="gl-c-target" x1="0" y1="${Y(f.T)}" x2="600" y2="${Y(f.T)}"></line>` + planLine + gap +
-      `<path class="gl-c-area" d="${line} L${X(endA)} 200 L${X(0)} 200 Z"></path>` +
+      `<line class="gl-c-target" x1="0" y1="${Y(f.T)}" x2="600" y2="${Y(f.T)}"></line>` + planLine +
+      `<path class="gl-c-area" d="${line} L${X(endA)} 200 L${X(kj)} 200 Z"></path>` +
       (same ? '' : `<path class="gl-c-now" d="${path(now, endN)}"></path>`) + past +
       `<path class="gl-c-line"  d="${line}"></path>`;
     { const ch = $('glChart'); ch.classList.remove('reveal'); if(fresh && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)){ void ch.getBoundingClientRect(); ch.classList.add('reveal'); } }
@@ -167,9 +161,8 @@ TEI.render = TEI.render || {};
       ax += `<span style="left:${x.toFixed(2)}%;transform:translateX(${!m ? '0' : x > 92 ? '-100%' : '-50%'})">${t}</span>`;
     }
     $('glAxis').innerHTML = ax;
-    const gapTxt = same ? '' : f.hit == null ? '' : f.hitActual == null ? 'Reaches it; as now does not' : f.hitActual === f.hit ? '' : span(Math.abs(f.hitActual - f.hit)) + (f.hit < f.hitActual ? ' sooner' : ' later') + ' than as now';
     $('glLegend').innerHTML = `<span><i class="gl-k-target"></i>Target ${fmtGBP(f.T)}</span>` +
-      (hh ? `<span><i class="gl-k-past"></i>Start to today</span>` : '') + (gapTxt ? `<span><i class="gl-k-gap"></i>${gapTxt}</span>` : '') +
+      (hh ? `<span><i class="gl-k-past"></i>Start to today</span>` : '') +
       (same ? `<span><i class="gl-k-line"></i>At today's pace</span>` : `<span><i class="gl-k-now"></i>As now</span><span><i class="gl-k-line"></i>What if</span>`) +
       (g.targetDate ? `<span><i class="gl-k-plan"></i>Plan ${esc(dateLabel(g.targetDate))}</span>` : '');
     $('glChartT').innerHTML = `<b>${esc(g.name)}</b> · target ${fmtGBP(f.T)}${g.targetDate ? ' · plan ' + esc(dateLabel(g.targetDate)) : ''}`;
