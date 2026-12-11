@@ -51,7 +51,7 @@ TEI.render = TEI.render || {};
   function headlineFigures(client, g, st){
     const gp = st.gp;
     const P = gp.current || 0, T = gp.target || 0;
-    const r = TEI.calc.GOAL_GROWTH/12;
+    const r = TEI.calc.GOAL_MONTHLY;
     const lump = whatIf.mode === 'l' ? whatIf.lump : 0;
     const pmt = whatIf.mode === 'l' ? whatIf.actual : whatIf.pmt;
     const hit = TEI.calc.goalMonthsToTarget(P + lump, pmt, T, MAX_MONTHS);

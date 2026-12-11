@@ -1962,7 +1962,8 @@ window.TEI = window.TEI || {};
      is on track when what goes into its linked accounts each month is
      enough to reach the target by that date; past its date without being
      reached, any goal is behind. */
-  const GOAL_GROWTH = 0.05;
+  const GOAL_GROWTH = 0.05; // a true 5% a year, compounded monthly at the equivalent monthly rate
+  const GOAL_MONTHLY = Math.pow(1 + GOAL_GROWTH, 1/12) - 1;
   function monthsUntil(dateStr){
     if(!dateStr) return null;
     const d = new Date(dateStr), n = new Date();
@@ -1978,14 +1979,14 @@ window.TEI = window.TEI || {};
   /* Monthly amount that grows `start` to `target` in `months` at GOAL_GROWTH. */
   function goalMonthlyNeeded(start, target, months){
     if(months <= 0) return Math.max(0, target-start);
-    const r = GOAL_GROWTH/12, f = Math.pow(1+r, months);
+    const r = GOAL_MONTHLY, f = Math.pow(1+r, months);
     return Math.max(0, (target - start*f) * r / (f-1));
   }
   /* Months until `start` reaches `target` at `monthly` a month, or null if
      not within `maxMonths`. */
   function goalMonthsToTarget(start, monthly, target, maxMonths){
     if(start >= target) return 0;
-    const i = projectSeries(start, monthly, GOAL_GROWTH/12, maxMonths).findIndex(v=> v >= target);
+    const i = projectSeries(start, monthly, GOAL_MONTHLY, maxMonths).findIndex(v=> v >= target);
     return i < 0 ? null : i;
   }
   function goalStatus(client, goal){
@@ -2058,7 +2059,7 @@ window.TEI = window.TEI || {};
     moneyInByMonth, moneyWeightedReturn, accountsReturnPct, hasPaidInRecord, annualisedReturnPct, monthsBetween, calendarYearWindow,
     isDiscrepancyFlaggable, isDiscrepancyDismissed,
     /* Projection and goal status (Goals redesign, B12.6) */
-    projectSeries, GOAL_GROWTH, monthsUntil, goalLinkedMonthly, goalMonthlyNeeded, goalMonthsToTarget, goalStatus, goalCompletedDate,
+    projectSeries, GOAL_GROWTH, GOAL_MONTHLY, monthsUntil, goalLinkedMonthly, goalMonthlyNeeded, goalMonthsToTarget, goalStatus, goalCompletedDate,
     /* ISA allowance left (B5.2) */
     ISA_TYPES, taxYearLabel, isaAllowance,
     /* Asset class (migration 018) */

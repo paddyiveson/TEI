@@ -357,6 +357,8 @@ window.TEI = window.TEI || {};
         planOneOffs: Array.isArray(cf.plan_one_offs) ? cf.plan_one_offs : undefined,
         planSpendNow: cf.plan_spend_now != null ? Number(cf.plan_spend_now) : undefined,
         planSpendRet: cf.plan_spend_ret != null ? Number(cf.plan_spend_ret) : undefined,
+        planStatePension: cf.plan_state_pension != null ? Number(cf.plan_state_pension) : undefined,
+        planStatePensionAge: cf.plan_state_pension_age != null ? Number(cf.plan_state_pension_age) : undefined,
         planReal: cf.plan_real != null ? !!cf.plan_real : undefined,
         planSavedAt: cf.plan_saved_at || undefined
       },
@@ -747,7 +749,7 @@ window.TEI = window.TEI || {};
       ...(pref.retirementAge != null ? {retirement_age: pref.retirementAge} : {}),
       ...(pref.yearlySpending != null ? {yearly_spending: pref.yearlySpending} : {}),
       ...(pref.safetyNetMonths != null ? {safety_net_months: pref.safetyNetMonths} : {}),
-      ...(pref.planSavedAt ? {plan_saving_rise: pref.planSavingRise != null ? pref.planSavingRise : null, plan_one_offs: pref.planOneOffs || [], plan_spend_now: pref.planSpendNow != null ? pref.planSpendNow : null, plan_spend_ret: pref.planSpendRet != null ? pref.planSpendRet : null,
+      ...(pref.planSavedAt ? {plan_saving_rise: pref.planSavingRise != null ? pref.planSavingRise : null, plan_one_offs: pref.planOneOffs || [], plan_spend_now: pref.planSpendNow != null ? pref.planSpendNow : null, plan_spend_ret: pref.planSpendRet != null ? pref.planSpendRet : null, plan_state_pension: pref.planStatePension != null ? pref.planStatePension : null, plan_state_pension_age: pref.planStatePensionAge != null ? pref.planStatePensionAge : null,
         plan_real: pref.planReal !== false, plan_saved_at: pref.planSavedAt} : {})
     };
   }
