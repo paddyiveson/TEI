@@ -141,7 +141,7 @@ TEI.render = TEI.render || {};
       }
       const cl = TEI.app.state.client;
       if(why && cl && S.hasAge){
-        const acc = TEI.calc.pensionAccessAge(cl), pen = Math.max(0, Math.round(TEI.calc.latestNetWorth(cl) - TEI.calc.latestNonPensionNetWorth(cl)));
+        const acc = TEI.calc.pensionAccessAge(cl), pen = Math.max(0, Math.round(TEI.calc.latestPensionValue(cl)));
         if(p.R < acc && pen > 0) why += ' ' + sk(pen) + ' of your pot is in pensions, which cannot be used until ' + acc + '.';
       }
       q('.x-why').textContent = why; q('.x-why').hidden = !why;

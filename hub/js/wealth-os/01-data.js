@@ -484,6 +484,11 @@ window.TEI = window.TEI || {};
     const b = latestBreakdown(buildMergedMonths(client));
     return client.accounts.filter(a=>a.type!=='pension').reduce((s,a)=> s + (b[a.id]!=null ? Number(b[a.id])||0 : (Number(a.value)||0)), 0);
   }
+  function latestPensionValue(client){
+    // Pension accounts added up directly, same per-account fallback as above.
+    const b = latestBreakdown(buildMergedMonths(client));
+    return client.accounts.filter(a=>a.type==='pension').reduce((s,a)=> s + (b[a.id]!=null ? Number(b[a.id])||0 : (Number(a.value)||0)), 0);
+  }
   function nonPensionMonthlyContribution(client){
     return client.accounts.filter(a=>a.type!=='pension').reduce((s,a)=>s+acctContribTotal(a),0);
   }
@@ -2035,7 +2040,7 @@ window.TEI = window.TEI || {};
   TEI.calc = {
     accountTotal, buildMergedMonths, buildUnifiedTotals, latestBreakdown, latestNetWorth,
     trailingReturnPct, acctContribTotal, totalMonthlyContribution,
-    pensionAccessAge, ageInYear, latestNonPensionNetWorth, nonPensionMonthlyContribution,
+    pensionAccessAge, ageInYear, latestNonPensionNetWorth, latestPensionValue, nonPensionMonthlyContribution,
     actualInvestmentMonthlyContribution, actualCashMonthlyContribution, actualTotalSavingInvesting,
     accountHasHoldings, holdingsTotalForAccount, syncAccountValueFromHoldings, stampCryptoAccountUpdated, accrueCashInterest, groupedHoldings,
     computeSignals, pickTopSignal, pickSignals, computeNetWorthFact, computeYtdFact,
