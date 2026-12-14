@@ -158,6 +158,7 @@ TEI.render = TEI.render || {};
     const CH = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>';
     el.innerHTML = '<p class="eb">What if</p><p class="wq">Move from lifestyle into wealth each month</p>' +
       '<div class="wsl"><span class="wsv fig x-mvv"></span><input type="range" class="range x-mv" min="0" max="' + s.mx + '" step="25" value="' + s.mv + '" aria-label="Amount to move each month"' + (s.mx ? '' : ' disabled') + '></div>' +
+      (s.mx ? '' : '<p class="wsn">No lifestyle spending is logged for this month, so there is nothing to move yet. <button type="button" class="gl-lk x-wsup">Add this month\'s figures</button> and the slider will work.</p>') +
       '<div class="wc"><div class="wct"><span>Wealth conversion</span><span class="fig"><span class="x-wcmp"><s class="x-c0"></s><span class="ar">→</span></span><b class="x-c1"></b></span></div>' +
       '<div class="cvb" aria-hidden="true"><i></i><i class="ex"></i><em></em></div>' +
       '<div class="cvl"><span class="x-wcm"></span><span>Target ' + t + '%</span></div></div>' +
@@ -171,6 +172,7 @@ TEI.render = TEI.render || {};
     r.addEventListener('change', ()=>{ clearTimeout(flowT); flowT = setTimeout(()=> drawFlow(client, m), 1600); });
     el.querySelector('.wimb').onclick = ()=>{ wiMore = !wiMore; el.classList.toggle('more', wiMore); el.querySelector('.wimb').setAttribute('aria-expanded', wiMore); };
     q('.x-seefc').onclick = ()=> TEI.forecast.whatIf(Math.min(move, s.mx));
+    const up = el.querySelector('.x-wsup'); if(up) up.onclick = ()=> openUpd(true);
   }
 
   /* ---------- Where this month's pay went: the take-home bar pours into four columns ---------- */
