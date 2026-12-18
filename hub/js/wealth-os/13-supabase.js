@@ -84,7 +84,7 @@ window.TEI = window.TEI || {};
      sessions (022). Fail soft: an error leaves them empty rather than
      blocking the whole client load. */
   async function fetchV2Extras(w, clientId){
-    const out = { dividendPayments:[], sessions:[] };
+    const out = { dividendPayments:[], sessions:[], snapshots:[], checkins:[] };
     try{
       const [pay, ses] = await Promise.all([
         w.from('dividend_payments').select('*').eq('client_id', clientId).order('paid_on', {ascending:false}),
@@ -95,6 +95,17 @@ window.TEI = window.TEI || {};
       if(!ses.error) out.sessions = ses.data || [];
       else console.warn('Wealth OS: sessions unavailable', ses.error);
     } catch(err){ console.warn('Wealth OS: v2 extras unavailable', err); }
+    /* Saved data (034) and check-in records (035). Fail soft: before those
+       migrations are applied the tables do not exist and both stay empty. */
+    try{
+      const snap = await w.from('wealth_snapshots').select('snapshot_date,scope,account_id,holding_id,liability_id,value,units,avg_cost,source,month_key')
+        .eq('client_id', clientId).order('snapshot_date', {ascending:true}).range(0, 19999);
+      if(!snap.error) out.snapshots = snap.data || []; else console.warn('Wealth OS: saved data unavailable', snap.error);
+    } catch(err){ console.warn('Wealth OS: saved data unavailable', err); }
+    try{
+      const chk = await w.from('checkins').select('*').eq('client_id', clientId).order('finished_at', {ascending:true});
+      if(!chk.error) out.checkins = chk.data || []; else console.warn('Wealth OS: check-ins unavailable', chk.error);
+    } catch(err){ console.warn('Wealth OS: check-ins unavailable', err); }
     return out;
   }
 
@@ -155,6 +166,8 @@ window.TEI = window.TEI || {};
       contrib,
       dividendPayments: extras.dividendPayments,
       sessions: extras.sessions,
+      snapshots: extras.snapshots,
+      checkins: extras.checkins,
       client: clientRes.data,
       accounts: accountsRes.data||[],
       holdings: holdingsRes.data||[],
@@ -367,6 +380,8 @@ window.TEI = window.TEI || {};
         payMonths: Array.isArray(h.pay_months) ? h.pay_months.map(Number).filter(m=> m >= 1 && m <= 12) : []})),
       dividendPayments: (bundle.dividendPayments||[]).map(p=>({id:p.id, holdingId:p.dividend_holding_id, paidOn:p.paid_on, amount:Number(p.amount)||0, source:p.source})),
       sessions: (bundle.sessions||[]).map(x=>({id:x.id, calUid:x.cal_uid, title:x.title, startAt:x.start_at, endAt:x.end_at, status:x.status})),
+      snapshots: (bundle.snapshots||[]).map(x=>({date:x.snapshot_date, scope:x.scope, accountId:x.account_id, holdingId:x.holding_id, liabilityId:x.liability_id, value:Number(x.value)||0, units:x.units != null ? Number(x.units) : null, avgCost:x.avg_cost != null ? Number(x.avg_cost) : null, source:x.source, monthKey:x.month_key})),
+      checkins: (bundle.checkins||[]).map(x=>({id:x.id, monthKey:x.month_key, mode:x.mode, runBy:x.run_by, startedAt:x.started_at, finishedAt:x.finished_at, summary:x.summary || {}, reflection:x.reflection || null, documentId:x.document_id})),
 
       wealth:{
         assets: (bundle.wealthAssets||[]).map(a=>({id:a.id, type:a.type, value:a.value, notes:a.notes})),
@@ -1154,6 +1169,29 @@ window.TEI = window.TEI || {};
     return data;
   }
 
+  /* Saved data (migration 034): ask the database to record today's figures, or
+     a catch-up date's, for this client. The server checks the caller, caps the
+     date at today and lets a check-in beat a daily or sync point for the same
+     day. Fail soft: a missing function (034 not applied) is not an error the
+     client should see. */
+  async function recordSnapshot(clientId, date, source){
+    try{
+      const { error } = await window.teiSupabase.schema('wealth_os').rpc('record_snapshot', { p_client_id: clientId, p_date: date || null, p_source: source || 'checkin' });
+      if(error) throw error;
+      return true;
+    } catch(err){ console.warn('Wealth OS: saved data not recorded', err); return false; }
+  }
+  /* One row per finished check-in (migration 035). mode comes from the login:
+     a client login can only ever write 'self'. */
+  async function saveCheckin(clientId, rec){
+    const row = { client_id: clientId, month_key: rec.monthKey, mode: rec.mode,
+      started_at: rec.startedAt || null, finished_at: rec.finishedAt || new Date().toISOString(),
+      summary: rec.summary || {}, reflection: rec.reflection || null, document_id: rec.documentId || null };
+    const { data, error } = await wo(window.teiSupabase).from('checkins').insert(row).select().single();
+    if(error) throw error;
+    return data;
+  }
+
   /* feedback: a fire-and-forget bug-report/feedback note, not a chat thread
      -- plain insert (no upsert/onConflict, there is no natural dedupe key
      like the monthly logs have). Triage happens via updateFeedbackStatus,
@@ -1320,7 +1358,7 @@ window.TEI = window.TEI || {};
     saveDividendHolding, deleteDividendHolding, saveCashflowSettings, saveDividendHistory, saveMonthlyWins,
     saveClientPersonal, setOnboardingComplete, importHoldingsRows, replaceHoldingsForAccount,
     saveClientSettings, setDocumentReviewStatus,
-    saveFeedback, updateFeedbackStatus, fetchLivePrices, contributionRules, brokers,
+    recordSnapshot, saveCheckin, saveFeedback, updateFeedbackStatus, fetchLivePrices, contributionRules, brokers,
     listScenarios, saveScenario, deleteScenario
   };
 })();

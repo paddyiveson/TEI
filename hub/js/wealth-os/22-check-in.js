@@ -18,8 +18,8 @@ window.TEI = window.TEI || {};
   const D = TEI.data;
   const MON_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   /* The quiz flow: pay first, then the balances by section, then the summary. */
-  const STEPS = [['month', 'Your month'], ['cash', 'Cash'], ['invest', 'Investments'], ['debts', 'Debts'], ['summary', 'Summary']];
-  const SHORT = {month: 'Month', cash: 'Cash', invest: 'Invest', debts: 'Debts', summary: 'Summary'};
+  const STEPS = [['month', 'Your month'], ['cash', 'Cash'], ['invest', 'Investments'], ['debts', 'Debts'], ['reflect', 'Reflection'], ['summary', 'Summary']];
+  const SHORT = {month: 'Month', cash: 'Cash', invest: 'Invest', debts: 'Debts', reflect: 'Reflect', summary: 'Summary'};
   const stepAlias = st=> (st === 'balances' || !st) ? 'month' : st;
   const CF = [['th', 'Take-home', 'takeHome'], ['es', 'Essentials', 'essentials'], ['li', 'Lifestyle', 'lifestyle'], ['we', 'Wealth building', 'wealthBuilding']];
   const NOT_ADVICE = 'Figures are what you enter each month. TEI provides financial coaching and education, not regulated financial advice.';
@@ -130,7 +130,7 @@ window.TEI = window.TEI || {};
   const secOf = (c, row)=> row.kind === 'debt' ? 'debts' : (isCash(c, row) ? 'cash' : 'invest');
   function stepsFor(c){
     const rows = buildRows(c);
-    return STEPS.filter(([id])=> id === 'month' || id === 'summary' || rows.some(r=> secOf(c, r) === id));
+    return STEPS.filter(([id])=> id === 'month' || id === 'summary' || (id === 'reflect' && !isCoach(c)) || rows.some(r=> secOf(c, r) === id));
   }
   /* "Where it went": money paid into each account this month (the deposits log). */
   function depRows(c){
@@ -759,16 +759,18 @@ window.TEI = window.TEI || {};
     const main = $('ciMain');
     if(S.step === 'intro') main.innerHTML = introHtml(c);
     else if(S.step === 'month') main.innerHTML = monthHtml(c);
+    else if(S.step === 'reflect') main.innerHTML = reflectHtml(c);
     else if(S.step === 'summary') main.innerHTML = summaryHtml(c);
     else main.innerHTML = sectionHtml(c, S.step);
     main.dataset.view = S.step;
     footer(c);
-    if(S.step !== 'month' && S.step !== 'summary' && S.step !== 'intro') applyGroups();
+    if(S.step !== 'month' && S.step !== 'summary' && S.step !== 'intro' && S.step !== 'reflect') applyGroups();
     watchStrip();
     if(coach) loadDraft();
     S.rows.forEach(r=> paintRow(r));
     if(S.step === 'month') cfRows(c).forEach(r=> paintRow(r));
     if(S.step === 'summary') wireSummary(c);
+    if(S.step === 'reflect') wireReflect();
     paintWatch();
     V.bindInfo && V.bindInfo(main);
   }
@@ -998,6 +1000,27 @@ window.TEI = window.TEI || {};
     const lb = $('ciUnLabel'), pl = $('ciUnPill'); if(lb) lb.textContent = u < 0 ? 'Over by' : 'Not yet allocated'; if(pl) pl.classList.toggle('is-over', u < 0);
   }
 
+  /* ---------- reflection (self check-in only) ----------
+     Three optional questions. Saved on the device as typed, then on the
+     check-in record when the client finishes. The coach reads it on their
+     next session card. Nothing here is published to the Library or pages. */
+  const REFLECT_Q = [['pleased', 'What are you pleased with this month?', 'Anything that went well, large or small.'],
+    ['tougher', 'What felt tougher than you expected?', 'A bill, a habit, a decision.'],
+    ['help', 'Is there anything you would like help thinking through?', 'Your coach will see this before your next session.']];
+  const reflectKey = ()=> skey('reflect');
+  const reflectGet = ()=> Object.assign({pleased: '', tougher: '', help: ''}, jget(lsGet, reflectKey(), {}));
+  function reflectHtml(c){
+    const v = reflectGet();
+    return headHtml2('Reflection', 'Three optional questions. Your coach reads your answers before your next session.') +
+      '<div class="ci-grid"><section class="ci-card ci-span2 ci-reflect">' + REFLECT_Q.map(q=>
+        '<div class="ci-pnf"><label for="ciRf_' + q[0] + '">' + esc(q[1]) + '</label><textarea id="ciRf_' + q[0] + '" class="ci-rf" data-rf="' + q[0] + '" rows="3" maxlength="1200" spellcheck="true" placeholder="' + esc(q[2]) + '">' + esc(v[q[0]]) + '</textarea></div>').join('') +
+        '<p class="ci-note">You can skip any of these. They are for you and your coach, not advice.</p></section></div>';
+  }
+  function wireReflect(){
+    $('ciFlow').querySelectorAll('.ci-rf').forEach(t=>{ t.oninput = ()=>{ const v = reflectGet(); v[t.dataset.rf] = t.value; lsSet(reflectKey(), JSON.stringify(v)); }; });
+  }
+  const reflectFilled = ()=>{ const v = reflectGet(); return REFLECT_Q.some(q=> (v[q[0]] || '').trim()); };
+
   /* ---------- summary ---------- */
   function summaryData(c){
     const nw = netWorth(c), last = lastNetWorth(c), pk = prevMonthKey(c);
@@ -1044,7 +1067,11 @@ window.TEI = window.TEI || {};
     if(d.chg != null){ const mk = d.chg - d.pin + d.out; T.push({l: 'Market movement', v: signed(Math.round(mk)), s: pct(mk, d.last) + ' on last month', c: mk > 0 ? 'up' : mk < 0 ? 'dn' : ''}); }
     const ser = W().totalNetWorthSeries(c), y = keyYM(cur()), ago = (y.y - 1) + '-' + String(y.m).padStart(2, '0');
     if(ser[ago] != null){ const dd = d.nw - ser[ago]; T.push({l: 'Over 12 months', v: signed(Math.round(dd)), s: pct(dd, ser[ago]), c: dd > 0 ? 'up' : dd < 0 ? 'dn' : ''}); }
-    if(d.logged && d.cf.takeHome > 0) T.push({l: 'Into wealth', v: Math.round(d.cf.wealthBuilding / d.cf.takeHome * 100) + '%', s: 'of take-home'});
+    const sr = TEI.calc.savingsRates(c, cur());
+    if(sr.takeHome > 0 && d.logged){
+      T.push({l: 'Wealth Conversion', v: Math.round(sr.wealthConversion) + '%', s: 'invested, of take-home'});
+      T.push({l: 'Total savings rate', v: Math.round(sr.totalSavings) + '%', s: 'invested and saved, of take-home'});
+    } else if(d.logged) T.push({l: 'Savings rates', v: 'Not enough information', s: 'add take-home in Cashflow'});
     const sn = TEI.calc.safetyNet(c);
     if(sn && sn.months != null) T.push({l: 'Safety net', v: sn.months.toFixed(1) + ' months', s: 'of ' + sn.fullMonths + ' planned'});
     const owed = V.debts(c).reduce((a, x)=> a + x.bal, 0);
@@ -1128,6 +1155,10 @@ window.TEI = window.TEI || {};
       h += '<section class="ci-card ci-span2 ci-sec-pn"><h3 class="ci-ch">Notes on their pages</h3><p class="ci-note">Optional. Each one shows on that page under From your coach, and the earlier ones stay behind a link. Added only when the notes above are shared.</p><div class="ci-pngrid">' +
         PAGE_NOTES.map(p=> '<div class="ci-pnf"><label for="ciPn_' + p[0] + '">' + p[1] + '</label><textarea id="ciPn_' + p[0] + '" class="ci-pgn" data-pn="' + p[0] + '" rows="3" maxlength="1200" spellcheck="true"></textarea></div>').join('') + '</div></section>';
       h += nextStepHtml(c);
+    }
+    if(!coach && reflectFilled()){
+      const rv = reflectGet();
+      h += '<section class="ci-card ci-span2"><h3 class="ci-ch">Your reflection</h3>' + REFLECT_Q.filter(q=> (rv[q[0]] || '').trim()).map(q=> '<p class="ci-note"><b>' + esc(q[1]) + '</b><br>' + esc(rv[q[0]].trim()) + '</p>').join('') + '</section>';
     }
     if(!coach){
       h += '<section class="ci-card ci-span2 ci-notes-view"><h3 class="ci-ch">Meeting notes</h3><div id="ciNoteView"><p class="ci-note">Notes from each session appear here after it.</p></div></section>';
@@ -1419,6 +1450,28 @@ window.TEI = window.TEI || {};
     if(i >= 0 && i < steps.length - 1) return setStep(steps[i + 1][0]);
     return finish();
   }
+  /* The saved data for this check-in: one dated point per scope (a catch-up for an
+     earlier month is dated at that month's end), then the check-in record with the
+     figures as they stood and, for a self check-in, the reflection. Both fail soft
+     (migrations 034 and 035 not applied yet): finishing never fails for them. */
+  async function recordCheckin(c){
+    const key = cur(), nowKey = TEI.data.currentMonthKey(), id = c.meta && c.meta.clientId;
+    if(!id || !TEI.wealthOS) return;
+    let date = null;
+    if(key < nowKey){ const y = keyYM(key); date = new Date(Date.UTC(y.y, y.m, 0)).toISOString().slice(0, 10); }
+    try{ await TEI.wealthOS.recordSnapshot(id, date, 'checkin'); }catch(e){ console.warn('Wealth OS: saved data not recorded', e); }
+    try{
+      const d = summaryData(c), sr = TEI.calc.savingsRates(c, key);
+      const summary = {netWorth: Math.round(d.nw), previous: d.last == null ? null : Math.round(d.last), paidIn: Math.round(d.pin), moneyOut: Math.round(d.out),
+        takeHome: Math.round(d.cf.takeHome), wealthBuilding: Math.round(d.cf.wealthBuilding),
+        wealthConversion: sr.wealthConversion == null ? null : Math.round(sr.wealthConversion * 10) / 10,
+        totalSavingsRate: sr.totalSavings == null ? null : Math.round(sr.totalSavings * 10) / 10};
+      const self = !isCoach(c);
+      const row = await TEI.wealthOS.saveCheckin(id, {monthKey: key, mode: self ? 'self' : 'adviser', summary, reflection: self && reflectFilled() ? reflectGet() : null});
+      c.checkins = (c.checkins || []).concat([{id: row.id, monthKey: row.month_key, mode: row.mode, finishedAt: row.finished_at, summary: row.summary || summary, reflection: row.reflection || null}]);
+      if(self) lsDel(reflectKey());
+    }catch(e){ console.warn('Wealth OS: check-in record not saved', e); }
+  }
   async function finish(){
     const c = client(), btn = $('ciNext'), err = el$('.ci-err');
     flushDraft(); err.hidden = true;
@@ -1439,6 +1492,7 @@ window.TEI = window.TEI || {};
       try{ await saveNextStep(c); }
       catch(e){ console.error('Wealth OS: check-in next step not saved', e); err.textContent = 'The next step did not save. Try again.'; err.hidden = false; btn.disabled = false; btn.textContent = 'Finish'; return; }
     }
+    await recordCheckin(c);
     ssDel(skey('pos')); S.snap = null; S.undo = {}; S.dep = {}; S.shareNotes = true;
     close(true);
   }

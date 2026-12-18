@@ -505,11 +505,24 @@ TEI.render = TEI.render || {};
     const gbp = v=> (v < 0 ? '−' : '') + fmtGBP(Math.abs(Math.round(v)));
     const segs = [['w','Into wealth', m.wealthBuilding], ['e','Essentials', m.essentials], ['l','Lifestyle', m.lifestyle], ['s', f.rest < 0 ? 'Overspent' : 'Surplus', f.rest]];
     const flex = v=> Math.max(Math.abs(v), m.takeHome * .02);
+    const sr = TEI.calc.savingsRates(client, m.key), psr = p.logged ? TEI.calc.savingsRates(client, prevKey) : null;
+    const rt = v=> v == null ? null : Math.round(v);
+    const mv = (cur, old)=> { const a = rt(cur), b = rt(old); return a == null || b == null ? '' : (a === b ? 'Same as ' + prevName : (a > b ? 'Up ' : 'Down ') + Math.abs(a - b) + '% on ' + prevName); };
+    const stat = (label, v, move, minisVals)=> `<div><small>${label}</small>${v == null ? '<b class="hq-ni">Not enough information</b>' : `<b>${v}%</b>`}${minisVals ? minis(minisVals) : ''}<span>${esc(move)}</span></div>`;
+    const histKeys = [];
+    for(let i = 5; i >= 1; i--){ const k = prevKeyOf(m.key, i); if((client.cashflowMonths||{})[k]) histKeys.push(k); }
+    histKeys.push(m.key);
+    const wcSeries = histKeys.map(k=> TEI.calc.savingsRates(client, k).wealthConversion || 0);
+    const tsSeries = histKeys.map(k=> TEI.calc.savingsRates(client, k).totalSavings || 0);
+    const msHtml = `<div class="hq-ms">`
+      + stat('Wealth Conversion', rt(sr.wealthConversion), mv(sr.wealthConversion, psr && psr.wealthConversion), wcSeries)
+      + stat('Total savings rate', rt(sr.totalSavings), mv(sr.totalSavings, psr && psr.totalSavings), tsSeries)
+      + `<div><small>${f.rest < 0 ? 'Overspent' : 'Surplus'}</small><b>${gbp(f.rest)}</b>${minis(rests)}<span>${esc(gbpd(dRest))}</span></div>`
+      + `</div><p class="hq-rn">These show how the month went. They are not targets. <a href="#" data-hm-page="overtime">See your wealth over time</a></p>`;
     box.innerHTML = `<div class="hq-flow" role="img" aria-label="${esc(segs.map(x=> x[1] + ' ' + gbp(x[2])).join(', '))}">${segs.map(x=> `<i class="hq-f${x[0]}${x[2] < 0 ? ' hq-neg' : ''}" style="flex:${flex(x[2])} 1 0"></i>`).join('')}</div>`
       + `<div class="hq-cols">${segs.map(x=> `<div class="hq-col hq-c${x[0]}" style="flex:${Math.max(Math.abs(x[2]), m.takeHome * .1)} 1 0"><small>${x[1]}</small><b>${gbp(x[2])}</b>${x[0] === 'w' ? `<span class="hq-note">${rate}% of pay${dRate != null ? ' · ' + pts(dRate) : ''}${line}</span>` : ''}</div>`).join('')}</div>`
       + `<p class="hq-into"><b>${fmtGBP(Math.round(m.wealthBuilding))}</b> into wealth</p>`
-      + `<div class="hq-ms"><div><small>Wealth conversion</small><b>${rate}%</b>${minis(rates)}<span>${esc(pts(dRate))}</span></div>`
-      + `<div><small>${f.rest < 0 ? 'Overspent' : 'Surplus'}</small><b>${gbp(f.rest)}</b>${minis(rests)}<span>${esc(gbpd(dRest))}</span></div></div>`;
+      + msHtml;
   }
 
   TEI.render.home = function(client){

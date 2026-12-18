@@ -989,6 +989,38 @@ window.TEI = window.TEI || {};
     return m.takeHome > 0 ? m.wealthBuilding/m.takeHome*100 : 0;
   }
 
+  /* Savings rates for one month, two measures of behaviour (never targets):
+       wealthConversion  invested into ISA, GIA, LISA, pension (own money) and crypto,
+                         as a share of take-home
+       totalSavings      the same plus cash saved, as a share of take-home
+     Paid-in comes from the month's contribution log; with no log for the month
+     the standing contributions stand in for the current month only. Total savings
+     is never below Wealth Conversion. With no take-home both are null, which the
+     screens show as "Not enough information". */
+  const CASH_ACCOUNT_TYPES = ['cash','cash_isa','cash_lisa'];
+  function savingsRates(client, key){
+    key = key || TEI.data.currentMonthKey();
+    const m = cashflowMonth(client, key);
+    const log = (client.contribLog||{})[key];
+    let invested = 0, cash = 0;
+    if(log && Object.keys(log).length){
+      (client.accounts||[]).forEach(a=>{
+        const paid = depositParts(log[a.id]).paidIn;
+        if(INVESTMENT_ACCOUNT_TYPES.includes(a.type)) invested += paid;
+        else if(CASH_ACCOUNT_TYPES.includes(a.type)) cash += paid;
+      });
+    } else if(key === TEI.data.currentMonthKey()){
+      invested = actualInvestmentMonthlyContribution(client);
+      cash = actualCashMonthlyContribution(client);
+    }
+    const out = {key, takeHome: m.takeHome, invested, cash, wealthConversion:null, totalSavings:null};
+    if(!(m.takeHome > 0)) return out;
+    const total = Math.max(m.wealthBuilding, invested + cash);
+    out.wealthConversion = invested / m.takeHome * 100;
+    out.totalSavings = Math.max(total / m.takeHome * 100, out.wealthConversion);
+    return out;
+  }
+
   /* ================= Shared signals engine =================
      Every Coach's Corner and Insights list across the app (Home, Cashflow,
      Portfolio, Forecast, Adviser Workspace) used to be its own hardcoded
@@ -2066,7 +2098,7 @@ window.TEI = window.TEI || {};
     accountHasHoldings, holdingsTotalForAccount, syncAccountValueFromHoldings, stampCryptoAccountUpdated, accrueCashInterest, groupedHoldings,
     computeSignals, pickTopSignal, pickSignals, computeNetWorthFact, computeYtdFact,
     computeBudgetAndFI, computeEoyProjection, computeGoalState, computeSDLT, computeNextBestAction,
-    computePortfolioCoach, safetyNet, wealthConversionRate,
+    computePortfolioCoach, safetyNet, wealthConversionRate, savingsRates,
     totalEssentialExpenses, totalLifestyleExpenses, cashflowMonth,
     financialFreedomPct, nextMilestone, ROUND_MILESTONES, computeJourney, JOURNEY_STAGES,
     /* Phase 1, Client Foundation derived helpers */

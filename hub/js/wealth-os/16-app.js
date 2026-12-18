@@ -1,7 +1,7 @@
 window.TEI = window.TEI || {};
 
 (function(){
-  const PAGES = ['home','progress','lab','goals','planning','cashflow','mydetails','menu','library'];
+  const PAGES = ['home','progress','overtime','lab','goals','planning','cashflow','mydetails','menu','library'];
   // Old page names that showPage sends to their new homes (below).
   const MOVED = ['portfolio','update','documents','learning','libplan'];
   const state = { client:null, currentPage:'home', mode:'client' };
@@ -43,7 +43,7 @@ window.TEI = window.TEI || {};
     document.querySelectorAll('.page').forEach(el=> el.classList.toggle('active', el.id === 'page-'+pageId));
     // Views with no desktop tab light the nearest one: the Lab is part of Wealth,
     // the phone-only Library and Menu sit under Home and Settings.
-    const navOf = {lab:'progress'}; // Settings, More and Library light the top bar's More instead
+    const navOf = {lab:'progress', overtime:'progress'}; // Settings, More and Library light the top bar's More instead
     document.querySelectorAll('.navlink').forEach(el=> el.classList.toggle('nav-active', el.dataset.page === (navOf[pageId] || pageId)));
     // The top bar's More lights for the pages it opens (Settings and the phone-only More and Library).
     const more = document.getElementById('woMoreBtn');
@@ -64,7 +64,7 @@ window.TEI = window.TEI || {};
      is visible on desktop. Pages, renderers and showPage() are unchanged:
      a tab just opens one of the existing pages. Stage 1 = one page per tab;
      later stages add the segmented switches inside Wealth / Plan / Library. */
-  const M_TAB_OF = {home:'home', progress:'wealth', lab:'wealth', portfolio:'wealth', goals:'plan', planning:'plan', cashflow:'cash', learning:'library', documents:'library', library:'library', update:'menu', mydetails:'menu', menu:'menu'};
+  const M_TAB_OF = {home:'home', progress:'wealth', overtime:'wealth', lab:'wealth', portfolio:'wealth', goals:'plan', planning:'plan', cashflow:'cash', learning:'library', documents:'library', library:'library', update:'menu', mydetails:'menu', menu:'menu'};
   const M_TAB_TARGET = {home:'home', wealth:'progress', cash:'cashflow', plan:'goals', menu:'menu'};
   // The Library has no tab of its own now (Dec 2026 restructure): it opens from More, so More stays lit.
   const M_TAB_LIT = {library:'menu'};

@@ -15,6 +15,10 @@
                confirmed, an auto-priced share holding, a Lifetime ISA balance a contribution rule
                has already topped up this month, and no figures for the month before last
      goals     several goals: linked accounts, one behind, one done-or-not, one far off, start dates for pace
+     history   saved data (migration 034) and check-in records (035): six months of points with one skipped month,
+               share units on two holdings, debts, three check-ins (two with the coach, one self) and a meeting note
+     onesnap   a new client: one saved point only
+     notakehome  no take-home pay recorded, so the savings rates read "Not enough information"
      persist   keep the demo database in this browser (localStorage) so a reload keeps what was saved
    Today is taken from the browser clock. */
 (function(){
@@ -238,6 +242,45 @@
     liab({type: 'credit', name: 'Credit card', balance: 1500, apr: 0, min_pay: 45, rate_type: 'promo', change_date: dateIn(7), new_apr: 24.9})
   ]);
 
+  /* history: what migration 034 and 035 would hold. September-style gap: the month three back has no figures. */
+  var snapshots = [], checkins = [], noteDocs = [];
+  var dstr = function(d){ return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  var endOf = function(back){ var e = new Date(now.getFullYear(), now.getMonth() - back + 1, 0); return back === 0 ? dstr(now) : dstr(e); };
+  if(has('history') || has('onesnap')){
+    var gapBack = 3, fixedAssets = home && !behind ? home.value : 0;
+    var liabNow = liabilities.reduce(function(t, l){ return t + l.balance; }, 0);
+    var back0 = has('onesnap') ? 0 : 5;
+    for(var sb = back0; sb >= 0; sb--){
+      if(sb === gapBack && !has('onesnap')){ account_months = account_months.filter(function(m){ return m.month_key !== mk(sb); }); continue; }
+      var day = endOf(sb), tot = 0, src = sb === 0 ? 'daily' : 'backfill';
+      accounts.forEach(function(a){
+        var m = account_months.filter(function(x){ return x.account_id === a.id && x.month_key === mk(sb); })[0];
+        var v = sb === 0 ? a.value : (m ? m.value : null); if(v == null) return;
+        tot += v; snapshots.push({id: id(), client_id: CID, snapshot_date: day, scope: 'account', account_id: a.id, holding_id: null, liability_id: null, value: v, units: null, avg_cost: null, source: src, month_key: mk(sb)});
+      });
+      liabilities.forEach(function(l){ snapshots.push({id: id(), client_id: CID, snapshot_date: day, scope: 'liability', account_id: null, holding_id: null, liability_id: l.id,
+        value: l.balance + (l.type === 'credit' ? sb*180 : l.type === 'loan' ? sb*260 : 0), units: null, avg_cost: null, source: src, month_key: mk(sb)}); });
+      var liabThen = liabilities.reduce(function(t, l){ return t + l.balance + (l.type === 'credit' ? sb*180 : l.type === 'loan' ? sb*260 : 0); }, 0);
+      snapshots.push({id: id(), client_id: CID, snapshot_date: day, scope: 'total', account_id: null, holding_id: null, liability_id: null, value: tot + fixedAssets - liabThen, units: null, avg_cost: null, source: src, month_key: mk(sb)});
+    }
+    // Two holdings with units, so Wealth over time can show shares bought and sold.
+    var msft = holdings.filter(function(h){ return h.ticker === 'NVDA'; })[0], tsl = holdings.filter(function(h){ return h.ticker === 'TSLA'; })[0];
+    [[msft, [4, 6], 300], [tsl, [9, 7], 260]].forEach(function(x){
+      if(!x[0]) return;
+      [[5, x[1][0]], [0, x[1][1]]].forEach(function(p){ if(has('onesnap') && p[0] > 0) return;
+        snapshots.push({id: id(), client_id: CID, snapshot_date: endOf(p[0]), scope: 'holding', account_id: x[0].account_id, holding_id: x[0].id, liability_id: null,
+          value: Math.round(p[1]*x[2]*(p[0] === 0 ? 1.1 : 1)), units: p[1], avg_cost: x[2], source: p[0] === 0 ? 'daily' : 'backfill', month_key: mk(p[0])}); });
+    });
+    if(has('history')){
+      [[4, 'adviser'], [2, 'adviser'], [1, 'self']].forEach(function(c){
+        checkins.push({id: id(), client_id: CID, month_key: mk(c[0]), mode: c[1], run_by: UID, started_at: null, finished_at: new Date(now.getFullYear(), now.getMonth() - c[0] + 1, 0, 18, 0).toISOString(),
+          summary: {netWorth: 0}, reflection: c[1] === 'self' ? {pleased: 'Paid into the ISA every week.', tougher: 'The car insurance renewal.', help: 'How to think about the credit card.'} : null, document_id: null, created_at: now.toISOString()});
+      });
+      noteDocs.push({id: id(), client_id: CID, name: 'Meeting notes', type: 'note', storage_path: null, uploaded_at: new Date(now.getFullYear(), now.getMonth() - 2 + 1, 0, 18, 30).toISOString()});
+    }
+  }
+  if(has('notakehome')){ cashflow_months = []; }
+
   var feedback = has('added') ? ['planning', 'cashflow'].map(function(p, i){
     return {id: id(), client_id: CID, area: 'session', page_context: p, message: 'Would like to talk about this at the next session.', status: 'new', submitted_by: 'client', created_at: iso(1 + i)};
   }) : [];
@@ -251,7 +294,7 @@
       goals: manyGoals.length ? manyGoals : [{id: id(), client_id: CID, name: 'House deposit', type: 'savings', target_value: 30000, target_date: dateIn(30), status: 'active',
         progress_type: 'accounts', completed: false, status_history: []}],
       goal_accounts: goalAccounts, goal_months: [],
-      income: [{id: id(), client_id: CID, owner: 'client', type: 'salary', amount: behind ? 2600 : 3000, frequency: 'monthly'}],
+      income: has('notakehome') ? [] : [{id: id(), client_id: CID, owner: 'client', type: 'salary', amount: behind ? 2600 : 3000, frequency: 'monthly'}],
       expenses: [
         {id: id(), client_id: CID, category: 'fixed', label: 'Rent or mortgage', amount: behind ? 750 : 860, owner: 'client', spend_category: 'essential'},
         {id: id(), client_id: CID, category: 'fixed', label: 'Bills', amount: behind ? 600 : 340, owner: 'client', spend_category: 'essential'},
@@ -277,7 +320,7 @@
           end_at: new Date(now.getTime() + 11*864e5).toISOString().slice(0, 10) + 'T19:30:00Z', status: 'booked'}],
       wealth_assets: behind ? [] : [home],
       wealth_liabilities: liabilities,
-      insurance: [], documents: [], feedback: feedback, households: [],
+      insurance: [], documents: noteDocs, feedback: feedback, wealth_snapshots: snapshots, checkins: checkins, households: [],
       boundary_acknowledgements: [{user_id: UID, acknowledged_at: '2023-06-01T09:00:00Z'}],
       contribution_rules: rules, contribution_rule_allocations: ruleAllocs, contribution_rule_state: ruleState, contribution_runs: ruleRuns.concat(checkinRuns), contribution_flags: [],
       forecast_state: [], portfolio_scenarios: [], members_content: [], price_cache: [], education_progress: []
