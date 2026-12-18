@@ -617,3 +617,32 @@ a.pr:focus-visible { outline-offset:4px; border-radius:12px; }
 }
 @media (max-width:860px) { .t-os { min-height:0; } .t-os .wos-tx { padding-bottom:16px; } .th picture { display:block; width:100%; height:100%; } }
 @media (max-width:860px) { .hcard .hc-t { display:flex; align-items:center; min-height:44px; } }
+
+/* ===== Phone v3: a grid, not a stack of sections (at most 860px) ===== */
+@media (max-width:860px) {
+  .grid { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
+  .grid > .t, .grid > .stack { grid-column:1 / -1; }
+  /* 1 Wealth OS: a slim bar, headline and one button */
+  .t-os { flex-direction:row; align-items:center; padding:0; }
+  .t-os .wos-tx { flex-direction:row; align-items:center; justify-content:space-between; gap:12px; width:100%; padding:12px 12px 12px 18px; }
+  .t-os .wos-h { flex:1; min-width:0; font-size:16px; line-height:1.3; font-weight:400; }
+  .t-os .wos-tx > div { flex:none; }
+  .t-os .go { min-height:44px; padding:0 18px; }
+  .op-links { display:none; }
+  /* 3 Articles: lead across, the other two side by side */
+  .axfl .axl3 { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px 12px; }
+  .axfl .ac.lead { grid-column:1 / -1; }
+  .axfl .ac:not(.lead) { display:flex; flex-direction:column; gap:6px; }
+  .axfl .ac:not(.lead) .ac-p { display:none; }
+  .axfl .ac:not(.lead) .meta { order:2; }
+  .axfl .ac:not(.lead) .cap { font-size:10.5px; }
+  /* 4 Notes: a two-by-two of small tiles */
+  .nfill { padding-bottom:12px; }
+  .nfill .nlead, .nfill .nrow { display:flex; flex-direction:column; align-items:stretch; gap:8px; padding:0; border:0; min-width:0; }
+  .nfill .nlead .th, .nfill .nrow .th { width:100%; height:auto; aspect-ratio:16 / 10; border-radius:11px; }
+  .nfill .nrow .chev { display:none; }
+  .nfill .nrow .pt small, .nfill .nlead .pt small { display:none; }
+  .nfill .nlead b, .nfill .nrow b { font-size:15px; }
+  .nfill .nlead .cap, .nfill .nrow .cap { font-size:10.5px; }
+}
+@media (max-width:860px) { .nfill { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px 12px; align-content:start; } .nfill .t-foot { grid-column:1 / -1; padding-top:0; } }
