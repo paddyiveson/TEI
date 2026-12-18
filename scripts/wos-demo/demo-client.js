@@ -274,7 +274,7 @@
     if(has('history')){
       [[4, 'adviser'], [2, 'adviser'], [1, 'self']].forEach(function(c){
         checkins.push({id: id(), client_id: CID, month_key: mk(c[0]), mode: c[1], run_by: UID, started_at: null, finished_at: new Date(now.getFullYear(), now.getMonth() - c[0] + 1, 0, 18, 0).toISOString(),
-          summary: {netWorth: 0}, reflection: c[1] === 'self' ? {pleased: 'Paid into the ISA every week.', tougher: 'The car insurance renewal.', help: 'How to think about the credit card.'} : null, document_id: null, created_at: now.toISOString()});
+          summary: {netWorth: 160000 + (5 - c[0])*1900, paidIn: 1100, takeHome: 3000, wealthConversion: 24 + (5 - c[0]), totalSavingsRate: 31 + (5 - c[0])}, reflection: c[1] === 'self' ? {pleased: 'Paid into the ISA every week.', tougher: 'The car insurance renewal.', help: 'How to think about the credit card.'} : null, document_id: null, created_at: now.toISOString()});
       });
       noteDocs.push({id: id(), client_id: CID, name: 'Meeting notes', type: 'note', storage_path: null, uploaded_at: new Date(now.getFullYear(), now.getMonth() - 2 + 1, 0, 18, 30).toISOString()});
     }
