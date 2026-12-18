@@ -17,6 +17,7 @@ srv.listen(0, async ()=>{
     p.on('pageerror', e=> errs.push(String(e)));
     await p.goto(`http://localhost:${port}/mock/wealth-os/${name}.html?theme=${th}${mode?'&mode='+mode:''}${process.env.QS||''}`);
     await p.addStyleTag({content:'.ci-foot,.mtabs{position:static!important}'}); await p.waitForTimeout(+(process.env.WAIT||200));
+    if(process.env.OPEN){ await p.evaluate(()=>{ document.querySelectorAll('details').forEach(d=>d.open=true); document.querySelectorAll('.mf-b').forEach(x=>{ if(x.getAttribute('aria-expanded')!=='true') x.click(); }); }); await p.waitForTimeout(200); }
     const over = await p.evaluate(()=> document.documentElement.scrollWidth - document.documentElement.clientWidth);
     const small = await p.evaluate(()=> Array.from(document.querySelectorAll('a,button,textarea')).filter(e=>{ const r = e.getBoundingClientRect(); return r.width && (r.height < 43.5 && !e.closest('.mk-links')); }).map(e=> (e.textContent||e.id).trim().slice(0,20)));
     const file = `${name}${mode?'-'+mode:''}${process.env.TAG?'-'+process.env.TAG:''}-${tag}-${th}.png`;
