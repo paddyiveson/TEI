@@ -14,6 +14,8 @@
 <div class="mk-bar">
   <span><b>Mock-up, not live.</b> Reflection step, desktop. What the client sees, then how the coach sees it.</span>
   <span class="mk-tog" role="group" aria-label="Theme"><button type="button" data-theme-set="light" aria-pressed="true">Light</button><button type="button" data-theme-set="dark" aria-pressed="false">Dark</button></span>
+  <span class="mk-tog" role="group" aria-label="Example text for the time of year"><button type="button" data-season="winter" aria-pressed="true">Dec to Feb</button><button type="button" data-season="spring" aria-pressed="false">Mar to May</button><button type="button" data-season="summer" aria-pressed="false">Jun to Aug</button><button type="button" data-season="autumn" aria-pressed="false">Sep to Nov</button></span>
+  <span class="mk-tog" role="group" aria-label="Boxes"><button type="button" data-fill="empty" aria-pressed="true">Empty boxes</button><button type="button" data-fill="filled" aria-pressed="false">Filled boxes</button></span>
 </div>
 
 <main class="ci full v6 v7">
@@ -32,11 +34,11 @@
   <section class="cn7" aria-label="Reflection"><div class="nb">
         <div class="ta-wrap rf">
       <label for="r1">What are you pleased with this month?</label>
-      <textarea id="r1" rows="4" placeholder="For example, I stayed within my spending plan, or I paid into my ISA on time.">I kept to the plan through the Christmas spending and the ISA contribution went in on time.</textarea>
+      <textarea id="r1" rows="4" placeholder="For example, I stayed within my spending plan, or I paid into my ISA on time."></textarea>
     </div>
     <div class="ta-wrap rf">
       <label for="r2">What felt tougher than you expected?</label>
-      <textarea id="r2" rows="4" placeholder="For example, spending went over because of gifts.">Spending ran a little over because of gifts.</textarea>
+      <textarea id="r2" rows="4" placeholder="For example, spending went over because of gifts."></textarea>
     </div>
     <div class="ta-wrap rf">
       <label for="r3">Is there anything you would like help thinking through?</label>
@@ -68,6 +70,22 @@
   <button class="btn btn-p" type="button">Continue</button>
 </div></div>
 </div>
+<script>
+(function(){
+  var P={
+    winter:["For example, I kept spending in check over Christmas, or I paid into my ISA on time.","For example, spending went over because of gifts and events.","For example, how to plan for the new tax year."],
+    spring:["For example, I used my ISA allowance before the tax year end, or I started a regular saving habit.","For example, an unexpected bill took more than I had planned for.","For example, whether I made the most of my ISA allowance this year."],
+    summer:["For example, I enjoyed a holiday without going over budget, or I checked my pension for the first time.","For example, holiday and summer costs added up faster than I expected.","For example, how to build my savings back up after a holiday."],
+    autumn:["For example, I set my budget for the winter months, or I paid off some of a debt.","For example, bills went up as the weather got colder, or back to school costs added up.","For example, how to plan for the winter and the year ahead."]
+  };
+  var F=["I kept to the plan through the Christmas spending and the ISA contribution went in on time.","Spending ran a little over because of gifts.",""];
+  var q=new URLSearchParams(location.search);
+  function season(k){ ['r1','r2','r3'].forEach(function(id,i){ document.getElementById(id).placeholder=P[k][i]; }); document.querySelectorAll('[data-season]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.season===k)); }); }
+  function fill(m){ ['r1','r2','r3'].forEach(function(id,i){ document.getElementById(id).value = m==='filled'?F[i]:''; }); document.querySelectorAll('[data-fill]').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.fill===m)); }); }
+  season(P[q.get('season')]?q.get('season'):'winter'); fill(q.get('fill')==='filled'?'filled':'empty');
+  document.addEventListener('click',function(e){ var a=e.target.closest('[data-season]'); if(a) season(a.dataset.season); var b=e.target.closest('[data-fill]'); if(b) fill(b.dataset.fill); });
+})();
+</script>
 <script src="data-checkins.js"></script>
 </body>
 </html>
