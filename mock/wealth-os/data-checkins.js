@@ -9,6 +9,13 @@
     var t = e.target.closest('[data-theme-set]'); if(t) theme(t.dataset.themeSet);
     var m = e.target.closest('[data-mode-set]'); if(m) mode(m.dataset.modeSet);
   });
+  /* Top-bar Wealth menu (mock): click or focus opens it, Escape closes it, ?menu=open shows it open */
+  (function(){ var dd=document.getElementById('ddWealth'); if(!dd) return; var b=dd.querySelector('.dd-b');
+    function set(o){ dd.classList.toggle('open',o); b.setAttribute('aria-expanded',String(o)); }
+    b.addEventListener('click',function(e){ e.preventDefault(); set(!dd.classList.contains('open')); });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape' && dd.classList.contains('open')){ set(false); b.focus(); } });
+    document.addEventListener('click',function(e){ if(!dd.contains(e.target)) set(false); });
+    if(/[?&]menu=open/.test(location.search)) set(true); })();
   /* Phone only (mock of the build): fold the detail bands, and fold the optional page notes behind a button */
   if(window.matchMedia('(max-width:860px)').matches){
     document.querySelectorAll('.more7 > details, .more7 .pair details').forEach(function(d){ if(!d.hasAttribute('data-keep')) d.removeAttribute('open'); });
