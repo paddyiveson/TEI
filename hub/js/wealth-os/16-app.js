@@ -786,7 +786,24 @@ window.TEI = window.TEI || {};
       state.adviserClients = result.clients || [];
       state.adviserFeedback = result.feedback || [];
       state.adviserSessions = result.sessions || [];
-      const urlClientId = new URLSearchParams(location.search).get('client');
+      let urlClientId = new URLSearchParams(location.search).get('client');
+      // An adviser who also has their own client record (clients.user_id is their login) lands
+      // straight in it, from any entry (sign in, the Hub, a bookmark), instead of on the client
+      // list. The "back to clients" button still goes to the list. Falls through to the list
+      // if there is no such record.
+      if(!urlClientId){
+        try{
+          const me = await TeiAuth.getUser();
+          const uid = me && me.data && me.data.user && me.data.user.id;
+          const own = uid && state.adviserClients.find(c => c.user_id === uid);
+          if(own){
+            urlClientId = own.id;
+            const qs = new URLSearchParams(location.search);
+            qs.set('client', own.id);
+            history.replaceState({client: own.id}, '', location.pathname + '?' + qs.toString() + location.hash);
+          }
+        } catch(e){ console.warn('Wealth OS: could not look up the adviser\'s own client', e); }
+      }
       if(urlClientId){
         try{
           startClientView(await TEI.wealthOS.openClientAsAdviser(urlClientId));
