@@ -569,3 +569,51 @@ a.pr:focus-visible { outline-offset:4px; border-radius:12px; }
   .hcard .hc-art { height:92px; }
 }
 .hl-foot a { display:inline-flex; align-items:center; min-height:44px; }
+
+/* ===== Phone: a short page with a clear order (at most 860px) =====
+   1 Wealth OS (the one primary action)  2 Your coach  3 Members' articles (lead, then two rows)
+   4 Research notes (rows)  5 Guide and tool, side by side  6 Library, one compact tile. */
+@media (max-width:860px) {
+  .grid { gap:12px; }
+  .hero { padding:20px 0 16px; }
+  .t { padding:18px; }
+  /* 1 Wealth OS: headline, button, four links. No art. */
+  .op-art { display:none; }
+  .t-os .wos-tx { padding:20px 18px; gap:8px; }
+  .t-os .wos-h { font-size:22px; }
+  .t-os .wos-p { display:none; }
+  .op-links { margin-top:10px; padding-top:4px; }
+  /* 2 Coach: tighter rows */
+  .cfill .pr { min-height:56px; }
+  /* 3 Articles: the lead keeps its thumbnail, the other two become rows */
+  .axfl .axl3 { grid-template-columns:minmax(0, 1fr); gap:12px; }
+  .axfl .ac:not(.lead) { display:grid; grid-template-columns:132px minmax(0, 1fr); grid-template-rows:auto auto; column-gap:12px; row-gap:2px; align-items:start; }
+  .axfl .ac:not(.lead) .th { grid-column:1; grid-row:1 / span 2; }
+  .axfl .ac:not(.lead) .meta { grid-column:2; grid-row:1; margin:0; }
+  .axfl .ac:not(.lead) .ac-p { grid-column:2; grid-row:2; font-size:14px; line-height:1.45; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; margin:0; }
+  .axfl .ac.lead .ac-p { font-size:15px; }
+  /* Background reading folds to the one link that reaches it all */
+  .rel > span, .rel > a:not(.more) { display:none; }
+  .rel { margin-top:0; padding-top:0; border-top:0; }
+  /* 4 Notes: every note is a row, no big cover */
+  .nfill .nlead { display:grid; grid-template-columns:64px minmax(0, 1fr); gap:12px; align-items:center; padding:6px 0 12px; border-bottom:1px solid var(--t-div); }
+  .nfill .nlead .th { flex:none; width:64px; height:64px; aspect-ratio:1; border-radius:11px; }
+  .nfill .nlead small { display:none; }
+  .nfill .nlead b { font-size:17px; }
+  /* 5 Guide and tool: two compact tiles side by side */
+  .stack { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); grid-template-rows:auto; gap:12px; }
+  .hcard { padding:16px; min-height:0; gap:6px; }
+  .hcard .hc-tx { gap:2px; }
+  .hcard .hc-tx small { display:none; }
+  .hcard .hc-t b { font-size:16px; line-height:1.25; }
+  .hcard .hc-art { order:-1; height:56px; margin-bottom:6px; }
+  .hcard .more { min-height:44px; }
+  /* 6 Library: search and four links, no intro */
+  .lib2 .lib-tx p { display:none; }
+  .lib2 .lib-tx h3 { font-size:18px; }
+  .lib2 .lib-ls { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); column-gap:16px; }
+  .lib2 .row-n small { display:none; }
+  .hl-foot { margin-top:16px; padding:16px 0; }
+}
+@media (max-width:860px) { .t-os { min-height:0; } .t-os .wos-tx { padding-bottom:16px; } .th picture { display:block; width:100%; height:100%; } }
+@media (max-width:860px) { .hcard .hc-t { display:flex; align-items:center; min-height:44px; } }

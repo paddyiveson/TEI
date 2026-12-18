@@ -247,7 +247,12 @@
   }
 
   function noteThumb(n, kind) {
-    if (COVERS[n.slug]) return '<span class="th" aria-hidden="true"><img src="/assets/img/notes/' + esc(n.slug) + '-' + kind + '.webp" alt="" decoding="async"></span>';
+    if (COVERS[n.slug]) {
+      var base = '/assets/img/notes/' + esc(n.slug);
+      // The wide cover on desktop; the square one where the lead becomes a row on phones.
+      return '<span class="th" aria-hidden="true"><picture>' + (kind === 'wide' ? '<source media="(max-width:860px)" srcset="' + base + '-sq.webp">' : '') +
+        '<img src="' + base + '-' + kind + '.webp" alt="" decoding="async"></picture></span>';
+    }
     return '<span class="th fb" aria-hidden="true" style="background:' + hexOk(n.brand) + '">' + esc(n.mark || n.ticker) + '</span>';
   }
   function notesTile() {
