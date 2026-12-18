@@ -68,13 +68,11 @@
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var WOS = '/hub/wealth-os.html';
-  var SETUP = '/hub/wealth-os.html?page=setup';
   var COMMIT = '/hub/education/module.html?module=0.0';
   // Members' articles are the deep dives, in Research.
   var ARTICLES = '/hub/suite/index.html?cat=Deep%20dives';
   var SUITE = '/hub/suite/index.html';
   var GUIDES = '/hub/guides.html';
-  var NOTES = '/hub/wealth-os.html?page=documents';
   var BOOK = 'https://cal.com/tei-ceo/plan-review';
   var DAY = 86400000;
   // Notes with a cover image in /assets/img/notes/; the others get a brand mark tile.
@@ -88,6 +86,15 @@
     tick: '<path d="M6 12.5l4 4 8-9"/>'
   };
 
+  /* Every Wealth OS link names this person's own client record (?client=). A coach or
+     adviser login then opens their own account in Wealth OS instead of the client list;
+     for a client login Wealth OS ignores it. */
+  function osUrl(page, hash) {
+    var q = [];
+    if (page) q.push('page=' + page);
+    if (S.clientId) q.push('client=' + encodeURIComponent(S.clientId));
+    return WOS + (q.length ? '?' + q.join('&') : '') + (hash || '');
+  }
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function toDate(str) { var d = new Date(str); return isNaN(d) ? null : d; }
@@ -122,7 +129,7 @@
     if (req && (req.status === 'sent' || req.status === 'in_progress' || req.status === 'finished')) {
       var left = req.left != null ? Number(req.left) : null;
       list.push({ title: 'Finish setting up Wealth OS', sub: left != null ? left + (left === 1 ? ' question left' : ' questions left') : 'A few questions left',
-        done: req.status === 'finished', action: 'Continue', href: SETUP, setup: true });
+        done: req.status === 'finished', action: 'Continue', href: osUrl('setup'), setup: true });
     }
     list.push({ title: 'Start the learning commitment', sub: 'Your first lesson', done: !!(S.progress && S.progress.commitment_completed_at), action: 'Start', href: COMMIT });
     list.push({ title: 'Book your plan session', sub: 'We go through your plan together', done: !!S.session, action: 'Book a session', book: true });
@@ -133,10 +140,10 @@
     return { list: list, cur: cur, total: list.length };
   }
   function wealthOsHref() {
-    if (!isNew()) return WOS;
+    if (!isNew()) return osUrl();
     var st = steps();
     var c = st.list[st.cur];
-    return c && c.setup ? SETUP : WOS;
+    return c && c.setup ? osUrl('setup') : osUrl();
   }
 
   function sortArticles(list) {
@@ -160,7 +167,7 @@
       .sort(function (a, b) { return String(b.n.updatedOn || '').localeCompare(String(a.n.updatedOn || '')) || a.i - b.i; })
       .map(function (x) { return x.n; }).slice(0, 4);
   }
-  function noteHref(n) { return n.storage_path ? WOS + '#doc/' + encodeURIComponent(n.id) + '/documents' : NOTES; }
+  function noteHref(n) { return n.storage_path ? osUrl(null, '#doc/' + encodeURIComponent(n.id) + '/documents') : osUrl('documents'); }
 
   /* ---------- pieces ---------- */
   function foot(link) { return link ? '<div class="t-foot">' + link + '</div>' : ''; }
@@ -184,7 +191,7 @@
       '<h2 class="wos-h" id="tW"><span class="wl">Your accounts, goals and forecast, in one place.</span><span class="ws">Accounts, goals and forecast</span></h2>' +
       '<p class="wos-p">Pick up where you left off, or see how the plan is tracking.</p>' +
       '<div><a class="go" href="' + esc(wealthOsHref()) + '">Open Wealth OS</a></div>' +
-      '<nav class="op-links" aria-label="Inside Wealth OS"><span>Inside:</span><a href="' + WOS + '?page=progress">Wealth</a><a href="' + WOS + '?page=cashflow">Cashflow</a><a href="' + WOS + '?page=goals">Goals</a><a href="' + WOS + '?page=planning">Forecast</a></nav></div>' +
+      '<nav class="op-links" aria-label="Inside Wealth OS"><span>Inside:</span><a href="' + osUrl('progress') + '">Wealth</a><a href="' + osUrl('cashflow') + '">Cashflow</a><a href="' + osUrl('goals') + '">Goals</a><a href="' + osUrl('planning') + '">Forecast</a></nav></div>' +
       '<div class="op-art" aria-hidden="true"><span class="rg r1"></span><span class="rg r2"></span><span class="rg r3"></span><span class="rg r4"></span><span class="orb o1"><i class="nd"></i></span><span class="orb o2"><i class="nd"></i></span><span class="orb o3"><i class="nd"></i></span><span class="orb o4"><i class="nd"></i></span></div></section>';
   }
 
@@ -193,16 +200,16 @@
     if (S.session) {
       var p = sessionParts(S.session);
       var when = [p.wd, p.time, S.session.type || 'Session'].map(esc).join(' &middot; ');
-      body += pr(S.session.href || WOS, '<span class="pi date" aria-hidden="true"><i>' + p.mon + '</i><b>' + p.day + '</b></span>', 'Next session', when);
+      body += pr(osUrl(), '<span class="pi date" aria-hidden="true"><i>' + p.mon + '</i><b>' + p.day + '</b></span>', 'Next session', when);
       // "Add a question" opens a box on this page; the question goes to the coach as a session request.
       body += '<button type="button" class="pr js-askq" style="border:0;background:none;font:inherit;text-align:left;cursor:pointer;width:100%">' + pi('q') + '<span class="pt"><b>Add a question</b><small>Your coach sees it before the session</small></span>' + CH + '</button>';
     } else {
       body += bookRow();
     }
-    if (S.plan) body += pr(WOS + '#forecast/' + encodeURIComponent(S.plan.id) + '/planning', pi('doc'), 'Wealth Plan', 'Updated ' + esc(shortDate(S.plan.uploaded_at)));
+    if (S.plan) body += pr(osUrl(null, '#forecast/' + encodeURIComponent(S.plan.id) + '/planning'), pi('doc'), 'Wealth Plan', 'Updated ' + esc(shortDate(S.plan.uploaded_at)));
     if (S.lastNote) body += pr(noteHref(S.lastNote), pi('doc'), esc(S.lastNote.name || 'Meeting note'), 'Last session &middot; ' + esc(shortDate(S.lastNote.uploaded_at)));
     else body += '<div class="pr"><span class="pt"><small>Notes from each session appear here after it.</small></span></div>';
-    return tile('tC', 4, 'tp cfill', 0.08, 'Your coach', more(NOTES, 'All session notes'), body);
+    return tile('tC', 4, 'tp cfill', 0.08, 'Your coach', more(osUrl('documents'), 'All session notes'), body);
   }
 
   function gettingStarted() {
