@@ -9,7 +9,7 @@ srv.listen(0, async ()=>{
   const port = srv.address().port, b = await chromium.launch();
   const pages = (process.argv[2] ? [[process.argv[2], process.argv[3]||'']] : [['summary-richer','adviser'],['summary-richer','self'],['look-back',''],['reflection-step','']]);
   const res = [];
-  for(const [name, mode] of pages) for(const th of ['light','dark']) for(const [w,h,tag] of [[1440,900,'1440'],[390,844,'390']]){
+  for(const [name, mode] of pages) for(const th of ['light','dark']) for(const [w,h,tag] of (process.env.W390 ? [[1440,900,'1440'],[390,844,'390']] : [[1440,900,'1440']])){
     const ctx = await b.newContext({viewport:{width:w,height:h}, deviceScaleFactor: 1.5, reducedMotion:'reduce'});
     await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r=> r.abort());
     const p = await ctx.newPage(); const errs = [];
