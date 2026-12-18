@@ -7,7 +7,7 @@ fs.mkdirSync(OUT, {recursive:true});
 const srv = http.createServer((q, r)=>{ const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d)=>{ if(e){ r.writeHead(404); r.end(); return; } r.writeHead(200, {'Content-Type': T[path.extname(f)]||'text/plain'}); r.end(d); }); });
 srv.listen(0, async ()=>{
   const port = srv.address().port, b = await chromium.launch();
-  const pages = [['summary-richer','adviser'],['summary-richer','self'],['look-back',''],['reflection-step','']];
+  const pages = (process.argv[2] ? [[process.argv[2], process.argv[3]||'']] : [['summary-richer','adviser'],['summary-richer','self'],['look-back',''],['reflection-step','']]);
   const res = [];
   for(const [name, mode] of pages) for(const th of ['light','dark']) for(const [w,h,tag] of [[1440,900,'1440'],[390,844,'390']]){
     const ctx = await b.newContext({viewport:{width:w,height:h}, deviceScaleFactor: 1.5, reducedMotion:'reduce'});
