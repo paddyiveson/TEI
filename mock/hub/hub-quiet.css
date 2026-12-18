@@ -29,7 +29,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline:2px solid v
   --t-fg:#FFFFFF; --t-soft:rgba(255,255,255,.8); --t-ic:rgba(255,255,255,.1); --t-icb:rgba(255,255,255,.3); --t-icc:#FFFFFF; --t-div:rgba(255,255,255,.22); --t-link:#FFFFFF; --t-bar:#FFFFFF; --t-track:rgba(255,255,255,.28); }
 .t-head { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:32px; }
 .t .lab { font-family:var(--f-fig); font-size:11.5px; font-weight:500; letter-spacing:.12em; text-transform:uppercase; color:var(--t-soft); }
-.t .more { display:inline-flex; align-items:center; min-height:44px; margin:-6px 0; font-size:14px; font-weight:500; color:var(--t-link); }
+.t .more { display:inline-flex; align-items:center; min-height:46px; margin:-7px 0; font-size:14px; font-weight:500; color:var(--t-link); }
 @media (hover:hover) { .t .more:hover { text-decoration:underline; } }
 .t .cap { color:var(--t-soft); }
 .t .cap b { font-weight:500; color:var(--t-link); }
@@ -112,8 +112,8 @@ a.pr:focus-visible { outline-offset:4px; border-radius:12px; }
 .fill .pr { flex:1; }
 
 /* ===== Round 3: art, thumbnails and a little motion, kept calm ===== */
-:root { --gt-ill-main:var(--w-gold); --gt-ill-pale:var(--w-third); --gt-ill-acc:var(--w-gold-fill); --gt-ill-tile:var(--w-raised); }
-:root[data-theme="dark"] { --gt-ill-pale:rgba(214,224,240,.35); --gt-ill-tile:rgba(190,208,236,.12); }
+:root { --gt-ill-main:var(--w-gold); --gt-ill-pale:var(--w-third); --gt-ill-acc:var(--w-gold-fill); --gt-ill-tile:#DCE3EF; }
+:root[data-theme="dark"] { --gt-ill-pale:rgba(214,224,240,.38); --gt-ill-tile:rgba(190,208,236,.24); }
 /* Entrance: once, ordered by importance, no loop */
 @keyframes in { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
 .t { animation:in .55s cubic-bezier(.2,.7,.2,1) both; animation-delay:var(--d, 0s); }
@@ -196,3 +196,38 @@ a.pr:focus-visible { outline-offset:4px; border-radius:12px; }
 
 .up { border-top:1px solid var(--t-div); margin-top:6px; }
 .up .pr { min-height:64px; }
+
+/* ===== Round 4 ===== */
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+/* Wealth OS: the one strong link, near the top */
+.t-wos { flex-direction:row; align-items:center; gap:32px; padding:28px 32px; }
+.wos-tx { flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:10px; align-items:flex-start; }
+.wos-h { font-size:28px; font-weight:400; letter-spacing:-.02em; line-height:1.2; max-width:640px; }
+.wos-p { font-size:16px; font-weight:300; color:var(--t-soft); max-width:480px; margin-bottom:6px; }
+.wos-art { flex:1 1 0; min-width:0; }
+.wos-art .art { height:150px; }
+.gpanel { display:block; border-radius:14px; background:var(--t-ic); box-shadow:inset 0 0 0 1px var(--t-icb); padding:14px 18px 0; overflow:hidden; }
+.t-wos .art { padding:0; }
+/* Guides and tools: three cards with art, aligned on one grid */
+.gcards { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:20px; margin-top:6px; }
+.gcard { display:grid; grid-template-rows:auto auto auto 1fr; gap:6px; min-width:0; }
+.gcard .gpanel { margin-bottom:8px; } .gcard .art { height:112px; }
+.gcard b { font-size:17px; font-weight:500; line-height:1.3; letter-spacing:-.01em; }
+.gcard small { font-size:14px; line-height:1.5; color:var(--t-soft); }
+@media (hover:hover) { .gcard:hover b { text-decoration:underline; text-underline-offset:3px; } }
+/* Library */
+.lib { display:grid; grid-template-columns:minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1.1fr); gap:32px; align-items:stretch; margin-top:6px; }
+.lib-art { display:flex; align-items:center; padding:12px 18px; } .lib-art .art { height:120px; width:100%; }
+.lib-tx { justify-content:center; }
+.lib-tx { display:flex; flex-direction:column; gap:10px; } .lib-tx h3 { font-size:20px; font-weight:400; letter-spacing:-.015em; line-height:1.3; } .lib-tx p { font-size:14px; color:var(--t-soft); }
+.lib-ls .row-n:first-child { border-top:0; } .lib-ls .row-n { min-height:56px; }
+/* Notes: text only, no colour blocks */
+.note-lead { padding:6px 0 16px; } .note-lead .pt b { display:block; margin:4px 0; }
+.row-n .pt { flex:1; min-width:0; } .row-n .pt small { display:block; font-size:13px; color:var(--t-soft); }
+@media (max-width:1099px) { .t-wos { flex-direction:column; align-items:stretch; gap:16px; } .lib { grid-template-columns:minmax(0, 1fr); gap:20px; } .gcards { grid-template-columns:minmax(0, 1fr); gap:16px; } }
+@media (max-width:860px) {
+  .t-wos { padding:20px 18px; } .wos-h { font-size:22px; } .wos-art { display:none; }
+  .gcard { grid-template-columns:96px minmax(0, 1fr); grid-template-rows:auto auto auto; column-gap:14px; row-gap:2px; align-items:start; }
+  .gcard .gpanel { grid-row:1 / span 3; padding:8px 8px 0; margin:0; } .gcard .art { height:72px; }
+  .lib-art { display:none; }
+}
