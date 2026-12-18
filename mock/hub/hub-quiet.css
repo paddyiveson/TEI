@@ -464,3 +464,28 @@ a.pr:focus-visible { outline-offset:4px; border-radius:12px; }
 .hcard .hc-art .gt-svg { left:0; right:auto; width:100%; height:100%; max-width:100%; }
 .hcard .hc-art .art { overflow:visible; }
 @media (max-width:860px) { .hcard .hc-tx { flex:none; } }
+
+/* ===== Round 15: cards use the OS card navy, with a little texture and glow in light mode; centred guide cards; OS doors ===== */
+:root[data-theme="light"] { --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+:root[data-theme="light"] .tp, :root[data-theme="light"] .tc, :root[data-theme="light"] .t3 {
+  --t-bg:radial-gradient(75% 95% at 100% 0%, rgba(110,150,225,.2), transparent 62%), radial-gradient(55% 65% at 0% 100%, rgba(232,214,168,.07), transparent 62%), var(--noise), linear-gradient(160deg, #0F1E36, #0B1729);
+  --t-ring:inset 0 0 0 1px rgba(190,208,236,.13), inset 0 1px 0 rgba(255,255,255,.08); }
+:root[data-theme="light"] .t-os {
+  --t-bg:radial-gradient(70% 100% at 100% 0%, rgba(110,150,225,.3), transparent 60%), radial-gradient(60% 70% at 0% 100%, rgba(232,214,168,.1), transparent 62%), var(--noise), linear-gradient(160deg, #0F1E36, #0B1729);
+  --t-ring:inset 0 0 0 1px rgba(190,208,236,.18), inset 0 1px 0 rgba(255,255,255,.1); }
+/* OS card: four doors into the OS, divided by thin lines, no cards inside */
+.t-os { grid-template-columns:minmax(0, .8fr) minmax(0, 1.2fr); }
+.od-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); align-self:stretch; margin:20px 24px 20px 0; }
+.od { display:flex; flex-direction:column; gap:3px; justify-content:flex-end; min-width:0; padding:12px 20px; border-top:1px solid var(--t-div); border-left:1px solid var(--t-div); }
+.od:nth-child(-n+2) { border-top:0; } .od:nth-child(odd) { border-left:0; }
+.od-art { display:block; position:relative; height:52px; margin-bottom:6px; } .od-art .art { position:absolute; inset:0; height:auto; padding:0; } .od-art .gt-svg { left:0; width:auto; max-width:100%; height:100%; }
+.od b { font-size:17px; font-weight:500; } .od small { font-size:13px; line-height:1.4; color:var(--t-soft); }
+@media (hover:hover) { .od:hover b { color:var(--t-link); } }
+/* Guides & tools: art and text both centred in height, text left */
+.hcard { padding:24px 28px 24px 30px; min-height:230px; align-items:center; overflow:hidden; gap:24px; }
+.hcard .hc-tx { flex:0 0 44%; justify-content:center; align-items:flex-start; padding-bottom:0; }
+.hcard .hc-art { flex:1 1 0; align-self:center; position:relative; height:150px; }
+.hcard .hc-art .art { position:absolute; inset:0; height:auto; overflow:visible; }
+.hcard .hc-art .gt-svg { left:0; right:auto; top:0; bottom:auto; width:100%; height:100%; }
+@media (max-width:1099px) { .t-os { grid-template-columns:minmax(0, 1fr); } .od-grid { margin:0 18px 18px; } }
+@media (max-width:860px) { .od-grid { margin:0 0 4px; } .od { padding:12px 12px; } .od-art { height:40px; } .hcard { padding:18px; min-height:0; flex-direction:column; align-items:stretch; } .hcard .hc-tx { flex:none; } .hcard .hc-art { flex:none; height:100px; align-self:stretch; } }
