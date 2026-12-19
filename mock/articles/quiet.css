@@ -1,0 +1,899 @@
+/* TEI public articles, quiet finish (mock, Gate 2).
+   Loads LAST, after article.css, content.css, motion.css and site-type.css, and only
+   uses their tokens. No new colours, no new components: this file takes boxes, fills,
+   shadows and gradients OFF the existing parts and lets content sit on the page between
+   hairlines, as in "Four results, four questions". At build it moves into
+   /assets/article.css and the overridden rules there are deleted. */
+
+body.tc-page .tei-article {
+  --ar-gut: 16px;
+  --ar-rule: 1px solid var(--c-line-soft);
+}
+@media (min-width: 861px)  { body.tc-page .tei-article { --ar-gut: 32px; } }
+/* Full width: the content follows the window up to 1760px, with the same 32px gutter at
+   every size, so there is no empty strip either side on a wide screen. */
+@media (min-width: 1100px) { body.tc-page .tei-article { --ar-gut: max(32px, calc((100vw - 1760px) / 2)); } }
+
+/* ---------- Hero: navy frame kept, ring removed, headline still fades up ---------- */
+body.tc-page .tei-article .ar-hero-ring { display: none; }
+body.tc-page .tei-article .ar-hero-in,
+body.tc-page .tei-article.ar-wide .ar-hero-in { max-width: none; padding-left: var(--ar-gut); padding-right: var(--ar-gut); }
+body.tc-page .tei-article .ar-cat { padding: 0; background: none; border-radius: 0; color: var(--c-champ); font-weight: 500; letter-spacing: .06em; text-transform: uppercase; font-size: 11.5px; }
+body.tc-page .tei-article .ar-meta { gap: 6px 14px; }
+@media (max-width: 860px) {
+  body.tc-page .tei-article .ar-hero h1 { font-size: 26px; line-height: 1.15; }
+  body.tc-page .tei-article .ar-dek { font-size: 15px; line-height: 1.55; }
+  body.tc-page .tei-article .ar-hero-in { padding-bottom: 28px; }
+}
+
+/* ---------- Page width and rhythm ---------- */
+body.tc-page .tei-article .article-body,
+body.tc-page .tei-article.ar-wide .article-body { max-width: none; padding-left: var(--ar-gut); padding-right: var(--ar-gut); }
+body.tc-page .tei-article .ar-more { max-width: none; padding-left: var(--ar-gut); padding-right: var(--ar-gut); }
+
+/* Prose keeps a comfortable measure; the figure takes the rest of the row. */
+body.tc-page .tei-article .ar-t > p,
+body.tc-page .tei-article .ar-lead > p { max-width: 64ch; text-wrap: pretty; }
+@media (min-width: 1100px) {
+  body.tc-page .tei-article .ar-split { column-gap: clamp(32px, 4vw, 72px); }
+  body.tc-page .tei-article .ar-split > .ar-t { grid-column: 1 / 6; }
+  body.tc-page .tei-article .ar-split > .ar-v { grid-column: 6 / 13; }
+}
+
+/* ---------- Figures: on the page, no card ---------- */
+body.tc-page .tei-article .visual-block,
+body.tc-page .tei-article .ar-split:has(.ar-notes) > .ar-v > .visual-block {
+  margin: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none;
+}
+body.tc-page .tei-article .visual-title { font-size: 20px; font-weight: 500; letter-spacing: -.01em; }
+body.tc-page .tei-article .visual-sub { margin-bottom: 14px; }
+body.tc-page .tei-article .visual-caption { margin-top: 18px; padding-top: 12px; border-top: var(--ar-rule); }
+body.tc-page .tei-article .m-scene-no { letter-spacing: .06em; text-transform: uppercase; font-size: 11px; color: var(--c-muted); }
+body.tc-page .tei-article .m-bar { height: 16px; }
+@media (max-width: 860px) {
+  body.tc-page .tei-article .visual-block { margin: 4px 0 28px; }
+  body.tc-page .tei-article .visual-title { font-size: 17px; }
+}
+
+/* The one key number of a figure: a large light gold number and one line, between hairlines.
+   (Was a deep blue slab with a shadow.) */
+body.tc-page .tei-article .m-callout {
+  margin-top: 22px; padding: 16px 0 0; gap: 6px 20px; border-radius: 0; background: none; box-shadow: none; border-top: 1px solid var(--c-line);
+}
+body.tc-page .tei-article .m-callout b { font-size: 40px; color: var(--c-gold); }
+body.tc-page .tei-article .m-callout span { color: var(--c-ink); font-size: 15px; }
+body.tc-page .tei-article .ar-notes .m-callout { padding: 14px 0 0; }
+body.tc-page .tei-article .ar-notes .m-callout b { font-size: 34px; }
+
+/* Two end values: two plain columns with a hairline between. */
+body.tc-page .tei-article .m-ends { gap: 0; margin-top: 18px; border-top: 1px solid var(--c-line); border-bottom: var(--ar-rule); }
+body.tc-page .tei-article .m-ends > div { padding: 14px 0; border-radius: 0; background: none; box-shadow: none; }
+body.tc-page .tei-article .m-ends > div + div { padding-left: 20px; border-left: var(--ar-rule); }
+body.tc-page .tei-article .m-ends small { color: var(--c-muted); }
+body.tc-page .tei-article .m-ends b { color: var(--c-ink); font-weight: 300; font-size: 30px; }
+body.tc-page .tei-article .m-ends p { color: var(--c-muted) !important; font-weight: 400 !important; }
+body.tc-page .tei-article .m-ends small i { box-shadow: none; }
+
+/* The result sentence: plain medium-weight text (was a navy bar). */
+body.tc-page .tei-article .m-line {
+  margin: 16px 0 0 !important; padding: 0 !important; border-radius: 0; background: none;
+  color: var(--c-ink) !important; font-size: 17px !important; font-weight: 500 !important; line-height: 1.5 !important;
+}
+body.tc-page .tei-article .m-line strong { color: var(--c-ink); font-weight: 600; }
+body.tc-page .tei-article .m-ends + .m-line { margin-top: 16px !important; }
+
+/* Tool link: a hairline row, not a card. */
+body.tc-page .tei-article .tc-inline-link {
+  margin: 24px 0 0; padding: 16px 0; border: 0; border-top: 1px solid var(--c-line); border-bottom: 1px solid var(--c-line);
+  border-radius: 0; background: none; box-shadow: none; transform: none; max-width: 64ch;
+}
+body.tc-page .tei-article .tc-inline-link:hover { transform: none; box-shadow: none; }
+body.tc-page .tei-article .tc-inline-link:hover b { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Below 1100px: notes are plain text under the figure, not the foot of a card ---------- */
+@media (max-width: 1099px) {
+  body.tc-page .tei-article .ar-split .ar-notes { margin: 0 0 32px; padding: 0; background: none; border: 0; border-radius: 0; }
+}
+
+/* ---------- Closing: "What this does not say" stays as the one box ---------- */
+body.tc-page .tei-article .ar-not {
+  background: var(--c-champ-tile); background-image: none; box-shadow: none; border: 0; border-radius: 16px; color: var(--c-ink);
+}
+body.tc-page .tei-article .ar-end { margin: 0 0 8px; }
+@media (min-width: 1100px) {
+  body.tc-page .tei-article .ar-end { column-gap: clamp(32px, 4vw, 72px); align-items: start; }
+  body.tc-page .tei-article .ar-end > .ar-not { grid-column: 1 / 6; padding: 24px 28px; font-size: 16px; line-height: 1.65; }
+  body.tc-page .tei-article .ar-end > .ar-takeaways { grid-column: 6 / 13; }
+  body.tc-page .tei-article .ar-end.is-set { align-items: start; }
+  body.tc-page .tei-article .ar-end.is-set > .ar-not { display: grid; }
+}
+@media (max-width: 860px) {
+  body.tc-page .tei-article .ar-not { padding: 18px 18px; font-size: 15px; }
+  body.tc-page .tei-article .ar-end { margin-top: 32px; }
+}
+
+/* Summary: a label and three points in a row between hairlines, no card, no sub-cards. */
+body.tc-page .tei-article .ar-takeaways { margin: 0; border: 0; border-radius: 0; background: none; overflow: visible; }
+body.tc-page .tei-article .ar-takeaways-label {
+  padding: 0 0 12px; background: none; color: var(--c-muted); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; border-bottom: 1px solid var(--c-line);
+}
+body.tc-page .tei-article .principle-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding: 0; }
+body.tc-page .tei-article .principle { display: block; padding: 18px 20px 0 0; border: 0; border-radius: 0; background: none; }
+body.tc-page .tei-article .principle + .principle { padding-left: 20px; border-left: var(--ar-rule); }
+body.tc-page .tei-article .principle .num { display: block; padding: 0 0 6px; font-size: 12px; color: var(--c-gold); }
+body.tc-page .tei-article .principle h3 { font-size: 16px; line-height: 1.4; font-weight: 500; color: var(--c-ink); }
+body.tc-page .tei-article .principle p { margin-top: 6px; font-size: 14.5px; line-height: 1.55; color: var(--c-muted); }
+@media (max-width: 1099px) {
+  body.tc-page .tei-article .ar-end > .ar-takeaways { margin-top: 32px; }
+  body.tc-page .tei-article .principle-list { display: block; }
+  body.tc-page .tei-article .principle,
+  body.tc-page .tei-article .principle + .principle { padding: 16px 0; border: 0; border-top: var(--ar-rule); }
+  body.tc-page .tei-article .principle:first-child { border-top: 0; padding-top: 16px; }
+  body.tc-page .tei-article .principle h3 { font-size: 16px; }
+  body.tc-page .tei-article .principle p { font-size: 14.5px; }
+}
+
+/* ---------- Keep reading: three plain items and one line to book a call ---------- */
+body.tc-page .tei-article .ar-more { display: block; padding-top: 48px; padding-bottom: 56px; margin-top: 40px; border-top: var(--ar-rule); }
+body.tc-page .tei-article .ar-more-head h2 { font-size: 24px; font-weight: 400; }
+body.tc-page .tei-article .ar-related { display: grid; gap: 0 32px; margin-top: 12px; }
+body.tc-page .tei-article .ar-related a {
+  min-height: 0; padding: 18px 0 20px; gap: 6px; border: 0; border-top: 1px solid var(--c-line); border-radius: 0; background: none; box-shadow: none; transform: none;
+}
+body.tc-page .tei-article .ar-related a:hover { transform: none; box-shadow: none; }
+body.tc-page .tei-article .ar-related a:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
+body.tc-page .tei-article .ar-related h3 { font-size: 19px; }
+body.tc-page .tei-article .ar-related-cat, body.tc-page .tei-article .ar-related-time { font-size: 11px; }
+@media (min-width: 861px) { body.tc-page .tei-article .ar-related { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 860px) {
+  body.tc-page .tei-article .ar-related { display: grid; grid-template-columns: 1fr; }
+  body.tc-page .tei-article .ar-related a { min-height: 0; padding: 14px 0; }
+  body.tc-page .tei-article .ar-related h3 { font-size: 17px; }
+  body.tc-page .tei-article .ar-more { margin-top: 24px; padding-top: 32px; padding-bottom: 40px; }
+}
+/* Book a call: one line, one primary button. No navy strip. */
+body.tc-page .tei-article .ar-cta {
+  margin: 8px 0 0; padding: 24px 0 0; min-height: 0; border: 0; border-top: 1px solid var(--c-line); border-radius: 0; background: none; box-shadow: none; color: var(--c-ink);
+  flex-direction: row; align-items: center;
+}
+body.tc-page .tei-article .ar-cta p { flex: 1 1 320px; font-size: 20px; font-weight: 400; color: var(--c-ink); }
+body.tc-page .tei-article .ar-cta a { background: var(--c-btn); color: var(--c-btn-ink); }
+@media (max-width: 860px) {
+  body.tc-page .tei-article .ar-cta { flex-direction: column; align-items: flex-start; gap: 14px; padding: 20px 0 0; }
+  body.tc-page .tei-article .ar-cta p { flex: none; font-size: 17px; }
+}
+
+/* =====================================================================
+   v2 (after round-1 feedback): clear headings, one type ramp, a hero that
+   fades into the page, and the site's own dark ground (grain and still glow,
+   values copied from /assets/site-ground.css).
+   ===================================================================== */
+
+/* ---- Type ramp: one set of sizes, phone and desktop. is-large is the bigger option. ---- */
+body.tc-page .tei-article {
+  --t-h1: clamp(34px, 3.4vw, 48px);  --t-h2: clamp(26px, 2.3vw, 34px);
+  --t-lede: 22px;  --t-body: 18px;  --t-fig-sub: 14px;  --t-cap: 13px;  --t-num: 56px;  --t-gap: 96px;
+}
+body.tc-page .tei-article.is-large {
+  --t-h1: clamp(42px, 4.6vw, 68px);  --t-h2: clamp(30px, 3vw, 44px);
+  --t-lede: 26px;  --t-num: 88px;  --t-gap: 120px;
+}
+@media (max-width: 860px) {
+  body.tc-page .tei-article { --t-h1: 29px; --t-h2: 23px; --t-lede: 18px; --t-body: 16px; --t-fig-sub: 13px; --t-cap: 12px; --t-num: 40px; --t-gap: 56px; }
+  body.tc-page .tei-article.is-large { --t-h1: 34px; --t-h2: 27px; --t-lede: 19px; --t-num: 52px; --t-gap: 64px; }
+}
+body.tc-page .tei-article .ar-hero h1 { font-size: var(--t-h1); line-height: 1.08; letter-spacing: -.035em; max-width: 22ch; text-wrap: balance; }
+body.tc-page .tei-article .ar-h { margin: 0 0 20px; font-size: var(--t-h2); line-height: 1.15; font-weight: 500; letter-spacing: -.025em; color: var(--c-ink); text-wrap: balance; max-width: 24ch; }
+body.tc-page .tei-article .ar-lede { margin: 0; font-size: var(--t-lede); line-height: 1.5; font-weight: 300; letter-spacing: -.01em; color: var(--c-ink); max-width: 44ch; text-wrap: pretty; }
+body.tc-page .tei-article .ar-t > p, body.tc-page .tei-article .ar-lead > p { font-size: var(--t-body); line-height: 1.7; }
+body.tc-page .tei-article .visual-sub { font-family: var(--tc-font); font-size: var(--t-fig-sub); line-height: 1.5; color: var(--c-muted); letter-spacing: 0; }
+body.tc-page .tei-article .visual-caption { font-size: var(--t-cap); }
+body.tc-page .tei-article .m-callout b { font-size: var(--t-num); }
+body.tc-page .tei-article .ar-notes .m-callout b { font-size: var(--t-num); }
+body.tc-page .tei-article .m-callout span { font-size: calc(var(--t-body) - 2px); }
+body.tc-page .tei-article .m-line { font-size: calc(var(--t-body) - 1px) !important; }
+body.tc-page .tei-article .m-ends b { font-size: calc(var(--t-num) * .55); }
+@media (max-width: 860px) {
+  body.tc-page .tei-article .m-bar { height: 14px; }
+  body.tc-page .tei-article .m-k { font-size: 14px; }
+  body.tc-page .tei-article .tc-key { font-size: 12.5px; }
+  body.tc-page .tei-article .ar-not { font-size: 15px; }
+  body.tc-page .tei-article .principle h3 { font-size: 16px; }
+  body.tc-page .tei-article .principle p { font-size: 15px; }
+  body.tc-page .tei-article .ar-more-head h2 { font-size: var(--t-h2); }
+}
+
+/* ---- Hero: just category, headline and meta; it fades into the page ---- */
+body.tc-page .tei-article .ar-hero {
+  background: linear-gradient(in oklab, #0B1729 0, #0B1729 calc(100% - 120px), var(--c-page) 100%);
+  border: 0;
+}
+body.tc-page .tei-article .ar-hero-in { padding-top: 14px; padding-bottom: 120px; }
+body.tc-page .tei-article .ar-intro { padding-top: 0; margin-top: 0; }
+@media (max-width: 860px) {
+  body.tc-page .tei-article .ar-hero { background: linear-gradient(in oklab, #0B1729 0, #0B1729 calc(100% - 80px), var(--c-page) 100%); }
+  body.tc-page .tei-article .ar-hero-in { padding-bottom: 96px; }
+}
+
+/* ---- Space, not lines, between sections ---- */
+body.tc-page .tei-article .article-body > * + .ar-split,
+body.tc-page .tei-article .article-body > * + .ar-end,
+body.tc-page .tei-article.ar-wide .article-body > * + .ar-split,
+body.tc-page .tei-article.ar-wide .article-body > * + .ar-end { border-top: 0; padding-top: 0; margin-top: var(--t-gap); }
+body.tc-page .tei-article .ar-split { margin-bottom: 0; }
+body.tc-page .tei-article .article-body { padding-top: 0; padding-bottom: calc(var(--t-gap) * .6); }
+body.tc-page .tei-article .ar-more { margin-top: 0; border-top: 0; padding-top: 24px; }
+body.tc-page .tei-article .ar-more-head h2 { font-size: var(--t-h2); font-weight: 500; letter-spacing: -.025em; }
+body.tc-page .tei-article .ar-takeaways-label { font-size: var(--t-h2); font-weight: 500; letter-spacing: -.025em; text-transform: none; color: var(--c-ink); border-bottom: 0; padding-bottom: 4px; font-family: var(--tc-font); }
+
+/* ---- Dark ground: the Articles page's own grain and still glow, behind everything ---- */
+:root[data-theme="dark"] body.tc-page { background: #070F1D; }
+:root[data-theme="dark"] body.tc-page .tei-article { position: relative; isolation: isolate; background: transparent; }
+:root[data-theme="dark"] body.tc-page .tei-article .ar-hero { background: linear-gradient(in oklab, #0B1729 0, #0B1729 calc(100% - 130px), transparent 100%); }
+:root[data-theme="dark"] body.tc-page .tei-article::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(520px 240px at 50% 220px, rgba(232, 214, 168, .08), transparent 70%),
+    radial-gradient(700px 360px at 84% 140px, rgba(38, 66, 112, .38), transparent 70%),
+    radial-gradient(520px 300px at 8% 380px, rgba(30, 52, 92, .30), transparent 70%),
+    radial-gradient(900px 420px at 92% 62%, rgba(38, 66, 112, .26), transparent 70%),
+    radial-gradient(760px 380px at 4% 84%, rgba(30, 52, 92, .24), transparent 70%);
+}
+:root[data-theme="dark"] body.tc-page .tei-article::after {
+  content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: .06; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* ---- Mock-only control bar ---- */
+.mock-bar { position: fixed; z-index: 2000; left: 50%; transform: translateX(-50%); bottom: 84px; display: flex; gap: 6px; align-items: center; padding: 6px 8px; border-radius: 999px; background: rgba(11,23,41,.92); color: #F7F4ED; font: 500 12px/1 var(--tc-font); box-shadow: 0 6px 24px rgba(0,0,0,.35); }
+.mock-bar span { padding: 0 6px; opacity: .6; }
+.mock-bar a, .mock-bar button { font: inherit; color: inherit; text-decoration: none; padding: 9px 12px; border-radius: 999px; border: 0; background: none; cursor: pointer; min-height: 36px; }
+.mock-bar a[aria-current], .mock-bar button[aria-pressed="true"] { background: #E8D6A8; color: #0F1E36; }
+@media (min-width: 861px) { .mock-bar { bottom: 20px; } }
+
+/* =====================================================================
+   v3: more space, a clearer heading against the body, a centred opening,
+   fewer lines. Large scale is now the base.
+   ===================================================================== */
+body.tc-page .tei-article.is-large { --t-gap: 176px; --t-h2: clamp(34px, 3.6vw, 52px); --t-lede: 28px; }
+@media (max-width: 860px) { body.tc-page .tei-article.is-large { --t-gap: 96px; --t-h2: 30px; --t-lede: 20px; } }
+
+/* Centred opening: back link left, then meta, headline and the Introduction on the centre line. */
+body.tc-page .tei-article .ar-hero-in { display: flex; flex-direction: column; align-items: center; text-align: center; }
+body.tc-page .tei-article .ar-back { align-self: flex-start; }
+body.tc-page .tei-article .ar-meta { justify-content: center; margin-top: 28px; }
+body.tc-page .tei-article .ar-hero h1 { margin-left: auto; margin-right: auto; max-width: 19ch; }
+body.tc-page .tei-article .ar-intro { text-align: center; }
+body.tc-page .tei-article .ar-intro .ar-h { margin-left: auto; margin-right: auto; max-width: none; font-size: 15px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--c-gold); margin-bottom: 24px; }
+body.tc-page .tei-article .ar-intro .ar-lede { margin-left: auto; margin-right: auto; max-width: 30ch; line-height: 1.4; letter-spacing: -.02em; }
+
+/* Heading against body: a light, large heading in ink; the body one step quieter. */
+body.tc-page .tei-article .ar-split > .ar-h { font-weight: 400; letter-spacing: -.035em; line-height: 1.08; margin-bottom: 0; }
+body.tc-page .tei-article .ar-t > p { color: color-mix(in oklab, var(--c-ink) 78%, var(--c-page)); }
+body.tc-page .tei-article .ar-t > p a { color: var(--c-ink); }
+
+/* Fewer lines inside figures: space does the separating. */
+body.tc-page .tei-article .m-callout { border-top: 0; padding-top: 28px; }
+body.tc-page .tei-article .m-ends { border: 0; margin-top: 28px; }
+body.tc-page .tei-article .m-ends > div + div { border-left: 0; padding-left: 40px; }
+body.tc-page .tei-article .m-ends > div { padding: 8px 0; }
+body.tc-page .tei-article .visual-caption { border-top: 0; padding-top: 0; margin-top: 24px; color: var(--c-muted); }
+body.tc-page .tei-article .tc-inline-link { border-top: 0; margin-top: 32px; }
+body.tc-page .tei-article .ar-more { padding-top: 8px; }
+body.tc-page .tei-article .ar-end { margin-top: var(--t-gap); }
+body.tc-page .tei-article .ar-takeaways-label { padding-bottom: 24px; }
+body.tc-page .tei-article .principle { padding-top: 8px; }
+body.tc-page .tei-article .ar-related a { padding: 22px 0 24px; }
+@media (max-width: 1099px) { body.tc-page .tei-article .ar-split > .ar-h { margin-bottom: 28px; } }
+
+/* =====================================================================
+   v4: separated sections and breathing room, taken from the ONDS Q3 review:
+   stepped bands (#070F1D, #0B1729, #11213D) with long OKLab fades and no hard edges,
+   a still glow on alternate sides, content stepping in under each heading,
+   a gold rule beside the result sentence. Values are the site ground's own.
+   ===================================================================== */
+body.tc-page .tei-article { --step: 0px; --band-pad: 64px; }
+@media (min-width: 861px)  { body.tc-page .tei-article { --step: 32px; --band-pad: 96px; } }
+@media (min-width: 1100px) { body.tc-page .tei-article { --step: 72px; --band-pad: clamp(104px, 9vw, 144px); } }
+
+/* Every part is a full-width band with its own padding; the gaps now come from the band, not from margins. */
+body.tc-page .tei-article .article-body,
+body.tc-page .tei-article.ar-wide .article-body { padding: 0; }
+body.tc-page .tei-article .article-body > .ar-intro,
+body.tc-page .tei-article .article-body > .ar-split,
+body.tc-page .tei-article .article-body > .ar-end,
+body.tc-page .tei-article.ar-wide .article-body > * + .ar-split,
+body.tc-page .tei-article.ar-wide .article-body > * + .ar-end {
+  margin: 0; padding: var(--band-pad) var(--ar-gut);
+}
+body.tc-page .tei-article .article-body > .ar-intro { padding-top: 8px; }
+body.tc-page .tei-article .article-body > .ar-end { padding-bottom: calc(var(--band-pad) * .8); }
+
+/* Heading, then content steps in (no rule under the heading). */
+body.tc-page .tei-article .ar-split > .ar-h { margin-bottom: 40px; }
+@media (max-width: 1099px) {
+  body.tc-page .tei-article .ar-split > .ar-t,
+  body.tc-page .tei-article .ar-split > .ar-v { margin-left: var(--step); }
+}
+body.tc-page .tei-article .ar-t > p { color: color-mix(in oklab, var(--c-ink) 88%, var(--c-page)); }
+
+/* The result sentence: a gold rule beside it, as the ONDS "what this means" line. */
+body.tc-page .tei-article .m-line {
+  margin: 32px 0 0 !important; padding: 2px 0 2px 22px !important; border-left: 2px solid var(--c-gold); max-width: 56ch;
+}
+
+/* Dark: the stepped ground. Light stays flat on the page colour. */
+:root[data-theme="dark"] body.tc-page .tei-article { --b0: #070F1D; --b1: #0B1729; --b2: #11213D; }
+:root[data-theme="dark"] body.tc-page .tei-article::before { display: none; }
+:root[data-theme="dark"] body.tc-page .tei-article .ar-hero {
+  background: radial-gradient(760px 400px at 50% 38%, rgba(38, 66, 112, .42), transparent 70%), transparent;
+}
+:root[data-theme="dark"] body.tc-page .tei-article .article-body > .ar-split:nth-of-type(2) {
+  background: radial-gradient(640px 360px at 88% 22%, rgba(38, 66, 112, .30), transparent 70%), linear-gradient(in oklab, var(--b0) 0, var(--b1) 260px, var(--b1) 100%);
+}
+:root[data-theme="dark"] body.tc-page .tei-article .article-body > .ar-split:nth-of-type(3) {
+  background: radial-gradient(620px 380px at 8% 20%, rgba(38, 66, 112, .30), transparent 70%), linear-gradient(in oklab, var(--b1) 0, var(--b2) 260px, var(--b2) 100%);
+}
+:root[data-theme="dark"] body.tc-page .tei-article .article-body > .ar-split:nth-of-type(4) {
+  background: radial-gradient(640px 360px at 88% 22%, rgba(38, 66, 112, .30), transparent 70%), linear-gradient(in oklab, var(--b2) 0, var(--b1) 260px, var(--b1) 100%);
+}
+:root[data-theme="dark"] body.tc-page .tei-article .article-body > .ar-end { background: linear-gradient(in oklab, var(--b1) 0, var(--b0) 260px, var(--b0) 100%); }
+:root[data-theme="dark"] body.tc-page .tei-article .ar-more { background: var(--b0); margin: 0; padding-top: 24px; }
+:root[data-theme="dark"] body.tc-page .tei-article .article-body { background: transparent; }
+@media (min-width: 1100px) { body.tc-page .tei-article .ar-end { padding-left: calc(var(--ar-gut) + var(--step)); } body.tc-page .tei-article .ar-end > .ar-not { grid-column: 1 / 6; } }
+/* The opening glow sits behind hero and Introduction as one soft light, so there is no seam between them. */
+:root[data-theme="dark"] body.tc-page .tei-article .ar-hero { background: transparent; }
+:root[data-theme="dark"] body.tc-page .tei-article::before {
+  display: block; top: 0; bottom: auto; height: 900px;
+  background: radial-gradient(760px 420px at 50% 250px, rgba(38, 66, 112, .42), transparent 70%), radial-gradient(520px 240px at 50% 190px, rgba(232, 214, 168, .07), transparent 70%);
+}
+:root[data-theme="dark"] body.tc-page .tei-article .article-body > .ar-split:nth-of-type(2) {
+  background: radial-gradient(640px 360px at 88% 22%, rgba(38, 66, 112, .30), transparent 70%), linear-gradient(in oklab, rgba(11, 23, 41, 0) 0, var(--b1) 320px, var(--b1) 100%);
+}
+
+/* =====================================================================
+   v5: every heading on the centre line; the content under it steps in equally on both sides.
+   ===================================================================== */
+body.tc-page .tei-article .ar-h,
+body.tc-page .tei-article .ar-split > .ar-h,
+body.tc-page .tei-article .ar-takeaways-label,
+body.tc-page .tei-article .ar-more-head h2 { text-align: center; margin-left: auto; margin-right: auto; max-width: 22ch; text-wrap: balance; }
+body.tc-page .tei-article .ar-split > .ar-h { margin-bottom: 56px; }
+@media (min-width: 1100px) {
+  body.tc-page .flow-b .ar-split > .ar-h { max-width: 22ch; margin: 0 auto 64px; }
+  body.tc-page .flow-b .ar-split > .ar-t { margin: 0 var(--step); }
+  body.tc-page .flow-b .ar-split > .ar-v { margin: 80px var(--step) 0; }
+}
+@media (max-width: 1099px) {
+  body.tc-page .tei-article .ar-split > .ar-t,
+  body.tc-page .tei-article .ar-split > .ar-v { margin-left: var(--step); margin-right: var(--step); }
+}
+body.tc-page .tei-article .ar-intro .ar-h { max-width: none; }
+
+/* Closing: the "What this does not say" box centred, then the Summary under its centred heading. */
+@media (min-width: 1100px) {
+  body.tc-page .tei-article .ar-end { display: block; padding-left: var(--ar-gut); }
+  body.tc-page .tei-article .ar-end > .ar-not { max-width: 780px; margin: 0 auto; }
+  body.tc-page .tei-article .ar-end > .ar-takeaways { margin: 96px var(--step) 0; }
+}
+@media (max-width: 1099px) { body.tc-page .tei-article .ar-end > .ar-not { margin-left: var(--step); margin-right: var(--step); } }
+body.tc-page .tei-article .ar-takeaways-label { padding-bottom: 40px; border: 0; }
+
+/* Keep reading: centred heading, link beneath the cards. */
+body.tc-page .tei-article .ar-more-head { display: block; text-align: center; }
+body.tc-page .tei-article .ar-more-head a { display: inline-flex; margin-top: 4px; color: var(--c-muted); font-size: 15px; }
+body.tc-page .tei-article .ar-more-head { margin-bottom: 24px; }
+
+/* =====================================================================
+   v6: more air round each section heading, and every section fills at least one screen,
+   its content centred in it.
+   ===================================================================== */
+body.tc-page .tei-article { --band-pad: 88px; }
+@media (min-width: 861px)  { body.tc-page .tei-article { --band-pad: 120px; } }
+@media (min-width: 1100px) { body.tc-page .tei-article { --band-pad: clamp(128px, 11vw, 176px); } }
+body.tc-page .tei-article .article-body > .ar-split {
+  min-height: 100svh; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box;
+}
+body.tc-page .tei-article .ar-split > .ar-h { margin-bottom: 64px; padding-top: 8px; }
+@media (min-width: 1100px) { body.tc-page .flow-b .ar-split > .ar-h { margin-bottom: 104px; } }
+
+/* =====================================================================
+   v7: a hero that is only the headline (meta moves under the Introduction), a full-width line chart,
+   "What this does not say" as a two-part card with a warning triangle, Summary as numbered rows,
+   Keep reading with a small picture each, and a centred close.
+   ===================================================================== */
+
+/* Hero: the headline alone, with room above and below. */
+body.tc-page .tei-article .ar-hero h1 { margin-top: clamp(72px, 9vw, 150px); }
+body.tc-page .tei-article .ar-hero-in { padding-bottom: clamp(150px, 14vw, 220px); }
+@media (max-width: 860px) {
+  body.tc-page .tei-article .ar-hero h1 { margin-top: 64px; }
+  body.tc-page .tei-article .ar-hero-in { padding-bottom: 120px; }
+}
+/* The meta line, now a quiet centred line under the lead. */
+body.tc-page .tei-article .ar-intro .ar-meta {
+  justify-content: center; margin: 40px 0 0; min-height: 0; animation: none; font-size: 13px; color: var(--c-muted); font-family: var(--tc-font);
+}
+body.tc-page .tei-article .ar-intro .ar-cat { color: var(--c-gold); font-size: 12px; }
+body.tc-page .tei-article .ar-intro .ar-series { color: var(--c-gold); }
+
+/* Line chart: gutter to gutter on desktop. Bar charts stay at the indented width. */
+@media (min-width: 1100px) {
+  
+  body.tc-page .flow-b .ar-v .m-chart.is-bold { height: clamp(400px, 28vw, 540px); }
+}
+
+/* What this does not say: icon and label on the left, the paragraph on the right. */
+body.tc-page .tei-article .ar-not { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; text-align: left; }
+body.tc-page .tei-article .ar-not-h { display: flex; align-items: center; gap: 14px; }
+body.tc-page .tei-article .ar-not-i { flex: none; width: 30px; height: 30px; color: var(--c-gold); }
+body.tc-page .tei-article .ar-not-h h3 { margin: 0; font-size: 22px; font-weight: 500; letter-spacing: -.02em; line-height: 1.2; color: var(--c-ink); }
+body.tc-page .tei-article .ar-end > .ar-not > p { margin: 0; font-size: 16px; line-height: 1.7; font-weight: 400; color: var(--c-ink); }
+@media (min-width: 1100px) {
+  body.tc-page .tei-article .ar-end > .ar-not {
+    max-width: none; margin: 0 var(--step); padding: 56px 64px; border-radius: 20px;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: clamp(40px, 5vw, 96px); align-items: start;
+  }
+  body.tc-page .tei-article .ar-not-h { padding-top: 2px; }
+  body.tc-page .tei-article .ar-not-h h3 { font-size: 26px; }
+  body.tc-page .tei-article .ar-end > .ar-not > p { font-size: 18px; }
+}
+
+/* Summary: numbered rows. */
+@media (min-width: 1100px) {
+  body.tc-page .tei-article .ar-end > .ar-takeaways { margin: 128px var(--step) 0; }
+  body.tc-page .tei-article .principle-list { display: block; border-top: 1px solid var(--c-line); }
+  body.tc-page .tei-article .principle,
+  body.tc-page .tei-article .principle + .principle {
+    display: grid; grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1.5fr); column-gap: clamp(32px, 4vw, 72px); align-items: baseline;
+    padding: 44px 0; border: 0; border-bottom: 1px solid var(--c-line-soft);
+  }
+  body.tc-page .tei-article .principle .num { padding: 0; font-family: var(--tc-font); font-size: 64px; font-weight: 300; letter-spacing: -.04em; line-height: 1; color: var(--c-gold); font-variant-numeric: tabular-nums; }
+  body.tc-page .tei-article .principle h3 { font-size: 24px; line-height: 1.25; letter-spacing: -.02em; font-weight: 500; }
+  body.tc-page .tei-article .principle p { margin: 0; font-size: 17px; line-height: 1.65; }
+}
+@media (max-width: 1099px) {
+  body.tc-page .tei-article .principle .num { font-size: 34px; font-weight: 300; letter-spacing: -.03em; line-height: 1; padding-bottom: 12px; font-family: var(--tc-font); }
+}
+
+/* Keep reading: a small picture, the category and time, the title; then a centred close. */
+body.tc-page .tei-article .ar-art { display: block; order: -1; height: 104px; margin-bottom: 18px; --gt-ill-main: color-mix(in srgb, var(--c-ink) 72%, transparent); --gt-ill-pale: color-mix(in srgb, var(--c-ink) 28%, transparent); --gt-ill-acc: var(--c-gold); --gt-ill-tile: color-mix(in srgb, var(--c-ink) 12%, transparent); }
+body.tc-page .tei-article .ar-art .gt-svg { position: static; display: block; width: 100%; height: 100%; left: auto; bottom: auto; }
+body.tc-page .tei-article .ar-art .gt-svg * { animation: none !important; stroke-dasharray: none; }
+body.tc-page .tei-article .ar-art .gt-svg .dash { stroke-dasharray: 5 6; }
+body.tc-page .tei-article .ar-related a { padding-top: 28px; }
+body.tc-page .tei-article .ar-related h3 { font-size: 24px; line-height: 1.25; letter-spacing: -.02em; }
+body.tc-page .tei-article .ar-related-cat { order: 0; }
+body.tc-page .tei-article .ar-cta {
+  flex-direction: column; align-items: center; text-align: center; gap: 28px; border-top: 0; margin-top: 64px; padding: clamp(72px, 8vw, 128px) 0 24px;
+}
+body.tc-page .tei-article .ar-cta p { flex: none; max-width: 22ch; font-size: var(--t-h2); font-weight: 400; letter-spacing: -.03em; line-height: 1.12; }
+:root[data-theme="dark"] body.tc-page .tei-article .ar-more { background: radial-gradient(860px 320px at 50% 82%, rgba(38, 66, 112, .34), transparent 72%), var(--b0); }
+
+/* v8: line chart matches the text width; the big number is quieter and stacks with its line. */
+body.tc-page .tei-article .m-callout { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding-top: 28px; }
+body.tc-page .tei-article .m-callout b { font-size: calc(var(--t-num) * .5); line-height: 1; font-weight: 300; }
+body.tc-page .tei-article .m-callout span { flex: none; max-width: 44ch; font-size: var(--t-body); line-height: 1.55; color: var(--c-muted); }
+
+/* ===== v9: light mode only ===== */
+/* Hero is part of the page: same ground as the article, navy title. */
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-hero { background: transparent; color: var(--c-ink); }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-hero h1 { color: var(--c-ink); }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-hero .ar-back,
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-hero a { color: var(--c-muted); }
+
+/* Gentle bands so the page has rhythm: a slightly deeper cream, faded in and out (no hard edges). */
+:root:not([data-theme="dark"]) body.tc-page .tei-article { --tone: #FFFFFF; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .article-body > .ar-split:nth-of-type(3) {
+  background: linear-gradient(in oklab, var(--c-page) 0, var(--tone) 220px, var(--tone) calc(100% - 220px), var(--c-page) 100%);
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-article .article-body > .ar-end {
+  background: linear-gradient(in oklab, var(--c-page) 0, var(--tone) 220px, var(--tone) calc(100% - 120px), var(--c-page) 100%);
+}
+
+:root:not([data-theme="dark"]) body.tc-page .tei-article .visual-block .visual-caption { color: var(--c-muted); }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .visual-block .m-callout span { color: var(--c-muted); }
+
+/* Summary numerals in ink, not olive; the not-card is plain paper with a hairline. */
+:root:not([data-theme="dark"]) body.tc-page .tei-article .principle .num { color: var(--c-ink); }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-not { background: var(--c-tile); border: 1px solid var(--c-line); }
+
+/* v10: less washed. Crisper bands (white), heavier headings, full-ink text, firmer rules. */
+:root:not([data-theme="dark"]) body.tc-page .tei-article {
+  --c-muted: #3A475C; --c-line: #CFCABC;
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-hero h1,
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-h,
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-more-head h2,
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-takeaways-label { font-weight: 400; color: #0B1729; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-lede,
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-t p { color: #0B1729; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-not { border-color: #CFCABC; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-t a { color: #0B1729; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-intro .ar-h { color: var(--c-gold); font-weight: 500; }
+
+/* ===== v11: light mode, no navy panels or bands. Colour does the work. ===== */
+:root:not([data-theme="dark"]) body.tc-page { background: color-mix(in oklab, #F7F4ED 55%, #F0E7D0); }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .article-body > .ar-split:nth-of-type(3),
+:root:not([data-theme="dark"]) body.tc-page .tei-article .article-body > .ar-end { background: none; }
+
+/* Figures back on the page, in light-mode colours: navy = money put in, deep blue = growth, gold = the milestone. */
+:root:not([data-theme="dark"]) body.tc-page .tei-article .visual-block,
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-split:has(.ar-notes) > .ar-v > .visual-block {
+  --c-ink: #0B1729; --c-muted: #3A475C; --c-line: #CFCABC; --c-line-soft: #E2DCCB;
+  --c-gold: #83661C; --c-s1: #0F1E36; --c-s2: #14376E; --c-s3: #83661C; --c-s4: #8C96A6; --c-grow: #14376E;
+  --c-tile: #FFFFFF; --c-tile-2: #F7F4ED;
+  background: none; padding: 0; border-radius: 0; box-shadow: none; color: var(--c-ink);
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-article .visual-block .visual-caption,
+:root:not([data-theme="dark"]) body.tc-page .tei-article .visual-block .m-callout span { color: var(--c-muted); }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .visual-block .visual-sub,
+:root:not([data-theme="dark"]) body.tc-page .tei-article .visual-block .tc-key { font-size: 14px; color: #263349; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .m-chart { color: #263349; }
+
+/* Numbers take the colour of their series. */
+:root:not([data-theme="dark"]) body.tc-page .tei-article .m-ends > div:first-child b { color: #0F1E36; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .m-ends > div + div b { color: #14376E; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .m-callout b { color: #0B1729; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .m-callout { position: relative; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .m-callout::before { content: ""; position: absolute; top: 0; left: 0; width: 40px; height: 2px; background: var(--c-gold); }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .m-line { border-left-color: var(--c-gold); }
+
+/* growth is a clear blue, distinct from the navy of money put in */
+:root:not([data-theme="dark"]) body.tc-page .tei-article .visual-block,
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-split:has(.ar-notes) > .ar-v > .visual-block { --c-s2: #2F6BD0; --c-grow: #2F6BD0; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .m-ends > div + div b { color: #2459B8; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .m-pin-v { background: #0F1E36; color: #F7F4ED; border-color: #0F1E36; }
+:root:not([data-theme="dark"]) body.tc-page .tei-ftr, :root:not([data-theme="dark"]) body.tc-page .tei-ftr + footer { background: transparent; }
+
+/* ===== v12: light mode close. Keep reading on cream; only the call to action is the navy card. Not-card navy too. ===== */
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta {
+  --c-ink: #F7F4ED; --c-muted: #AAB6C8;
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 28px;
+  background: #0F1E36; border-radius: 28px; color: #F7F4ED;
+  margin: clamp(72px, 9vw, 128px) calc(var(--ar-gut) + var(--step)) 0; padding: clamp(56px, 7vw, 104px) 24px;
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta p { flex: none; margin: 0; color: #F7F4ED; font-size: clamp(24px, 2.6vw, 40px); line-height: 1.15; letter-spacing: -.025em; max-width: 20ch; text-wrap: balance; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta a { background: #E8D6A8; color: #0F1E36; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-more { padding-bottom: clamp(56px, 6vw, 88px); }
+@media (max-width: 1099px) { :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta { margin-left: 12px; margin-right: 12px; border-radius: 22px; } }
+
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-not {
+  --c-ink: #F7F4ED; --c-gold: #E8D6A8; --c-muted: #AAB6C8;
+  background: #0F1E36; border: 0; color: #F7F4ED;
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-end > .ar-not > p { color: #DCE3EE; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-not-h h3 { color: #F7F4ED; }
+:root:not([data-theme="dark"]) body.tc-page .tei-ftr, :root:not([data-theme="dark"]) body.tc-page .tei-ftr + footer { background: transparent !important; }
+@media (min-width: 1100px) { :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta { margin-left: var(--step); margin-right: var(--step); } }
+:root:not([data-theme="dark"]) body.tc-page { background: #F7F4ED; }
+:root:not([data-theme="dark"]) body.tc-page .tei-ftr, :root:not([data-theme="dark"]) body.tc-page .tei-ftr + footer { background: #F7F4ED !important; }
+
+/* ===== v13: Keep reading as full-width button rows; All articles below; warning after Summary; CTA with life ===== */
+body.tc-page .tei-article .ar-related { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin: 12px 0 0; }
+@media (min-width: 1100px) { body.tc-page .tei-article .ar-related { margin-left: var(--step); margin-right: var(--step); } }
+body.tc-page .tei-article .ar-related a {
+  position: relative; display: grid; grid-template-columns: clamp(96px, 12vw, 176px) minmax(0, 1fr) auto;
+  grid-template-areas: "art cat arrow" "art title arrow" "art time arrow"; align-items: center; column-gap: clamp(20px, 3vw, 40px); row-gap: 4px;
+  min-height: 112px; padding: 20px clamp(18px, 2.6vw, 36px); border: 1px solid var(--c-line); border-radius: 20px; background: var(--c-tile);
+  box-shadow: none; text-decoration: none; transition: border-color .25s ease, background-color .25s ease;
+}
+body.tc-page .tei-article .ar-related a:hover { border-color: var(--c-gold); }
+body.tc-page .tei-article .ar-related a:focus-visible { outline: 2px solid var(--c-focus, var(--c-gold)); outline-offset: 3px; }
+body.tc-page .tei-article .ar-related a .ar-art { grid-area: art; order: 0; height: 72px; margin: 0; }
+body.tc-page .tei-article .ar-related a .ar-related-cat { grid-area: cat; align-self: end; }
+body.tc-page .tei-article .ar-related a h3 { grid-area: title; margin: 0; font-size: clamp(18px, 1.7vw, 22px); }
+body.tc-page .tei-article .ar-related a .ar-related-time { grid-area: time; align-self: start; margin: 0; }
+body.tc-page .tei-article .ar-related a::after { content: "\2192"; grid-area: arrow; font-size: 22px; color: var(--c-gold); transition: transform .25s ease; }
+body.tc-page .tei-article .ar-related a:hover::after { transform: translateX(4px); }
+body.tc-page .tei-article .ar-related a:hover h3 { text-decoration: none; }
+@media (max-width: 860px) {
+  body.tc-page .tei-article .ar-related a { grid-template-columns: 84px minmax(0, 1fr) auto; min-height: 96px; padding: 14px 16px; column-gap: 16px; }
+  body.tc-page .tei-article .ar-related a .ar-art { height: 56px; }
+  body.tc-page .tei-article .ar-related a h3 { font-size: 16px; }
+}
+body.tc-page .tei-article .ar-all {
+  display: flex; align-items: center; justify-content: center; width: fit-content; min-height: 48px; margin: 28px auto 0; padding: 0 30px;
+  border: 1px solid var(--c-line); border-radius: 999px; color: var(--c-ink); font-size: 15px; text-decoration: none; transition: border-color .25s ease;
+}
+body.tc-page .tei-article .ar-all:hover { border-color: var(--c-gold); }
+body.tc-page .tei-article .ar-all:focus-visible { outline: 2px solid var(--c-focus, var(--c-gold)); outline-offset: 3px; }
+
+/* What this does not say: after the Summary, centred, plain card. */
+body.tc-page .tei-article .ar-end > .ar-not {
+  --c-ink: inherit;
+  display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 14px; grid-column: auto;
+  margin: clamp(64px, 8vw, 112px) 0 0; padding: clamp(36px, 5vw, 64px) clamp(22px, 5vw, 80px); border-radius: 20px;
+  background: var(--c-tile); border: 1px solid var(--c-line); color: var(--c-ink);
+}
+@media (min-width: 1100px) { body.tc-page .tei-article .ar-end > .ar-not { margin-left: var(--step); margin-right: var(--step); grid-template-columns: minmax(0, 1fr); } }
+body.tc-page .tei-article .ar-end > .ar-not .ar-not-h { flex-direction: column; gap: 14px; padding: 0; }
+body.tc-page .tei-article .ar-end > .ar-not .ar-not-h h3 { font-size: clamp(22px, 2.2vw, 30px); color: var(--c-ink); }
+body.tc-page .tei-article .ar-end > .ar-not > p { max-width: 62ch; font-size: clamp(16px, 1.4vw, 18px); line-height: 1.7; color: var(--c-ink); }
+
+/* CTA, light mode: a little life. Soft light, dashed rings and a rising line, all from the existing brand motifs. */
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: radial-gradient(560px 340px at 8% 0%, rgba(47, 107, 208, .34), transparent 70%), radial-gradient(600px 380px at 94% 104%, rgba(232, 214, 168, .22), transparent 70%), #0F1E36;
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta::before {
+  content: ""; position: absolute; z-index: -1; width: clamp(420px, 44vw, 640px); aspect-ratio: 1; right: -9%; top: 50%; transform: translateY(-50%);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600' fill='none' stroke='%23E8D6A8' stroke-dasharray='3 9' stroke-linecap='round'%3E%3Ccircle cx='300' cy='300' r='292' stroke-opacity='.30'/%3E%3Ccircle cx='300' cy='300' r='206' stroke-opacity='.22'/%3E%3Ccircle cx='300' cy='300' r='120' stroke-opacity='.16'/%3E%3C/svg%3E") center / contain no-repeat; pointer-events: none;
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta::after {
+  content: ""; position: absolute; z-index: -1; left: 0; bottom: 0; width: min(62%, 720px); aspect-ratio: 800 / 220;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 220' fill='none' stroke='%23E8D6A8' stroke-linecap='round'%3E%3Cpath d='M0 205C220 200 470 160 770 34' stroke-opacity='.38' stroke-width='2'/%3E%3Cpath d='M0 212C260 212 520 196 770 150' stroke-opacity='.22' stroke-width='2' stroke-dasharray='5 8'/%3E%3Ccircle cx='770' cy='34' r='7' fill='%23E8D6A8' fill-opacity='.6' stroke='none'/%3E%3C/svg%3E") left bottom / contain no-repeat; pointer-events: none; opacity: .9;
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta a { position: relative; }
+/* v13 light fixes */
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-end > .ar-not { --c-ink: #0B1729; --c-gold: #83661C; background: #FFFFFF; border: 1px solid #CFCABC; color: #0B1729; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-end > .ar-not > p { color: #0B1729; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-end > .ar-not .ar-not-h h3 { color: #0B1729; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta { padding-top: clamp(80px, 9vw, 136px); padding-bottom: clamp(80px, 9vw, 136px); }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta::after { width: min(34%, 460px); opacity: .85; }
+@media (max-width: 860px) { :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta::after { width: 70%; opacity: .5; } }
+
+/* v14: Keep reading is three outlined button cards side by side, at the text width (stacked rows on phone). */
+@media (min-width: 861px) {
+  body.tc-page .tei-article .ar-related { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 1.6vw, 24px); }
+  body.tc-page .tei-article .ar-related a {
+    grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "art art" "cat cat" "title arrow" "time arrow";
+    align-items: start; row-gap: 6px; min-height: 0; padding: clamp(20px, 2vw, 28px);
+  }
+  body.tc-page .tei-article .ar-related a .ar-art { height: clamp(84px, 8vw, 116px); margin-bottom: 14px; }
+  body.tc-page .tei-article .ar-related a::after { align-self: end; }
+  body.tc-page .tei-article .ar-related a h3 { font-size: clamp(17px, 1.5vw, 20px); }
+}
+
+/* v15: no outline, no fill. The three sit directly on the page. */
+@media (min-width: 861px) {
+  body.tc-page .tei-article .ar-related a { border: 0; background: none; border-radius: 0; padding: 0 clamp(4px, 1vw, 16px) 8px 0; }
+}
+@media (max-width: 860px) {
+  body.tc-page .tei-article .ar-related a { border: 0; background: none; border-radius: 0; padding: 12px 0; }
+}
+body.tc-page .tei-article .ar-related a:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
+body.tc-page .tei-article .ar-related a:hover { border-color: transparent; }
+@media (min-width: 861px) {
+  body.tc-page .tei-article .ar-related a { --art-h: clamp(84px, 8vw, 116px); grid-template-rows: var(--art-h) auto auto auto; grid-template-areas: "art art" "cat cat" "title arrow" "time arrow"; }
+  body.tc-page .tei-article .ar-related a .ar-art { height: var(--art-h); margin-bottom: 0; align-self: end; }
+  body.tc-page .tei-article .ar-related a .ar-related-cat { margin-top: 14px; }
+}
+@media (min-width: 861px) { body.tc-page .tei-article .ar-related a { align-content: start; } }
+
+/* ===== v16: light mode on white. No cream, no champagne. Navy ink, one blue accent, strong contrast. ===== */
+:root:not([data-theme="dark"]) body.tc-page { background: #FFFFFF; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article, :root:not([data-theme="dark"]) body.tc-page .tei-ftr, :root:not([data-theme="dark"]) body.tc-page .tei-ftr + footer {
+  --c-page: #FFFFFF; --c-tile: #FFFFFF; --c-tile-2: #F1F4F9; --c-line: #D3DAE6; --c-line-soft: #E6EBF3;
+  --c-muted: #2E3B52; --c-gold: #1F55B8; --c-focus: #1F55B8; --tone: #F1F4F9;
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-ftr, :root:not([data-theme="dark"]) body.tc-page .tei-ftr + footer { background: #FFFFFF !important; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .visual-block,
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-split:has(.ar-notes) > .ar-v > .visual-block {
+  --c-ink: #0B1729; --c-muted: #2E3B52; --c-line: #D3DAE6; --c-line-soft: #E6EBF3; --c-gold: #1F55B8;
+  --c-s1: #0B1729; --c-s2: #2F6BD0; --c-s3: #1F55B8; --c-s4: #8C96A6; --c-grow: #2F6BD0;
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-lede, :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-t p { color: #0B1729; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-t a { color: #0B1729; text-decoration-color: #1F55B8; }
+/* two cool steps in the page, faded in and out, like the dark bands */
+:root:not([data-theme="dark"]) body.tc-page .tei-article .article-body > .ar-split:nth-of-type(3) { background: linear-gradient(in oklab, #FFFFFF 0, var(--tone) 220px, var(--tone) calc(100% - 220px), #FFFFFF 100%); }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .article-body > .ar-end { background: linear-gradient(in oklab, #FFFFFF 0, var(--tone) 220px, var(--tone) calc(100% - 160px), #FFFFFF 100%); }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-end > .ar-not { --c-gold: #1F55B8; background: #FFFFFF; border: 1px solid #D3DAE6; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .m-ends > div + div b { color: #1F55B8; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .m-pin-v { background: #0B1729; border-color: #0B1729; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-more-head a, :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-all { border-color: #D3DAE6; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-related-cat { color: #1F55B8; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-art { --gt-ill-acc: #1F55B8; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta {
+  background: radial-gradient(560px 340px at 8% 0%, rgba(47, 107, 208, .55), transparent 70%), radial-gradient(600px 380px at 94% 104%, rgba(255, 255, 255, .14), transparent 70%), #0B1729;
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta::before { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600' fill='none' stroke='%23FFFFFF' stroke-dasharray='3 9' stroke-linecap='round'%3E%3Ccircle cx='300' cy='300' r='292' stroke-opacity='.32'/%3E%3Ccircle cx='300' cy='300' r='206' stroke-opacity='.24'/%3E%3Ccircle cx='300' cy='300' r='120' stroke-opacity='.18'/%3E%3C/svg%3E") center / contain no-repeat; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 220' fill='none' stroke='%23FFFFFF' stroke-linecap='round'%3E%3Cpath d='M0 205C220 200 470 160 770 34' stroke-opacity='.5' stroke-width='2'/%3E%3Cpath d='M0 212C260 212 520 196 770 150' stroke-opacity='.28' stroke-width='2' stroke-dasharray='5 8'/%3E%3Ccircle cx='770' cy='34' r='7' fill='%23FFFFFF' fill-opacity='.8' stroke='none'/%3E%3C/svg%3E") left bottom / contain no-repeat; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta a { background: #FFFFFF; color: #0B1729; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article, :root:not([data-theme="dark"]) body.tc-page .tei-article .article-body, :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-hero, :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-more { background-color: #FFFFFF; }
+:root:not([data-theme="dark"]) body.tc-page .tei-ftr a[aria-current="page"], :root:not([data-theme="dark"]) body.tc-page .tei-ftr + footer a { color: #1F55B8 !important; }
+/* v17: the pale blue is one flat colour, no fades. */
+:root:not([data-theme="dark"]) body.tc-page .tei-article .article-body > .ar-split:nth-of-type(3),
+:root:not([data-theme="dark"]) body.tc-page .tei-article .article-body > .ar-end { background: var(--tone); }
+/* v18: the whole page is the pale blue. */
+:root:not([data-theme="dark"]) body.tc-page,
+:root:not([data-theme="dark"]) body.tc-page .tei-article, :root:not([data-theme="dark"]) body.tc-page .tei-article .article-body,
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-hero, :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-more,
+:root:not([data-theme="dark"]) body.tc-page .tei-article .article-body > .ar-split,
+:root:not([data-theme="dark"]) body.tc-page .tei-article .article-body > .ar-end { background: #F1F4F9; background-color: #F1F4F9; }
+:root:not([data-theme="dark"]) body.tc-page .tei-ftr, :root:not([data-theme="dark"]) body.tc-page .tei-ftr + footer { background: #F1F4F9 !important; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article { --c-page: #F1F4F9; --c-tile-2: #FFFFFF; }
+
+/* ===== v19: light mode, dark hero with weight. The navy covers title and Introduction, then eases into the pale blue page. ===== */
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-hero { background: #0B1729; color: #FFFFFF; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .article-body > .ar-intro,
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-intro {
+  background: linear-gradient(in oklab, #0B1729 0, #0B1729 calc(100% - 300px), #F1F4F9 100%);
+  padding-bottom: 340px; color: #FFFFFF;
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-hero h1,
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-intro .ar-lede { color: #FFFFFF; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-hero a,
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-hero .ar-back { color: #C9D3E3; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-intro .ar-h,
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-intro .ar-cat,
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-intro .ar-series { color: #8FB4F2; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-intro .ar-meta { color: #C9D3E3; }
+/* the Introduction is the one place the page speaks in a larger voice */
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-intro .ar-lede { font-size: clamp(22px, 2.8vw, 40px); line-height: 1.3; max-width: 28ch; }
+@media (max-width: 860px) { :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-intro .ar-lede { font-size: 22px; } :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-intro { padding-bottom: 240px; } }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-intro {
+  background: linear-gradient(in oklab, #0B1729 0, #0B1729 calc(100% - 320px), #1C3560 calc(100% - 250px), #4F70A8 calc(100% - 170px), #A9BFE2 calc(100% - 80px), #F1F4F9 100%);
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-intro .ar-lede { text-wrap: balance; max-width: 30ch; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .article-body > .ar-intro {
+  background: linear-gradient(in oklab, #0B1729 0, #0B1729 calc(100% - 320px), #1C3560 calc(100% - 250px), #4F70A8 calc(100% - 170px), #A9BFE2 calc(100% - 80px), #F1F4F9 100%);
+}
+
+/* v20: a slow bleed. The navy eases into the pale blue over a long run, the last stretch lingering near the page colour. */
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-intro,
+:root:not([data-theme="dark"]) body.tc-page .tei-article .article-body > .ar-intro {
+  --bleed: 620px;
+  background: linear-gradient(in oklab, #0B1729 0, #0B1729 calc(100% - var(--bleed)),
+    #0F203A calc(100% - var(--bleed) * .85), #1A3257 calc(100% - var(--bleed) * .7), #34538A calc(100% - var(--bleed) * .55),
+    #6585B9 calc(100% - var(--bleed) * .4), #A3B8DB calc(100% - var(--bleed) * .26), #D9E3F1 calc(100% - var(--bleed) * .12), #F1F4F9 100%);
+  padding-bottom: calc(var(--bleed) + 40px);
+}
+@media (max-width: 860px) { :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-intro, :root:not([data-theme="dark"]) body.tc-page .tei-article .article-body > .ar-intro { --bleed: 380px; } }
+
+/* ===== v21 ===== */
+/* Section headings: more air above, a tighter bond to the text below, a little larger. */
+@media (min-width: 1100px) {
+  body.tc-page .tei-article .article-body > .ar-split { padding-top: clamp(168px, 14vw, 232px); }
+  body.tc-page .flow-b .ar-split > .ar-h { font-size: clamp(38px, 3.5vw, 56px); margin-bottom: clamp(64px, 5.4vw, 88px); }
+}
+@media (max-width: 1099px) {
+  body.tc-page .tei-article .article-body > .ar-split { padding-top: 112px; }
+  body.tc-page .tei-article .ar-split > .ar-h { margin-bottom: 36px; }
+}
+
+/* Warning card: amber, like a warning sign. */
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-end > .ar-not {
+  --c-gold: #B45309; background: #FDF1DC; border: 1px solid #E8C48A;
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-end > .ar-not .ar-not-i { color: #B45309; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-end > .ar-not > p,
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-end > .ar-not .ar-not-h h3 { color: #1B1305; }
+/* blue alternative: add class "not-blue" to .ar-not */
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-end > .ar-not.not-blue { --c-gold: #1F55B8; background: #E1EAF8; border-color: #B7C9EA; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-end > .ar-not.not-blue .ar-not-i { color: #1F55B8; }
+
+/* Close: the page bleeds back to navy under the CTA, and the footer sits on it (mirrors the hero). */
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-more {
+  --bleed: 440px;
+  background: linear-gradient(in oklab, #F1F4F9 0, #F1F4F9 calc(100% - var(--bleed)),
+    #D9E3F1 calc(100% - var(--bleed) * .88), #A3B8DB calc(100% - var(--bleed) * .74), #6585B9 calc(100% - var(--bleed) * .6),
+    #34538A calc(100% - var(--bleed) * .45), #1A3257 calc(100% - var(--bleed) * .3), #0F203A calc(100% - var(--bleed) * .15), #0B1729 100%);
+  padding-bottom: calc(var(--bleed) - 40px);
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-ftr, :root:not([data-theme="dark"]) body.tc-page .tei-ftr + footer { background: #0B1729 !important; border-color: rgba(255, 255, 255, .12) !important; }
+:root:not([data-theme="dark"]) body.tc-page .tei-ftr a, :root:not([data-theme="dark"]) body.tc-page .tei-ftr-brand, :root:not([data-theme="dark"]) body.tc-page .tei-ftr-copy { color: #C9D3E3 !important; }
+:root:not([data-theme="dark"]) body.tc-page .tei-ftr-brand { color: #FFFFFF !important; }
+:root:not([data-theme="dark"]) body.tc-page .tei-ftr + footer, :root:not([data-theme="dark"]) body.tc-page .tei-ftr + footer p { color: #AAB6C8 !important; }
+:root:not([data-theme="dark"]) body.tc-page .tei-ftr + footer p:first-child, :root:not([data-theme="dark"]) body.tc-page .tei-ftr + footer strong { color: #E8EEF7 !important; }
+:root:not([data-theme="dark"]) body.tc-page .tei-ftr a[aria-current="page"], :root:not([data-theme="dark"]) body.tc-page .tei-ftr + footer a { color: #8FB4F2 !important; }
+:root:not([data-theme="dark"]) body.tc-page .tei-ftr + footer hr, :root:not([data-theme="dark"]) body.tc-page .tei-ftr + footer * { border-color: rgba(255, 255, 255, .14) !important; }
+
+/* ===== v22: navy warning card like the CTA; a slower bleed into the footer ===== */
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-end > .ar-not {
+  --c-ink: #FFFFFF; --c-gold: #F59E0B; background: #0B1729; border: 0; color: #FFFFFF;
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-end > .ar-not .ar-not-i { color: #F59E0B; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-end > .ar-not .ar-not-h h3 { color: #FFFFFF; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-end > .ar-not > p { color: #DCE3EE; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-more {
+  --bleed: 760px;
+  background: linear-gradient(in oklab, #F1F4F9 0, #F1F4F9 calc(100% - var(--bleed)),
+    #DDE6F2 calc(100% - var(--bleed) * .9), #B4C6E2 calc(100% - var(--bleed) * .78), #84A0CC calc(100% - var(--bleed) * .66),
+    #5578B0 calc(100% - var(--bleed) * .54), #35558C calc(100% - var(--bleed) * .42), #213B66 calc(100% - var(--bleed) * .3),
+    #142848 calc(100% - var(--bleed) * .18), #0D1B33 calc(100% - var(--bleed) * .08), #0B1729 100%);
+  padding-bottom: calc(var(--bleed) * .62);
+}
+@media (max-width: 860px) { :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-more { --bleed: 460px; } }
+
+/* v23: close the gap above the Summary. The last figure section stops at its content. */
+body.tc-page .tei-article .article-body > .ar-split:nth-of-type(4) { min-height: 0; padding-bottom: 24px; }
+body.tc-page .tei-article.ar-wide .article-body > * + .ar-end,
+body.tc-page .tei-article .article-body > .ar-end { margin-top: 0; padding-top: clamp(96px, 9vw, 136px); }
+body.tc-page .tei-article .article-body > .ar-end { padding-top: clamp(64px, 6vw, 96px); }
+
+/* v24: the Summary heading sits in the middle of the space between the figure and the list. */
+body.tc-page .tei-article .article-body > .ar-end { padding-top: 0 !important; }
+body.tc-page .tei-article .ar-end > .ar-takeaways { margin-top: clamp(64px, 8.6vw, 124px); }
+body.tc-page .tei-article .ar-takeaways-label { padding-bottom: clamp(48px, 8.6vw, 124px); }
+
+/* ===== v25: no intro eyebrow; hero with life; CTA sits on the bleed (no card) ===== */
+/* The Introduction label stays for screen readers only. Space does the work. */
+body.tc-page .tei-article .ar-intro > .ar-h { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+body.tc-page .tei-article .ar-intro { position: relative; }
+@media (min-width: 861px) { body.tc-page .tei-article .ar-hero-in { padding-bottom: clamp(190px, 16vw, 270px); } }
+
+/* Hero art: a slow blue glow and dashed rings, light mode. Still when reduced motion is on. */
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-hero { position: relative; overflow: visible; }
+.ar-fx { display: none; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-fx {
+  display: block; position: absolute; z-index: 0; left: 0; right: 0; top: 0; height: clamp(1000px, 82vw, 1300px); pointer-events: none; overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 0, #000 62%, transparent 100%); mask-image: linear-gradient(#000 0, #000 62%, transparent 100%);
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-fx::before {
+  content: ""; position: absolute; inset: -6% -4%;
+  background:
+    radial-gradient(560px 340px at 50% 24%, rgba(79, 134, 214, .46), transparent 70%),
+    radial-gradient(460px 300px at 14% 52%, rgba(47, 107, 208, .26), transparent 70%),
+    radial-gradient(460px 300px at 88% 40%, rgba(143, 180, 242, .20), transparent 70%);
+  animation: fx-drift 22s ease-in-out infinite alternate;
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-fx::after {
+  content: ""; position: absolute; width: clamp(760px, 70vw, 1040px); aspect-ratio: 1; left: 50%; top: 22%; margin-left: calc(clamp(760px, 70vw, 1040px) / -2);
+  margin-top: calc(clamp(760px, 70vw, 1040px) / -2);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' fill='none' stroke='%23FFFFFF' stroke-dasharray='3 11' stroke-linecap='round'%3E%3Ccircle cx='500' cy='500' r='492' stroke-opacity='.20'/%3E%3Ccircle cx='500' cy='500' r='372' stroke-opacity='.16'/%3E%3Ccircle cx='500' cy='500' r='252' stroke-opacity='.12'/%3E%3Ccircle cx='500' cy='500' r='132' stroke-opacity='.09'/%3E%3C/svg%3E") center / contain no-repeat; animation: fx-turn 180s linear infinite;
+}
+@keyframes fx-drift { from { transform: translate3d(-2.5%, -1%, 0) scale(1); opacity: .85; } to { transform: translate3d(2.5%, 2%, 0) scale(1.08); opacity: 1; } }
+@keyframes fx-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-fx::before, :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-fx::after { animation: none; } }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-hero-in, :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-intro > * { position: relative; z-index: 2; }
+
+/* CTA: no card. It sits on the navy end of the bleed, with the rings and the rising line behind it. */
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-more {
+  --bleed: 860px; position: relative; overflow: hidden; isolation: isolate; padding-bottom: 0;
+  background: linear-gradient(in oklab, #F1F4F9 0, #F1F4F9 calc(100% - var(--bleed)),
+    #DDE6F2 calc(100% - var(--bleed) * .9), #B4C6E2 calc(100% - var(--bleed) * .78), #84A0CC calc(100% - var(--bleed) * .66),
+    #5578B0 calc(100% - var(--bleed) * .54), #35558C calc(100% - var(--bleed) * .42), #213B66 calc(100% - var(--bleed) * .3),
+    #142848 calc(100% - var(--bleed) * .18), #0D1B33 calc(100% - var(--bleed) * .08), #0B1729 100%);
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-more::before {
+  content: ""; position: absolute; z-index: -1; right: -8%; bottom: -60px; width: clamp(420px, 46vw, 680px); aspect-ratio: 1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600' fill='none' stroke='%23FFFFFF' stroke-dasharray='3 9' stroke-linecap='round'%3E%3Ccircle cx='300' cy='300' r='292' stroke-opacity='.30'/%3E%3Ccircle cx='300' cy='300' r='206' stroke-opacity='.22'/%3E%3Ccircle cx='300' cy='300' r='120' stroke-opacity='.16'/%3E%3C/svg%3E") center / contain no-repeat; pointer-events: none;
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-more::after {
+  content: ""; position: absolute; z-index: -1; left: 0; bottom: 30px; width: min(36%, 520px); aspect-ratio: 800 / 220;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 220' fill='none' stroke='%23FFFFFF' stroke-linecap='round'%3E%3Cpath d='M0 205C220 200 470 160 770 34' stroke-opacity='.5' stroke-width='2'/%3E%3Cpath d='M0 212C260 212 520 196 770 150' stroke-opacity='.28' stroke-width='2' stroke-dasharray='5 8'/%3E%3Ccircle cx='770' cy='34' r='7' fill='%23FFFFFF' fill-opacity='.8' stroke='none'/%3E%3C/svg%3E") left bottom / contain no-repeat; pointer-events: none;
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta {
+  background: none !important; border-radius: 0; overflow: visible; isolation: auto;
+  margin: 0 var(--step); padding: clamp(280px, 24vw, 340px) 24px clamp(120px, 11vw, 168px);
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta::before, :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta::after { content: none; }
+@media (max-width: 860px) { :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-more { --bleed: 640px; } :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta { margin: 0; padding: 220px 16px 110px; } }
+/* v25 fixes: hero art paints over the Introduction background but under its text; the bleed starts under the Keep reading block. */
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-fx { z-index: 1; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-hero { z-index: auto; overflow: visible !important; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-more { --bleed: 720px; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta { padding-top: clamp(300px, 24vw, 340px); }
+@media (max-width: 860px) { :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-more { --bleed: 560px; } :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta { padding-top: 230px; } }
+/* v26: phone: a calmer hero glow */
+@media (max-width: 860px) {
+  :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-fx::before {
+    background:
+      radial-gradient(420px 260px at 50% 22%, rgba(79, 134, 214, .34), transparent 70%),
+      radial-gradient(360px 240px at 10% 50%, rgba(47, 107, 208, .18), transparent 70%),
+      radial-gradient(360px 240px at 92% 40%, rgba(143, 180, 242, .14), transparent 70%);
+  }
+}
+
+/* v27: phone hero keeps its life: rings sized to the screen, brighter, with small lights orbiting. */
+@media (max-width: 860px) {
+  :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-fx::before {
+    background:
+      radial-gradient(460px 300px at 50% 16%, rgba(79, 134, 214, .52), transparent 70%),
+      radial-gradient(380px 260px at 6% 46%, rgba(47, 107, 208, .30), transparent 70%),
+      radial-gradient(380px 260px at 96% 36%, rgba(143, 180, 242, .26), transparent 70%);
+    animation-duration: 14s;
+  }
+  :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-fx::after {
+    width: 600px; margin-left: -300px; margin-top: -300px; top: 190px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' fill='none' stroke='%23FFFFFF' stroke-width='1.8' stroke-dasharray='2 9' stroke-linecap='round'%3E%3Ccircle cx='500' cy='500' r='492' stroke-opacity='.40'/%3E%3Ccircle cx='500' cy='500' r='372' stroke-opacity='.34'/%3E%3Ccircle cx='500' cy='500' r='252' stroke-opacity='.28'/%3E%3Ccircle cx='500' cy='500' r='132' stroke-opacity='.22'/%3E%3Ccircle cx='872' cy='500' r='7' fill='%23BBD2F7' fill-opacity='.95' stroke='none'/%3E%3Ccircle cx='500' cy='248' r='6' fill='%23FFFFFF' fill-opacity='.9' stroke='none'/%3E%3Ccircle cx='500' cy='992' r='7' fill='%238FB4F2' fill-opacity='.9' stroke='none'/%3E%3Ccircle cx='368' cy='500' r='5' fill='%23FFFFFF' fill-opacity='.85' stroke='none'/%3E%3C/svg%3E") center / contain no-repeat; animation-duration: 75s;
+  }
+}
+
+/* ===== v28: dark footer shares the CTA ground ===== */
+:root[data-theme="dark"] body.tc-page .tei-ftr, :root[data-theme="dark"] body.tc-page .tei-ftr + footer { background: #070F1D !important; border-color: rgba(255, 255, 255, .08) !important; }
+/* v29: no divide between CTA and footer in dark */
+:root[data-theme="dark"] body.tc-page .tei-ftr { border-top: 0 !important; box-shadow: none !important; }
+:root[data-theme="dark"] body.tc-page .tei-ftr::before { display: none !important; }
+:root[data-theme="dark"] body.tc-page .tei-article .ar-more { background: linear-gradient(to bottom, transparent calc(100% - 220px), #070F1D 100%), radial-gradient(860px 320px at 50% 74%, rgba(38, 66, 112, .34), transparent 72%), #070F1D; }
