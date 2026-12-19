@@ -105,7 +105,7 @@ body.tc-page .tei-article .ar-end { margin: 0 0 8px; }
   body.tc-page .tei-article .ar-end > .ar-not { grid-column: 1 / 6; padding: 24px 28px; font-size: 16px; line-height: 1.65; }
   body.tc-page .tei-article .ar-end > .ar-takeaways { grid-column: 6 / 13; }
   body.tc-page .tei-article .ar-end.is-set { align-items: start; }
-  body.tc-page .tei-article .ar-end.is-set > .ar-not { display: block; }
+  body.tc-page .tei-article .ar-end.is-set > .ar-not { display: grid; }
 }
 @media (max-width: 860px) {
   body.tc-page .tei-article .ar-not { padding: 18px 18px; font-size: 15px; }
@@ -396,3 +396,76 @@ body.tc-page .tei-article .article-body > .ar-split {
 }
 body.tc-page .tei-article .ar-split > .ar-h { margin-bottom: 64px; padding-top: 8px; }
 @media (min-width: 1100px) { body.tc-page .flow-b .ar-split > .ar-h { margin-bottom: 104px; } }
+
+/* =====================================================================
+   v7: a hero that is only the headline (meta moves under the Introduction), a full-width line chart,
+   "What this does not say" as a two-part card with a warning triangle, Summary as numbered rows,
+   Keep reading with a small picture each, and a centred close.
+   ===================================================================== */
+
+/* Hero: the headline alone, with room above and below. */
+body.tc-page .tei-article .ar-hero h1 { margin-top: clamp(72px, 9vw, 150px); }
+body.tc-page .tei-article .ar-hero-in { padding-bottom: clamp(150px, 14vw, 220px); }
+@media (max-width: 860px) {
+  body.tc-page .tei-article .ar-hero h1 { margin-top: 64px; }
+  body.tc-page .tei-article .ar-hero-in { padding-bottom: 120px; }
+}
+/* The meta line, now a quiet centred line under the lead. */
+body.tc-page .tei-article .ar-intro .ar-meta {
+  justify-content: center; margin: 40px 0 0; min-height: 0; animation: none; font-size: 13px; color: var(--c-muted); font-family: var(--tc-font);
+}
+body.tc-page .tei-article .ar-intro .ar-cat { color: var(--c-gold); font-size: 12px; }
+body.tc-page .tei-article .ar-intro .ar-series { color: var(--c-gold); }
+
+/* Line chart: gutter to gutter on desktop. Bar charts stay at the indented width. */
+@media (min-width: 1100px) {
+  body.tc-page .flow-b .ar-split > .ar-v:has(.m-chart) { margin-left: 0; margin-right: 0; align-self: stretch; }
+  body.tc-page .flow-b .ar-v .m-chart.is-bold { height: clamp(420px, 30vw, 580px); }
+}
+
+/* What this does not say: icon and label on the left, the paragraph on the right. */
+body.tc-page .tei-article .ar-not { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; text-align: left; }
+body.tc-page .tei-article .ar-not-h { display: flex; align-items: center; gap: 14px; }
+body.tc-page .tei-article .ar-not-i { flex: none; width: 30px; height: 30px; color: var(--c-gold); }
+body.tc-page .tei-article .ar-not-h h3 { margin: 0; font-size: 22px; font-weight: 500; letter-spacing: -.02em; line-height: 1.2; color: var(--c-ink); }
+body.tc-page .tei-article .ar-end > .ar-not > p { margin: 0; font-size: 16px; line-height: 1.7; font-weight: 400; color: var(--c-ink); }
+@media (min-width: 1100px) {
+  body.tc-page .tei-article .ar-end > .ar-not {
+    max-width: none; margin: 0 var(--step); padding: 56px 64px; border-radius: 20px;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: clamp(40px, 5vw, 96px); align-items: start;
+  }
+  body.tc-page .tei-article .ar-not-h { padding-top: 2px; }
+  body.tc-page .tei-article .ar-not-h h3 { font-size: 26px; }
+  body.tc-page .tei-article .ar-end > .ar-not > p { font-size: 18px; }
+}
+
+/* Summary: numbered rows. */
+@media (min-width: 1100px) {
+  body.tc-page .tei-article .ar-end > .ar-takeaways { margin: 128px var(--step) 0; }
+  body.tc-page .tei-article .principle-list { display: block; border-top: 1px solid var(--c-line); }
+  body.tc-page .tei-article .principle,
+  body.tc-page .tei-article .principle + .principle {
+    display: grid; grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1.5fr); column-gap: clamp(32px, 4vw, 72px); align-items: baseline;
+    padding: 44px 0; border: 0; border-bottom: 1px solid var(--c-line-soft);
+  }
+  body.tc-page .tei-article .principle .num { padding: 0; font-family: var(--tc-font); font-size: 64px; font-weight: 300; letter-spacing: -.04em; line-height: 1; color: var(--c-gold); font-variant-numeric: tabular-nums; }
+  body.tc-page .tei-article .principle h3 { font-size: 24px; line-height: 1.25; letter-spacing: -.02em; font-weight: 500; }
+  body.tc-page .tei-article .principle p { margin: 0; font-size: 17px; line-height: 1.65; }
+}
+@media (max-width: 1099px) {
+  body.tc-page .tei-article .principle .num { font-size: 34px; font-weight: 300; letter-spacing: -.03em; line-height: 1; padding-bottom: 12px; font-family: var(--tc-font); }
+}
+
+/* Keep reading: a small picture, the category and time, the title; then a centred close. */
+body.tc-page .tei-article .ar-art { display: block; order: -1; height: 104px; margin-bottom: 18px; --gt-ill-main: color-mix(in srgb, var(--c-ink) 72%, transparent); --gt-ill-pale: color-mix(in srgb, var(--c-ink) 28%, transparent); --gt-ill-acc: var(--c-gold); --gt-ill-tile: color-mix(in srgb, var(--c-ink) 12%, transparent); }
+body.tc-page .tei-article .ar-art .gt-svg { position: static; display: block; width: 100%; height: 100%; left: auto; bottom: auto; }
+body.tc-page .tei-article .ar-art .gt-svg * { animation: none !important; stroke-dasharray: none; }
+body.tc-page .tei-article .ar-art .gt-svg .dash { stroke-dasharray: 5 6; }
+body.tc-page .tei-article .ar-related a { padding-top: 28px; }
+body.tc-page .tei-article .ar-related h3 { font-size: 24px; line-height: 1.25; letter-spacing: -.02em; }
+body.tc-page .tei-article .ar-related-cat { order: 0; }
+body.tc-page .tei-article .ar-cta {
+  flex-direction: column; align-items: center; text-align: center; gap: 28px; border-top: 0; margin-top: 64px; padding: clamp(72px, 8vw, 128px) 0 24px;
+}
+body.tc-page .tei-article .ar-cta p { flex: none; max-width: 22ch; font-size: var(--t-h2); font-weight: 400; letter-spacing: -.03em; line-height: 1.12; }
+:root[data-theme="dark"] body.tc-page .tei-article .ar-more { background: radial-gradient(860px 320px at 50% 82%, rgba(38, 66, 112, .34), transparent 72%), var(--b0); }
