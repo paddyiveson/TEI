@@ -130,7 +130,9 @@ window.TEI = window.TEI || {};
     const reg = X.rows.map(r=> ({r, n: X.months.filter(k=> X.dep(k, r.id) > 0).length})).filter(x=> x.n > 0).sort((a, b)=> b.n - a.n)[0];
     if(reg) li.push(item('Most regular', reg.r.name, reg.n + ' of ' + X.months.length + ' ' + plural(X.months.length, 'month'), 'You paid in during ' + (reg.n === X.months.length ? 'every month' : reg.n + ' of the months') + ' that have figures.'));
     if(!li.length) return '';
-    return '<div class="ot-story ot-hl" aria-label="Highlights"><h2>Your highlights</h2><ul class="ot-wr">' + li.join('') + '</ul><p class="ot-note">Past results only. These are not recommendations. Holdings priced by hand show money added, not shares or average cost.</p></div>';
+    const more = li.length > 3 ? li.length - 3 : 0;
+    li.forEach((x, i)=>{ if(i > 2) li[i] = x.replace('<li>', '<li class="ot-x">'); });
+    return '<div class="ot-story ot-hl" aria-label="Highlights"><h2>Your highlights</h2><ul class="ot-wr">' + li.join('') + '</ul>' + (more ? '<button type="button" class="ot-hlb" data-ot-hl aria-expanded="false">Show ' + more + ' more</button>' : '') + '<p class="ot-note">Past results only. These are not recommendations. Holdings priced by hand show money added, not shares or average cost.</p></div>';
   }
   function words(c, P, X, T){
     const l = [];
@@ -201,6 +203,7 @@ window.TEI = window.TEI || {};
   }
 
   function wire(root, c){
+    root.querySelectorAll('[data-ot-hl]').forEach(b=>{ b.onclick = ()=>{ const hl = b.closest('.ot-hl'), on = hl.classList.toggle('is-open'); b.setAttribute('aria-expanded', on); b.textContent = on ? 'Show fewer' : b.dataset.more; }; b.dataset.more = b.textContent; });
     root.querySelectorAll('[data-ot-period]').forEach(b=>{ b.onclick = ()=>{ ST.period = b.dataset.otPeriod; if(ST.period === 'custom' && !ST.from){ const d = new Date(); d.setMonth(d.getMonth() - 6); ST.from = iso(d); ST.to = iso(new Date()); } paint(c); }; });
     const f = root.querySelector('#otFrom'), t = root.querySelector('#otTo');
     if(f) f.onchange = ()=>{ ST.from = f.value; paint(c); };
