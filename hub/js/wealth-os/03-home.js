@@ -342,7 +342,7 @@ TEI.render = TEI.render || {};
     box.hidden = !st || st.complete;
     if(box.hidden) return;
     const name = TEI.checkIn.monthName(TEI.checkIn.targetKey(client));
-    setText('whCiTitle', st.partial ? 'Continue your ' + name + ' check-in' : 'Your ' + name + ' check-in is ready');
+    setText('whCiTitle', st.partial ? 'Continue your ' + name + ' check\u2011in' : 'Your ' + name + ' check\u2011in is ready');
     setText('whCiSub', st.partial && st.total ? st.done + ' of ' + st.total + ' done' : 'Five short steps · about 5 minutes');
     const go = document.getElementById('whCiGo');
     go.textContent = st.partial ? 'Continue' : 'Start';
