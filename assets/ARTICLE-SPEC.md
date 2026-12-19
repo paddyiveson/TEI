@@ -17,9 +17,16 @@ compliance block, and the footer exactly as in the skeleton. Never show the £15
 | 2 | Introduction | `section.ar-intro`: `h2.ar-h` "Introduction" (hidden by the template), `p.ar-lede`, `p.ar-meta` | The lede is the standfirst: 1 to 3 sentences, up to about 45 words. `.ar-meta` holds category, date, read time and series; `article.js` refreshes it from `articles.json`. |
 | 3 | Sections | `section.ar-split`, 2 to 6 per article | `h2.ar-h` first (a plain statement, up to 8 words, no eyebrow), then `.ar-t` (1 to 3 paragraphs, up to about 90 words each, plus an optional `.ar-notes`), then `.ar-v` with one `figure.visual-block`. Every section ends so that the figure carries the point, not the paragraph. |
 | 4 | Summary | `section.ar-takeaways` inside `.ar-end` | 3 or 4 `.principle` rows: number, one-line heading (a full sentence ending in a full stop), one sentence of support. |
-| 5 | What this does not say | `.ar-not` after the summary, with the warning triangle and `h3` | One paragraph. Always present. Says what the article does not claim. Never a recommendation. |
-| 6 | Keep reading | `section.ar-more`: `.ar-more-head h2`, `.ar-related` (3 cards), `a.ar-all` | Three related articles from `articles.json` `related`. Each card has an `.ar-art` span, category, `h3` title, read time. `article.js` rebuilds the cards from the JSON. |
-| 7 | Call to action | `.ar-cta` in the same section | One line and one "Book a call" link. No card, no extra text. |
+| 5 | In short (new articles) | `div.ar-short` after the summary, inside `.ar-end` | Three parts, plain text: `p.m-line` starting `<strong>In short:</strong>` with the single takeaway in one sentence; one short paragraph recapping the mechanism in plain words; one short paragraph giving one or two questions to ask next time, then what the question will and will not do. Specific to this article. |
+| 6 | What this does not say | `.ar-not` after the summary, with the warning triangle and `h3` | One paragraph. Always present. Says what the article does not claim. Never a recommendation. |
+| 7 | Keep reading | `section.ar-more`: `.ar-more-head h2`, `.ar-related` (3 cards), `a.ar-all` | Three related articles from `articles.json` `related`. Each card has an `.ar-art` span, category, `h3` title, read time. `article.js` rebuilds the cards from the JSON. |
+| 8 | Call to action | `.ar-cta` in the same section | One line and one "Book a call" link. No card, no extra text. |
+
+Markup for part 5 (the live articles written before this part existed do not have it):
+
+```html
+<div class="ar-short"><p class="m-line"><strong>In short:</strong> one sentence.</p><p>Recap.</p><p>Question, and what it will and will not do.</p></div>
+```
 
 ## Figures (inside `.ar-v`)
 
