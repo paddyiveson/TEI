@@ -1002,3 +1002,33 @@ body.tc-page .tei-article .tc-table.is-cards tbody { gap: 4px 24px; }
 /* Tap targets: at least 44px. */
 body.tc-page .tei-article .ar-back, body.tc-page .tei-article .ar-fig-link, body.tc-page .tei-article .ar-seg button, body.tc-page .tei-article button { min-height: 44px; }
 body.tc-page .tei-article .ar-back, body.tc-page .tei-article .ar-fig-link { display: inline-flex; align-items: center; }
+
+/* ===== Bands for any number of sections (dark): each band starts on the colour the one above ends on,
+   so there is no hard edge; the last band hands over to the summary on the same colour. ===== */
+:root[data-theme="dark"] body.tc-page .tei-article .article-body > .ar-split:nth-of-type(even):not(:nth-of-type(2)) {
+  background: radial-gradient(640px 360px at 88% 22%, rgba(38, 66, 112, .30), transparent 70%), linear-gradient(in oklab, var(--b2) 0, var(--b1) 260px, var(--b1) 100%);
+}
+:root[data-theme="dark"] body.tc-page .tei-article .article-body > .ar-split:nth-of-type(odd) {
+  background: radial-gradient(620px 380px at 8% 20%, rgba(38, 66, 112, .30), transparent 70%), linear-gradient(in oklab, var(--b1) 0, var(--b2) 260px, var(--b2) 100%);
+}
+:root[data-theme="dark"] body.tc-page .tei-article .article-body > .ar-split:nth-of-type(odd):last-of-type + .ar-end { background: linear-gradient(in oklab, var(--b2) 0, var(--b0) 260px, var(--b0) 100%); }
+/* The summary's own top margin must not open a gap between the bands. */
+body.tc-page .tei-article .article-body > .ar-end { display: flow-root; }
+
+/* ===== Header and footer on article pages run the same width as the article ===== */
+body.tc-page { --site-gut: 16px; }
+@media (min-width: 861px)  { body.tc-page { --site-gut: 32px; } }
+@media (min-width: 1100px) { body.tc-page { --site-gut: calc(max(32px, calc((100vw - 1760px) / 2)) + 72px); } }
+body.tc-page .tei-hdr .tei-hdr-in, body.tc-page .tei-ftr .tei-ftr-in { max-width: none; padding-left: var(--site-gut); padding-right: var(--site-gut); box-sizing: border-box; }
+body.tc-page .tei-ftr + footer { padding-left: var(--site-gut) !important; padding-right: var(--site-gut) !important; }
+body.tc-page .tei-ftr + footer > * { max-width: none !important; }
+/* Glows sit wholly inside their band, so no edge shows where bands meet. */
+:root[data-theme="dark"] body.tc-page .tei-article .article-body > .ar-split:nth-of-type(2) {
+  background: radial-gradient(640px 360px at 88% 440px, rgba(38, 66, 112, .30), transparent 70%), linear-gradient(in oklab, rgba(11, 23, 41, 0) 0, var(--b1) 320px, var(--b1) 100%);
+}
+:root[data-theme="dark"] body.tc-page .tei-article .article-body > .ar-split:nth-of-type(even):not(:nth-of-type(2)) {
+  background: radial-gradient(640px 360px at 88% 440px, rgba(38, 66, 112, .30), transparent 70%), linear-gradient(in oklab, var(--b2) 0, var(--b1) 260px, var(--b1) 100%);
+}
+:root[data-theme="dark"] body.tc-page .tei-article .article-body > .ar-split:nth-of-type(odd) {
+  background: radial-gradient(620px 380px at 8% 440px, rgba(38, 66, 112, .30), transparent 70%), linear-gradient(in oklab, var(--b1) 0, var(--b2) 260px, var(--b2) 100%);
+}
