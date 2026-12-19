@@ -373,7 +373,7 @@ TEI.render = TEI.render || {};
   const MORE_IC = {wallet:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/>', home:'<path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
     target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>', cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/>',
     sliders:'<path d="M5 7h14M5 12h14M5 17h14"/><circle cx="9" cy="7" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="8" cy="17" r="1.8"/>', doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
-    book:'<path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13"/>', guide:'<circle cx="12" cy="12" r="8"/><path d="M15 9l-2 4-4 2 2-4z"/>', tool:'<path d="M5 19h14M7 15V9M12 15V5M17 15v-3"/>',
+    chart:'<path d="M4 19h16M6 15l4-4 3 3 5-6"/>', book:'<path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13"/>', guide:'<circle cx="12" cy="12" r="8"/><path d="M15 9l-2 4-4 2 2-4z"/>', tool:'<path d="M5 19h14M7 15V9M12 15V5M17 15v-3"/>',
     chat:'<path d="M5 6h14v9H9l-4 4z"/>', info:'<circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8v.01"/>', gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
     person:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1-3.6 3.8-5.5 7-5.5s6 1.9 7 5.5"/>', exit:'<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/>', spark:'<path d="M12 4v4M12 16v4M4 12h4M16 12h4"/><circle cx="12" cy="12" r="2"/>'};
   const MORE_CHEV = '<svg class="mr-go" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>';
@@ -395,7 +395,7 @@ TEI.render = TEI.render || {};
     const adviser = c.meta && c.meta.role === 'adviser'
       ? [['Adviser view', [['_clients','All clients','Back to your client list','person'], ['_manage','Manage this client', (c.personal && c.personal.firstName ? c.personal.firstName + ' · ' : '') + 'plan, accounts, notes','sliders'], ['_advci','Start check-in','The monthly check-in with this client','cal']]]] : [];
     return adviser.concat([
-      ['Your money', [['accounts','Accounts', n + (n === 1 ? ' account' : ' accounts') + ' · ' + fmtGBP(total),'wallet'], ['holdings','Holdings', nh + (nh === 1 ? ' holding' : ' holdings'),'tool'],
+      ['Your money', [['_overtime','Wealth over time','How your wealth has moved','chart'], ['accounts','Accounts', n + (n === 1 ? ' account' : ' accounts') + ' · ' + fmtGBP(total),'wallet'], ['holdings','Holdings', nh + (nh === 1 ? ' holding' : ' holdings'),'tool'],
         ['property','Property and debts', liab ? liab + (liab === 1 ? ' debt' : ' debts') : 'Debt free','home'], ['income','Income and spending', fmtGBP(TEI.calc.totalMonthlyIncome(c)) + ' a month in','cal'], ['goals','Goals', ng + (ng === 1 ? ' goal' : ' goals'),'target']]],
       ['Plan', plan],
       ['About you', [['profile','Profile','','person'], ['you','You and investing','Experience and attitude to risk','guide']]],
@@ -422,6 +422,7 @@ TEI.render = TEI.render || {};
     else if(k === '_checkin'){ TEI.app.showPage('home'); if(TEI.checkIn) TEI.checkIn.open({step:'balances'}); }
     else if(k === '_signout'){ if(window.TeiHubAuth) TeiHubAuth.signOut(); }
     else if(k === '_clients' || k === '_manage' || k === '_advci'){ const b = $s({_clients:'backToClientListBtn', _manage:'openAdviserWorkspaceBtn', _advci:'startCheckInBtn'}[k]); if(b) b.click(); }
+    else if(k === '_overtime') TEI.app.showPage('overtime');
     else if(k === '_hub') location.href = '/hub/index.html';
     else if(k === '_site') location.href = '/index.html';
     else openSettings(k);

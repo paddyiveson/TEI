@@ -292,6 +292,7 @@ window.TEI = window.TEI || {};
         if(action === 'preferences'){ TEI.settings ? TEI.settings.open('plan') : showPage('mydetails'); return; } // Plan settings (B9.4)
         if(action === 'help'){ document.getElementById('feedbackFabBtn')?.click(); return; }
         if(action === 'settings'){ showPage('mydetails'); return; }
+        if(action === 'overtime'){ showPage('overtime'); return; }
         if(action === 'documents' || action === 'learning'){ showPage(action); return; }
       });
     });
