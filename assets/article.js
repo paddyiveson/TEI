@@ -42,6 +42,16 @@
   window.TeiArticles = { load: load, formatDate: formatDate, readTime: readTime, escapeHtml: escapeHtml, urlFor: urlFor };
 
   /* ---------------- article page ---------------- */
+  // The small picture on each Keep reading card: the same set as the Articles page (/assets/tei-art.js).
+  // The "bars" picture carries wrapper labels, so cards use the plain "steps" bars instead.
+  function artName(name) { return name === 'bars' || !name ? 'steps' : name; }
+  function drawArt(scope) {
+    Array.prototype.forEach.call(scope.querySelectorAll('[data-art]'), function (el) {
+      var draw = window.TeiArt && window.TeiArt.ART[el.getAttribute('data-art')];
+      if (draw) el.innerHTML = draw(false);
+    });
+  }
+
   function fillArticle(root, articles) {
     var slug = root.getAttribute('data-slug');
     var bySlug = {};
@@ -67,16 +77,12 @@
       // show; with neither, the section is hidden.
       if (cards.length) {
         related.innerHTML = cards.map(function (r) {
-          return '<a href="' + urlFor(r) + '"><span class="ar-art" data-art="' + escapeHtml(r.art || 'lines') + '" aria-hidden="true"></span><span class="ar-related-cat">' + escapeHtml(r.category) + '</span>' +
+          return '<a href="' + urlFor(r) + '"><span class="ar-art" data-art="' + artName(r.art) + '" aria-hidden="true"></span><span class="ar-related-cat">' + escapeHtml(r.category) + '</span>' +
             '<h3>' + escapeHtml(r.title) + '</h3>' +
             '<span class="ar-related-time">' + escapeHtml(readTime(r.readTime)) + '</span></a>';
         }).join('');
-        // The small picture on each card: the same set as the Articles page (/assets/tei-art.js).
-        Array.prototype.forEach.call(related.querySelectorAll('[data-art]'), function (el) {
-          var draw = window.TeiArt && window.TeiArt.ART[el.getAttribute('data-art')];
-          if (draw) el.innerHTML = draw(false);
-        });
       }
+      drawArt(related);
       var section = root.querySelector('.ar-more-head');
       if (!related.children.length && section) { section.hidden = true; related.hidden = true; }
     }
@@ -125,6 +131,7 @@
   function init() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-ar-milestones]'), setUpMilestones);
     var root = document.querySelector('.tei-article[data-slug]');
+    if (root) drawArt(root);
     if (root) load().then(function (articles) { fillArticle(root, articles); }).catch(function () {});
   }
 
