@@ -474,3 +474,33 @@ body.tc-page .tei-article .ar-cta p { flex: none; max-width: 22ch; font-size: va
 body.tc-page .tei-article .m-callout { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding-top: 28px; }
 body.tc-page .tei-article .m-callout b { font-size: calc(var(--t-num) * .5); line-height: 1; font-weight: 300; }
 body.tc-page .tei-article .m-callout span { flex: none; max-width: 44ch; font-size: var(--t-body); line-height: 1.55; color: var(--c-muted); }
+
+/* ===== v9: light mode only ===== */
+/* Hero is part of the page: same ground as the article, navy title. */
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-hero { background: transparent; color: var(--c-ink); }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-hero h1 { color: var(--c-ink); }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-hero .ar-back,
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-hero a { color: var(--c-muted); }
+
+/* Gentle bands so the page has rhythm: a slightly deeper cream, faded in and out (no hard edges). */
+:root:not([data-theme="dark"]) body.tc-page .tei-article { --tone: color-mix(in oklab, var(--c-page) 45%, var(--c-champ-tile)); }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .article-body > .ar-split:nth-of-type(3) {
+  background: linear-gradient(in oklab, var(--c-page) 0, var(--tone) 220px, var(--tone) calc(100% - 220px), var(--c-page) 100%);
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-article .article-body > .ar-end {
+  background: linear-gradient(in oklab, var(--c-page) 0, var(--tone) 220px, var(--tone) calc(100% - 120px), var(--c-page) 100%);
+}
+
+/* Figures sit on a navy panel, using the dark-mode figure colours. */
+:root:not([data-theme="dark"]) body.tc-page .tei-article .visual-block,
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-split:has(.ar-notes) > .ar-v > .visual-block {
+  --c-ink: #F7F4ED; --c-muted: #AAB6C8; --c-line: rgba(232, 214, 168, .16); --c-line-soft: rgba(232, 214, 168, .08);
+  --c-gold: #E8D6A8; --c-s1: #E8D6A8; --c-s2: #6E9BE0; --c-s3: #B98A2E; --c-s4: #5D6F8C; --c-grow: #7FA8EE;
+  background: var(--c-feature, #0F1E36); border-radius: 20px; padding: clamp(24px, 3.4vw, 56px); color: var(--c-ink);
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-article .visual-block .visual-caption { color: var(--c-muted); }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .visual-block .m-callout span { color: var(--c-muted); }
+
+/* Summary numerals in ink, not olive; the not-card is plain paper with a hairline. */
+:root:not([data-theme="dark"]) body.tc-page .tei-article .principle .num { color: var(--c-ink); }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-not { background: var(--c-tile); border: 1px solid var(--c-line); }
