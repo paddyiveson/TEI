@@ -1,0 +1,164 @@
+/* TEI public articles, quiet finish (mock, Gate 2).
+   Loads LAST, after article.css, content.css, motion.css and site-type.css, and only
+   uses their tokens. No new colours, no new components: this file takes boxes, fills,
+   shadows and gradients OFF the existing parts and lets content sit on the page between
+   hairlines, as in "Four results, four questions". At build it moves into
+   /assets/article.css and the overridden rules there are deleted. */
+
+body.tc-page .tei-article {
+  --ar-gut: 16px;
+  --ar-rule: 1px solid var(--c-line-soft);
+}
+@media (min-width: 861px)  { body.tc-page .tei-article { --ar-gut: 32px; } }
+/* Full width: the content follows the window up to 1760px, with the same 32px gutter at
+   every size, so there is no empty strip either side on a wide screen. */
+@media (min-width: 1100px) { body.tc-page .tei-article { --ar-gut: max(32px, calc((100vw - 1760px) / 2)); } }
+
+/* ---------- Hero: navy frame kept, ring removed, headline still fades up ---------- */
+body.tc-page .tei-article .ar-hero-ring { display: none; }
+body.tc-page .tei-article .ar-hero-in,
+body.tc-page .tei-article.ar-wide .ar-hero-in { max-width: none; padding-left: var(--ar-gut); padding-right: var(--ar-gut); }
+body.tc-page .tei-article .ar-cat { padding: 0; background: none; border-radius: 0; color: var(--c-champ); font-weight: 500; letter-spacing: .06em; text-transform: uppercase; font-size: 11.5px; }
+body.tc-page .tei-article .ar-meta { gap: 6px 14px; }
+@media (max-width: 860px) {
+  body.tc-page .tei-article .ar-hero h1 { font-size: 26px; line-height: 1.15; }
+  body.tc-page .tei-article .ar-dek { font-size: 15px; line-height: 1.55; }
+  body.tc-page .tei-article .ar-hero-in { padding-bottom: 28px; }
+}
+
+/* ---------- Page width and rhythm ---------- */
+body.tc-page .tei-article .article-body,
+body.tc-page .tei-article.ar-wide .article-body { max-width: none; padding-left: var(--ar-gut); padding-right: var(--ar-gut); }
+body.tc-page .tei-article .ar-more { max-width: none; padding-left: var(--ar-gut); padding-right: var(--ar-gut); }
+
+/* Prose keeps a comfortable measure; the figure takes the rest of the row. */
+body.tc-page .tei-article .ar-t > p,
+body.tc-page .tei-article .ar-lead > p { max-width: 64ch; text-wrap: pretty; }
+@media (min-width: 1100px) {
+  body.tc-page .tei-article .ar-split { column-gap: clamp(32px, 4vw, 72px); }
+  body.tc-page .tei-article .ar-split > .ar-t { grid-column: 1 / 6; }
+  body.tc-page .tei-article .ar-split > .ar-v { grid-column: 6 / 13; }
+}
+
+/* ---------- Figures: on the page, no card ---------- */
+body.tc-page .tei-article .visual-block,
+body.tc-page .tei-article .ar-split:has(.ar-notes) > .ar-v > .visual-block {
+  margin: 0; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none;
+}
+body.tc-page .tei-article .visual-title { font-size: 20px; font-weight: 500; letter-spacing: -.01em; }
+body.tc-page .tei-article .visual-sub { margin-bottom: 14px; }
+body.tc-page .tei-article .visual-caption { margin-top: 18px; padding-top: 12px; border-top: var(--ar-rule); }
+body.tc-page .tei-article .m-scene-no { letter-spacing: .06em; text-transform: uppercase; font-size: 11px; color: var(--c-muted); }
+body.tc-page .tei-article .m-bar { height: 16px; }
+@media (max-width: 860px) {
+  body.tc-page .tei-article .visual-block { margin: 4px 0 28px; }
+  body.tc-page .tei-article .visual-title { font-size: 17px; }
+}
+
+/* The one key number of a figure: a large light gold number and one line, between hairlines.
+   (Was a deep blue slab with a shadow.) */
+body.tc-page .tei-article .m-callout {
+  margin-top: 22px; padding: 16px 0 0; gap: 6px 20px; border-radius: 0; background: none; box-shadow: none; border-top: 1px solid var(--c-line);
+}
+body.tc-page .tei-article .m-callout b { font-size: 40px; color: var(--c-gold); }
+body.tc-page .tei-article .m-callout span { color: var(--c-ink); font-size: 15px; }
+body.tc-page .tei-article .ar-notes .m-callout { padding: 14px 0 0; }
+body.tc-page .tei-article .ar-notes .m-callout b { font-size: 34px; }
+
+/* Two end values: two plain columns with a hairline between. */
+body.tc-page .tei-article .m-ends { gap: 0; margin-top: 18px; border-top: 1px solid var(--c-line); border-bottom: var(--ar-rule); }
+body.tc-page .tei-article .m-ends > div { padding: 14px 0; border-radius: 0; background: none; box-shadow: none; }
+body.tc-page .tei-article .m-ends > div + div { padding-left: 20px; border-left: var(--ar-rule); }
+body.tc-page .tei-article .m-ends small { color: var(--c-muted); }
+body.tc-page .tei-article .m-ends b { color: var(--c-ink); font-weight: 300; font-size: 30px; }
+body.tc-page .tei-article .m-ends p { color: var(--c-muted) !important; font-weight: 400 !important; }
+body.tc-page .tei-article .m-ends small i { box-shadow: none; }
+
+/* The result sentence: plain medium-weight text (was a navy bar). */
+body.tc-page .tei-article .m-line {
+  margin: 16px 0 0 !important; padding: 0 !important; border-radius: 0; background: none;
+  color: var(--c-ink) !important; font-size: 17px !important; font-weight: 500 !important; line-height: 1.5 !important;
+}
+body.tc-page .tei-article .m-line strong { color: var(--c-ink); font-weight: 600; }
+body.tc-page .tei-article .m-ends + .m-line { margin-top: 16px !important; }
+
+/* Tool link: a hairline row, not a card. */
+body.tc-page .tei-article .tc-inline-link {
+  margin: 24px 0 0; padding: 16px 0; border: 0; border-top: 1px solid var(--c-line); border-bottom: 1px solid var(--c-line);
+  border-radius: 0; background: none; box-shadow: none; transform: none; max-width: 64ch;
+}
+body.tc-page .tei-article .tc-inline-link:hover { transform: none; box-shadow: none; }
+body.tc-page .tei-article .tc-inline-link:hover b { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Below 1100px: notes are plain text under the figure, not the foot of a card ---------- */
+@media (max-width: 1099px) {
+  body.tc-page .tei-article .ar-split .ar-notes { margin: 0 0 32px; padding: 0; background: none; border: 0; border-radius: 0; }
+}
+
+/* ---------- Closing: "What this does not say" stays as the one box ---------- */
+body.tc-page .tei-article .ar-not {
+  background: var(--c-champ-tile); background-image: none; box-shadow: none; border: 0; border-radius: 16px; color: var(--c-ink);
+}
+body.tc-page .tei-article .ar-end { margin: 0 0 8px; }
+@media (min-width: 1100px) {
+  body.tc-page .tei-article .ar-end { column-gap: clamp(32px, 4vw, 72px); align-items: start; }
+  body.tc-page .tei-article .ar-end > .ar-not { grid-column: 1 / 6; padding: 24px 28px; font-size: 16px; line-height: 1.65; }
+  body.tc-page .tei-article .ar-end > .ar-takeaways { grid-column: 6 / 13; }
+  body.tc-page .tei-article .ar-end.is-set { align-items: start; }
+  body.tc-page .tei-article .ar-end.is-set > .ar-not { display: block; }
+}
+@media (max-width: 860px) {
+  body.tc-page .tei-article .ar-not { padding: 18px 18px; font-size: 15px; }
+  body.tc-page .tei-article .ar-end { margin-top: 32px; }
+}
+
+/* Summary: a label and three points in a row between hairlines, no card, no sub-cards. */
+body.tc-page .tei-article .ar-takeaways { margin: 0; border: 0; border-radius: 0; background: none; overflow: visible; }
+body.tc-page .tei-article .ar-takeaways-label {
+  padding: 0 0 12px; background: none; color: var(--c-muted); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; border-bottom: 1px solid var(--c-line);
+}
+body.tc-page .tei-article .principle-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding: 0; }
+body.tc-page .tei-article .principle { display: block; padding: 18px 20px 0 0; border: 0; border-radius: 0; background: none; }
+body.tc-page .tei-article .principle + .principle { padding-left: 20px; border-left: var(--ar-rule); }
+body.tc-page .tei-article .principle .num { display: block; padding: 0 0 6px; font-size: 12px; color: var(--c-gold); }
+body.tc-page .tei-article .principle h3 { font-size: 16px; line-height: 1.4; font-weight: 500; color: var(--c-ink); }
+body.tc-page .tei-article .principle p { margin-top: 6px; font-size: 14.5px; line-height: 1.55; color: var(--c-muted); }
+@media (max-width: 1099px) {
+  body.tc-page .tei-article .ar-end > .ar-takeaways { margin-top: 32px; }
+  body.tc-page .tei-article .principle-list { display: block; }
+  body.tc-page .tei-article .principle,
+  body.tc-page .tei-article .principle + .principle { padding: 16px 0; border: 0; border-top: var(--ar-rule); }
+  body.tc-page .tei-article .principle:first-child { border-top: 0; padding-top: 16px; }
+  body.tc-page .tei-article .principle h3 { font-size: 16px; }
+  body.tc-page .tei-article .principle p { font-size: 14.5px; }
+}
+
+/* ---------- Keep reading: three plain items and one line to book a call ---------- */
+body.tc-page .tei-article .ar-more { display: block; padding-top: 48px; padding-bottom: 56px; margin-top: 40px; border-top: var(--ar-rule); }
+body.tc-page .tei-article .ar-more-head h2 { font-size: 24px; font-weight: 400; }
+body.tc-page .tei-article .ar-related { display: grid; gap: 0 32px; margin-top: 12px; }
+body.tc-page .tei-article .ar-related a {
+  min-height: 0; padding: 18px 0 20px; gap: 6px; border: 0; border-top: 1px solid var(--c-line); border-radius: 0; background: none; box-shadow: none; transform: none;
+}
+body.tc-page .tei-article .ar-related a:hover { transform: none; box-shadow: none; }
+body.tc-page .tei-article .ar-related a:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
+body.tc-page .tei-article .ar-related h3 { font-size: 19px; }
+body.tc-page .tei-article .ar-related-cat, body.tc-page .tei-article .ar-related-time { font-size: 11px; }
+@media (min-width: 861px) { body.tc-page .tei-article .ar-related { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 860px) {
+  body.tc-page .tei-article .ar-related { display: grid; grid-template-columns: 1fr; }
+  body.tc-page .tei-article .ar-related a { min-height: 0; padding: 14px 0; }
+  body.tc-page .tei-article .ar-related h3 { font-size: 17px; }
+  body.tc-page .tei-article .ar-more { margin-top: 24px; padding-top: 32px; padding-bottom: 40px; }
+}
+/* Book a call: one line, one primary button. No navy strip. */
+body.tc-page .tei-article .ar-cta {
+  margin: 8px 0 0; padding: 24px 0 0; min-height: 0; border: 0; border-top: 1px solid var(--c-line); border-radius: 0; background: none; box-shadow: none; color: var(--c-ink);
+  flex-direction: row; align-items: center;
+}
+body.tc-page .tei-article .ar-cta p { flex: 1 1 320px; font-size: 20px; font-weight: 400; color: var(--c-ink); }
+body.tc-page .tei-article .ar-cta a { background: var(--c-btn); color: var(--c-btn-ink); }
+@media (max-width: 860px) {
+  body.tc-page .tei-article .ar-cta { flex-direction: column; align-items: flex-start; gap: 14px; padding: 20px 0 0; }
+  body.tc-page .tei-article .ar-cta p { flex: none; font-size: 17px; }
+}
