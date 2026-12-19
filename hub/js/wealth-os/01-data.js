@@ -932,13 +932,18 @@ window.TEI = window.TEI || {};
     const monthlySpend = totalFixedExpenses(client) + totalVariableExpenses(client);
     const months = monthlySpend > 0 ? current/monthlySpend : null;
     const fullMonths = Number((client.preferences||{}).safetyNetMonths) || 6;
+    // The first two stages are the client's own (Settings); the full net is the target above.
+    // They are kept in order: buffer below stage 2, stage 2 below the full net.
+    const pr = client.preferences || {};
+    const bufM = Math.max(1, Math.min(Number(pr.safetyNetBufferMonths) || 1, fullMonths - 2));
+    const st2M = Math.max(bufM + 1, Math.min(Number(pr.safetyNetStage2Months) || 3, fullMonths - 1));
     let stage = 'none';
     if(months != null){
       if(months >= fullMonths) stage = 'full';
-      else if(months >= 3) stage = 'stage2';
-      else if(months >= 1) stage = 'buffer';
+      else if(months >= st2M) stage = 'stage2';
+      else if(months >= bufM) stage = 'buffer';
     }
-    return {current, target:Number(ef.target)||0, monthlySpend, months, fullMonths, stage, linked:!!acc};
+    return {current, target:Number(ef.target)||0, monthlySpend, months, fullMonths, bufferMonths:bufM, stage2Months:st2M, stage, linked:!!acc};
   }
 
   /* Essentials and lifestyle (spec B9.7): the standing expense lines summed

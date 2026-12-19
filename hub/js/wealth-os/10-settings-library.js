@@ -159,6 +159,7 @@ TEI.render = TEI.render || {};
     if($s('stMsd')){ if(!$s('stMsd').options.length) $s('stMsd').innerHTML = TEI.data.monthStartOptions(TEI.data.monthStartDay()); if(document.activeElement !== $s('stMsd')) $s('stMsd').value = String(TEI.data.monthStartDay()); }
     set('stRet', Math.min(68, Math.max(55, ret))); set('stYs', Math.min(60000, Math.max(15000, ys || 15000)));
     set('stWc', wc); set('stSn', sn);
+    { const s0 = TEI.calc.safetyNet(client); set('stSb', s0.bufferMonths); set('stS2', s0.stage2Months); }
     planLabels(client);
     renderEfPicker(client);
   }
@@ -170,6 +171,8 @@ TEI.render = TEI.render || {};
     $s('stYsNote').textContent = p.fiOverride != null ? 'Your coach has set your FI number to ' + fmtGBP(p.fiOverride) + '.' : 'Your FI number is ' + mult + ' times this: ' + fmtGBP(Number($s('stYs').value) * mult) + '.';
     $s('stWcV').textContent = $s('stWc').value + '%';
     $s('stSnV').textContent = $s('stSn').value + ' months';
+    { const full = Number($s('stSn').value), b = Math.max(1, Math.min(Number($s('stSb').value), full - 2)), s2 = Math.max(b + 1, Math.min(Number($s('stS2').value), full - 1));
+      $s('stSbV').textContent = b + (b === 1 ? ' month' : ' months'); $s('stS2V').textContent = s2 + ' months'; }
   }
   function tierOf(client){ return TIERS.find(t=> t.id === client.settings.tier) || null; }
   function renderMembership(client){
@@ -223,6 +226,8 @@ TEI.render = TEI.render || {};
     p.yearlySpending = Number($s('stYs').value);
     p.wealthConversionTarget = Number($s('stWc').value);
     p.safetyNetMonths = Number($s('stSn').value);
+    p.safetyNetBufferMonths = Number($s('stSb').value);
+    p.safetyNetStage2Months = Number($s('stS2').value);
     planLabels(c);
     $s('stPlanState').textContent = 'Saving...';
     clearTimeout(planTimer);
@@ -298,7 +303,7 @@ TEI.render = TEI.render || {};
     $s('stLibLink').addEventListener('click', e=>{ if(isPhone()){ e.preventDefault(); TEI.app.showPage('documents'); } });
     $s('stUpFile').addEventListener('change', ()=>{ const f = $s('stUpFile').files[0]; $s('stUpLabel').textContent = f ? f.name + ' ready to send' : 'Choose a file'; $s('stUpState').textContent = ''; });
     $s('stUpSend').addEventListener('click', sendUpload);
-    ['stRet','stYs','stWc','stSn'].forEach(id=> $s(id).addEventListener('input', onPlanInput));
+    ['stRet','stYs','stWc','stSn','stSb','stS2'].forEach(id=> $s(id).addEventListener('input', onPlanInput));
     $s('stEf').addEventListener('change', onEfChange);
     $s('stMsd').addEventListener('change', async ()=>{
       const c = client(), note = $s('stMsdNote'); if(!c) return;

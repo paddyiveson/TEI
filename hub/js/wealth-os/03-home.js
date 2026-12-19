@@ -420,8 +420,8 @@ TEI.render = TEI.render || {};
     else if(sn.stage === 'full') sub = sn.months.toFixed(1) + ' months covered · complete';
     else sub = sn.months.toFixed(1) + ' of ' + sn.fullMonths + ' months · ' + fmtGBP(Math.max(0, sn.fullMonths * spend - sn.current)) + ' to go';
     setText('whSafetyMonths', sub);
-    // Three stages: one month, three months, the full net, each filled by how far it is reached.
-    const m = sn.months || 0, segs = [[0,1],[1,3],[3,sn.fullMonths]];
+    // Three stages: the client's own buffer and stage 2 months, then the full net, each filled by how far it is reached.
+    const m = sn.months || 0, segs = [[0,sn.bufferMonths],[sn.bufferMonths,sn.stage2Months],[sn.stage2Months,sn.fullMonths]];
     document.getElementById('whSafetyBars').innerHTML = sn.linked && sn.months != null
       ? segs.map(([lo, hi])=> `<i style="flex:${Math.max(.5, hi-lo)} 1 0"><b style="width:${(Math.max(0, Math.min(1, (m-lo)/((hi-lo)||1)))*100).toFixed(0)}%"></b></i>`).join('') : '';
     row.onclick = ()=>{

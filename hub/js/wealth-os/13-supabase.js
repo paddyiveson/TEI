@@ -365,6 +365,9 @@ window.TEI = window.TEI || {};
         yearlySpending: cf.yearly_spending != null ? Number(cf.yearly_spending) : undefined,
         // Plan settings safety net target in months (migration 011); safetyNet() reads it.
         safetyNetMonths: cf.safety_net_months != null ? Number(cf.safety_net_months) : undefined,
+        // The client's own first two stages (migration 036); safetyNet() reads them.
+        safetyNetBufferMonths: cf.safety_net_buffer_months != null ? Number(cf.safety_net_buffer_months) : undefined,
+        safetyNetStage2Months: cf.safety_net_stage2_months != null ? Number(cf.safety_net_stage2_months) : undefined,
         // The rest of the Forecast plan (migration 020): saving rise %, one-offs, money view, last saved.
         planSavingRise: cf.plan_saving_rise != null ? Number(cf.plan_saving_rise) : undefined,
         planOneOffs: Array.isArray(cf.plan_one_offs) ? cf.plan_one_offs : undefined,
@@ -764,6 +767,8 @@ window.TEI = window.TEI || {};
       ...(pref.retirementAge != null ? {retirement_age: pref.retirementAge} : {}),
       ...(pref.yearlySpending != null ? {yearly_spending: pref.yearlySpending} : {}),
       ...(pref.safetyNetMonths != null ? {safety_net_months: pref.safetyNetMonths} : {}),
+      ...(pref.safetyNetBufferMonths != null ? {safety_net_buffer_months: pref.safetyNetBufferMonths} : {}),
+      ...(pref.safetyNetStage2Months != null ? {safety_net_stage2_months: pref.safetyNetStage2Months} : {}),
       ...(pref.planSavedAt ? {plan_saving_rise: pref.planSavingRise != null ? pref.planSavingRise : null, plan_one_offs: pref.planOneOffs || [], plan_spend_now: pref.planSpendNow != null ? pref.planSpendNow : null, plan_spend_ret: pref.planSpendRet != null ? pref.planSpendRet : null, plan_state_pension: pref.planStatePension != null ? pref.planStatePension : null, plan_state_pension_age: pref.planStatePensionAge != null ? pref.planStatePensionAge : null,
         plan_real: pref.planReal !== false, plan_saved_at: pref.planSavedAt} : {})
     };
