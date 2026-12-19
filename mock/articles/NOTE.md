@@ -5,7 +5,7 @@ The approved mock-up is `your-first-10k.html` (with `quiet.css` and `flow.css`),
 
 - `assets/article-quiet.css` is `flow.css` + `quiet.css` + the figure-part rules for the other articles.
 - All 11 public articles in `/articles/` use it. The rest of the site is unchanged.
-- The spec for new articles is `docs/article-spec.md`.
+- The spec for new articles is `assets/ARTICLE-SPEC.md`.
 
 How a page is filled: hero (title only) > introduction (lede + meta line) > 2 to 6 sections (centred
 heading, text in two columns from 1100px, one flat figure) > summary > "What this does not say" > Keep
