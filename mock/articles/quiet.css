@@ -806,3 +806,63 @@ body.tc-page .tei-article .article-body > .ar-end { padding-top: clamp(64px, 6vw
 body.tc-page .tei-article .article-body > .ar-end { padding-top: 0 !important; }
 body.tc-page .tei-article .ar-end > .ar-takeaways { margin-top: clamp(64px, 8.6vw, 124px); }
 body.tc-page .tei-article .ar-takeaways-label { padding-bottom: clamp(48px, 8.6vw, 124px); }
+
+/* ===== v25: no intro eyebrow; hero with life; CTA sits on the bleed (no card) ===== */
+/* The Introduction label stays for screen readers only. Space does the work. */
+body.tc-page .tei-article .ar-intro > .ar-h { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+body.tc-page .tei-article .ar-intro { position: relative; }
+@media (min-width: 861px) { body.tc-page .tei-article .ar-hero-in { padding-bottom: clamp(190px, 16vw, 270px); } }
+
+/* Hero art: a slow blue glow and dashed rings, light mode. Still when reduced motion is on. */
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-hero { position: relative; overflow: visible; }
+.ar-fx { display: none; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-fx {
+  display: block; position: absolute; z-index: 0; left: 0; right: 0; top: 0; height: clamp(1000px, 82vw, 1300px); pointer-events: none; overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 0, #000 62%, transparent 100%); mask-image: linear-gradient(#000 0, #000 62%, transparent 100%);
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-fx::before {
+  content: ""; position: absolute; inset: -6% -4%;
+  background:
+    radial-gradient(560px 340px at 50% 24%, rgba(79, 134, 214, .46), transparent 70%),
+    radial-gradient(460px 300px at 14% 52%, rgba(47, 107, 208, .26), transparent 70%),
+    radial-gradient(460px 300px at 88% 40%, rgba(143, 180, 242, .20), transparent 70%);
+  animation: fx-drift 22s ease-in-out infinite alternate;
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-fx::after {
+  content: ""; position: absolute; width: clamp(760px, 70vw, 1040px); aspect-ratio: 1; left: 50%; top: 22%; margin-left: calc(clamp(760px, 70vw, 1040px) / -2);
+  margin-top: calc(clamp(760px, 70vw, 1040px) / -2);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' fill='none' stroke='%23FFFFFF' stroke-dasharray='3 11' stroke-linecap='round'%3E%3Ccircle cx='500' cy='500' r='492' stroke-opacity='.20'/%3E%3Ccircle cx='500' cy='500' r='372' stroke-opacity='.16'/%3E%3Ccircle cx='500' cy='500' r='252' stroke-opacity='.12'/%3E%3Ccircle cx='500' cy='500' r='132' stroke-opacity='.09'/%3E%3C/svg%3E") center / contain no-repeat; animation: fx-turn 180s linear infinite;
+}
+@keyframes fx-drift { from { transform: translate3d(-2.5%, -1%, 0) scale(1); opacity: .85; } to { transform: translate3d(2.5%, 2%, 0) scale(1.08); opacity: 1; } }
+@keyframes fx-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-fx::before, :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-fx::after { animation: none; } }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-hero-in, :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-intro > * { position: relative; z-index: 2; }
+
+/* CTA: no card. It sits on the navy end of the bleed, with the rings and the rising line behind it. */
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-more {
+  --bleed: 860px; position: relative; overflow: hidden; isolation: isolate; padding-bottom: 0;
+  background: linear-gradient(in oklab, #F1F4F9 0, #F1F4F9 calc(100% - var(--bleed)),
+    #DDE6F2 calc(100% - var(--bleed) * .9), #B4C6E2 calc(100% - var(--bleed) * .78), #84A0CC calc(100% - var(--bleed) * .66),
+    #5578B0 calc(100% - var(--bleed) * .54), #35558C calc(100% - var(--bleed) * .42), #213B66 calc(100% - var(--bleed) * .3),
+    #142848 calc(100% - var(--bleed) * .18), #0D1B33 calc(100% - var(--bleed) * .08), #0B1729 100%);
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-more::before {
+  content: ""; position: absolute; z-index: -1; right: -8%; bottom: -60px; width: clamp(420px, 46vw, 680px); aspect-ratio: 1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600' fill='none' stroke='%23FFFFFF' stroke-dasharray='3 9' stroke-linecap='round'%3E%3Ccircle cx='300' cy='300' r='292' stroke-opacity='.30'/%3E%3Ccircle cx='300' cy='300' r='206' stroke-opacity='.22'/%3E%3Ccircle cx='300' cy='300' r='120' stroke-opacity='.16'/%3E%3C/svg%3E") center / contain no-repeat; pointer-events: none;
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-more::after {
+  content: ""; position: absolute; z-index: -1; left: 0; bottom: 30px; width: min(36%, 520px); aspect-ratio: 800 / 220;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 220' fill='none' stroke='%23FFFFFF' stroke-linecap='round'%3E%3Cpath d='M0 205C220 200 470 160 770 34' stroke-opacity='.5' stroke-width='2'/%3E%3Cpath d='M0 212C260 212 520 196 770 150' stroke-opacity='.28' stroke-width='2' stroke-dasharray='5 8'/%3E%3Ccircle cx='770' cy='34' r='7' fill='%23FFFFFF' fill-opacity='.8' stroke='none'/%3E%3C/svg%3E") left bottom / contain no-repeat; pointer-events: none;
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta {
+  background: none !important; border-radius: 0; overflow: visible; isolation: auto;
+  margin: 0 var(--step); padding: clamp(280px, 24vw, 340px) 24px clamp(120px, 11vw, 168px);
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta::before, :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta::after { content: none; }
+@media (max-width: 860px) { :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-more { --bleed: 640px; } :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta { margin: 0; padding: 220px 16px 110px; } }
+/* v25 fixes: hero art paints over the Introduction background but under its text; the bleed starts under the Keep reading block. */
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-fx { z-index: 1; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-hero { z-index: auto; overflow: visible !important; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-more { --bleed: 720px; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta { padding-top: clamp(300px, 24vw, 340px); }
+@media (max-width: 860px) { :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-more { --bleed: 560px; } :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta { padding-top: 230px; } }
