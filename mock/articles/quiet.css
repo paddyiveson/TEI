@@ -568,3 +568,67 @@ body.tc-page .tei-article .m-callout span { flex: none; max-width: 44ch; font-si
 @media (min-width: 1100px) { :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta { margin-left: var(--step); margin-right: var(--step); } }
 :root:not([data-theme="dark"]) body.tc-page { background: #F7F4ED; }
 :root:not([data-theme="dark"]) body.tc-page .tei-ftr, :root:not([data-theme="dark"]) body.tc-page .tei-ftr + footer { background: #F7F4ED !important; }
+
+/* ===== v13: Keep reading as full-width button rows; All articles below; warning after Summary; CTA with life ===== */
+body.tc-page .tei-article .ar-related { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin: 12px 0 0; }
+@media (min-width: 1100px) { body.tc-page .tei-article .ar-related { margin-left: var(--step); margin-right: var(--step); } }
+body.tc-page .tei-article .ar-related a {
+  position: relative; display: grid; grid-template-columns: clamp(96px, 12vw, 176px) minmax(0, 1fr) auto;
+  grid-template-areas: "art cat arrow" "art title arrow" "art time arrow"; align-items: center; column-gap: clamp(20px, 3vw, 40px); row-gap: 4px;
+  min-height: 112px; padding: 20px clamp(18px, 2.6vw, 36px); border: 1px solid var(--c-line); border-radius: 20px; background: var(--c-tile);
+  box-shadow: none; text-decoration: none; transition: border-color .25s ease, background-color .25s ease;
+}
+body.tc-page .tei-article .ar-related a:hover { border-color: var(--c-gold); }
+body.tc-page .tei-article .ar-related a:focus-visible { outline: 2px solid var(--c-focus, var(--c-gold)); outline-offset: 3px; }
+body.tc-page .tei-article .ar-related a .ar-art { grid-area: art; order: 0; height: 72px; margin: 0; }
+body.tc-page .tei-article .ar-related a .ar-related-cat { grid-area: cat; align-self: end; }
+body.tc-page .tei-article .ar-related a h3 { grid-area: title; margin: 0; font-size: clamp(18px, 1.7vw, 22px); }
+body.tc-page .tei-article .ar-related a .ar-related-time { grid-area: time; align-self: start; margin: 0; }
+body.tc-page .tei-article .ar-related a::after { content: "\2192"; grid-area: arrow; font-size: 22px; color: var(--c-gold); transition: transform .25s ease; }
+body.tc-page .tei-article .ar-related a:hover::after { transform: translateX(4px); }
+body.tc-page .tei-article .ar-related a:hover h3 { text-decoration: none; }
+@media (max-width: 860px) {
+  body.tc-page .tei-article .ar-related a { grid-template-columns: 84px minmax(0, 1fr) auto; min-height: 96px; padding: 14px 16px; column-gap: 16px; }
+  body.tc-page .tei-article .ar-related a .ar-art { height: 56px; }
+  body.tc-page .tei-article .ar-related a h3 { font-size: 16px; }
+}
+body.tc-page .tei-article .ar-all {
+  display: flex; align-items: center; justify-content: center; width: fit-content; min-height: 48px; margin: 28px auto 0; padding: 0 30px;
+  border: 1px solid var(--c-line); border-radius: 999px; color: var(--c-ink); font-size: 15px; text-decoration: none; transition: border-color .25s ease;
+}
+body.tc-page .tei-article .ar-all:hover { border-color: var(--c-gold); }
+body.tc-page .tei-article .ar-all:focus-visible { outline: 2px solid var(--c-focus, var(--c-gold)); outline-offset: 3px; }
+
+/* What this does not say: after the Summary, centred, plain card. */
+body.tc-page .tei-article .ar-end > .ar-not {
+  --c-ink: inherit;
+  display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 14px; grid-column: auto;
+  margin: clamp(64px, 8vw, 112px) 0 0; padding: clamp(36px, 5vw, 64px) clamp(22px, 5vw, 80px); border-radius: 20px;
+  background: var(--c-tile); border: 1px solid var(--c-line); color: var(--c-ink);
+}
+@media (min-width: 1100px) { body.tc-page .tei-article .ar-end > .ar-not { margin-left: var(--step); margin-right: var(--step); grid-template-columns: minmax(0, 1fr); } }
+body.tc-page .tei-article .ar-end > .ar-not .ar-not-h { flex-direction: column; gap: 14px; padding: 0; }
+body.tc-page .tei-article .ar-end > .ar-not .ar-not-h h3 { font-size: clamp(22px, 2.2vw, 30px); color: var(--c-ink); }
+body.tc-page .tei-article .ar-end > .ar-not > p { max-width: 62ch; font-size: clamp(16px, 1.4vw, 18px); line-height: 1.7; color: var(--c-ink); }
+
+/* CTA, light mode: a little life. Soft light, dashed rings and a rising line, all from the existing brand motifs. */
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: radial-gradient(560px 340px at 8% 0%, rgba(47, 107, 208, .34), transparent 70%), radial-gradient(600px 380px at 94% 104%, rgba(232, 214, 168, .22), transparent 70%), #0F1E36;
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta::before {
+  content: ""; position: absolute; z-index: -1; width: clamp(420px, 44vw, 640px); aspect-ratio: 1; right: -9%; top: 50%; transform: translateY(-50%);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 600' fill='none' stroke='%23E8D6A8' stroke-dasharray='3 9' stroke-linecap='round'%3E%3Ccircle cx='300' cy='300' r='292' stroke-opacity='.30'/%3E%3Ccircle cx='300' cy='300' r='206' stroke-opacity='.22'/%3E%3Ccircle cx='300' cy='300' r='120' stroke-opacity='.16'/%3E%3C/svg%3E") center / contain no-repeat; pointer-events: none;
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta::after {
+  content: ""; position: absolute; z-index: -1; left: 0; bottom: 0; width: min(62%, 720px); aspect-ratio: 800 / 220;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 220' fill='none' stroke='%23E8D6A8' stroke-linecap='round'%3E%3Cpath d='M0 205C220 200 470 160 770 34' stroke-opacity='.38' stroke-width='2'/%3E%3Cpath d='M0 212C260 212 520 196 770 150' stroke-opacity='.22' stroke-width='2' stroke-dasharray='5 8'/%3E%3Ccircle cx='770' cy='34' r='7' fill='%23E8D6A8' fill-opacity='.6' stroke='none'/%3E%3C/svg%3E") left bottom / contain no-repeat; pointer-events: none; opacity: .9;
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta a { position: relative; }
+/* v13 light fixes */
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-end > .ar-not { --c-ink: #0B1729; --c-gold: #83661C; background: #FFFFFF; border: 1px solid #CFCABC; color: #0B1729; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-end > .ar-not > p { color: #0B1729; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-end > .ar-not .ar-not-h h3 { color: #0B1729; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta { padding-top: clamp(80px, 9vw, 136px); padding-bottom: clamp(80px, 9vw, 136px); }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta::after { width: min(34%, 460px); opacity: .85; }
+@media (max-width: 860px) { :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-cta::after { width: 70%; opacity: .5; } }
