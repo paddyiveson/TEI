@@ -285,3 +285,59 @@ body.tc-page .tei-article .ar-takeaways-label { padding-bottom: 24px; }
 body.tc-page .tei-article .principle { padding-top: 8px; }
 body.tc-page .tei-article .ar-related a { padding: 22px 0 24px; }
 @media (max-width: 1099px) { body.tc-page .tei-article .ar-split > .ar-h { margin-bottom: 28px; } }
+
+/* =====================================================================
+   v4: separated sections and breathing room, taken from the ONDS Q3 review:
+   stepped bands (#070F1D, #0B1729, #11213D) with long OKLab fades and no hard edges,
+   a still glow on alternate sides, content stepping in under each heading,
+   a gold rule beside the result sentence. Values are the site ground's own.
+   ===================================================================== */
+body.tc-page .tei-article { --step: 0px; --band-pad: 64px; }
+@media (min-width: 861px)  { body.tc-page .tei-article { --step: 32px; --band-pad: 96px; } }
+@media (min-width: 1100px) { body.tc-page .tei-article { --step: 72px; --band-pad: clamp(104px, 9vw, 144px); } }
+
+/* Every part is a full-width band with its own padding; the gaps now come from the band, not from margins. */
+body.tc-page .tei-article .article-body,
+body.tc-page .tei-article.ar-wide .article-body { padding: 0; }
+body.tc-page .tei-article .article-body > .ar-intro,
+body.tc-page .tei-article .article-body > .ar-split,
+body.tc-page .tei-article .article-body > .ar-end,
+body.tc-page .tei-article.ar-wide .article-body > * + .ar-split,
+body.tc-page .tei-article.ar-wide .article-body > * + .ar-end {
+  margin: 0; padding: var(--band-pad) var(--ar-gut);
+}
+body.tc-page .tei-article .article-body > .ar-intro { padding-top: 8px; }
+body.tc-page .tei-article .article-body > .ar-end { padding-bottom: calc(var(--band-pad) * .8); }
+
+/* Heading, then content steps in (no rule under the heading). */
+body.tc-page .tei-article .ar-split > .ar-h { margin-bottom: 40px; }
+@media (max-width: 1099px) {
+  body.tc-page .tei-article .ar-split > .ar-t,
+  body.tc-page .tei-article .ar-split > .ar-v { margin-left: var(--step); }
+}
+body.tc-page .tei-article .ar-t > p { color: color-mix(in oklab, var(--c-ink) 88%, var(--c-page)); }
+
+/* The result sentence: a gold rule beside it, as the ONDS "what this means" line. */
+body.tc-page .tei-article .m-line {
+  margin: 32px 0 0 !important; padding: 2px 0 2px 22px !important; border-left: 2px solid var(--c-gold); max-width: 56ch;
+}
+
+/* Dark: the stepped ground. Light stays flat on the page colour. */
+:root[data-theme="dark"] body.tc-page .tei-article { --b0: #070F1D; --b1: #0B1729; --b2: #11213D; }
+:root[data-theme="dark"] body.tc-page .tei-article::before { display: none; }
+:root[data-theme="dark"] body.tc-page .tei-article .ar-hero {
+  background: radial-gradient(760px 400px at 50% 38%, rgba(38, 66, 112, .42), transparent 70%), transparent;
+}
+:root[data-theme="dark"] body.tc-page .tei-article .article-body > .ar-split:nth-of-type(2) {
+  background: radial-gradient(640px 360px at 88% 22%, rgba(38, 66, 112, .30), transparent 70%), linear-gradient(in oklab, var(--b0) 0, var(--b1) 260px, var(--b1) 100%);
+}
+:root[data-theme="dark"] body.tc-page .tei-article .article-body > .ar-split:nth-of-type(3) {
+  background: radial-gradient(620px 380px at 8% 20%, rgba(38, 66, 112, .30), transparent 70%), linear-gradient(in oklab, var(--b1) 0, var(--b2) 260px, var(--b2) 100%);
+}
+:root[data-theme="dark"] body.tc-page .tei-article .article-body > .ar-split:nth-of-type(4) {
+  background: radial-gradient(640px 360px at 88% 22%, rgba(38, 66, 112, .30), transparent 70%), linear-gradient(in oklab, var(--b2) 0, var(--b1) 260px, var(--b1) 100%);
+}
+:root[data-theme="dark"] body.tc-page .tei-article .article-body > .ar-end { background: linear-gradient(in oklab, var(--b1) 0, var(--b0) 260px, var(--b0) 100%); }
+:root[data-theme="dark"] body.tc-page .tei-article .ar-more { background: var(--b0); margin: 0; padding-top: 24px; }
+:root[data-theme="dark"] body.tc-page .tei-article .article-body { background: transparent; }
+@media (min-width: 1100px) { body.tc-page .tei-article .ar-end { padding-left: calc(var(--ar-gut) + var(--step)); } body.tc-page .tei-article .ar-end > .ar-not { grid-column: 1 / 6; } }
