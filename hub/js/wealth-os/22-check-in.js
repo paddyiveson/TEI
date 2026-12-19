@@ -1112,42 +1112,68 @@ window.TEI = window.TEI || {};
   }
   function summaryHtml(c){
     const d = summaryData(c), coach = isCoach(c), fn = (c.personal && c.personal.firstName) || 'the client';
-    const nb = t=> '<span class="ci-nb">' + esc(t) + '</span>';
-    const miss = missingLines(c), mk = d.chg == null ? null : d.chg - d.pin;
-    const cls = n=> n > 0 ? 'up' : n < 0 ? 'dn' : '';
+    const miss = missingLines(c), sr = TEI.calc.savingsRates(c, cur()), psr = TEI.calc.savingsRates(c, prevMonthKey(c) || cur());
+    const cls = n=> Math.round(n) > 0 ? 'up' : Math.round(n) < 0 ? 'dn' : '';
+    const pctMove = (a, b)=> a == null || b == null || !prevMonthKey(c) ? '' : (Math.round(a) === Math.round(b) ? 'Same as last month' : '<b class="' + (a > b ? 'up' : 'dn') + '">' + (a > b ? 'Up ' : 'Down ') + Math.abs(Math.round(a) - Math.round(b)) + '%</b> on last month');
     const tag = (v, p)=> { const x = Math.round(v - p); return x === 0 ? 'On plan' : gbp(Math.abs(x)) + (x > 0 ? ' over plan' : ' under plan'); };
-    let h = headHtml2('Summary', 'How the month looks once your figures are in. A summary of what you entered, not advice.') + '<div class="ci-grid">';
-    // The same lifted surface as the net worth card, each with a small picture of its own.
-    h += '<section class="ci-card is-lift is-hero"><h3 class="ci-ch">Where things stand</h3><p class="ci-bignum num fig">' + gbp(d.nw) + '</p>' +
-      '<div class="ci-sparkwrap"><svg class="ci-spark" viewBox="0 0 200 56" preserveAspectRatio="none" aria-hidden="true"><path class="ci-sa" d=""/><path class="ci-sl" d=""/></svg><i class="ci-spdot"></i></div><div class="ci-sparkx" aria-hidden="true"><span class="ci-sx0"></span><span>Now</span></div>' +
-      (d.chg == null ? '<p class="ci-note">This is the first month with figures, so there is no change to show yet.</p>'
-        : '<p class="ci-chg-since num"></p>') +
-      '<div class="ci-stats">' + stats(c, d).map(t=> '<div class="ci-st"><span>' + esc(t.l) + '</span><b class="num ' + (t.c || '') + '">' + esc(t.v) + '</b><small>' + esc(t.s) + '</small></div>').join('') + '</div>' +
-      (d.chg != null && d.out === 0 && d.chg > 0 && d.pin > 0 && d.pin <= d.chg ? '<div class="ci-bar2" role="img" aria-label="Paid in ' + gbp(d.pin) + ', market movement ' + signed(Math.round(d.chg - d.pin)) + '"><i class="a" style="width:' + (d.pin / d.chg * 100) + '%"></i><i class="b" style="width:' + ((d.chg - d.pin) / d.chg * 100) + '%"></i></div><p class="ci-note ci-barkey"><span class="k a"></span>Paid in <span class="k b"></span>Market movement</p>' : '') + '</section>';
-    const gb = baseline(c), gs = (c.goals || []).filter(g=> isMoneyGoal(g)).slice(0, 3);
-    if(gs.length){
-      h += '<section class="ci-card is-lift"><h3 class="ci-ch">Your goals</h3><ul class="ci-gl">' + gs.map(g=>{
-        const p = TEI.calc.goalProgress(c, g), b0 = gb.goals && gb.goals[g.id], dm = b0 ? Math.round(p.current - b0.current) : null;
-        const pc = Math.max(0, Math.min(100, Math.round(p.pct))), bp = b0 ? Math.max(0, Math.min(100, Math.round(b0.pct))) : null;
-        // The ring: what it was before the check-in (dim), what it gained (bright), or what it lost (warm).
-        const keep = bp == null ? pc : Math.min(pc, bp), gain = bp == null ? 0 : pc - bp;
-        const arc = (len, off, cls)=> len > 0 ? '<circle class="' + cls + '" cx="18" cy="18" r="15.9155" style="--len:' + len + ';--off:' + off + '"/>' : '';
-        const sub = bp == null ? '' : '<small class="num ci-gwas">' + (bp === pc ? 'Still ' + pc + '%' : 'From ' + bp + '% to ' + pc + '%') + '</small>';
-        return '<li><span class="ci-gr' + (pc >= 100 ? ' is-done' : '') + '" role="img" aria-label="' + esc((g.name || 'Goal') + ', ' + (bp == null ? '' : 'was ' + bp + '%, now ') + pc + '% of the target') + '"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="t" cx="18" cy="18" r="15.9155"/>' +
-          arc(keep, 0, 'p0') + (gain > 0 ? arc(gain, -keep, 'p1') : gain < 0 ? arc(-gain, -pc, 'p2') : '') + '</svg><b class="num">' + pc + '%</b></span>' +
-          '<span class="ci-gt"><span class="ci-mn">' + esc(g.name || 'Goal') + '</span>' + sub + '<small class="num">' + esc(gbp(p.current)) + ' of ' + esc(gbp(p.target)) + '</small></span>' +
-          (dm == null || dm === 0 ? '' : '<b class="num ci-gm ' + (dm > 0 ? 'up' : 'dn') + '">' + signed(dm) + '</b>') + '</li>';
-      }).join('') + '</ul></section>';
+    const mk = d.chg == null ? null : d.chg - d.pin + d.out;
+    const ser = W().totalNetWorthSeries(c), y = keyYM(cur()), ago = (y.y - 1) + '-' + String(y.m).padStart(2, '0');
+    const yr = ser[ago] != null ? d.nw - ser[ago] : null;
+    const det = (id, t, p, body, open)=> '<details class="sm-band"' + (open && !phone() ? ' open' : '') + '><summary><span class="t">' + t + '</span><span class="p">' + p + '</span></summary><div class="sm-inner">' + body + '</div></details>';
+    let h = headHtml2('Summary', 'How the month looks once your figures are in. A summary of what you entered, not advice.') + '<div class="sm">';
+
+    // The screen: net worth, then the rates.
+    const tot = Math.abs(d.pin) + Math.abs(mk || 0);
+    h += '<section class="sm-hero" aria-label="Headline"><p class="sm-cap">Net worth, ' + esc(today().replace(/ \d{4}$/, '')) + '</p><p class="sm-fig num">' + gbp(d.nw) + '</p>' +
+      (d.chg == null ? '<p class="sm-note">This is the first month with figures, so there is no change to show yet.</p>'
+        : '<p class="sm-chg num"><b class="' + cls(d.chg) + '">' + signed(d.chg) + '</b> on last month, from ' + gbp(d.last) + (yr != null ? '<span class="sm-yr"><b class="' + cls(yr) + '">' + signed(yr) + '</b> over 12 months</span>' : '') + '</p>' +
+          (tot > 0 ? '<div class="sm-split" role="img" aria-label="Paid in ' + gbp(d.pin) + ', market movement ' + signed(mk) + '"><i class="a" style="width:' + (Math.abs(d.pin) / tot * 100) + '%"></i><i class="b" style="width:' + (Math.abs(mk) / tot * 100) + '%"></i></div><p class="sm-key"><span class="a">Paid in <b class="num">' + gbp(d.pin) + '</b></span><span class="b">Market movement <b class="num ' + cls(mk) + '">' + signed(mk) + '</b></span></p>' : '')) +
+      '</section>';
+    const rc = (nm, v, pv, sub)=> '<div class="sm-rc"><p class="sm-nm">' + nm + '</p>' + (v == null ? '<p class="sm-ni">Not enough information</p><p class="sm-sub">Add your take-home in Cashflow.</p>' : '<p class="sm-fig num">' + Math.round(v) + '%</p><p class="sm-chg num">' + pctMove(v, pv) + '</p><p class="sm-sub">' + sub + '</p>') + '</div>';
+    const th = sr.takeHome, rest = Math.max(0, th - sr.invested - sr.cash);
+    h += '<section class="sm-rates" aria-label="Savings rates"><div class="sm-rc3">' +
+      rc('Wealth Conversion', sr.wealthConversion, psr.wealthConversion, gbp(sr.invested) + ' of ' + gbp(th) + ' take-home went into investment accounts.') +
+      rc('Total savings rate', sr.totalSavings, psr.totalSavings, gbp(sr.invested + sr.cash) + ' of ' + gbp(th) + ' take-home was invested or saved in cash.') +
+      '<div class="sm-rc"><p class="sm-nm">Safety net</p>' + (V.safetyHtml(TEI.calc.safetyNet(c)) || '<p class="sm-ni">Not enough information</p>') + '</div></div>' +
+      (th > 0 ? '<div class="sm-tkb"><p class="sm-nm">Where the ' + gbp(th) + ' take-home went</p><div class="sm-split" role="img" aria-label="Of ' + gbp(th) + ' take-home: invested ' + gbp(sr.invested) + ', saved in cash ' + gbp(sr.cash) + ', the rest ' + gbp(rest) + '"><i class="a" style="width:' + (sr.invested / th * 100) + '%"></i><i class="c" style="width:' + (sr.cash / th * 100) + '%"></i><i class="r" style="width:' + (rest / th * 100) + '%"></i></div>' +
+        '<p class="sm-key"><span class="a">Invested <b class="num">' + gbp(sr.invested) + '</b></span><span class="c">Saved in cash <b class="num">' + gbp(sr.cash) + '</b></span><span class="r">The rest <b class="num">' + gbp(rest) + '</b></span></p>' +
+        '<p class="sm-note">These show how the month went. They are not targets. <button type="button" class="ci-link" data-ci-overtime>See your wealth over time ›</button></p></div>' : '') + '</section>';
+
+    // Folded bands.
+    h += '<div class="sm-more">';
+    const log = (c.contribLog || {})[cur()] || {}, mv = movers(c).filter(m=> !m.share);
+    const accRows = (c.accounts || []).map(a=>{ const m = mv.find(x=> x.n === D.acctLabel(a)); if(!m) return null; const p = TEI.calc.depositParts(log[a.id]), paid = p.paidIn + p.sacrifice + p.relief; return {n: D.acctLabel(a), chg: m.d, paid, mkt: m.d - paid}; }).filter(Boolean);
+    if(accRows.length){
+      const mx = Math.max.apply(null, accRows.map(r=> Math.abs(r.chg)).concat([1]));
+      h += det('where', 'Where it went', accRows.length + ' ' + (accRows.length === 1 ? 'account' : 'accounts') + ', <b class="' + cls(d.chg || 0) + '">' + signed(accRows.reduce((t, r)=> t + r.chg, 0)) + '</b> in total',
+        '<ul class="sm-abars">' + accRows.map(r=> '<li><span class="nm">' + esc(r.n) + '<small>paid in ' + gbp(r.paid) + ' · market ' + signed(r.mkt) + '</small></span><span class="tr" aria-hidden="true"><i style="width:' + (Math.abs(r.chg) / mx * 100) + '%"></i></span><b class="num ' + cls(r.chg) + '">' + signed(r.chg) + '</b></li>').join('') + '</ul>', true);
     }
-    const mmax = Math.max.apply(null, d.mv.map(m=> Math.abs(m.d)).concat([1]));
-    h += '<section class="ci-card is-lift"><h3 class="ci-ch">What moved most</h3>' + (d.mv.length ? '<ul class="ci-mv is-bars">' + d.mv.map(m=>
-      '<li><span class="ci-mn">' + esc(m.n) + '</span><b class="num ' + (m.d > 0 ? 'up' : 'dn') + '">' + signed(Math.round(m.d)) + '</b><span class="ci-mb"><i class="' + (m.d > 0 ? 'is-up' : 'is-dn') + '" style="width:' + (Math.abs(m.d) / mmax * 100) + '%"></i></span></li>').join('') + '</ul>' : '<p class="ci-note">Nothing has moved yet.</p>') + '</section>';
-    const bar = (label, v, p)=>{ const mx = Math.max(v, p, 1) * 1.08; return '<div class="ci-cm2"><div class="ci-cm2h"><span>' + label + '</span><b class="num">' + gbp(v) + ' <small>' + esc(tag(v, p)) + '</small></b></div><span class="ci-ct"><i class="ci-cf" style="width:' + (v / mx * 100) + '%"></i><u class="ci-cp" style="left:' + (p / mx * 100) + '%"></u></span></div>'; };
-    h += '<section class="ci-card is-lift"><h3 class="ci-ch">The month</h3>' + (d.logged
-      ? (d.cf.takeHome > 0 ? '<p class="ci-lead"><b class="num">' + gbp(d.cf.wealthBuilding) + '</b> into wealth <span>' + Math.round(d.cf.wealthBuilding / d.cf.takeHome * 100) + '% of take-home</span></p>' : '') + bar('Take-home', d.cf.takeHome, d.pl.takeHome) + bar('Spending', d.cf.essentials + d.cf.lifestyle, d.pl.essentials + d.pl.lifestyle) + bar('Wealth building', d.cf.wealthBuilding, d.pl.wealthBuilding) + '<p class="ci-note">' + esc(planLine(d)) + '</p>'
-      : '<p class="ci-note">No figures for this month yet.</p>') + '</section>';
-    h += '<section class="ci-card is-lift"><h3 class="ci-ch">Still to add</h3>' + (miss.length ? '<ul class="ci-miss">' + miss.slice(0, 7).map(m=>
-      '<li><span>' + esc(m.t) + '</span>' + (m.earlier ? '<button type="button" class="ci-link" data-earlier>' + esc(m.right) + ' ›</button>' : '<button type="button" class="ci-link" data-go-step="' + m.step + '"' + (m.key ? ' data-go-row="' + esc(m.key) + '"' : '') + '>' + esc(m.right) + ' ›</button>') + '</li>').join('') + '</ul>' + (miss.length > 7 ? '<p class="ci-note">And ' + (miss.length - 7) + ' more.</p>' : '') : '<p class="ci-note">Nothing is missing.</p>') + '</section>';
+    const b0 = baseline(c), trades = [];
+    buildRows(c).forEach(r=>{ if(r.kind !== 'units') return; const hh = holdingOf(c, r.id) || {}, u0 = b0.units[r.id], u = Number(hh.units) || 0, ps = perShare(hh); if(u0 != null && u !== u0) trades.push({name: r.label, du: u - u0, amt: ps ? Math.abs(u - u0) * ps : null, ps}); });
+    if(trades.length) h += det('trades', 'Shares bought and sold', trades.filter(t=> t.du > 0).length + ' buys, ' + trades.filter(t=> t.du < 0).length + ' sales',
+      '<ul class="sm-trades">' + trades.map(t=> '<li><span class="tk ' + (t.du > 0 ? 'buy' : 'sell') + '" aria-hidden="true"></span><p>You ' + (t.du > 0 ? 'bought' : 'sold') + ' <b>' + esc(shares(Math.abs(t.du))) + '</b> of <b>' + esc(t.name) + '</b>' + (t.ps ? ' at £' + t.ps.toFixed(2) + ' each, <b>' + gbp(t.amt) + '</b> in total' : '') + '.</p></li>').join('') + '</ul>', true);
+    const bar = (label, v, p)=>{ const mx = Math.max(v, p, 1) * 1.08; return '<div class="sm-pb"><div class="h"><span>' + label + '</span><span><b class="num">' + gbp(v) + '</b><small>' + esc(tag(v, p)) + '</small></span></div><span class="tr"><i style="width:' + (v / mx * 100) + '%"></i><u style="left:' + (p / mx * 100) + '%"></u></span></div>'; };
+    h += det('plan', 'Against your plan', d.logged ? esc(planLine(d)) : 'No figures for this month yet', d.logged ? bar('Take-home', d.cf.takeHome, d.pl.takeHome) + bar('Spending', d.cf.essentials + d.cf.lifestyle, d.pl.essentials + d.pl.lifestyle) + bar('Invested and saved', d.cf.wealthBuilding, d.pl.wealthBuilding) + '<p class="sm-note">The marker shows the plan.</p>' : '<p class="sm-note">No figures for this month yet.</p>', true);
+    const gb = baseline(c), gs = (c.goals || []).filter(g=> isMoneyGoal(g)).slice(0, 4);
+    if(gs.length) h += det('goals', 'Your goals', gs.length + (gs.length === 1 ? ' goal' : ' goals'), '<ul class="sm-goals">' + gs.map(g=>{
+      const p = TEI.calc.goalProgress(c, g), b1 = gb.goals && gb.goals[g.id], dm = b1 ? Math.round(p.current - b1.current) : null, pc = Math.max(0, Math.min(100, Math.round(p.pct)));
+      return '<li><span class="ring" role="img" aria-label="' + esc((g.name || 'Goal') + ', ' + pc + '% of the target') + '"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="t" cx="18" cy="18" r="15.9155"/><circle class="p" cx="18" cy="18" r="15.9155" stroke-dasharray="' + pc + ' 100"/></svg><b class="num">' + pc + '%</b></span><span class="gt">' + esc(g.name || 'Goal') + '<small class="num">' + esc(gbp(p.current)) + ' of ' + esc(gbp(p.target)) + '</small></span>' + (dm ? '<b class="num ' + cls(dm) + '">' + signed(dm) + '</b>' : '') + '</li>';
+    }).join('') + '</ul>', true);
+    const owed = V.debts(c);
+    h += '<div class="sm-pair">' + det('miss', 'Still to add', miss.length ? miss.length + (miss.length === 1 ? ' item' : ' items') : 'Nothing missing',
+      miss.length ? '<ul class="sm-miss">' + miss.slice(0, 7).map(m=> '<li><span>' + esc(m.t) + '</span>' + (m.earlier ? '<button type="button" class="ci-link" data-earlier>' + esc(m.right) + ' ›</button>' : '<button type="button" class="ci-link" data-go-step="' + m.step + '"' + (m.key ? ' data-go-row="' + esc(m.key) + '"' : '') + '>' + esc(m.right) + ' ›</button>') + '</li>').join('') + '</ul>' + (miss.length > 7 ? '<p class="sm-note">And ' + (miss.length - 7) + ' more.</p>' : '') : '<p class="sm-note">Nothing is missing.</p>', true);
+    if(owed.length) h += det('debts', 'Debts', gbp(owed.reduce((t, x)=> t + x.bal, 0)) + ' owed across ' + owed.length + (owed.length === 1 ? ' debt' : ' debts'), '<ul class="sm-debts">' + owed.map(x=>{
+      const was = b0.debts[x.id], dn = was != null ? Math.round(was - x.bal) : 0, mo = x.pay > 0 && x.hasRate ? (()=>{ try{ return V.payoff(x).m; }catch(e){ return null; } })() : null;
+      return '<li><div class="dh"><span>' + esc(x.name) + '</span><b class="num">' + gbp(x.bal) + ' <small>owed</small></b></div><div class="dm">' + (dn ? '<span>' + (dn > 0 ? 'Down' : 'Up') + ' <b class="' + (dn > 0 ? 'up' : 'dn') + '">' + gbp(Math.abs(dn)) + '</b> this month</span>' : '') + (x.pay ? '<span>Payment <b>' + gbp(x.pay) + '</b> a month</span>' : '') + (mo ? '<span>About ' + mo + ' months to go</span>' : '') + '</div></li>'; }).join('') + '</ul>', true);
+    h += '</div>';
+    if(!coach && reflectFilled()){
+      const rv = reflectGet();
+      h += det('refl', 'Your reflection', 'What you wrote in the last step', REFLECT_Q.filter(q=> (rv[q[0]] || '').trim()).map(q=> '<div class="sm-qa"><h3>' + esc(q[1]) + '</h3><p>' + esc(rv[q[0]].trim()) + '</p></div>').join(''), true);
+    }
+    h += '</div>';
+
+    // The coach's cards, and what the client reads.
+    h += '<div class="ci-grid">';
     if(coach){
       h += '<section class="ci-card ci-span2 ci-sec-notes"><h3 class="ci-ch">Meeting notes</h3>' + notesHtml('ciNotesSum', true) +
         '<label class="ci-share"><input type="checkbox" id="ciShare"' + (S.shareNotes ? ' checked' : '') + '> <span>Share these notes with ' + esc(fn) + '</span></label>' +
@@ -1155,12 +1181,7 @@ window.TEI = window.TEI || {};
       h += '<section class="ci-card ci-span2 ci-sec-pn"><h3 class="ci-ch">Notes on their pages</h3><p class="ci-note">Optional. Each one shows on that page under From your coach, and the earlier ones stay behind a link. Added only when the notes above are shared.</p><div class="ci-pngrid">' +
         PAGE_NOTES.map(p=> '<div class="ci-pnf"><label for="ciPn_' + p[0] + '">' + p[1] + '</label><textarea id="ciPn_' + p[0] + '" class="ci-pgn" data-pn="' + p[0] + '" rows="3" maxlength="1200" spellcheck="true"></textarea></div>').join('') + '</div></section>';
       h += nextStepHtml(c);
-    }
-    if(!coach && reflectFilled()){
-      const rv = reflectGet();
-      h += '<section class="ci-card ci-span2"><h3 class="ci-ch">Your reflection</h3>' + REFLECT_Q.filter(q=> (rv[q[0]] || '').trim()).map(q=> '<p class="ci-note"><b>' + esc(q[1]) + '</b><br>' + esc(rv[q[0]].trim()) + '</p>').join('') + '</section>';
-    }
-    if(!coach){
+    } else {
       h += '<section class="ci-card ci-span2 ci-notes-view"><h3 class="ci-ch">Meeting notes</h3><div id="ciNoteView"><p class="ci-note">Notes from each session appear here after it.</p></div></section>';
       h += nextStepReadHtml(c);
     }
@@ -1529,6 +1550,7 @@ window.TEI = window.TEI || {};
     if(t.closest('#ciSheetClose')){ toggleSheet(false); return; }
     if(t.id === 'ciSheet'){ toggleSheet(false); return; }
     if(t.closest('#ciDebts')){ openDebtsPanel(); return; }
+    if(t.closest('[data-ci-overtime]')){ S.hist = false; close(); if(TEI.app) TEI.app.showPage('overtime'); return; }
     if(t.closest('[data-earlier]')){ close(); if(TEI.settings){ TEI.settings.fold('deposits'); TEI.settings.fold('months'); TEI.settings.open('accounts'); } return; }
     if(t.closest('[data-next-step]')){ close(); if(TEI.app && TEI.app.setMode) TEI.app.setMode('adviser'); return; }
   }

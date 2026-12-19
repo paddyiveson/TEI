@@ -159,8 +159,7 @@ window.TEI = window.TEI || {};
     const logged = k=> !!(c.cashflowMonths || {})[k];
     const now = TEI.calc.savingsRates(c, X.em), then = logged(X.sm) ? TEI.calc.savingsRates(c, X.sm) : null;
     const since = monthName(X.sm);
-    const sn = TEI.calc.safetyNet(c);
-    const shield = sn && sn.months != null ? '<div class="ot-rcard"><p class="ot-nm2">Safety net</p><div class="ot-shield"><svg viewBox="5 2 38 52" aria-hidden="true"><path class="sh" d="M24 3 L42 10 V27 C42 39 34 48 24 53 C14 48 6 39 6 27 V10 Z"/></svg><div class="ot-rt"><p class="ot-fig num">' + sn.months.toFixed(1) + ' <span>months</span></p><p class="ot-chg">of your planned ' + esc(String(sn.fullMonths)) + ' months covered</p></div></div></div>' : '';
+    const shield = '<div class="ot-rcard"><p class="ot-nm2">Safety net</p>' + (TEI.v2.safetyHtml(TEI.calc.safetyNet(c)) || '<p class="ot-ni">Not enough information</p>') + '</div>';
     return '<div class="ot-rates">' + ring('Wealth Conversion', then && then.wealthConversion, now.wealthConversion, since) + ring('Total savings rate', then && then.totalSavings, now.totalSavings, since) + shield + '</div>';
   }
   function detail(c, X, R){

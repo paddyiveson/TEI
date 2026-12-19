@@ -218,7 +218,22 @@ window.TEI = window.TEI || {};
     return a >= 0 && a < 110 ? a : null;
   }
 
-  TEI.v2 = {RM, PHONE, esc, fmt, fk, sk, sgn, pc, cls, store, MON, CHEV, TICK, ARR, INFO, EYE,
+  /* The safety net with its three stages (one month, three months, the full net) and the shield.
+     Used by the check-in Summary and Wealth over time. sn is TEI.calc.safetyNet(client). */
+  function safetyHtml(sn){
+    if(!sn || sn.months == null) return '';
+    const full = sn.fullMonths || 6, m = sn.months;
+    const stages = [['A working buffer', 1], ['Stage 2', 3], ['The full net', full]];
+    let lo = 0;
+    const segs = stages.map(st=>{ const f = Math.max(0, Math.min(1, (m - lo) / (st[1] - lo))); lo = st[1]; return '<i><b style="width:' + (f * 100).toFixed(0) + '%"></b></i>'; }).join('');
+    const names = stages.map((st, i)=> '<span class="' + (m >= st[1] ? 'is-done' : '') + '">' + esc(st[0]) + '<small>' + st[1] + (st[1] === 1 ? ' month' : ' months') + '</small></span>').join('');
+    const lvl = Math.max(0, Math.min(1, m / full)), y = 53 - lvl * 50;
+    return '<div class="sf-net" role="img" aria-label="' + esc('Safety net: ' + m.toFixed(1) + ' months covered of a planned ' + full + '. Stages at 1 month, 3 months and ' + full + ' months.') + '">' +
+      '<div class="sf-top"><svg class="sf-shield" viewBox="5 2 38 52" aria-hidden="true"><defs><clipPath id="sfClip"><path d="M24 3 L42 10 V27 C42 39 34 48 24 53 C14 48 6 39 6 27 V10 Z"/></clipPath></defs><g clip-path="url(#sfClip)"><rect class="lv" x="0" y="' + y.toFixed(1) + '" width="48" height="56"/></g><path class="sh" d="M24 3 L42 10 V27 C42 39 34 48 24 53 C14 48 6 39 6 27 V10 Z"/></svg>' +
+      '<div><p class="sf-fig num">' + m.toFixed(1) + ' <span>months</span></p><p class="sf-cap">of your planned ' + full + ' months covered</p></div></div>' +
+      '<div class="sf-bar">' + segs + '</div><div class="sf-stages">' + names + '</div></div>';
+  }
+  TEI.v2 = {safetyHtml, RM, PHONE, esc, fmt, fk, sk, sgn, pc, cls, store, MON, CHEV, TICK, ARR, INFO, EYE,
     countUp, onView, bindInfo, setHide, syncEye, note, noteHistory, noteMore, bindNoteMore, staleLine, coachName, added, addToSession, nextSession, sessionWhen, sessionTitle, sessionQuestions, sessionButton,
     debts, payoff, addM, spanTxt, ageNow, shortDate};
 })();
