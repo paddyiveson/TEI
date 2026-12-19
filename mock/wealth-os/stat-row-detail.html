@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><title>Stat tiles, detail version (local mock-up)</title>
+<style>
+:root{--bg:#0F1D36;--fg:#F2EEE4;--soft:#9FB0CC;--gold:#E8D3A2;--blue:#8FA6CF;--line:rgba(190,208,236,.16);--pos:#9AD4A8}
+*{box-sizing:border-box}body{margin:0;background:#0A1426;color:var(--fg);font:16px/1.5 Inter,system-ui,sans-serif;padding:32px}
+.pair{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;margin-bottom:24px}
+.desk{width:1100px;background:var(--bg);border-radius:16px;padding:28px 32px}.ph{width:390px;background:var(--bg);border-radius:28px;padding:20px 16px;border:1px solid var(--line)}
+.lt{background:#E9EDF5;color:#16284A;--fg:#16284A;--soft:#5A6A88;--gold:#1F3A63;--blue:#9FB2D6;--line:#C9D2E2;--pos:#2E7D4F}
+.mh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.mh b{font-weight:400;font-size:19px}.mh a{color:var(--gold);font-size:14px}.lt .mh a{color:#3E5FA0}
+.sub{color:var(--soft);font-size:14px;margin:0 0 12px}
+.flow{display:flex;gap:4px;height:12px;margin:0 0 8px}.flow i{border-radius:999px}.f1{background:var(--gold);flex:21}.f2{background:#7A8DB5;flex:40}.f3{background:#566B93;flex:30}.f4{background:#445679;flex:9}
+.lt .f1{background:#1B3360}.lt .f3{background:#A7B5CF}.lt .f4{background:#C8D2E3}
+.lg{font-size:13px;color:var(--soft);margin:0 0 18px}.lg b{color:var(--fg);font-weight:500}.lg .g{color:var(--gold)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.ph .two{grid-template-columns:1fr;gap:10px}
+.tile{border-radius:20px;padding:22px 26px;background:linear-gradient(180deg,rgba(190,208,236,.07),rgba(190,208,236,.025));box-shadow:inset 0 0 0 1px rgba(190,208,236,.1);display:grid;grid-template-columns:1fr auto;gap:6px 24px;align-items:center}
+.lt .tile{background:#fff;box-shadow:none;border:1px solid var(--line);border-top:6px solid #1F3A63}
+.ph .tile{padding:16px;border-radius:16px;gap:4px 14px}
+.nm{font-size:13px;color:var(--soft);margin:0}.fig{font-size:44px;font-weight:300;line-height:1.05;margin:4px 0 6px}.ph .fig{font-size:34px}
+.mv{font-size:13px;color:var(--soft);margin:0}.mv b{color:var(--pos);font-weight:500}
+.ring{width:96px;height:96px}.ph .ring{width:64px;height:64px}.ring circle{fill:none;stroke-width:9}.ring .t{stroke:var(--line)}.ring .a{stroke:var(--gold);stroke-linecap:round}.ring .b{stroke:var(--blue);stroke-linecap:round}
+.det{grid-column:1/-1;margin:10px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px;color:var(--soft);display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.det span{max-width:44ch}.det b{color:var(--fg);font-weight:500}
+.ph .det{margin-top:6px;padding-top:10px;font-size:12.5px}.ph .bw{display:none}
+.bars{display:flex;align-items:flex-end;gap:6px;height:38px;flex:none}.bars i{width:12px;border-radius:3px 3px 0 0;background:var(--line)}.bars i.n{background:var(--gold)}
+.bl{display:flex;justify-content:space-between;font-size:11px;color:var(--soft);margin-top:4px}.bw{flex:none}
+.note{font-size:12.5px;color:var(--soft);margin:12px 0 0}.note a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+</style></head><body>
+<script>
+const ring=(a,b)=>{const c=2*Math.PI*28;const arc=(l,k)=>l>0?`<circle class="${k}" cx="36" cy="36" r="28" stroke-dasharray="${c*l/100} ${c}" transform="rotate(-90 36 36)"/>`:'';return `<svg class="ring" viewBox="0 0 72 72"><circle class="t" cx="36" cy="36" r="28"/>${arc(b,'b')}${arc(a,'a')}</svg>`};
+const bars=v=>`<div class="bw"><div class="bars">${v.map((x,i)=>`<i class="${i==v.length-1?'n':''}" style="height:${x/45*100}%"></i>`).join('')}</div><div class="bl"><span>Jul</span><span>Dec</span></div></div>`;
+const tile=(nm,fig,ra,rb,det,v)=>`<div class="tile"><div><p class="nm">${nm}</p><p class="fig">${fig}%</p><p class="mv"><b>Up 8%</b> on Nov</p></div>${ring(ra,rb)}<div class="det"><span>${det}</span>${bars(v)}</div></div>`;
+const head=`<div class="mh"><b>This month</b><a>Cashflow ›</a></div><p class="sub">December · £3,000 take-home · planned</p><div class="flow"><i class="f1"></i><i class="f2"></i><i class="f3"></i><i class="f4"></i></div><p class="lg"><span class="g"><b class="g">£1,103</b> into wealth</span> · Surplus <b>£567</b></p>`;
+const body=`<div class="two">${tile('Wealth Conversion',37,37,0,'<b>£1,103</b> of your £3,000 take-home went into investment accounts.',[29,31,27,33,29,37])}${tile('Total savings rate',40,37,40,'<b>£1,203</b> was invested or saved, <b>£100</b> of it in cash.',[32,34,30,36,32,40])}</div><p class="note">These show how the month went. They are not targets. <a>See your wealth over time</a></p>`;
+for(const th of ['','lt']) document.body.insertAdjacentHTML('beforeend',`<div class="pair"><div class="desk ${th}">${head}${body}</div><div class="ph ${th}">${head}${body}</div></div>`);
+</script></body></html>
