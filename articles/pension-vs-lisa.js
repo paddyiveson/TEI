@@ -104,7 +104,7 @@
       set(box, 'balance', pounds(balance));
       set(box, 'charge', '-' + pounds(charge));
       set(box, 'back', pounds(back));
-      set(box, 'lost', '-' + pounds(paid - back));
+      set(box, 'lost', '\u2212' + pounds(paid - back));
       set(box, 'sub', paid === 4000
         ? 'Based on the maximum annual LISA contribution, withdrawn early for a reason other than a first home or reaching 60.'
         : 'Based on a ' + pounds(paid) + ' LISA contribution, withdrawn early for a reason other than a first home or reaching 60.');

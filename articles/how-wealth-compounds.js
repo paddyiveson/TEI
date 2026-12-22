@@ -70,7 +70,7 @@
       ' a year grows to ' + pounds(end) + ' after ' + Y + ' years, from ' + pounds(put) + ' put in.');
     M().count($('[data-o="paid"]', box), put);
     M().count($('[data-o="growth"]', box), end - put);
-    M().count($('[data-o="pot"]', box), end);
+    var potEl = $('[data-o="pot"]', box); if (potEl) M().count(potEl, end);
   }
 
   /* ---------- Figure 2: start dates ---------- */
