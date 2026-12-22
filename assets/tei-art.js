@@ -62,6 +62,34 @@
         '<rect class="f-main t-riseL d2" x="236" y="38" width="20" height="58" rx="4"/>' +
         '<rect class="f-acc t-riseL d3" x="266" y="20" width="20" height="76" rx="4"/></svg>';
     },
+    pie: function () {
+      return SVG + '<path class="f-main t-fade" d="M150 50 L151.3 12.0 A38 38 0 0 1 178.2 75.4 Z"/>' +
+        '<path class="f-acc" d="M150 50 L176.4 77.3 A38 38 0 0 1 117.1 69.0 Z"/>' +
+        '<path class="f-tile t-fade d1" d="M150 50 L115.8 66.7 A38 38 0 0 1 148.7 12.0 Z"/>' + '</svg>';
+    },
+    coins: function () {
+      return SVG + '<line class="s-pale" x1="10" y1="96" x2="290" y2="96"/>' +
+        '<rect class="f-main t-riseL" x="50" y="82" width="86" height="12" rx="6"/>' +
+        '<rect class="f-main t-riseL d1" x="50" y="66" width="86" height="12" rx="6"/>' +
+        '<rect class="f-main t-riseL d2" x="50" y="50" width="86" height="12" rx="6"/>' +
+        '<rect class="f-acc t-riseL d3" x="50" y="34" width="86" height="12" rx="6"/>' +
+        '<circle class="f-tile t-riseL d2" cx="184" cy="82" r="9"/>' +
+        '<circle class="f-tile t-riseL d3" cx="214" cy="68" r="9"/>' +
+        '<circle class="f-acc t-blink" cx="244" cy="50" r="9"/></svg>';
+    },
+    wave: function () {
+      return SVG + '<line class="s-pale" x1="10" y1="96" x2="290" y2="96"/>' +
+        '<line class="s-pale w2 dash" x1="10" y1="52" x2="290" y2="52"/>' +
+        '<path class="s-main w3 t-draw2" d="M10 60 C 50 8, 96 8, 140 52 S 232 96, 290 40"/>' +
+        '<circle class="f-acc t-blink" cx="76" cy="24" r="4.5"/><circle class="f-main" cx="204" cy="82" r="4.5"/></svg>';
+    },
+    dip: function () {
+      return SVG + '<line class="s-pale" x1="10" y1="96" x2="290" y2="96"/>' +
+        '<path class="f-pale t-fade" d="M20 22 C 70 24, 100 34, 130 74 L 130 96 L 20 96 Z"/>' +
+        '<path class="s-main w3 t-draw2" d="M20 22 C 70 24, 100 34, 130 74 C 160 96, 210 40, 280 14"/>' +
+        '<path class="s-main w2 dash o5" d="M20 22 L 280 14"/>' +
+        '<circle class="f-main" cx="130" cy="74" r="4.5"/><circle class="f-acc t-blink" cx="280" cy="14" r="4.5"/></svg>';
+    },
     steps: function () {
       return SVG + [78, 62, 46, 30, 14].map(function (y, i) {
         return '<rect class="' + (i === 4 ? 'f-acc' : i > 1 ? 'f-main' : 'f-tile') + ' t-riseL' + (i ? ' d' + i : '') + '" x="' + (22 + i * 54) + '" y="' + y + '" width="38" height="' + (96 - y) + '" rx="6"/>';
