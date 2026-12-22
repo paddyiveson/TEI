@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="/assets/compliance.css">
 <link rel="stylesheet" href="/assets/site-ground.css">
 <link rel="stylesheet" href="/assets/site-pages.css">
+<link rel="stylesheet" href="/assets/articles-list.css">
 <link rel="stylesheet" href="/assets/site-type.css">
 </head>
 <body class="tei-ground g-airy">
@@ -37,17 +38,31 @@
 
 <main class="tei-page g-page" id="main">
 
-<section class="g-band g-hero">
+<!-- HERO: a question, not a title. The four chips are hand-picked (data-c is the topic each opens); a fifth or more can be added, the phone shows the first three. Search and the topic menu are filled by /assets/articles-list.js. -->
+<section class="g-band g-hero ph">
 <div class="g-glow g-glow-hero" aria-hidden="true"></div>
 <div class="g-w g-in">
-<h1>How money actually <span class="g-accent">behaves.</span></h1>
-<p class="g-dek">Short reads on how saving, markets and our own habits work. Start with the basics, or pick a topic.</p>
+<h1 class="g-sr">Articles</h1>
+<p class="ph-h" role="presentation">What do you want to <span class="g-accent">learn about</span> today?</p>
+<div class="ph-chips" id="ph-chips" role="group" aria-label="Questions to start with">
+<button type="button" data-c="Markets"><span>How do oil prices and bond yields move the stock market?</span><i aria-hidden="true">&rarr;</i></button>
+<button type="button" data-c="Getting started"><span>Can I really start investing with just &pound;100 a month?</span><i aria-hidden="true">&rarr;</i></button>
+<button type="button" data-c="Investment accounts"><span>ISA or pension: which should come first?</span><i aria-hidden="true">&rarr;</i></button>
+<button type="button" data-c="Behaviour" class="x4"><span>Why do I panic-sell when markets drop?</span><i aria-hidden="true">&rarr;</i></button>
+</div>
+<div class="ph-row">
+<div class="ph-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="sr-in" autocomplete="off" placeholder="Search" aria-label="Search articles" aria-controls="sr-panel" aria-expanded="false"><div class="sr-panel" id="sr-panel" hidden></div></div>
+<div class="ph-dd"><button type="button" id="ph-dd-b" aria-expanded="false" aria-haspopup="true" aria-controls="ph-menu">Browse by topic<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="ph-menu" id="ph-menu" hidden></div></div>
+</div>
+<p class="ph-status" id="ph-status" role="status" hidden></p>
+<div class="tn" id="tn" hidden><h4>Want it tuned a bit further?</h4><p>Two quick taps and the page points you at the best place to start. Nothing is stored.</p><div class="tn-q" id="tn-q1" role="group" aria-label="Where are you?"><span>Where are you?</span><button type="button" data-v="The Foundations" aria-pressed="false">Just starting</button><button type="button" data-v="Building the Base" aria-pressed="false">Already investing</button><button type="button" data-v="Growing with Confidence" aria-pressed="false">Feeling stuck</button></div><div class="tn-q" id="tn-q2" role="group" aria-label="What matters most?"><span>What matters most?</span><button type="button" data-v="plan" aria-pressed="false">A clear plan</button><button type="button" data-v="calm" aria-pressed="false">Staying calm</button><button type="button" data-v="grow" aria-pressed="false">Growing it</button></div><button type="button" class="tn-x" id="tn-x">No thanks</button></div>
 </div>
 </section>
 
-<!-- THE LIST, all from /articles.json: the featured article in the lifted feature card (.g-feature.is-lift), Start here (three numbered cards), the filters, then one grid of the rest. A filter or a ?series= view hides the first two and shows every match in the grid. -->
+<!-- THE LIST, all from /articles.json: saved articles (signed-in members only), the featured article in the lifted feature card (.g-feature.is-lift), Start here (three numbered cards), then one grid with a closed "More articles" list. A topic or a ?series= view hides the featured and Start here parts and shows every match in the grid. Script: /assets/articles-list.js. -->
 <section class="g-band g-b1 g-from0 is-long" aria-label="All articles">
 <div class="g-w is-tight">
+<div class="sv" id="sv"><h2>Your saved articles <button type="button" id="sv-all" hidden>View all saved</button></h2><div class="sv-row" id="sv-row"></div></div>
 <div id="al-featured" class="g-feature is-lift al-feat" hidden>
 <div class="al-feat-body">
 <span class="al-feat-tag" data-al="tag"></span>
@@ -63,12 +78,10 @@
 <ol id="al-start-list" class="al-start-list"></ol>
 </section>
 <div class="al-list">
-<div class="al-filter-bar">
-<div id="al-cats" class="al-cats" role="group" aria-label="Category"></div>
 <p id="al-shown" class="g-sr" aria-live="polite"></p>
-</div>
 <p id="al-series" hidden></p>
 <div id="al-grid" class="al-grid"></div>
+<div id="al-more-wrap"></div>
 <noscript><p class="g-p">The article list needs JavaScript to load.</p></noscript>
 </div>
 </div>
@@ -118,212 +131,8 @@
 <script src="/assets/article.js"></script>
 <script src="/assets/tei-art.js"></script>
 <script src="/assets/newsletter.js" defer></script>
-<script>
-/* Articles list: everything on this page is drawn from /articles.json.
-   Unfiltered: the featured article, Start here (startHere 1 to 3), then the
-   grid of the rest in file order, so every article shows once. A category
-   chip or ?series=<slug> (the link in an article's header) hides the first
-   two parts and lists every match in the grid. Grid widths sit in data-w
-   (from 1100px, 12 columns) and data-n (below 1100px, 2 columns). */
-(function () {
-  var T = window.TeiArticles, A = window.TeiArt;
-  var CHIP_ORDER = ['Basics', 'Behaviour', 'ISAs & pensions', 'Markets'];
-  var ARROW = '<svg class="al-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17L17 7M9 7h8v8"></path></svg>';
-  function $(id) { return document.getElementById(id); }
-  var grid = $('al-grid'), chips = $('al-cats'), shown = $('al-shown'), seriesLine = $('al-series');
-  var feat = $('al-featured'), start = $('al-start'), startList = $('al-start-list');
-  var seriesSlug = new URLSearchParams(location.search).get('series');
-  var category = 'All';
-  var all = [], rest = [], featured = null;
-  var esc = T.escapeHtml;
-
-  function mins(a) { return a.readTime + ' min'; }
-  // The stage drops on phones (.al-st); the read time stays.
-  function meta(a) { return '<span class="al-st">' + esc(a.stage) + ' &middot; </span><span class="al-nw">' + esc(mins(a)) + '</span>'; }
-  // The short title shows on phones; the full title stays for screen readers.
-  function title(a) {
-    if (!a.shortTitle) return esc(a.title);
-    return '<span class="al-tf">' + esc(a.title) + '</span><span class="al-ts" aria-hidden="true">' + esc(a.shortTitle) + '</span>';
-  }
-  function readIf(a) { return esc(String(a.readIf || '').replace(/^Read this if\s+/i, '')); }
-  // "Read this if" shows in full on desktop; on phones it sits behind an i
-  // after the title, opened by hover where there is one, and by a tap.
-  var INFO = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5"></path><path d="M12 7.6v.2"></path></svg>';
-  var uid = 0;
-  function ri(a) { return a.readIf ? '<div class="al-ri"><span class="al-k is-champ">Read this if</span><p>' + readIf(a) + '</p></div>' : ''; }
-  function info(a) {
-    if (!a.readIf) return '';
-    var id = 'al-pop-' + (++uid);
-    return '<button type="button" class="al-info" aria-expanded="false" aria-controls="' + id + '" aria-label="Read this if">' + INFO + '</button>' +
-      '<span class="al-pop" id="' + id + '" hidden><span class="al-k is-champ">Read this if</span> ' + readIf(a) + '</span>';
-  }
-  // The title is the card's link (stretched over the card); the i sits beside it.
-  function head(a, tag) {
-    return '<' + tag + ' class="al-h3"><a class="al-a" href="' + T.urlFor(a) + '">' + title(a) + '</a>' + info(a) + '</' + tag + '>';
-  }
-  function art(a, big) {
-    if (!A) return '';
-    if (a.art === 'bars') return A.stack();
-    return A.ART[a.art] ? A.ART[a.art](big) : '';
-  }
-
-  /* Widths. From 1100px: the lead at 8 beside one card at 4, then rows of
-     three; a remainder of two closes on 6 + 6, a remainder of one on two
-     rows of 6 + 6. Never a row with one card. 1 card: full; 2: 8 + 4;
-     3: the lead full, then 6 + 6. Below 1100px: the lead across, then two a
-     row, an odd last card across. */
-  function wide(n) {
-    if (!n) return [];
-    if (n === 1) return [12];
-    if (n === 2) return [8, 4];
-    if (n === 3) return [12, 6, 6];
-    var r = n - 2, m = r % 3, out = [8, 4], k = m === 0 ? r : m === 2 ? r - 2 : r - 4, i;
-    for (i = 0; i < k; i++) out.push(4);
-    if (m === 2) out.push(6, 6);
-    if (m === 1) out.push(6, 6, 6, 6);
-    return out;
-  }
-  function narrow(n) {
-    var out = [], i;
-    for (i = 0; i < n; i++) out.push(i === 0 || (i === n - 1 && (n - 1) % 2 === 1) ? 2 : 1);
-    return out;
-  }
-
-  function card(a, i, w, n) {
-    var at = ' data-w="' + w + '" data-n="' + n + '"';
-    if (i === 0) {
-      return '<div class="al-card is-lead"' + at + '><div class="al-lead-body">' +
-        '<p class="al-k">' + meta(a) + '<span class="al-st"> &middot; ' + esc(a.category) + '</span></p>' +
-        head(a, 'h3') + '<p class="al-teaser">' + esc(a.teaser) + '</p>' + ri(a) + '</div>' +
-        '<div class="al-art" aria-hidden="true">' + art(a, true) + '</div></div>';
-    }
-    if (i === 1 && w === 4) {
-      return '<div class="al-card is-side"' + at + '><div class="al-art" aria-hidden="true">' + art(a, false) + '</div>' +
-        head(a, 'h3') + ri(a) + '<p class="al-k al-meta">' + meta(a) + '</p></div>';
-    }
-    // The picture shows on phones only (every card has one there).
-    return '<div class="al-card"' + at + '><div class="al-art is-phone" aria-hidden="true">' + art(a, false) + '</div>' +
-      '<p class="al-k is-champ al-tag">' + esc(a.category) + '</p>' +
-      head(a, 'h3') + '<p class="al-teaser">' + esc(a.teaser) + '</p>' +
-      '<p class="al-k al-meta">' + meta(a) + '</p></div>';
-  }
-
-  // The lead goes first: the article marked lead, else the first in the list.
-  function withLead(list) {
-    var lead = list.filter(function (a) { return a.lead; })[0];
-    return lead ? [lead].concat(list.filter(function (a) { return a !== lead; })) : list;
-  }
-
-  function draw() {
-    var filtered = !!seriesSlug || category !== 'All';
-    var base = seriesSlug ? all.filter(function (a) { return a.series && a.series.slug === seriesSlug; }) :
-      category === 'All' ? rest : all.filter(function (a) { return a.category === category; });
-    var list = withLead(base), w = wide(list.length), n = narrow(list.length);
-    closeInfo();
-    grid.innerHTML = list.map(function (a, i) { return card(a, i, w[i], n[i]); }).join('');
-    feat.hidden = filtered || !featured;
-    start.hidden = filtered || !startList.children.length;
-    var count = filtered ? list.length : all.length;
-    var words = count + (count === 1 ? ' article' : ' articles');
-    shown.textContent = seriesSlug ? words + ' in this series' : category === 'All' ? words : words + ' in ' + category;
-    Array.prototype.forEach.call(chips.querySelectorAll('button'), function (b) {
-      b.setAttribute('aria-pressed', b.getAttribute('data-cat') === category ? 'true' : 'false');
-    });
-  }
-
-  // A category gets a chip only with two or more articles (all of them counted).
-  function drawChips() {
-    var cats = CHIP_ORDER.filter(function (c) { return all.filter(function (a) { return a.category === c; }).length >= 2; });
-    chips.innerHTML = ['All'].concat(cats).map(function (c) {
-      return '<button type="button" class="al-cat" data-cat="' + esc(c) + '" aria-pressed="false">' + esc(c) + '</button>';
-    }).join('');
-    chips.addEventListener('click', function (e) {
-      var b = e.target.closest('button'); if (!b) return;
-      category = b.getAttribute('data-cat'); draw();
-    });
-  }
-
-  function drawFeatured() {
-    feat.querySelector('[data-al="tag"]').innerHTML = 'Featured<span class="al-st"> &middot; ' + esc(featured.stage) + '</span><span class="al-ph"> &middot; ' + esc(mins(featured)) + '</span>';
-    feat.querySelector('[data-al="title"]').innerHTML = '<a class="al-a" href="' + T.urlFor(featured) + '">' + title(featured) + '</a>' + info(featured);
-    // A shorter teaser on phones where there is one; the full one stays for screen readers.
-    feat.querySelector('[data-al="teaser"]').innerHTML = featured.shortTeaser ?
-      '<span class="al-tf">' + esc(featured.teaser) + '</span><span class="al-ts" aria-hidden="true">' + esc(featured.shortTeaser) + '</span>' : esc(featured.teaser);
-    feat.querySelector('[data-al="readif"]').innerHTML = readIf(featured);
-    feat.querySelector('[data-al="meta"]').innerHTML = meta(featured);
-    feat.querySelector('[data-al="art"]').innerHTML = art(featured, true);
-  }
-
-  function drawStart(list) {
-    startList.innerHTML = list.map(function (a) {
-      return '<li><div class="al-start-card">' +
-        '<span class="al-num" aria-hidden="true">' + a.startHere + '</span>' +
-        '<div class="al-art" aria-hidden="true">' + art(a, false) + '</div>' +
-        '<p class="al-k al-start-meta">' + meta(a) + '</p>' +
-        head(a, 'h3') + ri(a) +
-        '<p class="al-k al-start-time">' + meta(a) + '</p>' + ARROW + '</div></li>';
-    }).join('');
-  }
-
-  /* The i: a tap or click opens and closes it; hover opens it where there is
-     hover; a click elsewhere or Escape closes it. One open at a time. */
-  var openBtn = null;
-  function setInfo(b, open) {
-    var pop = $(b.getAttribute('aria-controls'));
-    if (!pop) return;
-    if (open && openBtn && openBtn !== b) setInfo(openBtn, false);
-    pop.hidden = !open;
-    b.setAttribute('aria-expanded', open ? 'true' : 'false');
-    openBtn = open ? b : openBtn === b ? null : openBtn;
-    if (!open) delete b.dataset.hov;
-  }
-  function closeInfo() { if (openBtn) setInfo(openBtn, false); openBtn = null; }
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('.al-info');
-    if (b) {
-      e.preventDefault();
-      if (b.dataset.hov) { delete b.dataset.hov; return; }
-      setInfo(b, b.getAttribute('aria-expanded') !== 'true');
-      return;
-    }
-    if (openBtn && !e.target.closest('.al-pop')) closeInfo();
-  });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && openBtn) { var b = openBtn; closeInfo(); b.focus(); }
-  });
-  if (window.matchMedia && matchMedia('(hover: hover)').matches) {
-    document.addEventListener('mouseover', function (e) {
-      var b = e.target.closest && e.target.closest('.al-info');
-      if (b && b.getAttribute('aria-expanded') !== 'true') { setInfo(b, true); b.dataset.hov = '1'; }
-    });
-    document.addEventListener('mouseout', function (e) {
-      var b = e.target.closest && e.target.closest('.al-info');
-      if (b && b.dataset.hov && !b.contains(e.relatedTarget)) setInfo(b, false);
-    });
-  }
-
-  T.load().then(function (articles) {
-    all = articles;
-    featured = all.filter(function (a) { return a.featured; })[0] || null;
-    var starts = all.filter(function (a) { return a.startHere && a !== featured; })
-      .sort(function (x, y) { return x.startHere - y.startHere; }).slice(0, 3);
-    rest = all.filter(function (a) { return a !== featured && starts.indexOf(a) < 0; });
-    if (seriesSlug) {
-      var inSeries = all.filter(function (a) { return a.series && a.series.slug === seriesSlug; });
-      var name = inSeries.length ? inSeries[0].series.name : seriesSlug;
-      seriesLine.innerHTML = 'Showing the ' + esc(name) + ' series. <a href="/articles.html">See all articles</a>';
-      seriesLine.hidden = false;
-      chips.hidden = true;
-    } else drawChips();
-    if (featured) drawFeatured();
-    drawStart(starts);
-    draw();
-  }).catch(function () {
-    shown.classList.remove('g-sr');
-    shown.textContent = 'The articles could not be loaded. Please try again.';
-  });
-})();
-</script>
+<script src="/assets/members.js"></script>
+<script src="/assets/articles-list.js"></script>
 <script src="/assets/mobile-nav.js" defer></script>
 </body>
 </html>

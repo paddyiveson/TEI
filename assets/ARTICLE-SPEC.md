@@ -66,3 +66,21 @@ The page fits itself to the screen (`screenFit` in `assets/article.js`); the cop
 ## Checks before it ships
 
 All widths 1440, 1100, 861, 860, 390 and 360, and the heights 900, 800 and 720 on a laptop, in light and dark: no horizontal scroll, no console errors, tap targets at least 44px, focus visible, `prefers-reduced-motion` shows end states, every link resolves. Every disclaimer and compliance line present and unchanged. Add the article to `articles.json` (title, category, date, read time, teaser, art, related) and to the Articles page happens from the JSON.
+
+## Adding an article to the Articles page
+
+The page (`/articles.html`, script `/assets/articles-list.js`, styles `/assets/articles-list.css`) is drawn from `articles.json`. A new article needs no change to the page, only its entry:
+
+| Field | Rule |
+|---|---|
+| `category` | One primary category. Use an existing one (Getting started, How investing works, Behaviour, Markets, Investment accounts) unless a new topic is truly needed. A new name appears in the "Browse by topic" menu with its count and gets the next free tint on its own. |
+| `art` | One picture per article, never shared. Shapes live in `assets/tei-art.js` (`TeiArt.ART`); add a new one there, drawn with the existing classes (`s-main`, `s-pale`, `s-acc`, `f-main`, `f-acc`, `f-tile`, `f-soft`, `f-pale`, `w2`, `w3`, `dash`, `o5`, `o85`, `t-*`), viewBox `0 0 300 100`, no text. `bars` is only the first-10k stack. |
+| `keywords` | One string of plain words and phrases people might type that the title does not hold (names, spellings, related ideas). Search also reads the title, teaser and "Read this if", forgives small typos, and joins common names for the same thing (ISA and individual savings account, and so on, in `SYN` in the script). |
+| `featured`, `startHere` (1 to 3), `lead` | Hand-picked, one article each. The rest fill the grid in a mixed order. |
+| `stage`, `readIf` | Used by the "Want it tuned a bit further?" step after a question chip. Nothing is stored. |
+
+Layout is by count, so any number works: about 16 cards show, the rest sit in a closed "More articles" list grouped by category. In a topic view the featured and Start here parts step aside and a lead card, cards of different depth, a tall card with a short list, and three small cards fill the grid.
+
+The four question chips at the top are written in `articles.html` (`data-c` is the topic each opens). Change them there; the phone shows the first three.
+
+Saved articles (signed-in members only): table `wealth_os.saved_articles` (`supabase/migrations/037_saved_articles.sql`), one row per login and `slug`, own rows only. A visitor with no sign-in cookie loads none of the sign-in code. Retiring an article leaves its slug in members' lists harmlessly (it simply no longer shows).
