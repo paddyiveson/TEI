@@ -101,7 +101,7 @@
   };
   function sceneCounter() {
     var fig = document.getElementById('scene-counter');
-    if (!fig) return;
+    if (!fig || !fig.querySelector('[data-skip]')) return; /* the outcomes are now static bars */
     var box = fig.querySelector('[data-m="toggle-result"]');
     var buttons = fig.querySelectorAll('[data-skip]');
     function show(kind) {

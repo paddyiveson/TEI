@@ -50,6 +50,19 @@ Every figure needs an `aria-label` that states the numbers, and a motion pattern
 - No styles in the page and no `style=` other than the `--v`, `--x`, `--y`, `--t` values the figure patterns write.
 - No more than one pull quote per article (`.ar-epigraph`), and only a sourced quote.
 
+## Fitting the screen
+
+The page fits itself to the screen (`screenFit` in `assets/article.js`); the copy has to leave it room.
+
+- Title: two lines at most, about 50 characters. Lede: up to about 45 words and 260 characters. Title plus lede under about 330 characters, so title, lede and meta line sit on the first screen of a 1280 by 720 laptop and a 390 phone.
+- A section's prose is about 220 words at most. Text and its big-number callout (`.ar-notes`) then fit one screen; the figure may take the next one. A tall figure (over about 45% of the screen) starts its own screen.
+- The big-number callout lives in a `.ar-notes` card beside the text: navy in light mode, hairline in dark. Do not add a divider or accent line to it.
+- A table of more than three columns shows as a collapsible list on phones (`.ar-tbl-d` table and `.ar-tbl-m` list of `details`, first one open).
+- Chart axis and key labels are never smaller than 11px on a phone.
+- Figures use two data colours (navy and blue in light mode, cream and blue in dark), and the rose warning colour only for risk or loss.
+- Every figure has a separate phone drawing, with text at least 11px.
+- A long title or lede widens the hero automatically on screens wider than 860px.
+
 ## Checks before it ships
 
-All widths 1440, 1100, 861, 860, 390 and 360, in light and dark: no horizontal scroll, no console errors, tap targets at least 44px, focus visible, `prefers-reduced-motion` shows end states, every link resolves. Every disclaimer and compliance line present and unchanged. Add the article to `articles.json` (title, category, date, read time, teaser, art, related) and to the Articles page happens from the JSON.
+All widths 1440, 1100, 861, 860, 390 and 360, and the heights 900, 800 and 720 on a laptop, in light and dark: no horizontal scroll, no console errors, tap targets at least 44px, focus visible, `prefers-reduced-motion` shows end states, every link resolves. Every disclaimer and compliance line present and unchanged. Add the article to `articles.json` (title, category, date, read time, teaser, art, related) and to the Articles page happens from the JSON.

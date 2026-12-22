@@ -834,7 +834,7 @@ body.tc-page .tei-article .ar-related a:hover { border-color: transparent; }
 @media (max-width: 860px) { :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-more { --bleed: 460px; } }
 
 /* v23: close the gap above the Summary. The last figure section stops at its content. */
-body.tc-page .tei-article .article-body > .ar-split:nth-of-type(4) { min-height: 0; padding-bottom: 24px; }
+body.tc-page .tei-article .article-body > .ar-split:last-of-type { min-height: 0; padding-bottom: 24px; }
 body.tc-page .tei-article.ar-wide .article-body > * + .ar-end,
 body.tc-page .tei-article .article-body > .ar-end { margin-top: 0; padding-top: clamp(96px, 9vw, 136px); }
 body.tc-page .tei-article .article-body > .ar-end { padding-top: clamp(64px, 6vw, 96px); }
@@ -1038,3 +1038,351 @@ body.tc-page .tei-article .ar-end > .ar-short { margin: clamp(64px, 8vw, 112px) 
 body.tc-page .tei-article .ar-short .m-line { margin: 0 0 28px !important; max-width: none; font-size: clamp(20px, 1.8vw, 26px); line-height: 1.35; }
 body.tc-page .tei-article .ar-short > p:not(.m-line) { margin: 0 0 18px; color: var(--c-muted); font-size: 17px; line-height: 1.65; }
 @media (max-width: 860px) { body.tc-page .tei-article .ar-end > .ar-short { margin-left: 0; margin-right: 0; } }
+
+/* v25 screen pass. The first screen carries the whole hero: headline, lead and meta line, with no dead band between them. */
+@media (min-width: 861px) {
+  body.tc-page .tei-article .ar-hero h1 { margin-top: clamp(16px, 8vh, 100px); }
+  body.tc-page .tei-article .ar-hero-in { padding-bottom: clamp(40px, 6vh, 80px); }
+  :root:root:root body.tc-page .tei-article .ar-intro .ar-lede { font-size: clamp(24px, min(2.6vw, 4.2vh), 40px); max-width: 38ch; }
+  body.tc-page .tei-article .ar-intro .ar-meta { margin-top: clamp(20px, 3.5vh, 40px); }
+}
+
+/* Section breathing room, sized to the screen. */
+@media (min-width: 861px) {
+  body.tc-page .tei-article .article-body > .ar-split { padding-top: clamp(104px, 12vh, 150px); padding-bottom: clamp(64px, 9vh, 120px); }
+  body.tc-page .flow-b .ar-split > .ar-h { margin-bottom: clamp(32px, 5vh, 64px); }
+  body.tc-page .flow-b .ar-split > .ar-v { margin-top: clamp(40px, 6vh, 72px); }
+  /* Too tall for one screen: heading and text on the first, the figure centred on the next. */
+  body.tc-page .tei-article .article-body > .ar-split.ar-two { justify-content: flex-start; min-height: 0; }
+  body.tc-page .tei-article .article-body > .ar-split.ar-two > .ar-v { margin-top: 0; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; }
+  body.tc-page .tei-article .article-body > .ar-split.ar-two > .ar-t { margin-bottom: 0; }
+  body.tc-page .tei-article .article-body > .ar-split.ar-two { padding-bottom: 0; }
+}
+/* The hero and intro are the first screen; the first section starts the second. */
+/* the slow colour bleed below the intro stays (padding-bottom from v20), so the blend is not cut short */
+body.tc-page .tei-article .article-body > .ar-intro { box-sizing: border-box; }
+
+@media (min-width: 1101px) { body.tc-page .flow-b .ar-split.ar-cols3 > .ar-t { column-count: 3; } }
+/* Phones: more air between the text and its figure, and between the figure's parts. */
+@media (max-width: 860px) {
+  body.tc-page .flow-b .ar-split > .ar-v { margin-top: 56px; }
+  body.tc-page .tei-article .ar-split > .ar-t p { margin-bottom: 1.1em; }
+}
+
+/* Stat beside the text (wide screens): the paragraphs fill the left columns, the stat and its note take the last column. */
+@media (min-width: 1101px) {
+  body.tc-page .flow-b .ar-split > .ar-t:has(> .ar-notes) { column-count: 3; column-fill: balance; max-width: none; margin-left: var(--step); margin-right: var(--step); }
+  body.tc-page .flow-b .ar-split > .ar-t:has(> .ar-notes):not(:has(> p:nth-of-type(2))) { column-count: 2; max-width: none; margin-left: var(--step); margin-right: var(--step); }
+  body.tc-page .flow-b .ar-split > .ar-t > .ar-notes { column-span: none; break-before: column; break-inside: avoid; margin-top: 0; }
+}
+body.tc-page .tei-article .ar-notes .m-callout b { font-size: clamp(36px, 3.2vw, 52px); }
+
+/* The stat note is a quiet card, set apart from the paragraphs; no accent rule on it. */
+body.tc-page .tei-article .ar-split .ar-notes {
+  border: 1px solid var(--c-line); border-radius: 20px; padding: 26px 28px; box-sizing: border-box;
+  background: color-mix(in oklab, var(--c-ink) 4%, transparent);
+}
+:root:root body.tc-page .tei-article .ar-notes .m-callout::before { display: none; }
+body.tc-page .tei-article .ar-notes .m-callout { border-top: 0; padding-top: 0; margin-top: 0; }
+body.tc-page .tei-article .ar-notes > :last-child { margin-bottom: 0; }
+body.tc-page .tei-article .ar-notes .m-callout { border: 0; background: none; box-shadow: none; padding: 0; }
+
+/* v26 stat card: light mode gets colour, glow and a fine texture; no inner dividers; smaller on phones. */
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-split .ar-notes {
+  border-color: rgba(47, 107, 208, .28);
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(47, 107, 208, .20), transparent 60%),
+    linear-gradient(160deg, #F4F8FF 0%, #E4EEFF 100%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .7) inset, 0 12px 34px -10px rgba(47, 107, 208, .38), 0 0 46px -14px rgba(47, 107, 208, .35);
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-notes .m-callout b,
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-notes .m-feature b { color: #1F55B8; }
+body.tc-page .tei-article .ar-notes .m-feature { border: 0; background: none; box-shadow: none; border-radius: 0; margin-top: 0; }
+body.tc-page .tei-article .ar-notes .m-feature > div { padding: 0 0 14px; border: 0; }
+body.tc-page .tei-article .ar-notes .m-feature > div:last-child { padding-bottom: 0; }
+body.tc-page .tei-article .ar-notes .m-feature > div + div { border: 0; padding-left: 0; }
+body.tc-page .tei-article .ar-notes .m-feature { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 860px) {
+  body.tc-page .tei-article .ar-split .ar-notes { padding: 16px 18px; border-radius: 16px; }
+  body.tc-page .tei-article .ar-notes .m-callout b { font-size: 28px; }
+  body.tc-page .tei-article .ar-notes .m-feature b { font-size: 22px; min-width: 64px; }
+  body.tc-page .tei-article .ar-notes .m-feature span,
+  body.tc-page .tei-article .ar-notes .m-callout span,
+  body.tc-page .tei-article .ar-notes .visual-caption { font-size: 13px; line-height: 1.45; }
+  body.tc-page .tei-article .ar-notes .m-feature > div { padding-bottom: 10px; }
+}
+body.tc-page .tei-article .ar-notes .m-fromto { margin-top: 16px; }
+body.tc-page .tei-article .ar-notes .m-fromto > div { border: 0; padding: 5px 0; }
+body.tc-page .tei-article .ar-notes .visual-caption { margin-top: 16px; border: 0; padding-top: 0; }
+@media (max-width: 1099px) { body.tc-page .tei-article .ar-split .ar-notes { margin: 20px 0 28px; } }
+
+@media (max-width: 1099px) { body.tc-page .tei-article .ar-split .ar-notes { margin: 40px 0 28px; } }
+
+/* Bond figure: the "issue price" tag sits under the bar so it never collides with the row label above. */
+body.tc-page .tei-article .m-bond .m-row { padding-bottom: 22px; }
+body.tc-page .tei-article .m-bond .m-par span { top: auto; bottom: -22px; right: auto; left: 50%; transform: translateX(-100%); margin-left: -4px; }
+@media (max-width: 860px) { body.tc-page .tei-article .m-bond .m-par span { font-size: 10px; } }
+@media (min-width: 861px) { body.tc-page .tei-article :is(#fig-bond, #fig-curve) .tc-field { display: flex; align-items: center; gap: 16px; max-width: 560px; } body.tc-page .tei-article :is(#fig-bond, #fig-curve) .tc-field input[type=range] { flex: 1; width: auto; } }
+
+/* Light mode stat card: navy with cream numbers (approved). */
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-split .ar-notes {
+  --c-ink: #F7F4ED; --c-muted: #C3CDDC; --c-line: rgba(247,244,237,.16);
+  color: #F7F4ED; border-color: rgba(143,180,240,.28);
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(47,107,208,.38), transparent 62%),
+    linear-gradient(160deg, #14264A 0%, #0B1729 100%);
+  box-shadow: 0 14px 36px -12px rgba(11,23,41,.55), 0 0 44px -16px rgba(47,107,208,.5);
+}
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-notes .m-callout b,
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-notes .m-feature b { color: #E8D6A8; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-notes .m-feature span,
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-notes .m-callout span,
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-notes .m-fromto dt,
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-notes .visual-caption { color: #C3CDDC; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-notes .m-fromto dd { color: #F7F4ED; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-notes a,
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-notes a:visited { color: #E8D6A8; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-notes .m-fromto i.m-i-ref { background: #F7F4ED; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-notes .m-fromto i.m-i-grow { background: #6E9BE0; }
+
+/* Bond slider figure: controls card (the compounding chart sits flat on the page, no card) (light-blue glow in light, quiet hairline in dark). */
+:root:root:root:root:root:root body.tc-page .tei-article #fig-bond {
+  border: 1px solid var(--c-line); border-radius: 20px; padding: 26px 28px 22px; box-sizing: border-box;
+  background: color-mix(in oklab, var(--c-ink) 4%, transparent);
+}
+:root:root:root:root:root:root body.tc-page .tei-article #fig-bond .m-controls { margin-bottom: 18px; }
+:root:root:root:root:root:root:not([data-theme="dark"]) body.tc-page .tei-article #fig-bond {
+  border-color: rgba(47,107,208,.28);
+  background: radial-gradient(120% 90% at 100% 0%, rgba(47,107,208,.20), transparent 60%), linear-gradient(160deg, #F4F8FF 0%, #E4EEFF 100%);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.7) inset, 0 12px 34px -10px rgba(47,107,208,.38), 0 0 46px -14px rgba(47,107,208,.35);
+}
+@media (max-width: 860px) { :root:root:root:root:root:root body.tc-page .tei-article #fig-bond { padding: 16px 16px 14px; border-radius: 16px; } }
+
+/* Missing the best days, outcomes: all three results at once as bars (replaces the tabs). */
+body.tc-page .tei-article .ar-outs { display: grid; gap: 22px; margin: 6px 0 0; color: var(--c-ink); }
+body.tc-page .tei-article .ar-out { display: grid; grid-template-columns: minmax(150px, 230px) 1fr minmax(120px, 210px); gap: 18px; align-items: center; }
+body.tc-page .tei-article .ar-out-k b { display: block; font-weight: 500; font-size: 16px; }
+body.tc-page .tei-article .ar-out-k small, body.tc-page .tei-article .ar-out-v small { display: block; font-size: 13px; color: var(--c-muted); margin-top: 2px; }
+body.tc-page .tei-article .ar-out-bar { position: relative; height: 22px; }
+body.tc-page .tei-article .ar-out-bar i { display: block; height: 100%; border-radius: 5px; background: var(--c-s2); transform-origin: left; }
+body.tc-page .tei-article .ar-out-bar::after { content: ""; position: absolute; left: 40.3%; top: -12px; bottom: -12px; border-left: 2px dashed var(--c-muted); }
+body.tc-page .tei-article .ar-out.is-base .ar-out-bar i { background: var(--c-s1); }
+body.tc-page .tei-article .ar-out.is-hyp .ar-out-bar i { background: repeating-linear-gradient(135deg, var(--c-s2) 0 6px, transparent 6px 11px); outline: 1px solid var(--c-s2); outline-offset: -1px; }
+body.tc-page .tei-article .ar-out-v { text-align: right; }
+body.tc-page .tei-article .ar-out-v b { font-weight: 400; font-size: 24px; font-variant-numeric: tabular-nums; }
+body.tc-page .tei-article .ar-out-scale { display: grid; grid-template-columns: minmax(150px, 230px) 1fr minmax(120px, 210px); gap: 18px; margin-top: -8px; font-family: var(--tc-mono); font-size: 11px; color: var(--c-muted); }
+body.tc-page .tei-article .ar-out-scale span { grid-column: 2; grid-row: 1; }
+body.tc-page .tei-article .ar-out-scale span:first-child { justify-self: start; }
+body.tc-page .tei-article .ar-out-scale span:last-child { justify-self: end; }
+body.tc-page .tei-article #scene-counter .m-line { margin-top: 28px; }
+@media (max-width: 860px) {
+  body.tc-page .tei-article .ar-outs { gap: 14px; }
+  body.tc-page .tei-article .ar-out { grid-template-columns: 1fr auto; gap: 4px 10px; }
+  body.tc-page .tei-article .ar-out-k b { font-size: 14px; }
+  body.tc-page .tei-article .ar-out-k small, body.tc-page .tei-article .ar-out-v small { font-size: 11.5px; }
+  body.tc-page .tei-article .ar-out-bar { grid-column: 1 / -1; order: 3; height: 14px; }
+  body.tc-page .tei-article .ar-out-bar::after { top: -6px; bottom: -6px; }
+  body.tc-page .tei-article .ar-out-v { order: 2; }
+  body.tc-page .tei-article .ar-out-v b { font-size: 17px; }
+  body.tc-page .tei-article .ar-out-scale { display: flex; justify-content: space-between; font-size: 10px; margin-top: -2px; }
+}
+
+/* Phones: the wide comparison table becomes a collapsible list; the first item is open. */
+body.tc-page .tei-article .ar-tbl-m { display: none; }
+@media (max-width: 860px) {
+  body.tc-page .tei-article .ar-tbl-d { display: none; }
+  body.tc-page .tei-article .ar-tbl-m { display: block; }
+}
+body.tc-page .tei-article .ar-acc details { border-top: 1px solid var(--c-line); }
+body.tc-page .tei-article .ar-acc details:last-child { border-bottom: 1px solid var(--c-line); }
+body.tc-page .tei-article .ar-acc summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: 14px 2px; font-size: 17px; font-weight: 500; color: var(--c-ink); }
+body.tc-page .tei-article .ar-acc summary::-webkit-details-marker { display: none; }
+body.tc-page .tei-article .ar-acc summary::after { content: "+"; font-size: 24px; font-weight: 400; color: var(--c-muted); line-height: 1; }
+body.tc-page .tei-article .ar-acc details[open] summary::after { content: "\2212"; }
+body.tc-page .tei-article .ar-acc dl { margin: 0 0 14px; display: grid; grid-template-columns: minmax(0, 24%) minmax(0, 1fr); gap: 8px 12px; }
+body.tc-page .tei-article .ar-acc dt { font-size: 12px; color: var(--c-muted); padding-top: 3px; text-transform: uppercase; letter-spacing: .04em; }
+body.tc-page .tei-article .ar-acc dd { margin: 0; font-size: 15px; line-height: 1.45; color: var(--c-ink); }
+
+/* Figure stat callouts: no blue accent rule, same as the stat cards. */
+:root:root body.tc-page .tei-article .visual-block .m-callout::before { display: none; }
+body.tc-page .tei-article .visual-block .m-callout { border-top: 0; padding-top: 0; }
+
+/* Phones: chart axis and key labels are never below 11px. */
+@media (max-width: 860px) {
+  body.tc-page .tei-article .visual-block :is(.m-yaxis span, .m-xaxis span, .m-scale span, .m-cols-x span, .m-par span, .m-dots-ends, .m-dots-ends span, .m-pin-v, .m-lab, .m-zone b, .m-pairs small, .m-gapl, .m-k small, .m-win, .m-note, .tc-key, .tc-key span, .visual-sub) { font-size: 11px; }
+  body.tc-page .tei-article .ar-out-scale { font-size: 11px; }
+  body.tc-page .tei-article .m-bond .m-par span { font-size: 11px; }
+}
+:root:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-notes .visual-caption a,
+:root:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-notes .visual-caption a:visited { color: #E8D6A8; text-decoration-color: #E8D6A8; }
+
+/* Short laptop screens (about 720px tall): tighter text and card so a stat section still fits one screen. */
+@media (min-width: 1101px) and (max-height: 760px) {
+  body.tc-page .tei-article .article-body > .ar-split > .ar-t p { font-size: 16px; line-height: 1.55; margin-bottom: .9em; }
+  body.tc-page .tei-article .ar-split .ar-notes { padding: 20px 22px; }
+  body.tc-page .tei-article .ar-notes .m-callout b { font-size: 34px; }
+  body.tc-page .tei-article .ar-notes .m-feature b { font-size: 28px; }
+  body.tc-page .tei-article .ar-notes .visual-caption { font-size: 12px; line-height: 1.45; }
+  body.tc-page .tei-article .ar-notes .m-fromto > div { padding: 3px 0; }
+}
+
+/* Only when the opening would not fit the first screen (set by screenFit): wider title and intro. */
+@media (min-width: 861px) {
+  :root:root:root body.tc-page .tei-article.ar-wide-hero .ar-hero h1 { max-width: 27ch; }
+  :root:root:root body.tc-page .tei-article.ar-wide-hero .ar-intro .ar-lede { max-width: 52ch; }
+}
+
+/* Warning colour inside figures: rose instead of red-brown (site token left unchanged) */
+body.tc-page .tei-article .visual-block { --c-warn: #B4415F; }
+:root[data-theme="dark"] body.tc-page .tei-article .visual-block { --c-warn: #F58AA5; }
+
+/* v27: tighter rhythm on desktop. Sections run on from each other instead of each filling a screen; a tall figure follows its text
+   after a normal gap; and light and dark have the same space under the intro (the light blend now overlaps the empty top of the first section). */
+@media (min-width: 861px) {
+  :root:root body.tc-page .tei-article .article-body > .ar-split { min-height: 0; padding-top: clamp(72px, 9vh, 110px); padding-bottom: clamp(48px, 6vh, 80px); }
+  :root:root body.tc-page .tei-article .article-body > .ar-split.ar-two > .ar-v { min-height: 0; display: block; margin-top: clamp(40px, 6vh, 72px); }
+  :root:root body.tc-page .tei-article .article-body > .ar-split.ar-two > .ar-t { min-height: 0 !important; }
+  :root:root body.tc-page .tei-article .article-body > .ar-split:last-of-type { padding-bottom: 24px; }
+  :root:not([data-theme="dark"]) body.tc-page .tei-article .article-body > .ar-intro { --bleed: 300px; padding-bottom: calc(var(--bleed) + 40px); margin-bottom: -100px; }
+  :root[data-theme="dark"] body.tc-page .tei-article .article-body > .ar-intro { padding-bottom: 150px; }
+}
+
+/* v28: figure links and tables read as solid controls on both themes; the grid gets a dark top line in light mode; more air around sections, art kept close to its text. */
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-fig-link { background: var(--c-ink); border-color: var(--c-ink); color: #F7F4ED; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-fig-link span[aria-hidden] { color: #E8D6A8; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-fig-link:hover { background: #1C3560; border-color: #1C3560; }
+:root[data-theme="dark"] body.tc-page .tei-article .ar-fig-link { background: #F7F4ED; border-color: #F7F4ED; color: #0B1729; }
+:root[data-theme="dark"] body.tc-page .tei-article .ar-fig-link span[aria-hidden] { color: #0B1729; }
+:root[data-theme="dark"] body.tc-page .tei-article .ar-fig-link:hover { background: #FFFFFF; border-color: #FFFFFF; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article table.tc-table { border-top: 3px solid var(--c-ink); }
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-acc { border-top: 3px solid var(--c-ink); }
+@media (min-width: 861px) {
+  :root:root:root body.tc-page .tei-article .article-body > .ar-split { padding-top: clamp(112px, 14vh, 170px); padding-bottom: clamp(80px, 10vh, 140px); }
+  :root:root:root body.tc-page .tei-article .article-body > .ar-split > .ar-v, :root:root:root body.tc-page .tei-article .article-body > .ar-split.ar-two > .ar-v { margin-top: clamp(24px, 3.5vh, 40px); }
+  :root:root:root body.tc-page .tei-article .article-body > .ar-split:last-of-type { padding-bottom: 24px; }
+}
+
+/* v29: each section starts on its own screen (JS pads it to whole screens); the text sits near the top and the figure follows it closely. */
+@media (min-width: 861px) {
+  :root:root:root body.tc-page .tei-article .article-body > .ar-split { justify-content: flex-start; padding-top: clamp(96px, 13vh, 150px); padding-bottom: 56px; }
+  :root:root:root body.tc-page .tei-article .article-body > .ar-split > .ar-v, :root:root:root body.tc-page .tei-article .article-body > .ar-split.ar-two > .ar-v { margin-top: clamp(28px, 4vh, 44px); }
+  :root:root:root body.tc-page .tei-article .article-body > .ar-split:last-of-type { min-height: 0; padding-bottom: 24px; }
+}
+
+/* Stat boxes: the navy card is for a real number only; notes without a number are plain small print. The number is smaller. */
+:root:root:root body.tc-page .tei-article .ar-notes .m-callout b { font-size: clamp(30px, 2.4vw, 38px); line-height: 1.05; letter-spacing: -.01em; }
+:root:root:root body.tc-page .tei-article .ar-notes:not(:has(.m-callout, .m-feature, .m-fromto)) {
+  background: none; border: 0; box-shadow: none; border-radius: 0; padding: 0; backdrop-filter: none;
+}
+:root:root:root body.tc-page .tei-article .ar-notes:not(:has(.m-callout, .m-feature, .m-fromto)) .visual-caption,
+:root:root:root body.tc-page .tei-article .ar-notes:not(:has(.m-callout, .m-feature, .m-fromto)) .visual-caption a { color: #2E3B52; font-size: 14px; line-height: 1.55; }
+:root:root:root[data-theme="dark"] body.tc-page .tei-article .ar-notes:not(:has(.m-callout, .m-feature, .m-fromto)) .visual-caption { color: #AAB6C8; }
+:root:root:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-notes:not(:has(.m-callout, .m-feature, .m-fromto)) .visual-caption a { color: var(--c-s3); }
+
+/* v30: the section heading floats above its text like a small hero. */
+@media (min-width: 861px) {
+  :root:root:root body.tc-page .tei-article .article-body > .ar-split > .ar-h { margin-bottom: clamp(56px, 9vh, 96px); }
+}
+
+/* Light mode: the comparison grid has a navy header row. */
+:root:not([data-theme="dark"]) body.tc-page .tei-article table.tc-table { border-top: 0; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article table.tc-table thead th,
+:root:not([data-theme="dark"]) body.tc-page .tei-article table.tc-table thead td { background: #0B1729; color: #F7F4ED; border-bottom: 0; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article table.tc-table thead th:first-child { border-top-left-radius: 10px; }
+:root:not([data-theme="dark"]) body.tc-page .tei-article table.tc-table thead th:last-child { border-top-right-radius: 10px; }
+
+/* The members note sits inside the section it belongs to, on the same band. */
+body.tc-page .tei-article .ar-split > .tc-members { align-self: stretch; width: auto; margin: clamp(32px, 5vh, 56px) var(--step) 0; border: 0; border-top: 1px solid var(--c-line); border-bottom: 0; border-radius: 0; background: none; box-shadow: none; }
+:root[data-theme="dark"] body.tc-page .tei-article .ar-split > .tc-members { border-top-color: rgba(232, 214, 168, .14); }
+
+/* v31: the section layout, one rule set (replaces the v31 to v34 patches).
+   Heading centred. Text: about 60 words or fewer with no stat is centred; longer text is left-aligned from the figure's edge in as many
+   columns as it needs; a stat takes the last column beside the text. The figure and its footnote use the full width. Phones: one column, tight gaps. */
+@media (min-width: 1101px) {
+  :root:root body.tc-page .flow-b .article-body > .ar-split.ar-short > .ar-t { display: block; column-count: 1; max-width: 62ch; margin-left: auto; margin-right: auto; text-align: center; }
+  :root:root body.tc-page .flow-b .article-body > .ar-split.ar-short > .ar-t > p, :root:root body.tc-page .flow-b .article-body > .ar-split.ar-short > .ar-t .ar-lead, :root:root body.tc-page .flow-b .article-body > .ar-split.ar-short > .ar-t .ar-lead > p { max-width: none; width: 100%; }
+}
+body.tc-page .tei-article .ar-foot { display: flex; gap: 10px; align-items: flex-start; margin: 22px 0 0; padding: 0; border: 0; text-align: left; }
+body.tc-page .tei-article .ar-foot > p { flex: 1; margin: 0 0 .5em; font-size: 14px; line-height: 1.55; color: #2E3B52; max-width: none; }
+body.tc-page .tei-article .ar-foot::before {
+  content: "i"; flex: none; width: 16px; height: 16px; margin-top: 3px; border: 1px solid #2E3B52; border-radius: 50%;
+  font: italic 600 11px/14px Georgia, serif; text-align: center; color: #2E3B52; opacity: .8;
+}
+:root[data-theme="dark"] body.tc-page .tei-article .ar-foot > p, :root[data-theme="dark"] body.tc-page .tei-article .ar-foot::before { color: #AAB6C8; }
+:root[data-theme="dark"] body.tc-page .tei-article .ar-foot::before { border-color: #AAB6C8; }
+@media (max-width: 1100px) { :root:root body.tc-page .tei-article .article-body > .ar-split > .ar-t > .ar-notes { margin: 28px 0 0; }
+  :root:root body.tc-page .tei-article .ar-split > .ar-stick, :root:root body.tc-page .flow-b .ar-split > .ar-stick { position: static; } }
+@media (max-width: 860px) {
+  :root:root body.tc-page .tei-article .article-body > .ar-split { min-height: 0; justify-content: flex-start; padding-top: 56px; padding-bottom: 56px; }
+  :root:root body.tc-page .tei-article .article-body > .ar-split > .ar-h { margin-bottom: 28px; }
+  :root:root body.tc-page .tei-article .article-body > .ar-split > .ar-v, :root:root body.tc-page .tei-article .article-body > .ar-split.ar-two > .ar-v { margin-top: 32px; min-height: 0; display: block; }
+  :root:root body.tc-page .tei-article .article-body > .ar-split > .ar-t { min-height: 0; margin-bottom: 0; }
+  body.tc-page .tei-article .ar-foot > p { font-size: 13px; }
+  /* Phone order: heading, text, stat, link, figure, footnote, members note. */
+  body.tc-page .tei-article .article-body > .ar-split > .ar-h { order: 0; }
+  :root:root body.tc-page .tei-article .article-body > .ar-split > .ar-t > *, :root:root body.tc-page .tei-article .article-body > .ar-split > .ar-t > .ar-lead > * { order: 1; }
+  :root:root body.tc-page .tei-article .article-body > .ar-split > .ar-t > .ar-notes { order: 2; margin: 24px 0 0; }
+  body.tc-page .tei-article .article-body > .ar-split > .ar-t > .tc-inline-link { order: 3; }
+  body.tc-page .tei-article .article-body > .ar-split > .ar-v { order: 4; }
+  body.tc-page .tei-article .article-body > .ar-split > .tc-members { order: 5; }
+}
+
+/* Two-card tables (cause / effect) share the full figure width; a pull quote in a centred short section is centred, with no side rule. */
+@media (min-width: 861px) {
+  :root:root body.tc-page .tei-article .tc-table.is-cards > tbody { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  :root:root body.tc-page .flow-b .article-body > .ar-split.ar-short .ar-epigraph { border-left: 0; padding-left: 0; text-align: center; }
+}
+
+/* six-card tables: three by two on desktop */
+@media (min-width: 861px) {
+  :root:root body.tc-page .tei-article .tc-table.is-cards.is-six > tbody { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 860px) {
+  :root:root body.tc-page .tei-article .tc-table.is-cards.is-six > tbody { grid-template-columns: 1fr; }
+}
+
+/* v35: the light-mode bleed starts below the All articles button, not behind it */
+:root:not([data-theme="dark"]) body.tc-page .tei-article .ar-more { --bleed: 610px; }
+@media (max-width: 1100px) { :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-more { --bleed: 510px; } }
+@media (max-width: 860px) { :root:not([data-theme="dark"]) body.tc-page .tei-article .ar-more { --bleed: 420px; } }
+
+/* a pull quote never splits across text columns */
+body.tc-page .tei-article .ar-t .ar-epigraph { break-inside: avoid; }
+
+/* v36: tablet widths (861 to 1099). Text and figure share one left edge; long text runs in two columns across the figure's width;
+   short text is centred, as on desktop. */
+@media (min-width: 861px) and (max-width: 1099px) {
+  :root:root body.tc-page .flow-b .article-body > .ar-split > .ar-v { margin-left: 0; margin-right: 0; }
+  :root:root body.tc-page .flow-b .article-body > .ar-split > .ar-h { order: 0; }
+  :root:root body.tc-page .flow-b .article-body > .ar-split > .ar-t { order: 1; }
+  :root:root body.tc-page .flow-b .article-body > .ar-split > .ar-v { order: 4; }
+  :root:root body.tc-page .flow-b .article-body > .ar-split > .tc-members { order: 5; }
+  :root:root body.tc-page .flow-b .article-body > .ar-split > .ar-t { display: block; column-count: 2; column-gap: 40px; margin: 0; }
+  :root:root body.tc-page .flow-b .article-body > .ar-split > .ar-t > p { max-width: none; break-inside: avoid-column; }
+  :root:root body.tc-page .flow-b .article-body > .ar-split > .ar-t > .ar-notes,
+  :root:root body.tc-page .flow-b .article-body > .ar-split > .ar-t > .ar-epigraph { break-inside: avoid; }
+  :root:root body.tc-page .flow-b .article-body > .ar-split.ar-short > .ar-t { column-count: 1; max-width: 62ch; margin-left: auto; margin-right: auto; text-align: center; }
+  :root:root body.tc-page .flow-b .article-body > .ar-split.ar-short > .ar-t > p, :root:root body.tc-page .flow-b .article-body > .ar-split.ar-short > .ar-t .ar-lead, :root:root body.tc-page .flow-b .article-body > .ar-split.ar-short > .ar-t .ar-lead > p { max-width: none; width: 100%; }
+  :root:root body.tc-page .flow-b .article-body > .ar-split.ar-short .ar-epigraph { border-left: 0; padding-left: 0; text-align: center; }
+}
+
+/* Questions sections: cards on desktop, collapsible on phone. */
+body.tc-page .tei-article .ar-qs { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+body.tc-page .tei-article .ar-qs.is-four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+body.tc-page .tei-article .ar-qs li { display: flex; flex-direction: column; gap: 14px; padding: clamp(26px, 2.6vw, 38px); border: 1px solid var(--c-line); border-radius: 18px; background: rgba(127, 140, 165, .07); }
+body.tc-page .tei-article .ar-q-n { font-size: clamp(44px, 4.4vw, 64px); font-weight: 300; line-height: 1; letter-spacing: -.02em; color: var(--c-s2); font-variant-numeric: tabular-nums; }
+body.tc-page .tei-article .ar-qs h3 { margin: 0; font-size: clamp(22px, 2.1vw, 29px); line-height: 1.2; font-weight: 500; letter-spacing: -.02em; color: var(--c-ink); text-wrap: balance; min-height: 2.4em; }
+body.tc-page .tei-article .ar-qs .ar-q-b { margin-top: 0; padding-top: 16px; border-top: 1px solid var(--c-line); display: grid; gap: 12px; }
+body.tc-page .tei-article .ar-qs p { margin: 0; font-size: 15.5px; line-height: 1.55; color: var(--c-muted); }
+body.tc-page .tei-article .ar-qs p small { display: block; margin-bottom: 3px; font-size: 11.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--c-ink); opacity: .7; }
+body.tc-page .tei-article .ar-qs-m { display: none; }
+@media (max-width: 1100px) { body.tc-page .tei-article .ar-qs:not(.is-four) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 860px) {
+  body.tc-page .tei-article .ar-qs { display: none; }
+  body.tc-page .tei-article .ar-qs-m { display: block; }
+  body.tc-page .tei-article .ar-qs-m summary { gap: 14px; justify-content: flex-start; padding: 20px 2px; font-size: 19px; line-height: 1.25; }
+  body.tc-page .tei-article .ar-qs-m summary::after { margin-left: auto; }
+  body.tc-page .tei-article .ar-qs-m summary b { font-weight: 500; font-size: 15px; letter-spacing: .06em; color: var(--c-s2); min-width: 24px; }
+  body.tc-page .tei-article .ar-qs-m dl { grid-template-columns: 1fr; gap: 4px; margin-left: 40px; }
+  body.tc-page .tei-article .ar-qs-m dd { margin-bottom: 10px; color: var(--c-muted); font-size: 15.5px; line-height: 1.5; }
+}
